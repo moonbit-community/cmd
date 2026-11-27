@@ -5,6 +5,9 @@ from the workspace. Keep Moon commands sharing a build directory serial.
 The entry resolves repository paths and requires fresh absolute report roots.
 See [command validation](../tests/README.md) for execution and result contracts.
 
+Standalone scripts that use `moonbitlang/x` pin version 0.5.9. The benchmark
+launcher forwards the child process status through `moonbitlang/core/env`.
+
 `metadata check|update` owns generated option artifacts. Each command declares
 its options in `options.json`; the generator preserves parser-table order,
 repeatability, attached-value rules and explicit custom adapters. Help layout
