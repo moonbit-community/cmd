@@ -12,6 +12,12 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-11-30
+
+- Align the development test harness and standalone tools with
+  `moonbitlang/x` 0.5.9. Use the standard environment API for exit statuses
+  in the benchmark launcher and the rg process fixture.
+
 ## 2026-11-28
 
 - Published 104 MoonX command versions (23 first releases and 81 updates) and their
