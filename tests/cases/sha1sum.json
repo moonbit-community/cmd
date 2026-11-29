@@ -176,7 +176,7 @@
       "environment": {},
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "sha1sum 0.1.8\n",
+      "expected_stdout_text": "sha1sum 0.1.9\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "source_version": "workspace cli/sha1sum@0.1.4 metadata contract",

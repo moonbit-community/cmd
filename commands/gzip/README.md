@@ -33,10 +33,10 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Compression uses the standard incremental DEFLATE encoder. The gzip header records the fast and best levels, and the trailer records CRC-32 and the uncompressed size.
+Compression uses the standard incremental DEFLATE encoder. The gzip header records the fast and best levels. Each trailer records the IEEE CRC-32 and the uncompressed byte count modulo 2³².
 
 - Named-file compression requires -nc: -n omits saved name/time metadata and -c keeps the input. Named-file replacement and metadata preservation are unsupported.
-- Decompression validates members and checksums but may emit a valid prefix before reporting corruption.
+- Decompression checks the optional header CRC and each member's trailer. A trailer error names the input and cause, and can follow valid bytes already written to stdout. Use `-t` to run the same checks without writing output.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

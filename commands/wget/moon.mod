@@ -1,6 +1,6 @@
 name = "cli/wget"
 
-version = "0.2.11"
+version = "0.2.12"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "wget command for MoonX."
 
 import {
-  "cli/core@0.11.11",
+  "cli/core@0.11.12",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

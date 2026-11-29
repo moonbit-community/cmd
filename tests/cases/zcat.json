@@ -46,8 +46,7 @@
       "environment": {},
       "expected_status": 1,
       "expected_stdout_text": "abc",
-      "expected_stderr_contains": "zcat:",
-      "diagnostic_reason": "Codec-specific truncation diagnostics vary; partial output and failure status are exact.",
+      "expected_stderr_text": "zcat: -: unexpected end of file\n",
       "comparison": "contract",
       "normalizations": []
     },
@@ -169,7 +168,7 @@
         "version"
       ],
       "source_version": "workspace cli/zcat@0.1.5 metadata contract",
-      "expected_stdout_text": "zcat 0.1.8\n",
+      "expected_stdout_text": "zcat 0.1.9\n",
       "expected_stderr_text": ""
     },
     {

@@ -1,19 +1,6 @@
 ///|
 fn cookie_suffix_contains(rules : FixedArray[String], value : String) -> Bool {
-  let mut low = 0
-  let mut high = rules.length()
-  while low < high {
-    let middle = low + (high - low) / 2
-    let comparison = rules[middle].lexical_compare(value)
-    if comparison == 0 {
-      return true
-    } else if comparison < 0 {
-      low = middle + 1
-    } else {
-      high = middle
-    }
-  }
-  false
+  rules.binary_search_by(rule => rule.lexical_compare(value)) is Ok(_)
 }
 
 ///|

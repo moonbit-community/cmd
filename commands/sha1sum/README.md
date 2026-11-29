@@ -11,7 +11,7 @@ moonx cli/sha1sum input.bin > checksums.txt
 moonx cli/sha1sum -c checksums.txt
 ```
 
-Hash files incrementally, or read stdin when no file is supplied or the operand is -. Verification reports each checked file.
+Files and stdin are hashed incrementally. Omit the filename or use `-` to read stdin. Verification reports each checked file.
 
 ## Common options
 

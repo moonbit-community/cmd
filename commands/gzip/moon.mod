@@ -1,6 +1,6 @@
 name = "cli/gzip"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "gzip command for MoonX."
 
 import {
-  "cli/core@0.11.11",
+  "cli/core@0.11.12",
 }

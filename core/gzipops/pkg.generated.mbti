@@ -11,6 +11,9 @@ pub async fn decode_reader(&@io.BinaryReader, &@io.BinaryWriter, Bool) -> Bool
 pub async fn encode(&@io.BinaryReader, &@io.BinaryWriter, level? : Int32) -> Unit
 
 // Errors
+pub suberror GzipError {
+  GzipError(String)
+}
 
 // Types and methods
 

@@ -26,7 +26,7 @@ fn Bits::take_ready(self : Bits, count : Int32) -> Int32 {
 
 ///|
 fn Huffman::read_ready(self : Huffman, bits : Bits) -> Int32 raise {
-  guard self.width > 0 else { fail("invalid Huffman code") }
+  guard self.width > 0 else { raise GzipError("invalid Huffman code") }
   for ;; {
     if self.buffered(bits) is Some(symbol) {
       return symbol
@@ -58,15 +58,17 @@ fn compressed_ready(
     } else if symbol == 256 {
       return EndBlock
     } else {
-      guard symbol <= 285 else { fail("invalid length symbol") }
+      guard symbol <= 285 else { raise GzipError("invalid length symbol") }
       let length = length_base[symbol - 257] +
         bits.take_ready(length_extra[symbol - 257])
       let distance_symbol = distance.read_ready(bits)
-      guard distance_symbol < 30 else { fail("invalid distance symbol") }
+      guard distance_symbol < 30 else {
+        raise GzipError("invalid distance symbol")
+      }
       let count = distance_base[distance_symbol] +
         bits.take_ready(distance_extra[distance_symbol])
       guard count <= output.history else {
-        fail("distance exceeds output history")
+        raise GzipError("distance exceeds output history")
       }
       let space = output.pending.length() - output.count
       let copied = length.min(space)

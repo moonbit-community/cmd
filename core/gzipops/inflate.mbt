@@ -23,7 +23,7 @@ fn huffman(
   let mut width = 0
   for length in lengths {
     guard length >= 0 && length <= 15 else {
-      fail("invalid Huffman code length")
+      raise GzipError("invalid Huffman code length")
     }
     if length > 0 {
       counts[length] += 1
@@ -37,12 +37,12 @@ fn huffman(
   let mut code = 0
   for length in 1..<=15 {
     space = space * 2 - counts[length]
-    guard space >= 0 else { fail("oversubscribed Huffman tree") }
+    guard space >= 0 else { raise GzipError("oversubscribed Huffman tree") }
     code = (code + counts[length - 1]) << 1
     next[length] = code
   }
   if space > 0 && (strict || (width != 0 && width != 1)) {
-    fail("incomplete Huffman tree")
+    raise GzipError("incomplete Huffman tree")
   }
   let codes : Map[Int32, Int32] = Map([])
   let main_bits = main_bits.min(width.max(1))
@@ -110,17 +110,18 @@ fn Huffman::buffered(self : Huffman, bits : Bits) -> Int32? raise {
           Some(symbol)
         }
         Invalid if bits.available >= self.main_bits + width =>
-          fail("invalid Huffman code")
+          raise GzipError("invalid Huffman code")
         _ => None
       }
-    Invalid if bits.available >= self.main_bits => fail("invalid Huffman code")
+    Invalid if bits.available >= self.main_bits =>
+      raise GzipError("invalid Huffman code")
     _ => None
   }
 }
 
 ///|
 async fn Huffman::read(self : Huffman, bits : Bits) -> Int32 {
-  guard self.width > 0 else { fail("invalid Huffman code") }
+  guard self.width > 0 else { raise GzipError("invalid Huffman code") }
   for ;; {
     if self.buffered(bits) is Some(symbol) {
       return symbol
@@ -138,7 +139,7 @@ async fn Huffman::read(self : Huffman, bits : Bits) -> Int32 {
       return symbol
     }
   }
-  fail("invalid Huffman code")
+  raise GzipError("invalid Huffman code")
 }
 
 ///|
@@ -162,7 +163,9 @@ async fn dynamic_trees(bits : Bits) -> (Huffman, Huffman) {
   let literal_count = bits.take(5) + 257
   let distance_count = bits.take(5) + 1
   let code_count = bits.take(4) + 4
-  guard literal_count <= 286 else { fail("invalid literal code count") }
+  guard literal_count <= 286 else {
+    raise GzipError("invalid literal code count")
+  }
   let order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
   let code_lengths = Array::make(19, 0)
   for index in 0..<code_count {
@@ -176,39 +179,27 @@ async fn dynamic_trees(bits : Bits) -> (Huffman, Huffman) {
     let (value, count) = match symbol {
       0..<=15 => (symbol, 1)
       16 => {
-        guard !lengths.is_empty() else { fail("missing previous code length") }
+        guard !lengths.is_empty() else {
+          raise GzipError("missing previous code length")
+        }
         (lengths[lengths.length() - 1], bits.take(2) + 3)
       }
       17 => (0, bits.take(3) + 3)
       18 => (0, bits.take(7) + 11)
-      _ => fail("invalid code-length symbol")
+      _ => raise GzipError("invalid code-length symbol")
     }
     guard count <= total - lengths.length() else {
-      fail("code-length repeat exceeds tree")
+      raise GzipError("code-length repeat exceeds tree")
     }
     for _ in 0..<count {
       lengths.push(value)
     }
   }
-  guard lengths[256] > 0 else { fail("missing end-of-block code") }
+  guard lengths[256] > 0 else { raise GzipError("missing end-of-block code") }
   (
     huffman(lengths[:literal_count].to_owned()),
     huffman(lengths[literal_count:].to_owned(), main_bits=6),
   )
-}
-
-///|
-let crc_table : FixedArray[UInt32] = FixedArray::makei(256, index => {
-  let mut value = index.reinterpret_as_uint()
-  for _ in 0..<8 {
-    value = (value >> 1) ^ (if (value & 1U) == 0U { 0U } else { 0xedb88320U })
-  }
-  value
-})
-
-///|
-fn update_crc(crc : UInt32, byte : Byte) -> UInt32 {
-  (crc >> 8) ^ crc_table[((crc ^ byte.to_uint()) & 0xffU).reinterpret_as_int()]
 }
 
 ///|
@@ -230,8 +221,6 @@ fn InflateOutput::push(self : InflateOutput, byte : Byte) -> Unit {
   if self.history < 32768 {
     self.history += 1
   }
-  self.crc = update_crc(self.crc, byte)
-  self.size += 1U
 }
 
 ///|
@@ -247,14 +236,8 @@ fn InflateOutput::append(
     dst_offset=self.count,
     len=length,
   )
-  let mut crc = self.crc
-  for index in offset..<(offset + length) {
-    crc = update_crc(crc, bytes[index])
-  }
   self.count += length
   self.history = (self.history + length).min(32768)
-  self.crc = crc
-  self.size += length.reinterpret_as_uint()
 }
 
 ///|
@@ -265,25 +248,23 @@ fn InflateOutput::copy_match(
 ) -> Unit {
   // Overlapping matches read bytes produced earlier in this same forward copy.
   let start = self.count
-  let mut crc = self.crc
   for index in start..<(start + length) {
     let byte = self.pending[(index - distance) & 65535]
     self.pending[index] = byte
-    crc = update_crc(crc, byte)
   }
   self.count += length
   self.history = (self.history + length).min(32768)
-  self.crc = crc
-  self.size += length.reinterpret_as_uint()
 }
 
 ///|
 async fn InflateOutput::flush(self : InflateOutput) -> Unit {
   if self.count > 0 {
-    let count = self.count
+    let bytes = self.pending.unsafe_reinterpret_as_bytes()[:self.count]
+    self.crc = @crc32.update(self.crc, bytes)
+    self.size += self.count.reinterpret_as_uint()
     self.count = 0
     if !self.test_only {
-      self.writer.write(self.pending.unsafe_reinterpret_as_bytes()[:count])
+      self.writer.write(bytes)
     }
   }
 }
@@ -304,7 +285,7 @@ async fn stored_payload(
     }
   }
   while remaining > 0 {
-    guard bits.refill() else { fail("unexpected end of file") }
+    guard bits.refill() else { raise GzipError("unexpected end of file") }
     let count = remaining
       .min(bits.end - bits.position)
       .min(output.pending.length() - output.count)
@@ -371,15 +352,17 @@ async fn compressed_block(
     } else if symbol == 256 {
       return
     } else {
-      guard symbol <= 285 else { fail("invalid length symbol") }
+      guard symbol <= 285 else { raise GzipError("invalid length symbol") }
       let length = length_base[symbol - 257] +
         bits.take(length_extra[symbol - 257])
       let distance_symbol = distance.read(bits)
-      guard distance_symbol < 30 else { fail("invalid distance symbol") }
+      guard distance_symbol < 30 else {
+        raise GzipError("invalid distance symbol")
+      }
       let count = distance_base[distance_symbol] +
         bits.take(distance_extra[distance_symbol])
       guard count <= output.history else {
-        fail("distance exceeds output history")
+        raise GzipError("distance exceeds output history")
       }
       let mut remaining = length
       while remaining > 0 {
@@ -404,7 +387,7 @@ async fn inflate(
 ) -> (UInt32, UInt32) {
   let output : InflateOutput = {
     history: 0,
-    crc: 0xffffffffU,
+    crc: 0U,
     size: 0U,
     pending: FixedArray::make(65536, b'\x00'),
     count: 0,
@@ -421,7 +404,7 @@ async fn inflate(
         bits.align()
         let length = bits.take(16)
         guard (length ^ bits.take(16)) == 0xffff else {
-          fail("invalid stored-block length")
+          raise GzipError("invalid stored-block length")
         }
         stored_payload(bits, length, output)
       }
@@ -440,10 +423,10 @@ async fn inflate(
         let (literal, distance) = dynamic_trees(bits)
         compressed_block(bits, literal, distance, output)
       }
-      _ => fail("reserved deflate block type")
+      _ => raise GzipError("reserved deflate block type")
     }
   }
   bits.align()
   output.flush()
-  (output.crc ^ 0xffffffffU, output.size)
+  (output.crc, output.size)
 }

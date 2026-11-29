@@ -10,7 +10,7 @@ moonx cli/gunzip -c input.txt.gz > restored.txt
 moonx cli/gunzip -t input.txt.gz
 ```
 
-Decode gzip members and verify checksums. Use -c to preserve file operands and write stdout.
+Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. Use `-c` to preserve file operands and write stdout.
 
 ## Common options
 

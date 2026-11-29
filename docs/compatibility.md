@@ -179,6 +179,13 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+`cksum -a crc32b` computes the IEEE CRC-32 of the input bytes. The default
+`cksum` uses the POSIX CRC and folds in the byte count. Gzip checks the optional
+header CRC and each member's IEEE CRC-32 and uncompressed size, including in
+`-t` mode. A trailer error can follow bytes already written to stdout. Gzip
+format diagnostics give the command, operand and cause, such as
+`gzip: bad.gz: invalid compressed data--crc error`.
+
 For untagged checksum records, the Windows default marker is `*`. POSIX uses
 a space. Explicit `-b` and `-t` select the marker on both platforms. All
 three modes hash the original bytes, including CRLF, invalid UTF-8 and data

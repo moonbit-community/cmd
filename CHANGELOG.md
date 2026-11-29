@@ -12,6 +12,12 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-11-30
+
+- Development versions use mooncry for streaming SHA-1 and share the IEEE CRC-32 implementation between `cksum -a crc32b` and gzip.
+- Gzip format errors report the operand and cause with stable diagnostics.
+- Use standard binary search for public suffixes and IDNA ranges, and standard hexadecimal formatting for HTTP upload chunks.
+
 ## 2026-11-29
 
 - Development versions preserve filesystem path lookup through symbolic links and `..`, honor the creation mask for transfer and tee outputs, and retain input after positive `head` counts.

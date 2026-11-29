@@ -81,10 +81,10 @@ fn fixed_hasher(algorithm : Algorithm) -> Hasher {
       }
     }
     Sha1 => {
-      let state = Sha1State::new()
+      let state = @mooncry.sha1_new()
       {
-        update: bytes => state.update(bytes[:]),
-        finish: () => state.finalize_bytes(),
+        update: bytes => @mooncry.sha1_update(state, bytes),
+        finish: () => @mooncry.sha1_finalize(state),
       }
     }
     Sha256 => {
@@ -107,6 +107,13 @@ fn fixed_hasher(algorithm : Algorithm) -> Hasher {
 ///|
 fn make_hasher(spec : DigestSpec) -> Hasher {
   match spec.algorithm {
+    Crc32b => {
+      let mut crc = 0U
+      {
+        update: bytes => crc = @crc32.update(crc, bytes[:]),
+        finish: () => integer_digest(crc, 4),
+      }
+    }
     Fixed(algorithm) => fixed_hasher(algorithm)
     Sha224 => {
       let state = @crypto.SHA224::new()
@@ -149,13 +156,9 @@ fn make_hasher(spec : DigestSpec) -> Hasher {
         finish: () => state.finalize().unsafe_reinterpret_as_bytes(),
       }
     }
-    _ => {
-      let state = LegacyState::new(spec.algorithm)
-      {
-        update: bytes => state.update(bytes[:]),
-        finish: () => state.finalize(),
-      }
-    }
+    Bsd => bsd_hasher()
+    Sysv => sysv_hasher()
+    Crc => posix_crc_hasher()
   }
 }
 

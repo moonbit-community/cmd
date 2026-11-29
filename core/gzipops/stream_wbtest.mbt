@@ -14,10 +14,7 @@ fn byte_feed(data : Bytes, chunk : Int32) -> @io.MemoryReader {
 ///|
 async test "gzip Reader handles byte feeds through optional headers and members" {
   let header = b"\x1f\x8b\x08\x1f\x00\x00\x00\x00\x00\xff\x03\x00abcname\x00comment\x00"
-  let crc = crc32(header[:])
-  let gzip_member = header +
-    Bytes::from_array([crc.to_byte(), (crc >> 8).to_byte()]) +
-    abc[10:].to_owned()
+  let gzip_member = header + b"\x76\x88" + abc[10:].to_owned()
   for chunk in [1, 2, 7] {
     let input = byte_feed(gzip_member + abc + b"\x00\x00", chunk)
     defer input.close()
@@ -35,16 +32,26 @@ async test "gzip Reader handles byte feeds through optional headers and members"
   let long_header = b"\x1f\x8b\x08\x0a\x00\x00\x00\x00\x00\xff" +
     Bytes::make(70000, b'n') +
     b"\x00"
-  let crc = crc32(long_header[:])
-  let long_input = cursor(
-    long_header +
-    Bytes::from_array([crc.to_byte(), (crc >> 8).to_byte()]) +
-    abc[10:].to_owned(),
-  )
+  let long_input = cursor(long_header + b"\xf2\x70" + abc[10:].to_owned())
   defer long_input.close()
   let output : Collected = Collected::new()
   assert_true(!decode_reader(long_input, output, false))
   assert_eq(Bytes::from_array(output.bytes), b"abc")
+}
+
+///|
+async test "maximum gzip extra field preserves the following name comment and member" {
+  let prefix = b"\x1f\x8b\x08\x1e\x00\x00\x00\x00\x00\xff\xff\xff"
+  let header = prefix + Bytes::make(65535, b'\xab') + b"x\x00y\x00"
+  // GNU cksum -a crc32b gives 0x4505682c for the complete header.
+  let gzip_member = header + b"\x2c\x68" + abc[10:].to_owned()
+  for chunk in [8192, 65536] {
+    let input = byte_feed(abc + gzip_member, chunk)
+    defer input.close()
+    let output = Collected::new()
+    assert_false(decode_reader(input, output, false))
+    assert_eq(Bytes::from_array(output.bytes), b"abcabc")
+  }
 }
 
 ///|
@@ -81,7 +88,7 @@ async test "gzip Reader retains prefetched trailer bytes and stored block bytes"
   let bits = Bits::new(input)
   let output : Collected = Collected::new()
   let (checksum, size) = inflate(bits, output, false)
-  assert_eq(checksum, crc32(payload[:]))
+  assert_eq(checksum, 0x046ccc0eU)
   assert_eq(size, payload.length().reinterpret_as_uint())
   assert_eq(Bytes::from_array(output.bytes), payload)
   assert_true(bits.next_byte() is None)

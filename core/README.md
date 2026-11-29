@@ -24,7 +24,11 @@ assert_eq(args.operands, ["input.txt"])
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.
 Record views retain their bytes across subsequent reads. The checksum and
-gzip codecs accept standard binary readers and writers.
+gzip codecs accept standard binary readers and writers. SHA-1 streams through
+`cc06b/mooncry`. The checksum and gzip packages share `justjavac/crc32`
+for IEEE CRC-32. The POSIX checksum also folds the byte count into its result.
+The gzip codec raises `GzipError` for malformed input and propagates errors
+from the supplied reader or writer.
 
 ## Packages
 

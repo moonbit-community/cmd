@@ -105,9 +105,11 @@ pub async fn run(
       }
     } catch {
       err => {
-        @stdio.stderr.text.write(
-          "\{command}: \{path}: \{@stream.transport_cause(err)}\n",
-        )
+        let message = match @stream.transport_cause(err) {
+          @gzipops.GzipError(message) => message
+          cause => cause.to_string()
+        }
+        @stdio.stderr.text.write("\{command}: \{path}: \{message}\n")
         status = 1
       }
     }

@@ -58,15 +58,6 @@ fn cursor(data : Bytes) -> @io.MemoryReader {
 }
 
 ///|
-fn crc32(data : BytesView) -> UInt32 {
-  let mut crc = 0xffffffffU
-  for byte in data {
-    crc = update_crc(crc, byte)
-  }
-  crc ^ 0xffffffffU
-}
-
-///|
 let abc = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x4b\x4c\x4a\x06\x00\xc2\x41\x24\x35\x03\x00\x00\x00"
 
 ///|
@@ -82,16 +73,15 @@ async test "gzip decodes fixed Huffman members and concatenation" {
 ///|
 async test "gzip normalizes optional name extra comment text and header checksum" {
   let header = b"\x1f\x8b\x08\x1f\x00\x00\x00\x00\x00\x03\x02\x00abfile.txt\x00comment\x00"
-  let crc = crc32(header[:])
-  let input = header +
-    Bytes::from_array([(crc & 0xffU).to_byte(), ((crc >> 8) & 0xffU).to_byte()]) +
-    abc[10:].to_owned()
+  // GNU cksum -a crc32b yields 0xb33a5c94 for this header.
+  let input = header + b"\x94\x5c" + abc[10:].to_owned()
   let output : Collected = Collected::new()
   assert_true(!decode(input, output, false))
   assert_eq(Bytes::from_array(output.bytes), b"abc")
   let bad = header + b"\x00\x00" + abc[10:].to_owned()
   try decode(bad, output, false) catch {
-    _ => ()
+    GzipError(message) => assert_eq(message, "header checksum mismatch")
+    error => raise error
   } noraise {
     _ => fail("must reject bad header CRC")
   }
@@ -102,14 +92,17 @@ async test "gzip keeps output prefix on CRC failure and distinguishes junk and z
   let output : Collected = Collected::new()
   let corrupt = abc[:15].to_owned() + b"\x00\x00\x00\x00\x03\x00\x00\x00"
   try decode(corrupt, output, false) catch {
-    _ => ()
+    GzipError(message) =>
+      assert_eq(message, "invalid compressed data--crc error")
+    error => raise error
   } noraise {
     _ => fail("must reject bad CRC")
   }
   assert_eq(Bytes::from_array(output.bytes), b"abc")
   let truncated : Collected = Collected::new()
   try decode(abc[:16].to_owned(), truncated, false) catch {
-    _ => ()
+    GzipError(message) => assert_eq(message, "unexpected end of file")
+    error => raise error
   } noraise {
     _ => fail("must reject truncation")
   }

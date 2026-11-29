@@ -1,4 +1,5 @@
 import {
+  "justjavac/crc32",
   "moonbitlang/core/compress/flate",
   "moonbitlang/core/async/io",
 }

@@ -54,20 +54,19 @@ fn[T] idna_range(
   code : Int32,
   fallback : T,
 ) -> T {
-  let mut low = 0
-  let mut high = ranges.length()
-  while low < high {
-    let middle = low + (high - low) / 2
-    let (first, last, value) = ranges[middle]
-    if code < first {
-      high = middle
-    } else if code > last {
-      low = middle + 1
-    } else {
-      return value
-    }
+  match
+    ranges.binary_search_by(range => {
+      if range.1 < code {
+        -1
+      } else if range.0 > code {
+        1
+      } else {
+        0
+      }
+    }) {
+    Ok(index) => ranges[index].2
+    Err(_) => fallback
   }
-  fallback
 }
 
 ///|
