@@ -1,10 +1,15 @@
 import {
-  "moonbitlang/core/buffer",
+  "moonbitlang/core/compress/flate",
   "moonbitlang/core/async/io",
 }
 
 import {
   "moonbitlang/core/async",
+  "moonbitlang/core/buffer",
 } for "wbtest"
 
 supported_targets = "native+wasm"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/compress/flate" ],
+)

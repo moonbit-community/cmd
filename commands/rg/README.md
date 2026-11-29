@@ -12,7 +12,7 @@ moonx cli/rg -F -g '*.mbt' 'StringBuilder' .
 printf 'hello\n' | moonx cli/rg 'hello' -
 ```
 
-Supply an explicit path, or - for stdin. Unicode regex matching, ignore files, file-type filters and JSON output are supported.
+On Linux and macOS, `rg PATTERN` reads a redirected regular file, pipe or socket and otherwise searches the current directory. On Windows, pass a path or `-` for stdin. Unicode regex matching, ignore files, file-type filters and JSON output are supported.
 
 ## Common options
 

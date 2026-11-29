@@ -1,14 +1,13 @@
 # Internal public-API system adapter
 
 The rg.mbt system boundary uses released public
-`moonbitlang/async@0.22.9` and `moonbitlang/x@0.5.7` APIs. Both Native development
+`moonbitlang/async@0.22.11` and `moonbitlang/x@0.5.9` APIs. Both Native development
 observations and the Wasm product run through this adapter. No C stub, custom
 WASI import or dependency-internal package is used.
 
 File/stdio reads and writes, directory advancement, metadata times and
 user-selected child processes are asynchronous. File identity is `None` when
-unavailable. `Capability::Unavailable(reason)` preserves unknown stdin/terminal
-state; it does not report a fabricated false query. Creation time and readlink
+unavailable. POSIX stdin classification inspects the descriptor through `cli/core/terminal`. Windows stdin classification and terminal-device detection return `Capability::Unavailable(reason)`. Creation time and readlink
 text remain explicit gaps. Canonical realpath supports followed-file size and
 directory loop checks. OS diagnostics retain their public runtime text.
 

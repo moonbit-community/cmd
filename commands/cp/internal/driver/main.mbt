@@ -263,7 +263,7 @@ pub async fn run_main() -> Unit {
   for source in sources {
     let target = if sources.length() > 1 ||
       (!options.no_target_directory && destination_kind == Some(Directory)) {
-      @fsops.join(destination, @fsops.basename(source))
+      @fsops.destination_in(destination, source)
     } else {
       destination
     }

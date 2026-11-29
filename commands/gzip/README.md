@@ -33,6 +33,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Compression uses the standard incremental DEFLATE encoder. The gzip header records the fast and best levels, and the trailer records CRC-32 and the uncompressed size.
+
 - Named-file compression requires -nc: -n omits saved name/time metadata and -c keeps the input. Named-file replacement and metadata preservation are unsupported.
 - Decompression validates members and checksums but may emit a valid prefix before reporting corruption.
 

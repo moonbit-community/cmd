@@ -2,6 +2,53 @@
   "schema": 2,
   "cases": [
     {
+      "id": "find-prints-physical-parent-operand",
+      "command": "find",
+      "args": [
+        "alias/../dest",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "physical/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "physical/dest",
+          "kind": "directory"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "physical/deep"
+        },
+        {
+          "path": "physical/dest/actual",
+          "content_text": "here"
+        },
+        {
+          "path": "dest/decoy",
+          "content_text": "there"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "alias/../dest/actual\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
       "id": "phase3-find-exec-status",
       "command": "find",
       "args": [
@@ -223,7 +270,7 @@
         "version"
       ],
       "source_version": "workspace cli/find@0.2.6 metadata contract",
-      "expected_stdout_text": "find 0.2.9\n",
+      "expected_stdout_text": "find 0.2.10\n",
       "expected_stderr_text": ""
     },
     {

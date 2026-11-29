@@ -35,6 +35,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+When a destination directory contains a symbolic link followed by `..`, copies use the directory reached by following that link.
+
 - With `--remove-destination --no-preserve=mode`, one regular source can replace a regular destination or symbolic link on POSIX. The destination directory must remain under the caller's control. Existing aliases keep the old file. After unlinking, a source-open failure leaves the destination absent and a copy failure can leave a partial file.
 - A regular source and the same directory entry are rejected. Distinct hard-link entries may be detached. An explicit target-directory symlink is followed unless `-T` selects the link itself. Interactive, backup and recursive removal profiles are unsupported.
 - Source-link traversal must be selected explicitly where needed. Cycles and destinations inside the source are rejected.

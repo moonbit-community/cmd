@@ -36,7 +36,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 - Packages and templates must already be installed locally. Network downloads, self-update, viewer opening, completion generation and timing traces are unsupported.
 - HTML needs --features html; HTML watch also needs --no-serve. Compilation is single-threaded and watch performs full recompilation.

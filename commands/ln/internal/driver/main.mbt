@@ -57,10 +57,16 @@ fn normalized_args(
 }
 
 ///|
-fn relative_target(target : String, link_path : String) -> String {
-  let target_path = @path.Path(target).resolve()
-  let link_dir = @path.Path(@fsops.dirname(link_path)).resolve()
-  target_path.relative(base=link_dir).to_string()
+async fn relative_target(target : String, link_path : String) -> String {
+  let resolved = @pathresolve.resolve_path(target, Missing, false) catch {
+    @pathresolve.ReadlinkBoundary(path) =>
+      raise @fsops.FsOpError(
+        "unresolved symbolic-link target requires readlink: '" + path + "'",
+      )
+    error => raise error
+  }
+  let parent = @fs.realpath(@fsops.dirname(link_path))
+  @pathresolve.relative_path(resolved, parent)
 }
 
 ///|
@@ -129,30 +135,31 @@ async fn create_link(
   if existing == Some(Directory) {
     raise @fsops.FsOpError("refusing to replace directory: '\{link_path}'")
   }
-  let mut backup_path : String? = None
   if existing is Some(_) {
-    if options.interactive {
-      if !confirm_overwrite(link_path) {
-        return false
-      }
+    if options.interactive && !confirm_overwrite(link_path) {
+      return false
     }
-    let backup = @fsops.backup_destination(
-      link_path,
-      options.backup,
-      suffix=options.suffix,
-    )
-    backup_path = backup
-    if backup is None && !options.force && !options.interactive {
+    if options.backup is NoBackup && !options.force && !options.interactive {
       raise @fsops.FsOpError("destination exists: '\{link_path}'")
-    }
-    if backup is None {
-      @fsops.remove_path(link_path, false)
     }
   }
   let actual_target = if options.relative {
     relative_target(target, link_path)
   } else {
     target
+  }
+  let backup_path = if existing is Some(_) {
+    let backup = @fsops.backup_destination(
+      link_path,
+      options.backup,
+      suffix=options.suffix,
+    )
+    if backup is None {
+      @fsops.remove_path(link_path, false)
+    }
+    backup
+  } else {
+    None
   }
   create_symlink(link_path, actual_target, backup_path)
   if options.verbose {
@@ -273,7 +280,7 @@ pub async fn run_main() -> Unit {
   let mut failed = false
   for target in targets {
     let link_path = if destination_is_directory {
-      @fsops.join(destination, @fsops.basename(target))
+      @fsops.destination_in(destination, target)
     } else {
       destination
     }

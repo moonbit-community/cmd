@@ -1,14 +1,4 @@
 ///|
-fn relative_path(path : String, base : String) -> String {
-  let result = @path.Path(path).relative(base=@path.Path(base)).to_string()
-  if result.is_empty() {
-    "."
-  } else {
-    result
-  }
-}
-
-///|
 pub async fn run_main() -> Unit {
   let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option ==
@@ -119,7 +109,7 @@ pub async fn run_main() -> Unit {
       .map(base => @pathresolve.inside(value, base))
       .unwrap_or(true)
     let output = if relative && relative_to is Some(to) {
-      relative_path(value, to)
+      @pathresolve.relative_path(value, to)
     } else {
       value
     }

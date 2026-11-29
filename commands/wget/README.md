@@ -37,6 +37,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+New download files, including numbered collision names such as `file.1`, request mode `0666` on POSIX before the process umask is applied.
+
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - FTP, recursive mirroring, HSTS and complete upstream configuration/IRI behavior are unsupported.

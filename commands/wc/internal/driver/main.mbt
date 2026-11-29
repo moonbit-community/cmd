@@ -217,22 +217,24 @@ async fn count_width(files : Array[String], selection : Selection) -> Int32 {
   let mut minimum = 1
   let mut size : UInt64 = 0
   for index, path in files {
-    if path == "-" {
-      minimum = 7
-      continue
-    }
-    let bytes = try {
-      if @async_fs.kind(path) == Regular {
-        Some(@async_fs.file_size(path))
-      } else {
-        None
+    let bytes = if path == "-" {
+      @terminal.regular_stdin_size() catch {
+        _ => None
       }
-    } catch {
-      _ => {
-        if index == 0 {
-          return 1
+    } else {
+      try {
+        if @async_fs.kind(path) is Regular {
+          Some(@async_fs.file_size(path))
+        } else {
+          None
         }
-        continue
+      } catch {
+        _ => {
+          if index == 0 {
+            return 1
+          }
+          continue
+        }
       }
     }
     match bytes {

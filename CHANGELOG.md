@@ -12,6 +12,12 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-11-29
+
+- Development versions preserve filesystem path lookup through symbolic links and `..`, honor the creation mask for transfer and tee outputs, and retain input after positive `head` counts.
+- Read selected ZIP members independently, enable implicit POSIX stdin in rg, and use the standard incremental DEFLATE encoder for gzip compression.
+- Correct `wc` column padding for regular files on POSIX stdin and align workspace dependencies on `moonbitlang/async` 0.22.11 for shared timers.
+
 ## 2026-11-28
 
 - Published 104 MoonX command versions (23 first releases and 81 updates) and their

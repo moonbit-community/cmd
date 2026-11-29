@@ -1,6 +1,6 @@
 name = "cli/typst"
 
-version = "0.1.4"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ description = "Typst typesetting command for MoonX."
 import {
   "moonbitlang/typst@0.1.10",
   "moonbitlang/pdflite@0.4.2",
-  "moonbitlang/async@0.22.9",
+  "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

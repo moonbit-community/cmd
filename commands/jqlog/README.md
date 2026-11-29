@@ -26,7 +26,7 @@ Apply the filter to each valid JSON line and emit compact JSON. Read stdin by de
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 - Invalid JSON lines are skipped. A failed filter emits no results for that line, preserves earlier successful output and exits 2.
 - Module loading and input/inputs are unavailable. Filters use jq's shared value-filter engine.

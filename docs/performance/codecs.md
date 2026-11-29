@@ -130,17 +130,13 @@ These correctness changes make no new timing or memory-acceptance claim.
 
 ## DEFLATE encoding
 
-[deflate_encoder](../../core/gzipops/deflate_encoder.mbt) coordinates
-[LZ matching](../../core/gzipops/deflate_lz.mbt),
-[Huffman construction](../../core/gzipops/deflate_huffman.mbt) and
-[block selection](../../core/gzipops/deflate_blocks.mbt). A 32 KiB history
-supports 3–258-byte matches; levels vary search effort. Stored, fixed and dynamic
-blocks are compared by complete coding cost over the selected chunks.
-
-Preserve levels, input history, ties and valid output, rather than demanding
-byte-identical GNU compression. Benchmarks decode the result independently and
-compare the original bytes. Named replacement and metadata restoration remain
-[filesystem boundaries](../adr/0004-filesystem.md).
+The [gzip codec](../../core/gzipops/codec.mbt) feeds 64 KiB input slices to
+`moonbitlang/core/compress/flate.IncrementalEncoder` and drains each output
+slice before reusing its buffer. The encoder owns match history and block
+selection. The command owns the level-dependent RFC 1952 header, running CRC
+and input size. The [level tests](../../core/gzipops/deflate_encoder_wbtest.mbt)
+check round trips and headers for levels 1 through 9. Named replacement and
+metadata restoration follow the [filesystem profile](../adr/0004-filesystem.md).
 
 ## Buffered DEFLATE decoding
 
@@ -155,6 +151,8 @@ owner. A decoded match crossing the output boundary saves its remaining length
 and distance, flushes, then continues through the same overlapping history.
 Exactly full output must flush before the next symbol. Short input uses the
 ordinary decoder; complete short Huffman codes need not refill to table width.
+
+The standard raw decoder returns consumed and produced counts only for successful steps. The command keeps its decoder so a late format error can emit bytes already decoded during that step.
 
 Input/output windows are 64 KiB and history is 32 KiB. Reader decoding preserves
 prefixes on CRC, truncation, trailer and read failures; failed writes cannot be

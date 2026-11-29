@@ -48,7 +48,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       @copy.file(
         src,
         if directory {
-          @fsops.join(dest, @fsops.basename(src))
+          @fsops.destination_in(dest, src)
         } else {
           dest
         },

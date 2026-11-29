@@ -2,6 +2,7 @@ import {
   "cli/core/textwidth",
   "cli/core/bytesearch",
   "cli/core/stream",
+  "cli/core/terminal",
   "moonbitlang/core/argparse",
   "moonbitlang/core/async/fs" @async_fs,
   "moonbitlang/core/async/io",

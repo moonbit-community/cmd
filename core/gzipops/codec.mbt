@@ -110,24 +110,30 @@ pub async fn encode(
   output.write(
     b"\x1f\x8b\x08\x00\x00\x00\x00\x00" + Bytes::from_array([extra, b'\xff']),
   )
-  let encoder = DeflateEncoder::new(level)
-  let buffer = FixedArray::make(65536, b'\x00')
-  let mut count = 0
+  let encoder = @flate.IncrementalEncoder(level~)
+  let input_buf = FixedArray::make(65536, b'\x00')
+  let output_buf = FixedArray::make(65536, b'\x00')
   let mut crc = 0xffffffffU
   let mut size = 0U
   for ;; {
-    let received = input.read_into(buffer.mut_view(start=count))
-    count += received
-    if count == buffer.length() || received == 0 {
-      let bytes = buffer.unsafe_reinterpret_as_bytes()[:count].to_owned()
-      for byte in bytes {
-        crc = update_crc(crc, byte)
-      }
-      size += count.reinterpret_as_uint()
-      output.write(encoder.push(bytes, finish=received == 0))
-      count = 0
+    let n = input.read_into(input_buf.mut_view())
+    let bytes = input_buf.unsafe_reinterpret_as_bytes()[:n]
+    for byte in bytes {
+      crc = update_crc(crc, byte)
     }
-    if received == 0 {
+    size += n.reinterpret_as_uint()
+    let action : @flate.DeflateAction = if n == 0 { Finish } else { Continue }
+    for offset = 0 {
+      let step = encoder.step(bytes[offset:], output_buf.mut_view(), action~)
+      if step.produced > 0 {
+        output.write(output_buf.unsafe_reinterpret_as_bytes()[:step.produced])
+      }
+      match step.status {
+        NeedMoreOutput => continue offset + step.consumed
+        NeedMoreInput | Done => break
+      }
+    }
+    if n == 0 {
       break
     }
   }

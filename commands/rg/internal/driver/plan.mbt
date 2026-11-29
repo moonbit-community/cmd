@@ -237,10 +237,7 @@ async fn paths_from_low(state : State, low : LowArgs) -> Paths {
       Unavailable(reason) => raise RgError(reason)
     }
   }
-  let use_cwd = !is_readable_stdin ||
-    state.stdin_consumed ||
-    !(low.mode is Search(_))
-  if use_cwd {
+  if !is_readable_stdin {
     { paths: ["./"], has_implicit_path: true, is_one_file: false, }
   } else {
     { paths: ["-"], has_implicit_path: true, is_one_file: true, }

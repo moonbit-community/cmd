@@ -31,6 +31,6 @@ Attempt each operand; -p also removes empty parents until a failure or a protect
 - Nonempty trees are not removed. POSIX directory symlinks fail; Windows may remove a junction while leaving its target intact.
 - -I is a project alias for --ignore-fail-on-non-empty.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

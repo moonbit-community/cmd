@@ -17,9 +17,9 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 | Option | Description |
 | --- | --- |
-| `-Z1` | List archive member names. |
+| `-Z1` | List member names from the central directory. |
 | `-p` | Write selected file contents to stdout. |
-| `-t` | Verify entry data and checksums. |
+| `-t` | Verify data and checksums for selected entries. |
 | `-q` | Suppress extraction progress. |
 | `-n` | Skip existing output files. |
 | `-d VALUE` | Choose the extraction directory. |
@@ -29,6 +29,8 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 ## Notes
 
-Selection uses exact member names. Extraction creates regular files and directories under an existing parent and refuses links or existing output files, except that -n skips existing files. Validation precedes extraction. The destination tree must remain under the caller’s control while unpacking. Files created before a filesystem error remain on disk. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
+Selection uses exact member names. `-Z1` reads the directory. `-p`, `-t` and extraction decode only selected members. Missing names produce a warning and status 11. A listing with at least one match returns 0.
+
+Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md).

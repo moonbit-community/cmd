@@ -74,14 +74,6 @@ pub fn RecordBatch::each_while(
 }
 
 ///|
-pub fn RecordReader::new(
-  reader : &@io.Reader,
-  delimiter~ : Byte = b'\n',
-) -> RecordReader {
-  RecordReader::with_source(() => reader.read_some(max_len=1048576), delimiter)
-}
-
-///|
 pub fn RecordReader::from_binary(
   reader : &@binary.BinaryReader,
   delimiter~ : Byte = b'\n',
@@ -149,20 +141,6 @@ pub async fn RecordReader::next_batch(self : RecordReader) -> RecordBatch? {
     })
   }
   None
-}
-
-///|
-/// Flush synchronous record output. Consume pending bytes before writing: a
-/// failed or partially completed write must never be retried by deferred cleanup.
-pub async fn flush_buffer(
-  writer : &@io.Writer,
-  buffer : @buffer.Buffer,
-) -> Unit {
-  if !buffer.is_empty() {
-    let data = buffer.to_bytes()
-    buffer.reset()
-    writer.write(data)
-  }
 }
 
 ///|

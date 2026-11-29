@@ -3,6 +3,7 @@ package "cli/core/terminal"
 
 import {
   "cstoooo/terminfo",
+  "moonbitlang/x/fs",
 }
 
 // Values
@@ -10,7 +11,11 @@ pub fn capability(@terminfo.Entry, String, ArrayView[String], Bool) -> Bytes rai
 
 pub fn clear(@terminfo.Entry, Bool) -> Bytes raise
 
+pub fn descriptor_kind(Int32) -> @fs.FileKind raise
+
 pub async fn lookup(String?) -> @terminfo.Entry
+
+pub fn regular_stdin_size() -> Int64? raise
 
 pub fn require_redirected(Int32) -> Unit raise
 

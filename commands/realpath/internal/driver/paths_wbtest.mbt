@@ -46,6 +46,6 @@ test "relative realpath output respects whole component boundaries" {
   let child = root + @path.sep.to_string() + "child"
   assert_true(@pathresolve.inside(child, root))
   assert_false(@pathresolve.inside(root + "ish", root))
-  assert_eq(relative_path(root, root), ".")
-  assert_eq(relative_path(child, root), "child")
+  assert_eq(@pathresolve.relative_path(root, root), ".")
+  assert_eq(@pathresolve.relative_path(child, root), "child")
 }

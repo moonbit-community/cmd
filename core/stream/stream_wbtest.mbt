@@ -1,4 +1,25 @@
 ///|
+async test "legacy and core timers at the same deadline both resume" {
+  @current.with_timeout(2000, () => {
+    @current.with_task_group() <| group => {
+      let deadline = @current.now() + 50L
+      let mut resumed = 0
+      for _ in 0..<32 {
+        group.spawn_bg(() => {
+          @async.sleep((deadline - @current.now()).to_int().max(1))
+          resumed += 1
+        })
+        group.spawn_bg(() => {
+          @current.sleep((deadline - @current.now()).to_int().max(1))
+          resumed += 1
+        })
+      }
+      group.add_defer(() => assert_eq(resumed, 64))
+    }
+  })
+}
+
+///|
 async test "line scanner preserves final-line termination" {
   let reader = @io.MemoryReader(writer => writer.write(b"one\ntwo"))
   defer reader.close()

@@ -1,6 +1,6 @@
 name = "cli/core"
 
-version = "0.11.10"
+version = "0.11.11"
 
 readme = "README.md"
 
@@ -16,7 +16,7 @@ description = "Shared runtime core for cli command modules."
 
 import {
   "cstoooo/terminfo@0.1.0",
-  "moonbitlang/async@0.22.9",
+  "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
   "cc06b/mooncry@0.95.0",
   "moonbit-community/unicode-data@0.8.1",

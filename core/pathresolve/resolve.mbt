@@ -140,6 +140,16 @@ pub async fn resolve_path(
 }
 
 ///|
+pub fn relative_path(path : String, base : String) -> String {
+  let result = @path.Path(path).relative(base=@path.Path(base)).to_string()
+  if result.is_empty() {
+    "."
+  } else {
+    result
+  }
+}
+
+///|
 pub fn inside(path : String, base : String) -> Bool {
   let path = slashes(path)
   let base = slashes(base)

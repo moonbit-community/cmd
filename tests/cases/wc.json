@@ -2,6 +2,19 @@
   "schema": 2,
   "cases": [
     {
+      "id": "wc-regular-stdin-count-width",
+      "command": "wc",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
       "id": "wc-width-c-counts",
       "command": "wc",
       "args": [
@@ -466,7 +479,7 @@
         "version"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "wc 0.2.10\n",
+      "expected_stdout_text": "wc 0.2.11\n",
       "expected_stderr_text": ""
     },
     {

@@ -58,9 +58,18 @@ pub fn is_tty(_fd : Int32) -> Capability[Bool] {
 
 ///|
 pub fn stdin_is_readable() -> Capability[Bool] {
-  Unavailable(
-    "stdin type detection requires a released public MoonBit API; specify a path or -",
-  )
+  match @async.platform {
+    Linux | MacOS => {
+      let kind = @terminal.descriptor_kind(0) catch {
+        _ => return Available(false)
+      }
+      Available(kind is (Regular | Pipe | Socket))
+    }
+    _ =>
+      Unavailable(
+        "stdin type detection requires a released public MoonBit API; specify a path or -",
+      )
+  }
 }
 
 ///|

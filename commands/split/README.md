@@ -33,7 +33,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 - Existing output files are refused. Size-dependent stdin modes may spool input to temporary storage.
 - --filter runs the supported pure MoonBit shell profile; external children still require launcher permission.

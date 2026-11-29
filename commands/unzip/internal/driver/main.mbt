@@ -7,26 +7,7 @@ priv enum Action {
 }
 
 ///|
-fn content(entry : @zip.Entry) -> @archivefs.Content {
-  let unix = entry.creator_system() == 3 || entry.creator_system() == 19
-  let kind = (entry.external_attributes() >> 28) & 15
-  let dir = entry.name().has_suffix("/") ||
-    (entry.external_attributes() & 16) != 0 ||
-    (unix && kind == 4)
-  if (entry.external_attributes() & 0x408) != 0 ||
-    (unix && kind != 0 && kind != 4 && kind != 8) ||
-    (dir && !entry.data().is_empty()) {
-    return Special
-  }
-  if dir {
-    Directory
-  } else {
-    Regular(entry.data())
-  }
-}
-
-///|
-async fn unzip(args : ArrayView[String]) -> Unit {
+async fn unzip(args : ArrayView[String]) -> Int32 {
   let normalized = args.to_owned()
   if normalized.get(0) == Some("-Z1") {
     normalized[0] = "--names"
@@ -34,11 +15,11 @@ async fn unzip(args : ArrayView[String]) -> Unit {
   let parsed = @cli.parse(normalized, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
-    return
+    return 0
   }
   if parsed.contains("version") {
     @stdio.stdout.text.write("unzip \{MODULE_VERSION}\n")
-    return
+    return 0
   }
   guard parsed.operands is [archive, .. wanted] else {
     raise @archivefs.ArchiveError("missing archive")
@@ -51,82 +32,149 @@ async fn unzip(args : ArrayView[String]) -> Unit {
     ["test"] => Test
     _ => raise @archivefs.ArchiveError("choose one of -Z1, -p or -t")
   }
-  let data = @archivefs.read_archive(archive)
-  let decoded = @zip.read_all(
-    data,
-    limits=@zip.ReadLimits(
-      max_entries=@archivefs.MAX_ENTRIES,
-      max_entry_uncompressed_bytes=@archivefs.MAX_BYTES,
-      max_total_uncompressed_bytes=@archivefs.MAX_BYTES,
-    ),
+  let file = if archive == "-" {
+    None
+  } else {
+    Some(@fs.open(archive, mode=ReadOnly))
+  }
+  defer (if file is Some(handle) { handle.close() })
+  let source : Source = match file {
+    Some(handle) if handle.kind() is Regular => RegularFile(handle)
+    Some(handle) =>
+      Memory(@archivefs.read_bounded(handle, @archivefs.MAX_BYTES))
+    None => Memory(@archivefs.read_bounded(@stdio.stdin, @archivefs.MAX_BYTES))
+  }
+  let directory = source.directory()
+  let requested : Map[String, Int32] = Map([])
+  let matched = Array::make(wanted.length(), false)
+  // Info-ZIP credits the first matching operand for each directory entry.
+  for index, name in wanted {
+    ignore(requested.get_or_init(name, () => index))
+  }
+  let selected : Array[Int32] = []
+  let entries = directory.entries()
+  let mut remaining = @archivefs.MAX_BYTES.to_uint64()
+  for index, entry in entries {
+    let position = requested.get(entry.name())
+    if wanted.is_empty() || position is Some(_) {
+      if !(action is Names) {
+        let size = entry.uncompressed_size()
+        guard size <= remaining else {
+          raise @archivefs.ArchiveError("uncompressed size limit exceeded")
+        }
+        remaining -= size
+      }
+      if position is Some(i) {
+        matched[i] = true
+      }
+      selected.push(index)
+    }
+  }
+  let quiet = parsed.order.filter(name => name == "quiet").length()
+  if action is Test && quiet == 0 {
+    @stdio.stdout.text.write("Archive:  " + archive + "\n")
+  }
+  let members : Array[@archivefs.Member] = []
+  let scratch = FixedArray::make(
+    if action is Names {
+      0
+    } else {
+      65536
+    },
+    b'\x00',
   )
-  let selected : Array[@archivefs.Member] = []
-  let missing = Set::from_iter(wanted.iter())
-  for entry in decoded.entries() {
+  for index in selected {
+    let entry = entries[index]
     let name = entry.name()
-    if wanted.is_empty() || wanted.contains(name) {
-      missing.remove(name)
-      selected.push({ name, content: content(entry), })
-    }
-  }
-  if missing.iter().next() is Some(name) {
-    raise @archivefs.ArchiveError("member not found: " + name)
-  }
-  match action {
-    Names =>
-      for entry in selected {
-        @stdio.stdout.text.write(entry.name + "\n")
+    match action {
+      Names => @stdio.stdout.text.write(name + "\n")
+      Pipe => {
+        if special_entry(entry) {
+          raise @archivefs.ArchiveError("unsupported archive member: " + name)
+        }
+        source.read_entry(directory, index, scratch, bytes => {
+          @stdio.stdout.write(bytes)
+        })
       }
-    Pipe =>
-      for entry in selected {
-        match entry.content {
-          Regular(bytes) => @stdio.stdout.write(bytes)
-          Directory => ()
-          Special =>
-            raise @archivefs.ArchiveError(
-              "unsupported archive member: " + entry.name,
-            )
+      Test => {
+        source.read_entry(directory, index, scratch, _ => ())
+        if quiet == 0 {
+          let padding = " ".repeat((22 - name.length()).max(0))
+          @stdio.stdout.text.write("    testing: " + name + padding + "   OK\n")
         }
       }
-    Test => {
-      let quiet = parsed.order.filter(name => name == "quiet").length()
-      if quiet == 0 {
-        @stdio.stdout.text.write("Archive:  " + archive + "\n")
-        for entry in selected {
-          let padding = " ".repeat((22 - entry.name.length()).max(0))
-          @stdio.stdout.text.write(
-            "    testing: " + entry.name + padding + "   OK\n",
-          )
+      Extract => {
+        let data = @buffer.Buffer()
+        source.read_entry(directory, index, scratch, bytes => {
+          data.write_bytesview(bytes)
+        })
+        let content : @archivefs.Content = if special_entry(entry) {
+          Special
+        } else if entry.is_directory() {
+          Directory
+        } else {
+          Regular(data.to_bytes())
         }
-      }
-      if quiet < 2 {
-        @stdio.stdout.text.write(
-          "No errors detected in compressed data of " + archive + ".\n",
-        )
+        members.push({ name, content, })
       }
     }
-    Extract => {
-      @archivefs.extract(
-        selected,
-        parsed.last_value("directory").unwrap_or("."),
-        skip_existing=parsed.contains("never-overwrite"),
-      )
-      if !parsed.contains("quiet") {
-        @stdio.stdout.text.write("Archive:  " + archive + "\n")
+  }
+  if action is Extract && (!members.is_empty() || wanted.is_empty()) {
+    @archivefs.extract(
+      members,
+      parsed.last_value("directory").unwrap_or("."),
+      skip_existing=parsed.contains("never-overwrite"),
+    )
+    if quiet == 0 {
+      @stdio.stdout.text.write("Archive:  " + archive + "\n")
+    }
+  }
+  let unmatched = matched.contains(false)
+  for index, name in wanted {
+    if !matched[index] {
+      let warning = "caution: filename not matched:  " + name + "\n"
+      if action is Test {
+        @stdio.stdout.text.write(warning)
+      } else {
+        @stdio.stderr.text.write(warning)
       }
     }
+  }
+  if action is Test && quiet < 2 {
+    let summary = if unmatched {
+      "At least one error was detected in " + archive
+    } else if wanted.is_empty() {
+      "No errors detected in compressed data of " + archive
+    } else {
+      let n = selected.length()
+      "No errors detected in " +
+      archive +
+      " for the " +
+      n.to_string() +
+      (if n == 1 { " file tested" } else { " files tested" })
+    }
+    @stdio.stdout.text.write(summary + ".\n")
+  }
+  if unmatched && (!(action is Names) || selected.is_empty()) {
+    11
+  } else {
+    0
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let err = try unzip(@env.args()[1:]) catch {
-    @archivefs.ArchiveError(msg) => msg
-    @cli.CliError(option~, message~, ..) => message + ": " + option
-    error => error.to_string()
+  let (status, message) = try unzip(@env.args()[1:]) catch {
+    @archivefs.ArchiveError(msg) => (1, Some(msg))
+    @cli.CliError(option~, message~, ..) => (1, Some(message + ": " + option))
+    error => (1, Some(error.to_string()))
   } noraise {
-    _ => return
+    status => (status, None)
   }
-  @stdio.stderr.text.write("unzip: " + err + "\n")
-  @env.exit(1)
+  if message is Some(msg) {
+    @stdio.stderr.text.write("unzip: " + msg + "\n")
+  }
+  if status != 0 {
+    @env.exit(status)
+  }
 }

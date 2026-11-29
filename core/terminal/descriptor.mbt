@@ -1,7 +1,9 @@
 ///|
-/// Files, pipes, sockets and block devices cannot be terminals. A character
-/// device requires an actual terminal ioctl before its status is known.
-pub fn require_redirected(fd : Int32) -> Unit raise {
+fn[T] inspect_descriptor(
+  fd : Int32,
+  from_path : (String) -> T raise,
+  from_handle : (@file.File) -> T raise,
+) -> T raise {
   guard fd >= 0 && fd <= 2 else {
     raise TerminalError(2, "unsupported descriptor")
   }
@@ -10,7 +12,7 @@ pub fn require_redirected(fd : Int32) -> Unit raise {
     MacOS => "/dev/fd/"
     _ => raise TerminalError(2, "descriptor inspection is unavailable")
   }
-  let kind = if @async.platform is MacOS {
+  if @async.platform is MacOS {
     // Darwin fdescfs path metadata describes the descriptor node. Opening it
     // duplicates the existing description and exposes the underlying file kind.
     let handle = @file.open(
@@ -18,11 +20,39 @@ pub fn require_redirected(fd : Int32) -> Unit raise {
       mode=if fd == 0 { ReadOnly } else { WriteOnly },
     )
     defer handle.close()
-    handle.kind()
+    from_handle(handle)
   } else {
-    @file.kind(dir + fd.to_string())
+    from_path(dir + fd.to_string())
   }
-  match kind {
+}
+
+///|
+/// Inspect a standard descriptor without consuming any bytes.
+pub fn descriptor_kind(fd : Int32) -> @file.FileKind raise {
+  inspect_descriptor(fd, path => @file.kind(path), handle => handle.kind())
+}
+
+///|
+/// Size used to format counts for a redirected regular file. Leaves stdin in place.
+pub fn regular_stdin_size() -> Int64? raise {
+  inspect_descriptor(
+    0,
+    path => {
+      if @file.kind(path) is Regular {
+        Some(@file.file_size(path))
+      } else {
+        None
+      }
+    },
+    handle => if handle.kind() is Regular { Some(handle.size()) } else { None },
+  )
+}
+
+///|
+/// Files, pipes, sockets and block devices cannot be terminals. A character
+/// device requires an actual terminal ioctl before its status is known.
+pub fn require_redirected(fd : Int32) -> Unit raise {
+  match descriptor_kind(fd) {
     Regular | Directory | Pipe | Socket | BlockDevice => ()
     _ => raise TerminalError(2, "terminal device identity is unavailable")
   }

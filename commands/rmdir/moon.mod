@@ -1,6 +1,6 @@
 name = "cli/rmdir"
 
-version = "0.2.7"
+version = "0.2.8"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "rmdir command for MoonX."
 
 import {
-  "cli/core@0.11.3",
-  "moonbitlang/async@0.22.9",
+  "cli/core@0.11.11",
+  "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

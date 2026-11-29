@@ -10,54 +10,25 @@ fn deflate_noise(count : Int32) -> Bytes {
 }
 
 ///|
-async fn assert_raw_deflate(encoded : Bytes, payload : Bytes) -> Unit {
-  let output : Collected = Collected::new()
-  let input = cursor(encoded)
-  defer input.close()
-  let bits = Bits::new(input)
-  let (checksum, size) = inflate(bits, output, false)
-  assert_true(bits.next_byte() is None)
-  assert_eq(Bytes::from_array(output.bytes), payload)
-  assert_eq(checksum, crc32(payload[:]))
-  assert_eq(size, payload.length().reinterpret_as_uint())
-}
-
-///|
-async test "deflate chooses fixed dynamic and stored blocks by complete cost" {
-  let short = DeflateEncoder::new(6).push(b"abc", finish=true)
-  assert_eq(short, b"\x4b\x4c\x4a\x06\x00")
-  assert_raw_deflate(short, b"abc")
-  let repeated = Bytes::make(8192, b'a')
-  let dynamic = DeflateEncoder::new(6).push(repeated, finish=true)
-  assert_eq((dynamic[0].to_int() >> 1) & 3, 2)
-  assert_raw_deflate(dynamic, repeated)
+async test "gzip levels round-trip short, incompressible and multi-block inputs" {
   let noise = deflate_noise(65536)
-  let stored = DeflateEncoder::new(6).push(noise, finish=true)
-  assert_eq((stored[0].to_int() >> 1) & 3, 0)
-  assert_eq(stored.length(), noise.length() + 10)
-  assert_raw_deflate(stored, noise)
-}
-
-///|
-async test "deflate streams reused trees changed alphabets and all search levels" {
-  let record = b"0123456789abcdef0123456789abcde\n"
-  let chunk = Bytes::makei(65536, index => record[index % 32])
+  let chunk = Bytes::makei(65536, i => (i % 32).to_byte())
   for level in 1..<=9 {
-    let encoder = DeflateEncoder::new(level)
-    let compressed = encoder.push(chunk, finish=false) +
-      encoder.push(chunk, finish=false) +
-      encoder.push(chunk, finish=true)
-    assert_true(compressed.length() < 1000)
-    assert_raw_deflate(compressed, chunk + chunk + chunk)
+    for data in [b"abc", noise, chunk + chunk + Bytes::make(65536, b'a')] {
+      let encoded = Collected::new()
+      let input = cursor(data)
+      defer input.close()
+      encode(input, encoded, level~)
+      let bytes = Bytes::from_array(encoded.bytes)
+      assert_eq(@flate.inflate_exact(bytes[10:bytes.length() - 8]), data)
+      if data.length() > 65536 {
+        assert_true(bytes.length() < data.length() / 32)
+      }
+      let decoded = Collected::new()
+      assert_false(decode(bytes, decoded, false))
+      assert_eq(Bytes::from_array(decoded.bytes), data)
+    }
   }
-  let encoder = DeflateEncoder::new(6)
-  let a = Bytes::make(65536, b'a')
-  let b = Bytes::make(65536, b'b')
-  let compressed = encoder.push(a, finish=false) +
-    encoder.push(b, finish=false) +
-    encoder.push(b"", finish=true)
-  assert_raw_deflate(compressed, a + b)
-  assert_eq(DeflateEncoder::new(6).push(b"", finish=true), b"\x03\x00")
 }
 
 ///|

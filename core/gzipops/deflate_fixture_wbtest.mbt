@@ -60,32 +60,3 @@ fn DeflateBits::stored(
     }
   }
 }
-
-///|
-fn deflate_stored_bits(count : Int32, pending_bits : Int32) -> Int32 {
-  let first = count.min(65535)
-  let padding = (8 - (pending_bits + 3) % 8) % 8
-  3 +
-  padding +
-  32 +
-  first * 8 +
-  (if count > 65535 { 40 + (count - first) * 8 } else { 0 })
-}
-
-///|
-fn deflate_length_symbol(length : Int32) -> Int32 {
-  let mut index = 28
-  while length < length_base[index] {
-    index -= 1
-  }
-  index + 257
-}
-
-///|
-fn deflate_distance_symbol(distance : Int32) -> Int32 {
-  let mut index = 29
-  while distance < distance_base[index] {
-    index -= 1
-  }
-  index
-}
