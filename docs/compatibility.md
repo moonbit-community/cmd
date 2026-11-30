@@ -54,6 +54,10 @@ On Linux and macOS, `wc` sizes multiple count columns using the byte length of a
 Workspace commands use the RC1 runtime entry point and the shared byte-search
 code uses the standard library's experimental SIMD package on Wasm.
 
+The test harness and standalone tools that import `moonbitlang/x` use version
+0.5.9. The benchmark launcher and the rg process fixture use
+`moonbitlang/core/env` to return their exit statuses.
+
 Use `moonx cli/<command>` for published commands. `timeout` is local-only;
 its README shows the repository invocation. Module versions come from
 `moon.mod` and are reported by standalone `--version`.

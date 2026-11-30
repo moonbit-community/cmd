@@ -17,6 +17,9 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 - Development versions use mooncry for streaming SHA-1 and share the IEEE CRC-32 implementation between `cksum -a crc32b` and gzip.
 - Gzip format errors report the operand and cause with stable diagnostics.
 - Use standard binary search for public suffixes and IDNA ranges, and standard hexadecimal formatting for HTTP upload chunks.
+- Align the development test harness and standalone tools with
+  `moonbitlang/x` 0.5.9. Use the standard environment API for exit statuses
+  in the benchmark launcher and the rg process fixture.
 
 ## 2026-11-29
 

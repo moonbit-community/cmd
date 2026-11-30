@@ -1,4 +1,4 @@
-// Byte and substring search, vectorized with `moonbitlang/core/v128`.
+// Byte and substring search, vectorized with `moonbitlang/core/simd`.
 //
 // This is a pure MoonBit counterpart of the parts of Rust's `memchr` crate
 // that ripgrep relies on. All functions search `hay[start:end]` and return
