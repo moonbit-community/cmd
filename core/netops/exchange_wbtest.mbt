@@ -132,6 +132,41 @@ async test "incomplete headers expose only complete fields without command accep
 }
 
 ///|
+async test "HEAD keeps final response metadata and advertises a length without reading a body" {
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      let server = serve_raw_response(
+        group,
+        "HTTP/1.1 100 Continue\r\nX-Interim: earlier\r\n\r\n" +
+        "HTTP/1.1 200 OK\r\nContent-Length: 42\r\nX-Mode: a\r\nx-mode: b\r\n" +
+        "Set-Cookie: id=1\r\nSet-Cookie: id=2\r\n\r\n",
+      )
+      let request = {
+        ..exchange_test_request(server.local_addr().port.to_int()),
+        request_method: Head,
+      }
+      with_response(request, exchange_test_transport(), scope => {
+        let head = scope.head()
+        assert_eq(head.framing, Bodyless)
+        assert_eq(scope.content_length(), Some(42L))
+        assert_eq(scope.header("x-interim"), None)
+        assert_eq(scope.header("X-MoDe"), Some("a,b"))
+        assert_eq(scope.header("Set-Cookie"), None)
+        assert_eq(
+          head.fields
+          .filter(field => field.name == "Set-Cookie")
+          .map(field => field.value),
+          ["id=1", "id=2"],
+        )
+        guard scope.read() is End else {
+          fail("HEAD must end before body bytes")
+        }
+      })
+    })
+  })
+}
+
+///|
 priv suberror ExchangeConsumerFailure {
   ExchangeConsumerFailure
 }

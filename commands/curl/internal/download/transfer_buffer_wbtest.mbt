@@ -95,7 +95,6 @@ async test "curl file buffering distinguishes the flush threshold and preserves 
   defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
   let path = directory + "/readonly"
   @fs.write_file(path, "preserve")
-  let response : Response = { code: 200, reason: "OK", headers: {}, }
   for length in [4095, 4096] {
     let file = @fs.open(path, mode=ReadOnly)
     let sink = TransferSink::new(
@@ -105,7 +104,8 @@ async test "curl file buffering distinguishes the flush threshold and preserves 
         content_disposition=false,
         remove_on_error=false,
       ),
-      response,
+      200,
+      None,
     )
     // A real read-only descriptor makes writes fail without a platform-specific
     // device; command scenarios separately compare /dev/full with the oracle.

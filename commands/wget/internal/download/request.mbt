@@ -18,114 +18,25 @@ fn validate_options(options : Options) -> Unit raise TransferError {
 
 ///|
 priv struct PreparedHeaders {
-  persistent : HeaderFields
-  per_request : HeaderFields
+  persistent : Array[HttpHeader]
+  per_request : Array[HttpHeader]
   authorization_supplied : Bool
 }
 
 ///|
-priv struct HeaderFields {
-  fields : Array[HttpHeader]
-}
-
-///|
-fn HeaderFields::get(self : HeaderFields, name : String) -> String? {
-  let name = name.to_lower()
-  for header in self.fields {
-    if header.name.to_lower() == name {
-      return Some(header.value)
-    }
-  }
-  None
-}
-
-///|
-fn HeaderFields::contains(self : HeaderFields, name : String) -> Bool {
-  self.get(name) is Some(_)
-}
-
-///|
-fn HeaderFields::set(
-  self : HeaderFields,
+fn set_header(
+  fields : Array[HttpHeader],
   name : String,
   value : String,
 ) -> Unit {
   let lower = name.to_lower()
-  for index in 0..<self.fields.length() {
-    if self.fields[index].name.to_lower() == lower {
-      self.fields[index] = @netops.http_header(self.fields[index].name, value)
+  for index in 0..<fields.length() {
+    if fields[index].name.to_lower() == lower {
+      fields[index] = @netops.http_header(fields[index].name, value)
       return
     }
   }
-  self.fields.push(@netops.http_header(name, value))
-}
-
-///|
-fn uses_basic_authentication(value : String) -> Bool {
-  let value = value.to_lower().trim_start()
-  value == "basic" || value.has_prefix("basic ") || value.has_prefix("basic\t")
-}
-
-///|
-fn has_basic_challenge(value : String) -> Bool {
-  let mut part = StringBuilder()
-  let mut quoted = false
-  let mut escaped = false
-  for character in value {
-    if quoted {
-      part.write_char(character)
-      if escaped {
-        escaped = false
-      } else if character == '\\' {
-        escaped = true
-      } else if character == '"' {
-        quoted = false
-      }
-    } else if character == ',' {
-      if basic_challenge_part(part.to_string()) {
-        return true
-      }
-      part = StringBuilder()
-    } else {
-      part.write_char(character)
-      if character == '"' {
-        quoted = true
-      }
-    }
-  }
-  !quoted && basic_challenge_part(part.to_string())
-}
-
-///|
-fn basic_challenge_part(value : String) -> Bool {
-  let value = value.trim().to_owned()
-  uses_basic_authentication(value) && !value[5:].trim_start().has_prefix("=")
-}
-
-///|
-async fn body_length(body : RequestBody) -> Int64? {
-  match body {
-    EmptyBody => None
-    BytesBody(data) => Some(data.length().to_int64())
-    FileBody(path) => {
-      let file = @fs.open(path, mode=ReadOnly) catch {
-        err =>
-          raise transfer_error(
-            InputFailure,
-            "cannot open request body '\{path}': \{err}",
-          )
-      }
-      defer file.close()
-      Some(file.size()) catch {
-        err =>
-          raise transfer_error(
-            InputFailure,
-            "cannot determine request body size '\{path}': \{err}",
-          )
-      }
-    }
-    StdinBody => None
-  }
+  fields.push(@netops.http_header(name, value))
 }
 
 ///|
@@ -134,25 +45,27 @@ fn request_headers(
   length : Int64?,
   resume_from : Int64?,
 ) -> PreparedHeaders {
-  let persistent : HeaderFields = { fields: [], }
-  let per_request : HeaderFields = { fields: [], }
+  let persistent : Array[HttpHeader] = []
+  let per_request : Array[HttpHeader] = []
   for header in headers {
     if header.name.to_lower() == "user-agent" {
-      persistent.set(header.name, header.value)
+      set_header(persistent, header.name, header.value)
     } else {
-      per_request.set(header.name, header.value)
+      set_header(per_request, header.name, header.value)
     }
   }
-  let authorization_supplied = per_request.contains("Authorization")
-  if length is Some(value) && !per_request.contains("Content-Length") {
-    per_request.set("Content-Length", value.to_string())
+  let authorization_supplied = @netops.has_header(per_request, "Authorization")
+  if length is Some(value) && !@netops.has_header(per_request, "Content-Length") {
+    per_request.push(@netops.http_header("Content-Length", value.to_string()))
   }
-  if !per_request.contains("Accept-Encoding") {
+  if !@netops.has_header(per_request, "Accept-Encoding") {
     // Keep transfer counts and Range offsets on the encoded representation.
-    per_request.set("Accept-Encoding", "identity")
+    per_request.push(@netops.http_header("Accept-Encoding", "identity"))
   }
-  if resume_from is Some(value) && value > 0L && !per_request.contains("Range") {
-    per_request.set("Range", "bytes=\{value}-")
+  if resume_from is Some(value) &&
+    value > 0L &&
+    !@netops.has_header(per_request, "Range") {
+    per_request.push(@netops.http_header("Range", "bytes=\{value}-"))
   }
   { persistent, per_request, authorization_supplied, }
 }

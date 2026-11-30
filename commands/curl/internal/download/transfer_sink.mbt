@@ -5,7 +5,7 @@ const CURL_OUTPUT_BLOCK_BYTES = 4096
 ///|
 priv struct TransferSink {
   output : TransferOutput
-  response : Response
+  filename : String?
   deferred_open : Bool
   buffered : Bool
   mut sink : OutputSink?
@@ -18,9 +18,10 @@ priv struct TransferSink {
 ///|
 async fn TransferSink::new(
   output : TransferOutput,
-  response : Response,
+  status : Int32,
+  filename : String?,
 ) -> TransferSink {
-  let output = if response.code < 200 || response.code >= 400 {
+  let output = if status < 200 || status >= 400 {
     match output {
       FileOutput(path~, mode~, remove_on_error~, ..) =>
         FileOutput(path~, mode~, content_disposition=false, remove_on_error~)
@@ -30,23 +31,21 @@ async fn TransferSink::new(
     output
   }
   let buffered = output is FileOutput(..)
-  let exclusive = buffered &&
-    output is FileOutput(content_disposition=true, ..) &&
-    response.headers.get("Content-Disposition") is Some(disposition) &&
-    content_disposition_filename(disposition) is Some(filename) &&
+  let exclusive = output is FileOutput(content_disposition=true, ..) &&
+    filename is Some(filename) &&
     filename != "" &&
     @fsops.basename(filename) != "." &&
     @fsops.basename(filename) != ".."
   let deferred_open = buffered && !exclusive
   {
     output,
-    response,
+    filename,
     deferred_open,
     buffered,
     sink: if deferred_open {
       None
     } else {
-      Some(open_sink(output, response, exclusive~))
+      Some(open_sink(output, filename, exclusive~))
     },
     started: false,
     pending: [],
@@ -80,7 +79,7 @@ async fn TransferSink::start(
 ) -> Unit {
   if !self.started {
     if self.sink is None {
-      self.sink = Some(open_sink(self.output, self.response))
+      self.sink = Some(open_sink(self.output, self.filename))
     }
     self.started = true
     emit(observer, OutputStarted(path=self.path(), response_offset~))
@@ -154,17 +153,10 @@ async fn TransferSink::cleanup_after_error(self : TransferSink) -> Unit {
 }
 
 ///|
-fn output_path(output : TransferOutput, response : Response) -> String? {
+fn output_path(output : TransferOutput, filename : String?) -> String? {
   match output {
     FileOutput(path~, content_disposition=true, ..) =>
-      match response.headers.get("Content-Disposition") {
-        Some(value) =>
-          match content_disposition_filename(value) {
-            Some(name) => Some(@fsops.basename(name))
-            None => Some(path)
-          }
-        None => Some(path)
-      }
+      Some(filename.map(@fsops.basename).unwrap_or(path))
     FileOutput(path~, ..) => Some(path)
     StandardOutput | DiscardOutput => None
   }
@@ -180,14 +172,14 @@ priv enum OutputSink {
 ///|
 async fn open_sink(
   output : TransferOutput,
-  response : Response,
+  filename : String?,
   exclusive~ : Bool = false,
 ) -> OutputSink {
   match output {
     StandardOutput => StdoutSink
     DiscardOutput => DiscardSink
     FileOutput(mode~, remove_on_error~, ..) => {
-      let path = output_path(output, response).unwrap()
+      let path = output_path(output, filename).unwrap()
       let opened = try {
         if exclusive {
           (path, @fsops.open_output(path, CreateNew))

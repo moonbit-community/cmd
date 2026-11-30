@@ -35,7 +35,7 @@ code remains pure MoonBit.
 separate pinned GNU which executable. `jqlog`'s source label is provenance,
 not an executable oracle. Neither a label nor a host PATH tool proves parity.
 
-The unpublished Typst command migrates CLI/kit sources from
+The `cli/typst` command migrates CLI/kit sources from
 [`moonbitlang/typst.mbt@5fcffcf09cb1aeed0c00237aaac4a66b4a466c65`](https://github.com/moonbitlang/typst.mbt/tree/5fcffcf09cb1aeed0c00237aaac4a66b4a466c65).
 Its engine dependency is `moonbitlang/typst@0.1.10` (registry distribution
 SHA-256 `671fb51e188bbfd4abd143f7121985c7ae8321d8267e889ee36010f981dfc32d`),

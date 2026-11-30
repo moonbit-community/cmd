@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-11-30
 
+- Development builds share HTTP response framing, range validation and tab-stop parsing across the curl/wget and expand/unexpand pairs. Command help uses generated text directly.
+
 - Development versions use mooncry for streaming SHA-1 and share the IEEE CRC-32 implementation between `cksum -a crc32b` and gzip.
 - Gzip format errors report the operand and cause with stable diagnostics.
 - Use standard binary search for public suffixes and IDNA ranges, and standard hexadecimal formatting for HTTP upload chunks.

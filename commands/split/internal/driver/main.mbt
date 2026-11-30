@@ -1,10 +1,4 @@
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 async fn process(
   reader : &@io.Reader,
   options : Options,
@@ -77,7 +71,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(help_message() + "\n")
+    @stdio.stdout.write(metadata_help())
     return
   }
   if parsed.contains("version") {

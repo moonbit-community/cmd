@@ -4,12 +4,6 @@ priv suberror CommError {
 }
 
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 fn comm_record(prefix : Bytes, line : Bytes, delimiter : Byte) -> Bytes {
   let output = @buffer.Buffer(capacity=prefix.length() + line.length() + 1)
   output.write_bytesview(prefix)
@@ -108,7 +102,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.text.write(help_message() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let hide1 = parsed.contains("suppress-1")
@@ -139,7 +133,7 @@ pub async fn run_main() -> Unit {
   let files = parsed.operands
   if files.length() != 2 {
     @stdio.stderr.text.write(
-      "comm: expected exactly two files\n\n" + help_message() + "\n",
+      "comm: expected exactly two files\n\n" + metadata_help(),
     )
     @env.exit(1)
     return

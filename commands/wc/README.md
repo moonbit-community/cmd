@@ -35,9 +35,9 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-On Linux and macOS, multiple count columns use the size of a redirected regular stdin file to determine padding. Pipes use a minimum field width of seven.
+With `moonx cli/wc@0.2.10`, multiple count columns on redirected stdin use a minimum width of seven. The 0.2.11 source build uses the file size for regular stdin on Linux and macOS. Pipes keep the minimum of seven.
 
-- With C.UTF-8, -m counts valid Unicode scalars and -L measures display cells. The C profile counts each byte as a character.
+- Set `LC_ALL=C.UTF-8` or `C.utf8` for Unicode counts. Other locale names, including `zh_CN.UTF-8` and `en_US.UTF-8`, select the byte profile. For example, `中文` followed by a newline counts as 3 with the Unicode profile and 7 with the byte profile.
 - Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.

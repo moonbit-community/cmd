@@ -38,6 +38,7 @@ Use `--help` for the complete option list.
 ## Notes
 
 C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GNU byte dictionary classes in both locales.
+Version sorting can differ from GNU coreutils 9.11 around punctuation. With `-V`, this command sorts `pkg-1` before `pkg2`. GNU orders `pkg2` first.
 Temporary runs use binary I/O and are closed before cleanup.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.

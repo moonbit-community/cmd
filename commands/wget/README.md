@@ -39,7 +39,7 @@ Use `--help` for the complete option list.
 
 Internationalized hostname conversion uses the shared Unicode 15 IDNA tables.
 
-New download files, including numbered collision names such as `file.1`, request mode `0666` on POSIX before the process umask is applied.
+Source builds from 0.2.11 request POSIX mode `0666` for new downloads, including numbered names such as `file.1`. The 0.2.10 release requests `0644`. The process umask applies in both cases.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

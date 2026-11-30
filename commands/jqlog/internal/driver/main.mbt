@@ -19,12 +19,6 @@ priv enum CliParseResult {
 }
 
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message + "\n"
-}
-
-///|
 fn parse_cli(args : ArrayView[String]) -> CliParseResult {
   let mut input_opt : InputSource? = None
   let mut index = 0
@@ -115,12 +109,12 @@ pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
   match parse_cli(args) {
     Help => {
-      @stdio.stdout.write(help_message())
+      @stdio.stdout.write(metadata_help())
       return
     }
     Error(msg) => {
       @stdio.stderr.write("Error: " + msg + "\n")
-      @stdio.stderr.write(help_message())
+      @stdio.stderr.write(metadata_help())
       @env.exit(2)
       return
     }

@@ -123,7 +123,7 @@ test "URL parser normalizes origins and remote names without exposing its type" 
   let second = @netops.parse_absolute_url("https://example.com/a")
   assert_eq(first.origin_key(), second.origin_key())
   assert_eq(first.request_target(), "/a%20b?q=1")
-  assert_eq(remote_name(first.to_url()), "a b")
+  assert_eq(@netops.remote_name(first.to_url()), "a b")
   assert_eq(
     @netops.parse_absolute_url(first.to_url()).socket_host(),
     "Example.COM",

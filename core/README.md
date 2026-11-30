@@ -40,11 +40,11 @@ from the supplied reader or writer.
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
 | bytesearch, bytere | Byte searching and the C-byte and C.UTF-8 grep regex engines. |
 | archivefs | Bounded regular-file and directory collection and extraction for tar and ZIP. |
-| textwidth | Incremental UTF-8 decoding, scalar cell widths and horizontal blanks for C.UTF-8. |
+| textwidth | Incremental UTF-8 decoding, scalar cell widths, horizontal blanks and tab-stop lists. |
 | numfmt, quoting | Numeric parsing/formatting and byte/path quoting. |
 | checksum, checksum/cli | Digest algorithms and shared checksum command handling. |
 | gzipops, gzipops/cli | Gzip streams and shared codec command handling. |
-| [netops](netops/README.md) | HTTP transport over standard async TCP and TLS, URL, IDNA and public-suffix mechanisms. |
+| [netops](netops/README.md) | HTTP transport over standard async TCP and TLS, response framing and range validation, URL, IDNA and public-suffix mechanisms. |
 | time_zone | Timezone selection, TZif/POSIX conversion and local-time validation. |
 | process, shell | Standard async child processes, redirection and the supported shell language. |
 

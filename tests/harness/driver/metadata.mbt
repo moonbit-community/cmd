@@ -41,12 +41,15 @@ async fn invocation(
     15000,
     stdin=b"metadata stdin must remain unread\n",
   )
-  guard !completed.timed_out &&
-    completed.cleanup_error is None &&
-    completed.output.status == 0 else {
+  if completed.cleanup_error is Some(error) {
+    fail("metadata child cleanup: " + error)
+  }
+  guard !completed.timed_out else {
+    fail("metadata probe deadline expired: " + probe)
+  }
+  guard completed.output.status == 0 else {
     fail(
-      "metadata observer failed or timed out: " +
-      @utf8.decode_lossy(completed.output.stderr),
+      "metadata observer failed: " + @utf8.decode_lossy(completed.output.stderr),
     )
   }
   let observation : MetadataObservation = @json.from_json(
@@ -66,12 +69,6 @@ async fn invocation(
     evidence + "/" + probe + ".status.txt",
     actual.status.to_string(),
   )
-  if completed.cleanup_error is Some(error) {
-    fail("metadata child cleanup: " + error)
-  }
-  guard !completed.timed_out else {
-    fail("metadata probe deadline expired: " + probe)
-  }
   actual
 }
 

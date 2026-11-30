@@ -827,7 +827,7 @@
         "version"
       ],
       "source_version": "workspace cli/curl@0.2.5 metadata contract",
-      "expected_stdout_text": "curl 0.2.12\n",
+      "expected_stdout_text": "curl 0.2.13\n",
       "expected_stderr_text": ""
     },
     {

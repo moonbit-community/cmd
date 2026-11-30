@@ -183,7 +183,7 @@ fn output_for(
         context=None,
       )
     }
-    let path = @download.remote_name(url)
+    let path = @netops.remote_name(url)
     return @download.FileOutput(
       path~,
       mode=@download.Truncate,
@@ -628,7 +628,7 @@ async fn transfer_one(
 ///|
 async fn run(options : Options) -> Int32 {
   if options.help {
-    @stdio.stdout.write(usage())
+    @stdio.stdout.write(metadata_help())
     return 0
   }
   if options.urls.is_empty() {
@@ -661,7 +661,7 @@ pub async fn run_main() -> Unit {
     return
   }
   if metadata_args == ["--help"] {
-    @stdio.stdout.write(usage())
+    @stdio.stdout.write(metadata_help())
     return
   }
   let file_headers : Set[Int32] = Set([])

@@ -13,11 +13,3 @@ priv struct Cookie {
   secure : Bool
   wget_expiry : Array[WgetCookieExpiry]
 }
-
-///|
-priv struct Response {
-  code : Int32
-  reason : String
-  headers : Map[@http.CaseInsensitiveString, String]
-  cookies : Array[Cookie]
-}

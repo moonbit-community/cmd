@@ -33,6 +33,8 @@ call functions, accumulate associative arrays, use printf, or skip records
 and files. Repeated -e and -f fragments run in command-line order. An
 assignment operand applies when that position in ARGV is reached.
 
+With the default field separator and `LC_ALL=C`, a carriage return after a trailing space is treated as whitespace. For the bytes `a \r\n`, `{print NF}` prints 1. GNU Awk 5.4.1 prints 2.
+
 Ordinary LF records stream from standard input and files. Custom RS, CSV and
 main-input getline and dynamic getline file names use the interpreter's pull reader. This reader consumes
 named files in chunks and buffers standard input. Program text and input must

@@ -66,7 +66,7 @@ async test "transfer timeouts identify stalled request headers and body phases" 
       defer @async.protect_from_cancel(() => {
         @fs.rmdir(directory, recursive=true)
       })
-      let phases : Array[TransferPhase] = [
+      let phases : Array[@netops.TransferPhase] = [
         Request,
         ResponseHeaders,
         ResponseBody,

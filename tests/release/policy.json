@@ -324,7 +324,7 @@
       "policy_sensitive": true,
       "releasable": false,
       "case_ids": [],
-      "oracle_boundary": "Local-only command with an explicit unsupported Wasm execution boundary; no published product or applicable upstream execution profile."
+      "oracle_boundary": "The local Wasm build runs child commands with deadlines. There is no published coordinate or registered upstream comparison for timeout."
     },
     {
       "name": "base32",

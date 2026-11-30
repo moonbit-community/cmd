@@ -1,30 +1,45 @@
 ///|
-priv suberror TabError {
+pub(all) suberror TabError {
   TabError(String)
 }
 
 ///|
-priv struct TabStops {
-  columns : Array[Int64]
-  interval : Int64
-  relative : Bool
+pub struct TabStops {
+  priv columns : Array[Int64]
+  priv interval : Int64
+  priv origin : Int64
 }
 
 ///|
-fn parse_tabs(values : Array[String]) -> TabStops raise TabError {
+priv enum TabSpecifier {
+  Column
+  AbsoluteInterval
+  RelativeInterval
+}
+
+///|
+/// Parse ascending tab stops, including an aligned /N or a relative +N tail.
+pub fn TabStops::parse(
+  values : ArrayView[String],
+  default_width~ : Int32,
+) -> TabStops raise TabError {
   let columns : Array[Int64] = []
   let mut absolute_interval = 0L
   let mut increment = 0L
   for text in values {
     let mut offset = 0
-    let mut mode = 0
+    let mut specifier : TabSpecifier = Column
     while offset < text.length() {
       if text[offset] is (',' | ' ' | '\t') {
         offset += 1
         continue
       }
       if text[offset] is ('/' | '+') {
-        mode = if text[offset] == '/' { 1 } else { 2 }
+        specifier = if text[offset] == '/' {
+          AbsoluteInterval
+        } else {
+          RelativeInterval
+        }
         offset += 1
         continue
       }
@@ -51,20 +66,20 @@ fn parse_tabs(values : Array[String]) -> TabStops raise TabError {
           "tab size contains invalid character(s): '\{text[offset:]}'",
         )
       }
-      match mode {
-        1 => {
+      match specifier {
+        AbsoluteInterval => {
           if absolute_interval != 0 {
             raise TabError("'/' specifier only allowed with the last value")
           }
           absolute_interval = value
         }
-        2 => {
+        RelativeInterval => {
           if increment != 0 {
             raise TabError("'+' specifier only allowed with the last value")
           }
           increment = value
         }
-        _ => columns.push(value)
+        Column => columns.push(value)
       }
     }
   }
@@ -90,21 +105,28 @@ fn parse_tabs(values : Array[String]) -> TabStops raise TabError {
     {
       columns,
       interval: if interval == 0 {
-        DEFAULT_TABS.to_int64()
+        guard default_width > 0 else {
+          raise TabError("tab size must be positive")
+        }
+        default_width.to_int64()
       } else {
         interval
       },
-      relative: false,
+      origin: 0L,
     }
   } else if columns.length() == 1 && interval == 0 {
-    { columns: [], interval: columns[0], relative: false, }
+    { columns: [], interval: columns[0], origin: 0L, }
   } else {
-    { columns, interval, relative: increment != 0, }
+    { columns, interval, origin: if increment == 0L { 0L } else { previous }, }
   }
 }
 
 ///|
-fn next_tab(column : Int64, stops : TabStops) -> Int64? raise TabError {
+/// Find the next stop after a nonnegative display column.
+pub fn TabStops::next(
+  stops : TabStops,
+  column : Int64,
+) -> Int64? raise TabError {
   for stop in stops.columns {
     if stop > column {
       return Some(stop)
@@ -116,12 +138,7 @@ fn next_tab(column : Int64, stops : TabStops) -> Int64? raise TabError {
     }
     return None
   }
-  let origin = if stops.relative {
-    stops.columns.last().unwrap_or(0L)
-  } else {
-    0L
-  }
-  let distance = stops.interval - (column - origin) % stops.interval
+  let distance = stops.interval - (column - stops.origin) % stops.interval
   if column > 9223372036854775807L - distance {
     raise TabError("input line is too long")
   }

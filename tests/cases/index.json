@@ -32986,7 +32986,7 @@
     {
       "behavior_id": "case:coverage-sed-in-place-short",
       "command": "sed",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/sed.json",
       "case_id": "coverage-sed-in-place-short",

@@ -40,12 +40,6 @@ priv suberror UsageError {
 }
 
 ///|
-fn usage() -> String {
-  let text = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  text + "\n"
-}
-
-///|
 fn default_options() -> Options {
   {
     urls: [],

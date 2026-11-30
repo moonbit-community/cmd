@@ -2888,6 +2888,7 @@
     {
       "id": "coverage-sed-in-place-short",
       "command": "sed",
+      "expected_rejection": "CliError",
       "args": [
         "-i",
         "s/a/b/",

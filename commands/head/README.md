@@ -32,7 +32,7 @@ Print ten lines by default. Use -n for lines or -c for bytes; negative counts om
 
 ## Notes
 
-Repeated `-` operands continue from the previous position. With a regular file on standard input, a positive count leaves the next byte available to a subsequent process.
+Repeated `-` operands continue from the previous position. The 0.2.9 source build leaves a regular stdin file positioned after a positive count. With `moonx cli/head@0.2.8`, read-ahead can consume bytes a subsequent process expects.
 
 - Counts and supported size suffixes must fit the command's Int64 range.
 

@@ -3,7 +3,6 @@ import {
   "cli/core/fsops",
   "moonbitlang/async",
   "moonbitlang/async/fs",
-  "moonbitlang/async/http",
   "moonbitlang/async/stdio",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/base64",
@@ -19,6 +18,7 @@ import {
 } for "wbtest"
 
 import {
+  "moonbitlang/async/http",
   "moonbitlang/async/socket",
   "moonbitlang/async/cond_var",
 } for "wbtest"

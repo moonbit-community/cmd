@@ -4,12 +4,6 @@ priv suberror CliError {
 }
 
 ///|
-fn usage() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 /// Parse one operand into seconds: a nonnegative (possibly fractional)
 /// number with an optional s/m/h/d suffix.
 fn parse_duration(text : String) -> Double raise CliError {
@@ -54,7 +48,7 @@ pub async fn run_main() -> Unit {
     raw_args
   }
   if args.length() > 0 && (args[0] == "-h" || args[0] == "--help") {
-    @stdio.stdout.text.write(usage() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if args.length() == 1 && args[0] == "--version" {
@@ -62,7 +56,7 @@ pub async fn run_main() -> Unit {
     return
   }
   if args.is_empty() {
-    @stdio.stderr.text.write("sleep: missing operand\n\n" + usage() + "\n")
+    @stdio.stderr.text.write("sleep: missing operand\n\n" + metadata_help())
     @env.exit(1)
     return
   }

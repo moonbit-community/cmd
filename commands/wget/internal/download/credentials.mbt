@@ -13,7 +13,6 @@ fn ParsedUrl::basic_credentials(self : ParsedUrl, options : Options) -> String? 
   }
   match (user, password) {
     (Some(user), Some(password)) => Some(user + ":" + password)
-    (Some(user), None) if false => Some(user)
     _ => None
   }
 }

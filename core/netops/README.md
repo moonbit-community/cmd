@@ -11,10 +11,11 @@ or cancellation.
 
 | API | Purpose |
 | --- | --- |
-| parse_absolute_url, resolve_location | Parse targets and resolve redirect locations. |
+| parse_absolute_url, resolve_location, remote_name, matches_no_proxy | Parse targets, resolve redirects, derive filenames and match proxy exclusions. |
 | Request, Transport | Supply final request fields, body framing, proxy/TLS settings and deadlines. |
 | with_response | Open one exchange and run a callback with its response scope. |
-| ResponseScope::head, read, sent_bytes | Inspect headers, consume bounded body chunks and observe upload progress. |
+| ResponseScope::head, header, content_length, resumed_range | Inspect ordered fields and framing, read combined field values, and validate a resumed byte range. |
+| ResponseScope::read, incomplete_error, sent_bytes | Read bounded chunks, describe premature EOF and observe upload progress. |
 | ResponseLine, BodyRead | Preserve raw header/EOF events and exact body-completion boundaries. |
 | idna_host, cookie_public_suffix | Normalize hostnames and query the pinned public-suffix data. |
 
@@ -36,7 +37,7 @@ See [the generated interface](pkg.generated.mbti) for signatures and
   Raw response bytes remain available alongside readable header values.
   Response lines, cumulative headers, field counts and interim responses have
   explicit size/count limits.
-- Redirects, retries, authentication, cookies, resume and output commitment
+- Redirects, retries, credential and cookie policies, resume decisions and output commitment
   belong to the curl/wget download packages. This API performs one request.
 - A response scope must not escape its callback for later reads.
   Transfer errors retain phase, framing and byte progress; a failed output

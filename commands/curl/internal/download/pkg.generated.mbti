@@ -11,8 +11,6 @@ pub fn options(utf8_hosts? : Bool, request_method? : @netops.HttpMethod, headers
 
 pub fn proxy_bypassed(String, String?, utf8_hosts? : Bool) -> Bool
 
-pub fn remote_name(String) -> String raise @netops.TransferError
-
 pub async fn transfer(String, TransferOutput, Options, observer? : async (TransferEvent) -> Unit) -> TransferResult
 
 // Errors

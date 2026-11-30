@@ -37,7 +37,7 @@ When a write fails after partial output, `sed` reports the error and leaves the 
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Supports the documented BRE/ERE, hold-space, branch and multiline profile. In-place -i editing and the complete GNU script grammar are unsupported.
+- Supports the documented BRE/ERE, hold-space, branch and multiline profile. The `y/source/dest/` transliteration command and in-place editing (`-i`, `--in-place`) are unsupported.
 - Memory can grow with script-controlled pattern and hold spaces.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

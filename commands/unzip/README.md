@@ -29,7 +29,7 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 ## Notes
 
-Selection uses exact member names. `-Z1` reads the directory. `-p`, `-t` and extraction decode only selected members. Missing names produce a warning and status 11. A listing with at least one match returns 0.
+Selection uses exact member names. The 0.1.0 release validates the full archive before selection. Damage to another member can prevent reading a good one, and a missing name makes `-p` exit 1 before output. In the 0.1.1 source build, `-Z1` reads the central directory, and `-p`, `-t` and extraction decode only selected members. In that build, `-p` with a partial match writes the matching data, warns about missing names and exits 11. A listing with at least one match returns 0.
 
 Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 

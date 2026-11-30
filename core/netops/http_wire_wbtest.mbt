@@ -132,7 +132,7 @@ async test "wire unknown length uploads stream independent chunks and a final te
       wire.write_exchange_payload(b"0123456789abcdef", transport)
       wire.write_exchange_body(EmptyBody, transport)
       assert_eq(wire.request_payload_bytes, 31L)
-      let response = wire.response(Post)
+      let (response, _) = wire.response(Post)
       assert_eq(response.code, 200)
       assert_eq(frames, [expected])
     })

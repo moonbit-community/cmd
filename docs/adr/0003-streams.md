@@ -541,8 +541,8 @@ qualification.
 
 The oracle policy explicitly records unavailable profiles: serve has no matching
 upstream executable, jqlog's recorded source label has no runnable image binary,
-which has no checksum-qualified image executable, and timeout retains its
-local-only unsupported Wasm boundary. Reopen those omissions when a runnable,
+which has no checksum-qualified image executable, and the local Wasm timeout
+command has no published coordinate or registered upstream comparison. Reopen those omissions when a runnable,
 immutable applicable oracle profile exists. They are not parity claims.
 
 Reusable oracle workers preserve case directories, environment and temporary

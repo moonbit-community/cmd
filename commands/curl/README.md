@@ -39,7 +39,7 @@ Use `--help` for the complete option list.
 
 Uploads with chunked transfer encoding use a hexadecimal byte count for each chunk. Cookie domain checks use the pinned public-suffix list.
 
-New response files request mode `0666` on POSIX. The process umask determines their initial permissions.
+Source builds from 0.2.11 request mode `0666` for new POSIX response files. The 0.2.10 release requests `0644`. The process umask determines their initial permissions.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
