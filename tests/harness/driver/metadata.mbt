@@ -34,12 +34,14 @@ async fn invocation(
   args : Array[String],
   evidence : String,
   probe : String,
-) -> @harness.RunResult {
+) -> (@harness.RunResult, Bool) {
   let completed = @harness.run_with_deadline(
     @fs.realpath(@env.args()[0]),
     ["--metadata-observer", ..@harness.command_line(root, name, args)],
     15000,
     stdin=b"metadata stdin must remain unread\n",
+    cwd=evidence + "/work",
+    extra_env=@harness.controlled_environment(Map([])),
   )
   if completed.cleanup_error is Some(error) {
     fail("metadata child cleanup: " + error)
@@ -55,8 +57,12 @@ async fn invocation(
   let observation : MetadataObservation = @json.from_json(
     @json.parse(@utf8.decode(completed.output.stdout)),
   )
-  guard observation.unread == "metadata stdin must remain unread\n" else {
-    fail("metadata command consumed stdin: " + name + " " + probe)
+  let unread = observation.unread == "metadata stdin must remain unread\n"
+  if !unread {
+    @fs.write_file(
+      evidence + "/" + probe + ".stdin-remaining.bin",
+      @utf8.encode(observation.unread),
+    )
   }
   let actual : @harness.RunResult = {
     status: observation.status,
@@ -69,18 +75,74 @@ async fn invocation(
     evidence + "/" + probe + ".status.txt",
     actual.status.to_string(),
   )
-  actual
+  (actual, unread)
 }
 
 ///|
-async fn metadata_report(
+// Metadata runs in an empty work directory with controlled locale and unread
+// stdin. An ordinary fixture can reuse it only if it needs no other setup.
+fn shareable_metadata(fixture : @harness.Case) -> Bool {
+  (fixture.args == ["--help"] || fixture.args == ["--version"]) &&
+  fixture.comparison == Some("contract") &&
+  fixture.expected_status == 0 &&
+  fixture.expected_rejection is None &&
+  fixture.expected_stderr_text == Some("") &&
+  (
+    (fixture.expected_stdout_text is Some(text) && !text.contains("${")) ||
+    fixture.expected_stdout_sha256 is Some(_)
+  ) &&
+  fixture.stdin_text.unwrap_or("").is_empty() &&
+  fixture.stdin_hex.unwrap_or("").is_empty() &&
+  fixture.files.is_empty() &&
+  fixture.environment.is_empty() &&
+  fixture.cwd is None &&
+  fixture.normalizations.is_empty() &&
+  fixture.timeout_ms is None &&
+  fixture.delay_ms is None &&
+  fixture.host_platforms is None &&
+  fixture.expected_files.unwrap_or([]).is_empty() &&
+  fixture.inputs.unwrap_or([]).is_empty() &&
+  fixture.related_commands.unwrap_or([]).is_empty() &&
+  fixture.observe.unwrap_or([]).is_empty() &&
+  fixture.expected_stdout_json is None &&
+  fixture.isolated != Some(true)
+}
+
+///|
+fn shared_metadata_contracts(
+  selected : Array[@harness.Case],
+  suites : Array[String],
+) -> Map[String, Array[@harness.Case]] {
+  let shared : Map[String, Array[@harness.Case]] = Map([])
+  if suites.contains("metadata") && suites.contains("contract") {
+    for fixture in selected {
+      if fixture.comparison == Some("metadata") {
+        shared[fixture.command] = []
+      }
+    }
+    for fixture in selected {
+      if shared.get(fixture.command) is Some(peers) &&
+        shareable_metadata(fixture) &&
+        !(suites.contains("oracle") && case_in_suites(fixture, ["oracle"])) {
+        peers.push(fixture)
+      }
+    }
+  }
+  shared
+}
+
+///|
+async fn metadata_reports(
   name : String,
   root : String,
   backend : String,
   directory : String,
-  retain_success~ : Bool = false,
-  fixture? : @harness.Case,
-) -> @harness.CaseReport {
+  peers : Array[@harness.Case],
+  probe~ : async (String, String, Array[String], String, String) -> (
+    @harness.RunResult,
+    Bool,
+  ) = invocation,
+) -> Array[@harness.CaseReport] {
   let started = @async.now()
   let evidence = directory + "/metadata-" + name
   let base : @harness.CaseReport = {
@@ -99,90 +161,80 @@ async fn metadata_report(
     local_contract: None,
     evidence: Some(evidence),
   }
-  try {
+  let captured : Map[String, @harness.RunResult] = Map([])
+  let generic : @harness.CaseReport = try {
     @fs.mkdir(evidence)
-    let version = @harness.metadata_version(name)
-    let help = invocation(name, root, ["--help"], evidence, "help")
-    let help_text = @utf8.decode(help.stdout)
-    let declared_errors = match fixture {
-      Some(definition) => @harness.check_contract(definition, help, root)
-      None => []
-    }
-    let help_ok = declared_errors.is_empty() &&
-      help.status == 0 &&
-      help.stderr == b"" &&
-      help_text.has_prefix("Usage: " + name) &&
-      help_text.has_suffix("\n") &&
-      help_text.contains("--help") &&
-      help_text.contains("--version")
-    let actual_version = invocation(
-      name,
-      root,
-      ["--version"],
-      evidence,
-      "version",
+    @fs.mkdir(evidence + "/work")
+    let expected = @utf8.encode(
+      name + " " + @harness.metadata_version(name) + "\n",
     )
-    let expected = @utf8.encode(name + " " + version + "\n")
-    let mut version_ok = actual_version.status == 0 &&
-      actual_version.stderr == b"" &&
-      actual_version.stdout == expected
+    let probes : Array[(String, Array[String])] = [
+      ("help", ["--help"]),
+      ("version", ["--version"]),
+    ]
     if [
         "cksum", "column", "csplit", "date", "diff", "env", "fmt", "fold", "gunzip",
         "gzip", "hexdump", "md5sum", "od", "patch", "realpath", "sed", "seq", "sha1sum",
         "sha512sum", "split", "strings", "tree", "unlink", "which", "zcat",
       ].contains(name) {
-      let combined = invocation(
-        name,
-        root,
-        ["--version", "metadata-unused-operand"],
-        evidence,
-        "combined-version",
+      probes.push(
+        ("combined-version", ["--version", "metadata-unused-operand"]),
       )
-      version_ok = version_ok &&
-        combined.status == 0 &&
-        combined.stderr == b"" &&
-        combined.stdout == expected
     }
-    if name == "hexdump" || name == "rg" || name == "serve" {
-      let alias_result = invocation(
-        name,
-        root,
-        ["-V"],
-        evidence,
-        "version-alias",
-      )
-      version_ok = version_ok &&
-        alias_result.status == 0 &&
-        alias_result.stderr == b"" &&
-        alias_result.stdout == expected
+    if ["hexdump", "rg", "serve"].contains(name) {
+      probes.push(("version-alias", ["-V"]))
     }
-    if help_ok && version_ok && !retain_success {
-      @fs.rmdir(evidence, recursive=true)
+    let errors : Array[String] = []
+    let mut outcome = "pass"
+    for (label, args) in probes {
+      let (actual, unread) = probe(name, root, args, evidence, label) catch {
+        error => {
+          outcome = "infra"
+          errors.push(label + ": " + error.to_string())
+          continue
+        }
+      }
+      if args.length() == 1 {
+        captured[args[0]] = actual
+      }
+      let correct_output = if label == "help" {
+        let text = @utf8.decode(actual.stdout) catch { _ => "" }
+        text.has_prefix("Usage: " + name) &&
+        text.has_suffix("\n") &&
+        text.contains("--help") &&
+        text.contains("--version")
+      } else {
+        actual.stdout == expected
+      }
+      if !unread {
+        errors.push(label + " consumed stdin")
+      }
+      if actual.status != 0 || actual.stderr != b"" || !correct_output {
+        errors.push(label + " status, stdout or stderr differed")
+      }
+    }
+    if outcome == "pass" && !errors.is_empty() {
+      outcome = "fail"
     }
     {
       ..base,
-      result: if help_ok && version_ok {
-        "pass"
-      } else {
-        "fail"
+      result: outcome,
+      stage: match outcome {
+        "infra" => "metadata-probe"
+        "fail" => "assertion"
+        _ => "complete"
       },
-      stage: if help_ok && version_ok {
-        "complete"
-      } else {
-        "assertion"
-      },
-      detail: "help=\{help_ok} version=\{version_ok}" +
-      (if declared_errors.is_empty() {
-        ""
-      } else {
-        "; " + declared_errors.join("; ")
-      }),
+      detail: errors.join("; "),
       duration_ms: @async.now() - started,
-      observations: ["status", "stdout", "stderr", "stdin-unread"],
-      evidence: if help_ok && version_ok && !retain_success {
-        None
+      observations: if outcome == "infra" {
+        []
       } else {
-        Some(evidence)
+        ["status", "stdout", "stderr", "stdin-unread"]
+      },
+      missing_observations: if outcome == "infra" {
+        ["status", "stdout", "stderr", "stdin-unread"]
+      } else {
+        []
       },
     }
   } catch {
@@ -195,4 +247,64 @@ async fn metadata_report(
         duration_ms: @async.now() - started,
       }
   }
+  let reports = [generic]
+  for fixture in peers {
+    let report = {
+      ..base,
+      id: fixture.id,
+      source_version: fixture.source_version.unwrap_or("workspace"),
+    }
+    let arg = fixture.args[0]
+    reports.push(
+      match captured.get(arg) {
+        Some(actual) => {
+          let errors = @harness.check_contract(
+            fixture,
+            actual,
+            evidence + "/work",
+          )
+          {
+            ..report,
+            result: if errors.is_empty() {
+              "pass"
+            } else {
+              "fail"
+            },
+            stage: if errors.is_empty() {
+              "complete"
+            } else {
+              "assertion"
+            },
+            detail: ["shared " + arg + " with " + generic.id, ..errors].join(
+              "; ",
+            ),
+            observations: ["status", "stdout", "stderr"],
+          }
+        }
+        None =>
+          {
+            ..report,
+            result: "infra",
+            stage: "metadata-probe",
+            detail: generic.detail,
+            missing_observations: ["status", "stdout", "stderr"],
+          }
+      },
+    )
+  }
+  if reports.all(row => row.result == "pass") {
+    @fs.rmdir(evidence, recursive=true) catch {
+      error => {
+        reports[0] = {
+          ..generic,
+          result: "infra",
+          stage: "cleanup",
+          detail: error.to_string(),
+        }
+        return reports
+      }
+    }
+    return reports.map(row => { ..row, evidence: None, })
+  }
+  reports
 }

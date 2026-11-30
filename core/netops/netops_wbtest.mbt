@@ -18,6 +18,50 @@ test "HTTP method names are case insensitive" {
 }
 
 ///|
+test "body failure context preserves completed write lower bounds and error kinds" {
+  let failed = response_body_failure(
+    transfer_error(OutputFailure, "failed after a completed prefix", status=200),
+    Chunked,
+    received_bytes=9L,
+    committed_bytes=3L,
+  )
+  let TransferError(kind~, status~, context~, ..) = failed
+  assert_eq(kind, OutputFailure)
+  assert_eq(status, Some(200))
+  assert_eq(
+    context,
+    Some(
+      failure_context(
+        ResponseBody,
+        framing=Chunked,
+        received_bytes=9L,
+        committed_bytes=3L,
+        write_outcome_uncertain=true,
+      ),
+    ),
+  )
+  let read_failure = response_body_failure(
+    transfer_error(PartialBodyFailure, "body ended"),
+    FixedLength(12L),
+    received_bytes=9L,
+    committed_bytes=6L,
+  )
+  let TransferError(kind~, context~, ..) = read_failure
+  assert_eq(kind, PartialBodyFailure)
+  assert_eq(
+    context,
+    Some(
+      failure_context(
+        ResponseBody,
+        framing=FixedLength(12L),
+        received_bytes=9L,
+        committed_bytes=6L,
+      ),
+    ),
+  )
+}
+
+///|
 test "RFC 3986 relative references resolve against the current response URL" {
   let base = parse_absolute_url("http://a/b/c/d;p?q")
   let cases = [

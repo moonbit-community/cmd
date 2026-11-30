@@ -2,6 +2,41 @@
   "schema": 2,
   "cases": [
     {
+      "id": "awk-blank-regex-vs-default-cr",
+      "command": "awk",
+      "args": [
+        "-F",
+        "[ \t]+",
+        "{print NF, length($NF)}"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stderr_text": "",
+      "stdin_text": "a \r\n\tx  y\nz",
+      "expected_stdout_text": "2 1\n3 1\n1 1\n",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1"
+    },
+    {
+      "id": "awk-default-fs-carriage-return",
+      "command": "awk",
+      "args": [
+        "{print NF, length($NF)}"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stderr_text": "",
+      "stdin_text": "a \r\n\tx  y\nz",
+      "expected_stdout_text": "1 1\n2 1\n1 1\n",
+      "source_version": "Workspace default FS profile, which includes carriage return as whitespace"
+    },
+    {
       "id": "awk-readme-account-fields",
       "command": "awk",
       "args": [
@@ -508,9 +543,9 @@
       "id": "awk-cr-preserved",
       "command": "awk",
       "args": [
-        "{ print length($0) }"
+        "{ print NR, length($0), index($0,\"\\r\") }"
       ],
-      "stdin_text": "a\r\nb\n",
+      "stdin_text": "a \r\nb\nc\rx",
       "files": [],
       "environment": {},
       "normalizations": [],
@@ -518,7 +553,7 @@
       "oracle": true,
       "source_version": "GNU Awk 5.4.1",
       "expected_status": 0,
-      "expected_stdout_text": "2\n1\n",
+      "expected_stdout_text": "1 3 3\n2 1 0\n3 3 2\n",
       "expected_stderr_text": ""
     },
     {

@@ -6,7 +6,9 @@
       "command": "echo",
       "args": [
         "hello",
-        "world"
+        "",
+        "two words",
+        "-n"
       ],
       "stdin_text": "",
       "files": [],
@@ -16,7 +18,7 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "hello world\n"
+      "expected_stdout_text": "hello  two words -n\n"
     },
     {
       "id": "p9-echo-octal-per-argument",

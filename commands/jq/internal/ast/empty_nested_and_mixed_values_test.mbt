@@ -46,11 +46,8 @@ test "edge: array bounds" {
 }
 
 ///|
-test "edge: type mixing" {
-  debug_inspect(
-    test_query("type", "null"),
-    content=(
-      #|"String(\"null\")"
-    ),
-  )
+test "type distinguishes all six JSON types in one mixed array" {
+  json_inspect(coverage_eval("map(type)", "[null,false,0,\"\",[],{}]"), content=[
+    ["null", "boolean", "number", "string", "array", "object"],
+  ])
 }

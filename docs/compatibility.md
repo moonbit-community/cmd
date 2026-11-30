@@ -136,7 +136,7 @@ identify the principal refusals and platform differences.
 | [hexdump](../commands/hexdump/README.md) | Canonical/custom dumps, offsets, duplicate suppression and colors. | Fixed numeric profile; forward stdin discard is an extension. |
 | [join](../commands/join/README.md) | Field joins, unpaired rows, headers, output selection and order checks. | C and C.UTF-8 byte ordering, with ASCII uppercase keys for -i. |
 | [jq](../commands/jq/README.md) | JSON filters, lexical functions, modules, shared input cursor and stream events. | Subset language; exact numeric ordering at or above 2^53 is not claimed. |
-| [jqlog](../commands/jqlog/README.md) | JSONL filtering with compact results and per-line evaluation. | Reads a whole file or stdin to EOF before producing output. Skips invalid JSON and has no module/input effects. |
+| [jqlog](../commands/jqlog/README.md) | JSONL filtering with compact results and per-line evaluation. | Emits complete records before EOF and accepts a final unterminated record. Skips invalid JSON. Malformed UTF-8 is replaced in files and ends stdin processing with status 2. No module/input effects. |
 | [ln](../commands/ln/README.md) | POSIX symbolic links, physical relative targets, replacement and backups. | An unresolved target link needs readlink for `-sr`. Hard links and Windows creation need additional host support. |
 | [ls](../commands/ls/README.md) | Names, layouts, quoting, timestamps/size sorting and explicit colors. | No long/owner/inode/mode listings or automatic terminal color. |
 | [make](../commands/make/README.md) | Dependencies, variables, recipes, parallel jobs and selected jobserver support. | Partial GNU make; host process/jobserver transport boundaries. |
@@ -164,7 +164,7 @@ identify the principal refusals and platform differences.
 | [sha256sum](../commands/sha256sum/README.md) | Streaming SHA-256 and checksum manifest verification. | Binary/text modes do not translate bytes. |
 | [sha512sum](../commands/sha512sum/README.md) | Streaming SHA-512 and checksum manifest verification. | Binary/text modes do not translate bytes. |
 | [sleep](../commands/sleep/README.md) | Summed fractional second/minute/hour/day delays. | Host signal parity is outside the supported profile. |
-| [sort](../commands/sort/README.md) | Keyed sort, exact numeric order, stable ties, merge/check and external runs. | Version ordering around punctuation differs from GNU. C/C.UTF-8 byte order, accounted buffer and output-identity limits. |
+| [sort](../commands/sort/README.md) | Keyed sort, exact numeric order, stable ties, merge/check and external runs. | Version ordering covers GNU punctuation, dot names, numeric ties and filename extensions. C/C.UTF-8 byte order, accounted buffer and output-identity limits. |
 | [split](../commands/split/README.md) | Line/byte/record/chunk splitting, suffixes and shell filters. | No existing-output replacement; spooling and child permissions may apply. |
 | [strings](../commands/strings/README.md) | Printable 7-bit/8-bit runs, minimum lengths, offsets and names. | No wide encodings, Unicode classes or object-section parsing. |
 | [tac](../commands/tac/README.md) | Reverse records with fixed or regex separators. | Regex mode uses whole-input memory; stdin may need temporary storage. |

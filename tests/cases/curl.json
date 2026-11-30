@@ -340,7 +340,12 @@
         "${HTTP_BASE}/fixed"
       ],
       "stdin_text": "",
-      "files": [],
+      "files": [
+        {
+          "path": "response.bin",
+          "content_text": "previous long response"
+        }
+      ],
       "environment": {},
       "expected_status": 0,
       "normalizations": [],

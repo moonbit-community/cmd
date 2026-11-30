@@ -336,7 +336,12 @@
         "${HTTP_BASE}/named.txt"
       ],
       "stdin_text": "",
-      "files": [],
+      "files": [
+        {
+          "path": "named.txt",
+          "content_text": "earlier"
+        }
+      ],
       "environment": {},
       "expected_status": 0,
       "normalizations": [],
@@ -347,6 +352,11 @@
       "expected_files": [
         {
           "path": "named.txt",
+          "content_text": "earlier",
+          "unchanged": true
+        },
+        {
+          "path": "named.txt.1",
           "kind": "file",
           "content_text": "hello"
         }

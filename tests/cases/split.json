@@ -43,7 +43,12 @@
         "--additional-suffix=.bin"
       ],
       "stdin_hex": "00ff010203",
-      "files": [],
+      "files": [
+        {
+          "path": "x003.bin",
+          "content_text": "unrelated"
+        }
+      ],
       "environment": {},
       "expected_status": 0,
       "expected_stdout_text": "",
@@ -68,6 +73,11 @@
         {
           "path": "x002.bin",
           "content_hex": "03"
+        },
+        {
+          "path": "x003.bin",
+          "content_text": "unrelated",
+          "unchanged": true
         }
       ],
       "oracle": true,

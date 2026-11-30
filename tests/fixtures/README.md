@@ -1,6 +1,6 @@
 # Compatibility Fixtures
 
-`runner/cases.json` is the machine-readable semantic compatibility contract. Binary stdin and
+The [case manifest](../cases/manifest.json) selects the per-command compatibility fixtures. Binary stdin and
 file contents are hexadecimal so the repository can represent NUL bytes and
 invalid UTF-8 without an implicit text conversion. The unified runner creates a
 fresh candidate directory and upstream directory for every case; fixture files

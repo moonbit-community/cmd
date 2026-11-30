@@ -210,6 +210,98 @@ async test "unisolated scenario scheduler stays serial with eight requested jobs
 }
 
 ///|
+async test "shared metadata preserves fixed expectations, selection and probe counts" {
+  let plain : @harness.Case = @json.from_json({
+    "id": "pinned",
+    "command": "cat",
+    "args": ["--version"],
+    "files": [],
+    "environment": {},
+    "normalizations": [],
+    "expected_status": 0,
+    "comparison": "contract",
+    "expected_stdout_text": "cat wrong\n",
+    "expected_stderr_text": "",
+  })
+  let metadata = { ..plain, comparison: Some("metadata"), id: "metadata:cat", }
+  let oracle = { ..plain, id: "upstream", oracle: Some(true), }
+  let cases = [plain, metadata, oracle]
+  for
+    special in [
+      { ..plain, stdin_text: Some("unread"), },
+      { ..plain, cwd: Some("sub"), },
+      { ..plain, environment: { "CONFIG": "missing" }, },
+      { ..plain, timeout_ms: Some(10), },
+      { ..plain, args: ["-V"], },
+      { ..plain, host_platforms: Some(["posix"]), },
+    ] {
+    assert_false(shareable_metadata(special))
+  }
+  assert_true(
+    shared_metadata_contracts([plain], ["metadata", "contract"]).is_empty(),
+  )
+  assert_true(shared_metadata_contracts(cases, ["contract"]).is_empty())
+  let shared = shared_metadata_contracts(cases, [
+    "contract", "oracle", "metadata",
+  ])
+  assert_eq(shared["cat"].map(f => f.id), ["pinned"])
+  let root = @fs.tmpdir(prefix="mooncmd-shared-metadata-")
+  defer @fs.rmdir(root, recursive=true)
+  let version = @harness.metadata_version("cat")
+  let calls : Array[String] = []
+  let reports = metadata_reports("cat", ".", "wasm", root, [plain], probe=(
+    _,
+    _,
+    args,
+    _,
+    _,
+  ) => {
+    calls.push(args[0])
+    let text = if args == ["--help"] {
+      "Usage: cat --help --version\n"
+    } else {
+      "cat " + version + "\n"
+    }
+    ({ status: 0, stdout: @utf8.encode(text), stderr: b"", }, true)
+  })
+  assert_eq(calls, ["--help", "--version"])
+  assert_eq(reports.map(row => (row.id, row.result)), [
+    ("metadata:cat", "pass"),
+    ("pinned", "fail"),
+  ])
+  assert_true(reports[1].detail.contains("stdout bytes differ"))
+  assert_true(@fs.exists(reports[1].evidence.unwrap()))
+  for unavailable in [true, false] {
+    let dir = @fs.tmpdir(prefix="mooncmd-independent-probes-")
+    defer @fs.rmdir(dir, recursive=true)
+    let correct = {
+      ..plain,
+      expected_stdout_text: Some("cat " + version + "\n"),
+    }
+    let checks = metadata_reports("cat", ".", "wasm", dir, [correct], probe=(
+      _,
+      _,
+      args,
+      _,
+      _,
+    ) => {
+      if unavailable && args == ["--help"] {
+        fail("help observer unavailable")
+      }
+      let is_version = args == ["--version"]
+      let output = if is_version {
+        "cat " + version + "\n"
+      } else {
+        "Usage: cat --help --version\n"
+      }
+      ({ status: 0, stdout: @utf8.encode(output), stderr: b"", }, is_version)
+    })
+    assert_eq(checks[0].result, if unavailable { "infra" } else { "fail" })
+    assert_eq(checks[1].result, "pass")
+  }
+}
+
+///|
 async test "isolated scenario concurrency respects the requested limit and four task ceiling" {
   let fixture : @harness.Case = @json.from_json({
     "id": "isolated",

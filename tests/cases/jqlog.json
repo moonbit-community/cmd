@@ -2,6 +2,32 @@
   "schema": 2,
   "cases": [
     {
+      "id": "jqlog-malformed-stdin-after-output",
+      "command": "jqlog",
+      "args": [
+        "."
+      ],
+      "stdin_hex": "310a22ff220a320a",
+      "files": [],
+      "environment": {},
+      "expected_status": 2,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "1\n",
+      "expected_stderr_text": "Error: moonbitlang/core/encoding/utf8.Malformed.Malformed\n"
+    },
+    {
+      "id": "jqlog-open-stdin",
+      "command": "jqlog",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "timeout_ms": 20000
+    },
+    {
       "id": "p0-jqlog-help-newline",
       "command": "jqlog",
       "args": [
@@ -55,13 +81,13 @@
       "args": [
         "-f",
         "input.log",
-        ".a"
+        ".a[]"
       ],
-      "stdin_text": "",
+      "stdin_text": "{\"a\":[99]}\n",
       "files": [
         {
           "path": "input.log",
-          "content_text": "{\"a\":1}\n"
+          "content_hex": "7b2261223a5b5d7d0d0a736b69700a7b2261223a5b312c325d7d0a7b2261223a5b22ff222c335d7d"
         }
       ],
       "environment": {},
@@ -71,7 +97,7 @@
       "coverage": [
         "file"
       ],
-      "expected_stdout_text": "1\n",
+      "expected_stdout_text": "1\n2\n\"�\"\n3\n",
       "expected_stderr_text": ""
     },
     {
@@ -154,7 +180,7 @@
         "version"
       ],
       "source_version": "workspace cli/jqlog@0.2.5 metadata contract",
-      "expected_stdout_text": "jqlog 0.2.11\n",
+      "expected_stdout_text": "jqlog 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -175,7 +201,7 @@
         "group-key-order",
         "shared-evaluator"
       ],
-      "source_version": "Independent jq group ordering expectation through jqlog JSONL contract; current candidate execution pending"
+      "source_version": "Independent jq group ordering expectation through jqlog JSONL contract"
     },
     {
       "id": "jqlog-engine-lexical-filter-parameters",

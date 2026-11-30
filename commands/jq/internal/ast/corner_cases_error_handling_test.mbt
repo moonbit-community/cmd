@@ -16,12 +16,10 @@ test "corner: error in pipeline stops execution" {
 }
 
 ///|
-test "corner: try catches errors" {
-  debug_inspect(
-    test_query("try .x catch \"error\"", "{}"),
-    content=(
-      #|"Null"
-    ),
+test "catch receives the value raised by error" {
+  json_inspect(
+    coverage_eval("try error(.message) catch .", "{\"message\":\"boom\"}"),
+    content=["boom"],
   )
 }
 

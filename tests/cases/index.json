@@ -2,6 +2,94 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:jqlog-malformed-stdin-after-output",
+      "command": "jqlog",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jqlog.json",
+      "case_id": "jqlog-malformed-stdin-after-output",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:awk-blank-regex-vs-default-cr",
+      "command": "awk",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/awk.json",
+      "case_id": "awk-blank-regex-vs-default-cr",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:awk-default-fs-carriage-return",
+      "command": "awk",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/awk.json",
+      "case_id": "awk-default-fs-carriage-return",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:wc-locale-ctype-after-empty-all",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-locale-ctype-after-empty-all",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:wc-locale-regional-all-before-ctype",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-locale-regional-all-before-ctype",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sort-stable-equivalent-version-keys",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-stable-equivalent-version-keys",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:jqlog-open-stdin",
+      "command": "jqlog",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jqlog.json",
+      "case_id": "jqlog-open-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:jqlog-open-stdin",
+      "command": "jqlog",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::jqlog-open-stdin",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "case:unzip-extracts-matched-files-before-reporting-missing",
       "command": "unzip",
       "status": "supported",

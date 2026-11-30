@@ -200,6 +200,7 @@ pub(all) struct Case {
   oracle : Bool?
   inputs : Array[String]?
   isolated : Bool?
+  expected_stdout_sha256 : String?
   expected_stdout_hex : String?
   expected_stdout_text : String?
   expected_stderr_hex : String?

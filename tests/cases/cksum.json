@@ -197,7 +197,7 @@
       "files": [
         {
           "path": "payload",
-          "content_text": "abc\n"
+          "content_hex": "00ff0a80"
         }
       ],
       "environment": {
@@ -206,7 +206,6 @@
         "TZ": "UTC"
       },
       "expected_status": 0,
-      "expected_stdout_hex": "313230303132383333342034207061796c6f61640a",
       "expected_stderr_text": "",
       "normalizations": [],
       "oracle": true,
@@ -214,7 +213,8 @@
       "source_version": "GNU coreutils 9.11 fixed native development observations on 2026-10-25; immutable Linux CI required",
       "coverage": [
         "algorithm"
-      ]
+      ],
+      "expected_stdout_text": "2290843739 4 payload\n"
     },
     {
       "id": "o9-md5",

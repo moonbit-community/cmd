@@ -75,62 +75,68 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
 }
 
 ///|
-async fn read_input(source : InputSource) -> String {
-  match source {
-    Stdin => @stdio.stdin.read_all().text()
-    File(path) => @fs.read_file_to_string(path)
-    Inline(text) => text
+async fn emit_record(query : @engine.Filter, line : StringView) -> Unit {
+  let input = @json.parse(line.strip_suffix("\r").unwrap_or(line)) catch {
+    _ => return
+  }
+  for value in query.apply(input) {
+    @stdio.stdout.text.write(value.stringify() + "\n")
   }
 }
 
 ///|
-async fn write_results(results : Iter[Json]) -> Unit {
-  let mut first = true
-  for value in results {
-    if first {
-      first = false
-    } else {
-      @stdio.stdout.write("\n")
-    }
-    @stdio.stdout.write(value.stringify())
-  }
-  if !first {
-    @stdio.stdout.write("\n")
+async fn filter_stream(
+  query : @engine.Filter,
+  reader : &@io.BinaryReader,
+  decode : (BytesView) -> String raise,
+) -> Unit {
+  while reader.read_until(b"\n") is Some(line) {
+    emit_record(query, decode(line[:])[:])
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("jqlog \{MODULE_VERSION}\n")
+  let args = @env.args()[1:]
+  if args.length() == 1 && args[0] == "--version" {
+    @stdio.stdout.text.write("jqlog \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
   match parse_cli(args) {
     Help => {
-      @stdio.stdout.write(metadata_help())
+      @stdio.stdout.text.write(metadata_help())
       return
     }
     Error(msg) => {
-      @stdio.stderr.write("Error: " + msg + "\n")
-      @stdio.stderr.write(metadata_help())
+      @stdio.stderr.text.write("Error: " + msg + "\n")
+      @stdio.stderr.text.write(metadata_help())
       @env.exit(2)
       return
     }
     Run(options) =>
       try {
-        let input = read_input(options.input)
-        let query = @engine.compile(options.query)
-        for line in input.split("\n") {
-          let value = @json.parse(line.strip_suffix("\r").unwrap_or(line)) catch {
-            _ => continue
+        match options.input {
+          File(path) => {
+            let file = @fs.open(path, mode=ReadOnly)
+            defer file.close()
+            filter_stream(@engine.compile(options.query), file, bytes => {
+              @utf8.decode_lossy(bytes)
+            })
           }
-          write_results(query.apply(value).iter())
+          Stdin =>
+            filter_stream(@engine.compile(options.query), @stdio.stdin, bytes => {
+              @utf8.decode(bytes)
+            })
+          Inline(text) => {
+            let query = @engine.compile(options.query)
+            for line in text.split("\n") {
+              emit_record(query, line)
+            }
+          }
         }
       } catch {
         err => {
-          @stdio.stderr.write("Error: \{err}\n")
+          @stdio.stderr.text.write("Error: \{err}\n")
           @env.exit(2)
           return
         }

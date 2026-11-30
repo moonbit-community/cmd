@@ -1,6 +1,6 @@
 name = "cli/jqlog"
 
-version = "0.2.11"
+version = "0.2.12"
 
 readme = "README.md"
 
@@ -16,6 +16,4 @@ description = "jqlog command for MoonX."
 
 import {
   "cli/jq@0.2.13",
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
 }

@@ -1,17 +1,14 @@
 import {
   "cli/jq/engine",
   "moonbitlang/core/json",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/x/fs",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
 }
 
 supported_targets = "wasm"
-
-import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs" @fixture_fs,
-} for "wbtest"
 
 rule(
   name: "gen_version",

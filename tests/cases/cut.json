@@ -8,7 +8,7 @@
         "-d:",
         "-f2"
       ],
-      "stdin_text": "a:one\nb:two\n",
+      "stdin_text": "a:one\nb::extra\nundelimited\n:last",
       "files": [],
       "environment": {},
       "expected_status": 0,
@@ -20,7 +20,7 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "one\ntwo\n"
+      "expected_stdout_text": "one\n\nundelimited\nlast\n"
     },
     {
       "id": "p9-cut-bytes",

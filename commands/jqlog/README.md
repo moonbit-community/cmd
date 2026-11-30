@@ -26,9 +26,10 @@ Apply the filter to each valid JSON line and emit compact JSON. Read stdin by de
 
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
+Source builds use MoonBit 1.0 RC1 and its standard async I/O.
 
-- File and stdin input are read in full before evaluation begins. A pipe produces its first result after EOF.
+- File and stdin input are processed one line at a time. A complete line can produce output while the pipe remains open. A final line can end at EOF.
+- File input replaces malformed UTF-8 with U+FFFD. Malformed UTF-8 on stdin stops processing with status 2.
 - Invalid JSON lines are skipped. A failed filter emits no results for that line, preserves earlier successful output and exits 2.
 - Module loading and input/inputs are unavailable. Filters use jq's shared value-filter engine.
 

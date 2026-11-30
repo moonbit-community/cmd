@@ -1,46 +1,49 @@
 ///|
 async fn run_stress_cases(bin_root : String, failures : Array[String]) -> Unit {
-  // Cross the former product cap; count records without constructing a second
-  // 79 MiB expected string or millions of split String objects.
   let run = @harness.run_with_deadline(
     @harness.command_program(),
     @harness.command_args(bin_root, "seq", ["10000001"]),
     120000,
     stdin=b"",
   )
-  let sequence = run.output
-  let lines = sequence.stdout
-    .iter()
-    .fold(init=0, (n, b) => n + (if b == b'\n' { 1 } else { 0 }))
+  // Digest of GNU coreutils 9.11 "seq 10000001", including every line ending.
+  let digest = @harness.sha256_bytes(run.output.stdout)
   if run.timed_out ||
     run.cleanup_error is Some(_) ||
-    sequence.status != 0 ||
-    sequence.stderr != b"" ||
-    lines != 10000001 ||
-    !sequence.stdout.has_suffix(b"10000000\n10000001\n") {
+    run.output.status != 0 ||
+    run.output.stderr != b"" ||
+    digest != "40340aaa1c6e1dcd533073b338f5672ef4bf1b76efb32ccf9d595a0285d83809" {
     failures.push(
-      "seq over-cap output: timeout=\{run.timed_out}, status=\{sequence.status}, records=\{lines}, cleanup=" +
+      "seq over-cap output: timeout=\{run.timed_out}, status=\{run.output.status}, sha256=\{digest}, cleanup=" +
       run.cleanup_error.unwrap_or("none"),
     )
   }
-  for size in [1048576, 16777216, 67108864] {
-    expect(
-      bin_root,
-      "wc",
-      ["-c"],
-      Some(Bytes::make(size, b'x')),
-      0,
-      @utf8.encode("\{size}\n"),
-      failures,
+  for
+    (option, input, expected) in [
+      ("-c", Bytes::make(64 * 1024 * 1024 + 1, b'x'), b"67108865\n"),
+      (
+        "-l",
+        Bytes::makei(2000001, i => if i % 2 == 0 { b'\x00' } else { b'\n' }),
+        b"1000000\n",
+      ),
+    ] {
+    let run = @harness.run_with_deadline(
+      @harness.command_program(),
+      @harness.command_args(bin_root, "wc", [option]),
+      120000,
+      stdin=input,
     )
+    if run.timed_out ||
+      run.cleanup_error is Some(_) ||
+      run.output.status != 0 ||
+      run.output.stderr != b"" ||
+      run.output.stdout != expected {
+      failures.push(
+        "wc " +
+        option +
+        ": timeout=\{run.timed_out}, status=\{run.output.status}, stdout=\{run.output.stdout}, stderr=\{run.output.stderr}, cleanup=" +
+        run.cleanup_error.unwrap_or("none"),
+      )
+    }
   }
-  expect(
-    bin_root,
-    "wc",
-    ["-l"],
-    Some(Bytes::make(1000000, b'\n')),
-    0,
-    b"1000000\n",
-    failures,
-  )
 }

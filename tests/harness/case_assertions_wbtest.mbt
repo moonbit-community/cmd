@@ -99,7 +99,10 @@ test "complete runtime expectations cannot be replaced by familiar case names" {
     "expected_stderr_text": "",
   })
   assert_eq(case_assertion_errors(fixture), [])
-  for id in ["rg-json", "o12-linux-directory-size"] {
+  for
+    id in [
+      "rg-json", "o12-linux-directory-size", "release-metadata-rg-help", "compat-catalog-line-277",
+    ] {
     assert_false(
       case_assertion_errors({
         ..fixture,
@@ -119,5 +122,22 @@ test "complete runtime expectations cannot be replaced by familiar case names" {
       expected_stderr_contains: Some("diagnostic"),
       diagnostic_reason: Some("Runtime stdout still requires exact stderr."),
     }).is_empty(),
+  )
+}
+
+///|
+test "a raw stdout digest detects changed bytes even with the same length" {
+  let fixture = assertion_case({
+    "expected_stdout_sha256": sha256_bytes(b"hello\n"),
+    "expected_stderr_text": "",
+  })
+  let ok : RunResult = { status: 0, stdout: b"hello\n", stderr: b"", }
+  assert_eq(case_assertion_errors(fixture), [])
+  assert_eq(check_contract(fixture, ok, "."), [])
+  assert_false(
+    check_contract(fixture, { ..ok, stdout: b"Hello\n", }, ".").is_empty(),
+  )
+  assert_false(
+    contract_errors({ ..fixture, expected_stdout_sha256: Some("xyz"), }).is_empty(),
   )
 }

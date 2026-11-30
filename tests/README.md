@@ -12,13 +12,9 @@ All command packages declare Wasm only. The Native tools also use
 The Native harness uses `moonbitlang/core/env` for exit statuses and
 `moonbitlang/x@0.5.9` for path and cryptography APIs.
 
-Command policies and their private tests live together. Jq's shared filter
-adaptation and jqlog's public-engine consumer
-consume all 28 records in their module-owned `fixtures/adapter.json` copies, including the original
-3,000-member stable-order inputs and independent expected arrays. This fixture
-was extracted from the previous tests without evaluating either implementation.
-Readers require the exact count, unique nonempty IDs and valid records; missing
-files fail. Error propagation remains covered beside the engine and each command adapter.
+The jq filter package runs all 28 frozen adapter records, including the 3,000-member stable-order input. The public jq engine runs the 57 frozen evaluation records. The jqlog process cases exercise JSONL file input, output before EOF and errors after earlier records.
+
+When metadata and contract suites run together, plain help and version fixtures share a process observation. Each case still checks its own expected bytes and retains its own result. Cases with a custom environment, input or working directory run separately. A large stable stdout can be pinned by its raw SHA-256 digest.
 
 ## Commands
 

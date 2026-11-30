@@ -302,6 +302,13 @@ async fn run_driver() -> Unit {
     if published is Some(_) {
       prime_published_commands(published_names, reports)
     }
+    let shared = shared_metadata_contracts(selected, suites)
+    let shared_ids : Set[String] = Set([])
+    for _, peers in shared {
+      for fixture in peers {
+        shared_ids.insert(fixture.id)
+      }
+    }
     for suite in suites {
       let started = @async.now()
       match suite {
@@ -310,10 +317,16 @@ async fn run_driver() -> Unit {
             fixture in selected.filter(item => {
               item.comparison == Some("metadata")
             }) {
-            @harness.append_report(
-              reports,
-              metadata_report(fixture.command, bin_root, backend, report_dir),
-            )
+            for
+              row in metadata_reports(
+                fixture.command,
+                bin_root,
+                backend,
+                report_dir,
+                shared.get(fixture.command).unwrap_or([]),
+              ) {
+              @harness.append_report(reports, row)
+            }
           }
         "compat" | "stress" | "policy" =>
           for fixture in selected.filter(item => item.comparison == Some(suite)) {
@@ -328,6 +341,7 @@ async fn run_driver() -> Unit {
         "contract" => {
           let cases = selected.filter(item => {
             case_in_suites(item, ["contract"]) &&
+            !shared_ids.contains(item.id) &&
             !(suites.contains("oracle") && case_in_suites(item, ["oracle"]))
           })
           if cases.is_empty() {
@@ -378,26 +392,12 @@ async fn run_driver() -> Unit {
                 }
                 @harness.append_report(
                   reports,
-                  if published is None &&
-                    ["release-metadata-rg-help", "compat-catalog-line-277"].contains(
-                      transformed.id,
-                    ) {
-                    let checked = metadata_report(
-                      transformed.command,
-                      bin_root,
-                      backend,
-                      report_dir,
-                      fixture=transformed,
-                    )
-                    { ..checked, id: transformed.id, }
-                  } else {
-                    @harness.execute_contract(
-                      transformed,
-                      bin_root,
-                      report_dir,
-                      http_base?=base,
-                    )
-                  },
+                  @harness.execute_contract(
+                    transformed,
+                    bin_root,
+                    report_dir,
+                    http_base?=base,
+                  ),
                 )
               }
             })
