@@ -7,7 +7,10 @@ async test "wasm: unsupported operations" {
   @sys.write_file(root + "/file", b"data")
   @sys.remove_file(root + "/file")
   assert_false(@sys.path_exists(root + "/file"))
-  assert_true(@sys.stdin_is_readable() is Unavailable(_))
+  match @async.platform {
+    Linux | MacOS => assert_true(@sys.stdin_is_readable() is Available(_))
+    _ => assert_true(@sys.stdin_is_readable() is Unavailable(_))
+  }
   assert_true(@sys.is_tty(1) is Unavailable(_))
   assert_true(
     try {

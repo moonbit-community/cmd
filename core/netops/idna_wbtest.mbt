@@ -1,4 +1,27 @@
 ///|
+test "IDNA lookup includes both range endpoints and returns the fallback in gaps" {
+  let ranges : FixedArray[(Int32, Int32, String)] = [
+    (2, 4, "left"),
+    (6, 6, "middle"),
+    (10, 13, "right"),
+  ]
+  for
+    (code, expected) in [
+      (1, "gap"),
+      (2, "left"),
+      (4, "left"),
+      (5, "gap"),
+      (6, "middle"),
+      (7, "gap"),
+      (10, "right"),
+      (13, "right"),
+      (14, "gap"),
+    ] {
+    assert_eq(idna_range(ranges, code, "gap"), expected)
+  }
+}
+
+///|
 test "pinned IDNA rules retain historical codepoint bidi and underscore behavior" {
   for
     (input, expected) in [

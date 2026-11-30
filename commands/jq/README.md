@@ -36,7 +36,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 - Use -f with a positional filter filename. --arg NAME VALUE and --argjson NAME JSON each consume two arguments.
 - The implemented language is a subset of jq; exact numeric ordering at or above 2^53 and complete upstream diagnostics are not claimed. Invalid later input may follow already-written results.

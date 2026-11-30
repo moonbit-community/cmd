@@ -216,8 +216,8 @@ async fn preflight_copy_entry(
       entries.sort_by((left, right) => left.lexical_compare(right))
       for entry in entries {
         preflight_copy_entry(
-          @fsops.join(source, entry),
-          @fsops.join(destination, entry),
+          @fsops.path_in(source, entry),
+          @fsops.path_in(destination, entry),
           traversal,
           false,
           next_ancestors,
@@ -264,8 +264,8 @@ async fn copy_entry(
       let mut copied = false
       for entry in entries {
         if copy_entry(
-            @fsops.join(source, entry),
-            @fsops.join(destination, entry),
+            @fsops.path_in(source, entry),
+            @fsops.path_in(destination, entry),
             replace,
             traversal,
             false,

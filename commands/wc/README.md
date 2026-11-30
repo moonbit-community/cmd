@@ -35,6 +35,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+On Linux and macOS, multiple count columns use the size of a redirected regular stdin file to determine padding. Pipes use a minimum field width of seven.
+
 - With C.UTF-8, -m counts valid Unicode scalars and -L measures display cells. The C profile counts each byte as a character.
 - Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
 

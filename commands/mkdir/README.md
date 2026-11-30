@@ -28,7 +28,7 @@ Attempt all operands, preserving existing directory modes with -p. Explicit mode
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 - Symbolic modes that depend on the current umask are rejected. Restrictive parent permissions may leave already-created parents and return status 2.
 - Windows rejects -m when creation is needed; -p on existing directories remains a successful no-op.

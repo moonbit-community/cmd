@@ -1,5 +1,6 @@
 import {
   "cli/core/process",
+  "cli/core/fsops",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",

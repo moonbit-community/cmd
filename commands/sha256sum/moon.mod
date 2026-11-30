@@ -1,6 +1,6 @@
 name = "cli/sha256sum"
 
-version = "0.2.8"
+version = "0.2.9"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "sha256sum command for MoonX."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.12",
 }

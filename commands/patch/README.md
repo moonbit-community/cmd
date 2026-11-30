@@ -34,6 +34,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Relative input, target and reject paths use the directory selected by `-d`, including any intermediate symbolic links and `..`.
+
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - Rewriting existing files and named --output paths are rejected because source mode metadata is unavailable. Use --dry-run or --output=-; creating a new patch target remains supported.

@@ -88,7 +88,7 @@ async test "wire unknown length uploads stream independent chunks and a final te
       let frames : Array[Bytes] = []
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
       group.add_defer(() => server.close())
-      let expected = b"3\r\none\r\n3\r\ntwo\r\n0\r\n\r\n"
+      let expected = b"f\r\n0123456789abcde\r\n10\r\n0123456789abcdef\r\n0\r\n\r\n"
       group.spawn_bg(no_wait=true, () => {
         server.run_forever(connection => {
           let headers = StringBuilder()
@@ -127,11 +127,11 @@ async test "wire unknown length uploads stream independent chunks and a final te
         },
         transport,
       )
-      wire.write_exchange_payload(b"one", transport)
+      wire.write_exchange_payload(b"0123456789abcde", transport)
       wire.write_exchange_payload(b"", transport)
-      wire.write_exchange_payload(b"two", transport)
+      wire.write_exchange_payload(b"0123456789abcdef", transport)
       wire.write_exchange_body(EmptyBody, transport)
-      assert_eq(wire.request_payload_bytes, 6L)
+      assert_eq(wire.request_payload_bytes, 31L)
       let response = wire.response(Post)
       assert_eq(response.code, 200)
       assert_eq(frames, [expected])

@@ -1,4 +1,14 @@
 ///|
+test "filesystem operands retain empty, absolute and parent-component paths" {
+  assert_eq(@fsops.path_in("dir", ""), "")
+  if !@platform.is_windows() {
+    assert_eq(@fsops.path_in("a/link/..", "child"), "a/link/../child")
+    assert_eq(@fsops.path_in("a", "/tmp/../child"), "/tmp/../child")
+    assert_eq(@fsops.destination_in("target", "/"), "target")
+  }
+}
+
+///|
 test "timestamp comparison keeps nanosecond ordering" {
   let earlier : @fsops.FileTimestamp = { seconds: 10L, nanoseconds: 999, }
   let later : @fsops.FileTimestamp = { seconds: 11L, nanoseconds: 0, }

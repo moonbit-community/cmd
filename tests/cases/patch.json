@@ -2,6 +2,56 @@
   "schema": 2,
   "cases": [
     {
+      "id": "patch-directory-after-symlink-parent",
+      "command": "patch",
+      "args": [
+        "-s",
+        "-d",
+        "alias/../dest",
+        "-p1"
+      ],
+      "files": [
+        {
+          "path": "physical/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "physical/dest",
+          "kind": "directory"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "physical/deep"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "stdin_text": "--- /dev/null\n+++ b/new\n@@ -0,0 +1 @@\n+patched\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "physical/dest/new",
+          "content_text": "patched\n"
+        },
+        {
+          "path": "dest/new",
+          "exists": false
+        }
+      ]
+    },
+    {
       "id": "patch-default-reject-hardlink",
       "command": "patch",
       "args": [
@@ -762,7 +812,7 @@
         "version"
       ],
       "source_version": "workspace cli/patch@0.2.3 metadata contract",
-      "expected_stdout_text": "patch 0.2.8\n",
+      "expected_stdout_text": "patch 0.2.9\n",
       "expected_stderr_text": ""
     },
     {

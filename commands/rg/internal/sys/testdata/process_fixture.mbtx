@@ -1,7 +1,7 @@
 ----
 import {
-  "moonbitlang/async@0.22.9",
-  "moonbitlang/async@0.22.9/stdio",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/stdio",
   "moonbitlang/core/env",
 }
 ----

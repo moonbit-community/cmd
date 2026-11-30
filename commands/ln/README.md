@@ -22,7 +22,7 @@ Use -s to create a symbolic link. Relative targets, explicit target directories,
 | `-s`, `--symbolic` | Create a symbolic link; required. |
 | `-f`, `--force` | Replace an existing destination without prompting. |
 | `-i`, `--interactive` | Ask before replacing an existing destination. |
-| `-r`, `--relative` | Use a relative symbolic-link target. |
+| `-r`, `--relative` | Make the target relative to the physical link directory. |
 | `-n`, `--no-dereference` | Do not follow a destination directory symlink. |
 | `-t VALUE`, `--target-directory VALUE` | Create links in DIR. |
 | `--backup=CONTROL` | Select the documented backup naming policy. |
@@ -33,6 +33,8 @@ Use -s to create a symbolic link. Relative targets, explicit target directories,
 Use `--help` for the complete option list.
 
 ## Notes
+
+A directory operand may contain a symbolic link followed by `..`. `-sr` computes the stored target from the physical parent of the new link. If an existing target link cannot be resolved, `-sr` reports the `readlink` limitation before replacing the destination.
 
 - Hard links and Windows link creation are unsupported. Declining a replacement, including EOF, returns status 1.
 - If creation and backup restoration both fail, the diagnostic names both paths; inspect them before retrying.

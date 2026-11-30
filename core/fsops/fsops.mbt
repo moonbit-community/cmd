@@ -32,6 +32,62 @@ pub fn join(parent : String, child : String) -> String {
 }
 
 ///|
+/// Interpret an operand in a directory, leaving parent components for filesystem lookup.
+pub fn path_in(parent : String, name : String) -> String {
+  if @platform.is_windows() {
+    windows_path_in(
+      @platform.normalize_input_separators(parent),
+      @platform.normalize_input_separators(name),
+    )
+  } else if name.is_empty() || name.has_prefix("/") || parent.is_empty() {
+    name
+  } else if parent.has_suffix("/") {
+    parent + name
+  } else {
+    parent + "/" + name
+  }
+}
+
+///|
+fn windows_path_in(parent : String, name : String) -> String {
+  if name.is_empty() || parent.is_empty() {
+    return name
+  }
+  let root = @win32.Path(name).root()
+  let child = if root == "\\" {
+    return @win32.Path(parent).root().trim_end(chars="\\").to_owned() + name
+  } else if root.is_empty() {
+    name
+  } else if root.length() == 2 &&
+    root[1] == ':' &&
+    parent.length() >= 2 &&
+    parent[:2].to_lower() == root.to_lower() {
+    name[2:].to_owned()
+  } else {
+    return name
+  }
+  if child.is_empty() {
+    return parent
+  }
+  if parent.has_suffix("\\") || parent is ['A'..<='Z' | 'a'..<='z', ':'] {
+    parent + child
+  } else {
+    parent + "\\" + child
+  }
+}
+
+///|
+/// Use the source basename when copying, moving or linking into a directory.
+pub fn destination_in(directory : String, source : String) -> String {
+  let name = basename(source)
+  if name.is_empty() {
+    directory
+  } else {
+    path_in(directory, name)
+  }
+}
+
+///|
 fn comparable(path : String) -> String {
   if @platform.is_windows() {
     path.to_lower()
@@ -86,7 +142,7 @@ pub async fn kind_if_exists(path : String) -> @fs.FileKind? {
 pub async fn open_output(
   path : String,
   output_mode : OutputMode,
-  permission~ : Int32 = 0o644,
+  permission~ : Int32 = 0o666,
 ) -> @fs.File {
   let path = @platform.normalize_input_separators(path)
   match output_mode {
@@ -108,7 +164,7 @@ pub async fn open_output(
 ///|
 async fn canonical_new_path(path : String) -> String {
   let parent = dirname(path)
-  join(@fs.realpath(parent), basename(path))
+  destination_in(@fs.realpath(parent), path)
 }
 
 ///|
@@ -147,7 +203,7 @@ pub async fn remove_path(path : String, recursive : Bool) -> Unit {
         sort=false,
       )
       for entry in entries {
-        remove_path(join(path, entry), true)
+        remove_path(path_in(path, entry), true)
       }
       @fs.rmdir(path)
     }

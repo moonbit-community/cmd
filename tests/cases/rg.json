@@ -2,6 +2,43 @@
   "schema": 2,
   "cases": [
     {
+      "id": "rg-implicit-regular-and-device",
+      "command": "rg",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "rg-implicit-posix-stdin",
+      "command": "rg",
+      "args": [
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "haystack",
+          "content_text": "alpha in file\n"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "alpha in pipe\n",
+      "expected_stderr_text": "",
+      "stdin_text": "alpha in pipe\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
       "id": "rg-windows-text-modes",
       "command": "rg",
       "isolated": true,
@@ -1290,6 +1327,9 @@
     },
     {
       "id": "rg-boundary-stdin-detection",
+      "host_platforms": [
+        "windows"
+      ],
       "command": "rg",
       "args": [
         "alpha"
@@ -1394,7 +1434,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "rg 0.1.5\n",
+      "expected_stdout_text": "rg 0.1.6\n",
       "expected_stderr_text": ""
     },
     {

@@ -1,4 +1,85 @@
 ///|
+async fn wc_stdin_width(root : String, work : String) -> Unit {
+  @fs.write_file(work + "/counts", "one\ntwo\nthree\n")
+  for
+    (args, expected) in [
+      ([], b" 3  3 14\n"),
+      (["-l", "-w", "-", "-"], b" 3  3 -\n 0  0 -\n 3  3 total\n"),
+    ] {
+    let result = @harness.run(
+      "/bin/sh",
+      [
+        "-c",
+        "exec \"$@\" < counts",
+        "fixture",
+        ..@harness.command_line(root, "wc", args),
+      ],
+      cwd=work,
+      stdin=b"",
+    )
+    assert_eq(result.status, 0)
+    assert_eq(result.stderr, b"")
+    assert_eq(result.stdout, expected)
+  }
+}
+
+///|
+async fn head_shared_stdin(root : String, work : String) -> Unit {
+  @fs.write_file(work + "/input", "skip\none\ntwo\nend")
+  for
+    (args, expected) in [
+      (["-n1"], b"one\n|two\nend"),
+      (["-c1"], b"o|ne\ntwo\nend"),
+      (["-n0"], b"|one\ntwo\nend"),
+      (["-q", "-n1", "-", "-"], b"one\ntwo\n|end"),
+    ] {
+    let result = @harness.run(
+      "/bin/sh",
+      [
+        "-c",
+        "exec < input; IFS= read -r ignored; \"$@\" || exit; printf '|'; cat",
+        "fixture",
+        ..@harness.command_line(root, "head", args),
+      ],
+      cwd=work,
+      stdin=b"",
+    )
+    assert_eq(result.status, 0)
+    assert_eq(result.stderr, b"")
+    assert_eq(result.stdout, expected)
+  }
+}
+
+///|
+async fn rg_implicit_inputs(root : String, work : String) -> Unit {
+  @fs.write_file(work + "/input", "needle on stdin\n")
+  @fs.write_file(work + "/only.dat", "needle in directory\n")
+  for
+    (path, expected) in [
+      ("input", b"needle on stdin\n"),
+      ("/dev/null", b"needle in directory\n"),
+    ] {
+    let result = @harness.run(
+      "/bin/sh",
+      [
+        "-c",
+        "exec < \"$1\"; shift; exec \"$@\"",
+        "fixture",
+        path,
+        ..@harness.command_line(root, "rg", [
+          "--no-filename", "-g", "*.dat", "needle",
+        ]),
+      ],
+      cwd=work,
+      stdin=b"",
+    )
+    assert_eq(result.status, 0)
+    assert_eq(result.stderr, b"")
+    assert_eq(result.stdout, expected)
+  }
+}
+
+///|
 async fn follow_interval_scenario(root : String, work : String) -> Unit {
   for (label, interval) in [("fast", "0.05"), ("slow", "2")] {
     let source = work + "/" + label

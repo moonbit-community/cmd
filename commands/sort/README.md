@@ -40,7 +40,7 @@ Use `--help` for the complete option list.
 C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GNU byte dictionary classes in both locales.
 Temporary runs use binary I/O and are closed before cleanup.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 - Sorting uses a default 64 MiB accounted buffer and temporary runs; this is not an RSS limit. Nonzero percentage budgets are unsupported.
 - Merge-only output over existing files can be refused when source/output identity cannot be established. Use a new output path.

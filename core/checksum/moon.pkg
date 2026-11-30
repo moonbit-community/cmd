@@ -1,5 +1,6 @@
 import {
   "cc06b/mooncry/lib" @mooncry,
+  "justjavac/crc32",
   "moonbitlang/core/async/io",
   "cli/core/stream",
   "moonbitlang/x/crypto",

@@ -1,6 +1,7 @@
 import {
   "cli/core/fswalk",
   "cli/core/platform",
+  "cli/core/terminal",
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/io",

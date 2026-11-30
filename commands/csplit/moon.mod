@@ -1,6 +1,6 @@
 name = "cli/csplit"
 
-version = "0.2.8"
+version = "0.2.9"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "csplit command for MoonX."
 
 import {
-  "cli/core@0.11.3",
-  "moonbitlang/async@0.22.9",
+  "cli/core@0.11.12",
+  "moonbitlang/async@0.22.11",
 }

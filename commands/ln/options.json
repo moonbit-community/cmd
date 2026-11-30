@@ -60,7 +60,7 @@
         "--relative"
       ],
       "value": "none",
-      "description": "Use a relative symbolic-link target.",
+      "description": "Make the target relative to the physical link directory.",
       "short": "r",
       "repeatable": true,
       "allow_attached": false

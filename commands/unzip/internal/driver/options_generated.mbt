@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List archive member names.\n  -p  Write selected file contents to stdout.\n  -t  Verify entry data and checksums.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact selections and payloads up to 64 MiB are supported.\n"
+  "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n"
 }
 
 ///|

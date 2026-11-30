@@ -2,6 +2,52 @@
   "schema": 2,
   "cases": [
     {
+      "id": "tee-respects-output-creation-mask",
+      "command": "tee",
+      "args": [
+        "output",
+        "existing"
+      ],
+      "files": [
+        {
+          "path": "control",
+          "content_text": "",
+          "mode": 438
+        },
+        {
+          "path": "existing",
+          "content_text": "old",
+          "mode": 384
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "data\n",
+      "expected_stderr_text": "",
+      "stdin_text": "data\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "observe": [
+        "mode"
+      ],
+      "expected_files": [
+        {
+          "path": "output",
+          "content_text": "data\n",
+          "same_mode_as": "control"
+        },
+        {
+          "path": "existing",
+          "content_text": "data\n",
+          "mode": 384
+        }
+      ]
+    },
+    {
       "id": "phase0-tee-filesystem",
       "command": "tee",
       "args": [
@@ -102,7 +148,7 @@
         "version"
       ],
       "source_version": "workspace cli/tee@0.2.4 metadata contract",
-      "expected_stdout_text": "tee 0.2.7\n",
+      "expected_stdout_text": "tee 0.2.8\n",
       "expected_stderr_text": ""
     },
     {

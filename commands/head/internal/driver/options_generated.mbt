@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
 }
 
 ///|

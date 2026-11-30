@@ -1,11 +1,11 @@
 ///|
 async test "batch visitor resumes after every stop and interleaves with next" {
   let long = Bytes::make(1048581, b'x')
-  let reader = @io.MemoryReader(writer => {
+  let reader = @binary.MemoryReader(writer => {
     writer.write(b"a\x00\x00four\x00" + long + b"\x00tail")
   })
   defer reader.close()
-  let scanner = @stream.RecordReader::new(reader, delimiter=b'\x00')
+  let scanner = @stream.RecordReader::from_binary(reader, delimiter=b'\x00')
   let data : Array[BytesView] = []
   let endings : Array[Bool] = []
   while scanner.next_batch() is Some(batch) {

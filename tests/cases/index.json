@@ -2,6 +2,409 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:unzip-extracts-matched-files-before-reporting-missing",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-extracts-matched-files-before-reporting-missing"
+    },
+    {
+      "behavior_id": "case:ln-relative-parent-is-target",
+      "command": "ln",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-relative-parent-is-target"
+    },
+    {
+      "behavior_id": "case:ln-relative-physical-target-and-directory",
+      "command": "ln",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-relative-physical-target-and-directory"
+    },
+    {
+      "behavior_id": "case:ln-relative-unresolved-link-preserves-destination",
+      "command": "ln",
+      "status": "boundary",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-relative-unresolved-link-preserves-destination"
+    },
+    {
+      "behavior_id": "case:wc-regular-stdin-count-width",
+      "command": "wc",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-regular-stdin-count-width"
+    },
+    {
+      "behavior_id": "scenario:wc-regular-stdin-count-width",
+      "command": "wc",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::wc-regular-stdin-count-width",
+      "case_id": ""
+    },
+    {
+      "behavior_id": "case:cp-directory-after-symlink-parent",
+      "command": "cp",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/cp.json",
+      "case_id": "cp-directory-after-symlink-parent"
+    },
+    {
+      "behavior_id": "case:curl-respects-output-creation-mask",
+      "command": "curl",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/curl.json",
+      "case_id": "curl-respects-output-creation-mask"
+    },
+    {
+      "behavior_id": "case:find-prints-physical-parent-operand",
+      "command": "find",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "find-prints-physical-parent-operand"
+    },
+    {
+      "behavior_id": "case:head-shared-regular-stdin",
+      "command": "head",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/head.json",
+      "case_id": "head-shared-regular-stdin"
+    },
+    {
+      "behavior_id": "scenario:head-shared-regular-stdin",
+      "command": "head",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::head-shared-regular-stdin",
+      "case_id": ""
+    },
+    {
+      "behavior_id": "case:head-repeated-stdin-bytes",
+      "command": "head",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/head.json",
+      "case_id": "head-repeated-stdin-bytes"
+    },
+    {
+      "behavior_id": "case:head-repeated-stdin-lines",
+      "command": "head",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/head.json",
+      "case_id": "head-repeated-stdin-lines"
+    },
+    {
+      "behavior_id": "case:head-repeated-stdin-nul",
+      "command": "head",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/head.json",
+      "case_id": "head-repeated-stdin-nul"
+    },
+    {
+      "behavior_id": "case:install-directory-after-symlink-parent",
+      "command": "install",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "install-directory-after-symlink-parent"
+    },
+    {
+      "behavior_id": "case:ln-directory-after-symlink-parent",
+      "command": "ln",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-directory-after-symlink-parent"
+    },
+    {
+      "behavior_id": "case:mv-directory-after-symlink-parent",
+      "command": "mv",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/mv.json",
+      "case_id": "mv-directory-after-symlink-parent"
+    },
+    {
+      "behavior_id": "case:patch-directory-after-symlink-parent",
+      "command": "patch",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/patch.json",
+      "case_id": "patch-directory-after-symlink-parent"
+    },
+    {
+      "behavior_id": "case:rg-implicit-regular-and-device",
+      "command": "rg",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/rg.json",
+      "case_id": "rg-implicit-regular-and-device"
+    },
+    {
+      "behavior_id": "scenario:rg-implicit-regular-and-device",
+      "command": "rg",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::rg-implicit-regular-and-device",
+      "case_id": ""
+    },
+    {
+      "behavior_id": "case:rg-implicit-posix-stdin",
+      "command": "rg",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/rg.json",
+      "case_id": "rg-implicit-posix-stdin"
+    },
+    {
+      "behavior_id": "case:rm-recurses-through-physical-parent",
+      "command": "rm",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "rm-recurses-through-physical-parent"
+    },
+    {
+      "behavior_id": "case:tee-respects-output-creation-mask",
+      "command": "tee",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/tee.json",
+      "case_id": "tee-respects-output-creation-mask"
+    },
+    {
+      "behavior_id": "case:unzip-selected-list",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-list"
+    },
+    {
+      "behavior_id": "case:unzip-selected-pipe",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-pipe"
+    },
+    {
+      "behavior_id": "case:unzip-selected-test",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-test"
+    },
+    {
+      "behavior_id": "case:unzip-selected-partial-list",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-partial-list"
+    },
+    {
+      "behavior_id": "case:unzip-selected-partial-pipe",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-partial-pipe"
+    },
+    {
+      "behavior_id": "case:unzip-selected-partial-test",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-partial-test"
+    },
+    {
+      "behavior_id": "case:unzip-selected-none",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-selected-none"
+    },
+    {
+      "behavior_id": "case:unzip-checks-selected-data-before-extraction",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-checks-selected-data-before-extraction"
+    },
+    {
+      "behavior_id": "case:unzip-streamed-archive-selected-payload",
+      "command": "unzip",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-streamed-archive-selected-payload"
+    },
+    {
+      "behavior_id": "case:wget-respects-output-creation-mask",
+      "command": "wget",
+      "status": "supported",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1",
+      "implementation": "json-case",
+      "source": "tests/cases/wget.json",
+      "case_id": "wget-respects-output-creation-mask"
+    },
+    {
       "behavior_id": "scenario:fs-df-proc-host",
       "command": "df",
       "status": "supported",
@@ -28668,7 +29071,9 @@
       "source": "tests/cases/rg.json",
       "case_id": "rg-boundary-stdin-detection",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {

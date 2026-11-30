@@ -111,7 +111,7 @@ async test "workspace dependency manifests keep one async baseline and the selec
       coordinate.has_prefix("moonbitlang/async@")
     })
     assert_true(
-      legacy_async.is_empty() || legacy_async == ["moonbitlang/async@0.22.9"],
+      legacy_async.is_empty() || legacy_async == ["moonbitlang/async@0.22.11"],
     )
     let needs_core = directory == "tests" ||
       (

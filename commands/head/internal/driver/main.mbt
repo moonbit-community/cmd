@@ -187,97 +187,41 @@ fn legacy_count_args(args : ArrayView[String]) -> Array[String] {
 }
 
 ///|
-async fn read_chunk(
-  reader : &@io.BinaryReader,
-  buffer : FixedArray[Byte],
-) -> Bytes? {
-  let count = reader.read_into(buffer.mut_view())
-  if count == 0 {
-    None
-  } else {
-    Some(Bytes::from_array(buffer[0:count]))
-  }
-}
-
-///|
-async fn write_record(
-  writer : &@io.BinaryWriter,
-  record : @stream.Line,
-  delimiter : Byte,
-) -> Unit {
-  writer.write(record.data)
-  if record.terminated {
-    writer.write(if delimiter is b'\x00' { b"\x00" } else { b"\n" })
-  }
-}
-
-///|
-async fn head_records(
+// Reading at most R bytes when R records remain leaves the shared descriptor
+// at the first unprinted byte, even when every remaining byte is a delimiter.
+async fn first_records_exact(
   reader : &@io.BinaryReader,
   writer : &@io.BinaryWriter,
-  spec : CountSpec,
+  count : Int64,
   delimiter : Byte,
 ) -> Unit {
-  let scanner = @stream.LineScanner::from_binary(reader, delimiter~)
-  match spec {
-    First(count) => {
-      let mut remaining = count
-      while remaining > 0 && scanner.next() is Some(record) {
-        write_record(writer, record, delimiter)
+  guard count > 0 else { return }
+  let buffer = FixedArray::make(
+    count.min(CHUNK_SIZE.to_int64()).to_int(),
+    b'\x00',
+  )
+  let pending = @buffer.Buffer()
+  let mut remaining = count
+  while remaining > 0 {
+    let size = remaining.min(buffer.length().to_int64()).to_int()
+    let n = reader.read_into(buffer.mut_view(end=size))
+    if n == 0 {
+      @stream.flush_binary(writer, pending)
+      break
+    }
+    let bytes = buffer.unsafe_reinterpret_as_bytes()[:n]
+    let mut end = 0
+    for index in 0..<n {
+      if bytes[index] == delimiter {
         remaining -= 1
+        end = index + 1
       }
     }
-    AllButLast(count) => {
-      let pending : Array[@stream.Line] = []
-      while scanner.next() is Some(record) {
-        pending.push(record)
-        if pending.length().to_int64() > count {
-          write_record(writer, pending.remove(0), delimiter)
-        }
-      }
+    if end > 0 {
+      @stream.flush_binary(writer, pending)
+      writer.write(bytes[:end])
     }
-  }
-}
-
-///|
-async fn head_bytes(
-  reader : &@io.BinaryReader,
-  writer : &@io.BinaryWriter,
-  spec : CountSpec,
-) -> Unit {
-  let buffer : FixedArray[Byte] = FixedArray::make(CHUNK_SIZE, 0)
-  match spec {
-    First(count) => {
-      let mut remaining = count
-      while remaining > 0 {
-        match read_chunk(reader, buffer) {
-          Some(chunk) =>
-            if chunk.length().to_int64() <= remaining {
-              writer.write(chunk)
-              remaining -= chunk.length().to_int64()
-            } else {
-              writer.write(chunk[0:remaining.to_int()])
-              remaining = 0
-            }
-          None => break
-        }
-      }
-    }
-    AllButLast(count) => {
-      let pending : Array[Byte] = []
-      while read_chunk(reader, buffer) is Some(chunk) {
-        for byte in chunk {
-          pending.push(byte)
-        }
-        let emit = pending.length().to_int64() - count
-        if emit > 0L {
-          writer.write(Bytes::from_array(pending[0:emit.to_int()]))
-          let kept = pending[emit.to_int():].to_owned()
-          pending.clear()
-          pending.append(kept)
-        }
-      }
-    }
+    pending.write_bytesview(bytes[end:])
   }
 }
 
@@ -288,11 +232,61 @@ async fn head_reader(
   spec : CountSpec,
   bytes_mode : Bool,
   delimiter : Byte,
+  preserve_offset~ : Bool = false,
 ) -> Unit {
-  if bytes_mode {
-    head_bytes(reader, writer, spec)
-  } else {
-    head_records(reader, writer, spec, delimiter)
+  let separator = Bytes::from_array([delimiter])
+  match (bytes_mode, spec) {
+    (false, First(count)) if preserve_offset =>
+      first_records_exact(reader, writer, count, delimiter)
+    (false, First(count)) =>
+      for left = count; left > 0; left = left - 1 {
+        guard reader.read_until(separator, include_delimiter=true)
+          is Some(record) else {
+          break
+        }
+        writer.write(record)
+      }
+    (false, AllButLast(count)) => {
+      let records = @deque.Deque([])
+      while reader.read_until(separator, include_delimiter=true) is Some(record) {
+        records.push_back(record)
+        if records.length().to_int64() > count {
+          writer.write(records.pop_front().unwrap())
+        }
+      }
+    }
+    (true, First(count)) => {
+      guard count > 0 else { return }
+      let buffer = FixedArray::make(
+        count.min(CHUNK_SIZE.to_int64()).to_int(),
+        b'\x00',
+      )
+      let mut remaining = count
+      while remaining > 0 {
+        let limit = remaining.min(buffer.length().to_int64()).to_int()
+        let n = reader.read_into(buffer.mut_view(end=limit))
+        guard n > 0 else { break }
+        writer.write(buffer.unsafe_reinterpret_as_bytes()[:n])
+        remaining -= n.to_int64()
+      }
+    }
+    (true, AllButLast(count)) => {
+      let pending : @deque.Deque[BytesView] = @deque.Deque([])
+      let mut held = 0L
+      while reader.read() is Some(chunk) {
+        pending.push_back(chunk[:])
+        held += chunk.length().to_int64()
+        while held > count {
+          let first = pending.pop_front().unwrap()
+          let n = (held - count).min(first.length().to_int64()).to_int()
+          writer.write(first[:n])
+          if n < first.length() {
+            pending.push_front(first[n:])
+          }
+          held -= n.to_int64()
+        }
+      }
+    }
   }
 }
 
@@ -348,7 +342,17 @@ pub async fn run_main() -> Unit {
         @io.Utf8Writer(output).write("\{prefix}==> \{name} <==\n")
       }
       if path == "-" {
-        head_reader(@stdio.stdin, output, spec, bytes_mode, delimiter)
+        let preserve_offset = !bytes_mode &&
+          spec is First(_) &&
+          (@terminal.descriptor_kind(0) catch { _ => Regular }) is Regular
+        head_reader(
+          @stdio.stdin,
+          output,
+          spec,
+          bytes_mode,
+          delimiter,
+          preserve_offset~,
+        )
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         defer file.close()

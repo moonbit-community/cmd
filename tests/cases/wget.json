@@ -2,6 +2,46 @@
   "schema": 2,
   "cases": [
     {
+      "id": "wget-respects-output-creation-mask",
+      "command": "wget",
+      "args": [
+        "-q",
+        "${HTTP_BASE}/named.txt"
+      ],
+      "files": [
+        {
+          "path": "control",
+          "content_text": "",
+          "mode": 438
+        },
+        {
+          "path": "named.txt",
+          "content_text": "keep"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "stdin_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "observe": [
+        "mode"
+      ],
+      "expected_files": [
+        {
+          "path": "named.txt.1",
+          "content_text": "hello",
+          "same_mode_as": "control"
+        }
+      ]
+    },
+    {
       "id": "wget-exit-network-before-http",
       "command": "wget",
       "args": [
@@ -816,7 +856,7 @@
         "version"
       ],
       "source_version": "workspace cli/wget@0.2.5 metadata contract",
-      "expected_stdout_text": "wget 0.2.10\n",
+      "expected_stdout_text": "wget 0.2.12\n",
       "expected_stderr_text": ""
     },
     {

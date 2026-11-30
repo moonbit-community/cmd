@@ -32,6 +32,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Descendants retain the spelling of the starting path, including intermediate `..` components.
+
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - Action combinations and -exec placement follow a limited grammar. Owner/inode and unavailable mode or identity queries are unsupported.

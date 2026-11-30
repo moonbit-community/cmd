@@ -2,6 +2,246 @@
   "schema": 2,
   "cases": [
     {
+      "id": "unzip-extracts-matched-files-before-reporting-missing",
+      "command": "unzip",
+      "args": [
+        "-q",
+        "mixed.zip",
+        "chosen.txt",
+        "absent",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "caution: filename not matched:  absent\n",
+      "expected_files": [
+        {
+          "path": "out/chosen.txt",
+          "content_text": "one\n"
+        },
+        {
+          "path": "out/absent",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "unzip-selected-list",
+      "command": "unzip",
+      "args": [
+        "-Z1",
+        "mixed.zip"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "chosen.txt\nother.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-selected-pipe",
+      "command": "unzip",
+      "args": [
+        "-p",
+        "mixed.zip",
+        "chosen.txt"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-selected-test",
+      "command": "unzip",
+      "args": [
+        "-tq",
+        "mixed.zip",
+        "chosen.txt"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "No errors detected in mixed.zip for the 1 file tested.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-selected-partial-list",
+      "command": "unzip",
+      "args": [
+        "-Z1",
+        "mixed.zip",
+        "chosen.txt",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "chosen.txt\n",
+      "expected_stderr_text": "caution: filename not matched:  absent\n"
+    },
+    {
+      "id": "unzip-selected-partial-pipe",
+      "command": "unzip",
+      "args": [
+        "-p",
+        "mixed.zip",
+        "chosen.txt",
+        "absent",
+        "chosen.txt",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": "caution: filename not matched:  absent\ncaution: filename not matched:  chosen.txt\ncaution: filename not matched:  absent\n"
+    },
+    {
+      "id": "unzip-selected-partial-test",
+      "command": "unzip",
+      "args": [
+        "-tq",
+        "mixed.zip",
+        "chosen.txt",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "caution: filename not matched:  absent\nAt least one error was detected in mixed.zip.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-selected-none",
+      "command": "unzip",
+      "args": [
+        "-Z1",
+        "mixed.zip",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "caution: filename not matched:  missing\n"
+    },
+    {
+      "id": "unzip-checks-selected-data-before-extraction",
+      "command": "unzip",
+      "args": [
+        "-q",
+        "mixed.zip",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "unzip: ChecksumMismatch: zip: CRC-32 mismatch\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "unzip-streamed-archive-selected-payload",
+      "command": "unzip",
+      "args": [
+        "-p",
+        "-",
+        "chosen.txt"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": "",
+      "stdin_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+    },
+    {
       "id": "archive-unzip-version",
       "command": "unzip",
       "args": [
@@ -15,7 +255,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "unzip 0.1.0\n",
+      "expected_stdout_text": "unzip 0.1.1\n",
       "expected_stderr_text": ""
     },
     {
@@ -206,7 +446,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List archive member names.\n  -p  Write selected file contents to stdout.\n  -t  Verify entry data and checksums.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact selections and payloads up to 64 MiB are supported.\n",
+      "expected_stdout_text": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n",
       "expected_stderr_text": ""
     }
   ]

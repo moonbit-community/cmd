@@ -79,7 +79,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let data = if input == "-" {
     @stdio.stdin.read_all().binary()
   } else {
-    @fs.read_file(@fsops.join(directory, input)).binary()
+    @fs.read_file(@fsops.path_in(directory, input)).binary()
   }
   let patches = if parsed.contains("unified") {
     @hunks.parse_unified(data)
@@ -125,7 +125,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     let path = if directory == "." {
       label
     } else {
-      @fsops.join(directory, label)
+      @fsops.path_in(directory, label)
     }
     let output = match parsed.last_value("output") {
       Some("-") => "-"
@@ -133,7 +133,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
         if directory == "." {
           name
         } else {
-          @fsops.join(directory, name)
+          @fsops.path_in(directory, name)
         }
       None => path
     }
@@ -247,7 +247,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     let reject_name = explicit_reject.unwrap_or(
       parsed.last_value("output").unwrap_or(label) + ".rej",
     )
-    let reject_path = @fsops.join(directory, reject_name)
+    let reject_path = @fsops.path_in(directory, reject_name)
     if rejected > 0 {
       failed = true
       if !dry_run &&
@@ -312,7 +312,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
         } else if create {
           let parent = @fsops.dirname(path)
           if parent != "." {
-            @fs.mkdir(parent, recursive=true, permission=0o777)
+            @fs.mkdir(
+              parent,
+              recursive=true,
+              allow_exist=true,
+              permission=0o777,
+            )
           }
           @fs.write_file(
             path,

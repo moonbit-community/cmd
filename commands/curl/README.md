@@ -37,6 +37,10 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Uploads with chunked transfer encoding use a hexadecimal byte count for each chunk. Cookie domain checks use the pinned public-suffix list.
+
+New response files request mode `0666` on POSIX. The process umask determines their initial permissions.
+
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - Protocols other than HTTP(S), non-Basic authentication and password prompts are unsupported. Redirect/replay rules depend on the request body and credential scope.

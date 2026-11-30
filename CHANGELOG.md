@@ -14,9 +14,18 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-11-30
 
+- Development versions use mooncry for streaming SHA-1 and share the IEEE CRC-32 implementation between `cksum -a crc32b` and gzip.
+- Gzip format errors report the operand and cause with stable diagnostics.
+- Use standard binary search for public suffixes and IDNA ranges, and standard hexadecimal formatting for HTTP upload chunks.
 - Align the development test harness and standalone tools with
   `moonbitlang/x` 0.5.9. Use the standard environment API for exit statuses
   in the benchmark launcher and the rg process fixture.
+
+## 2026-11-29
+
+- Development versions preserve filesystem path lookup through symbolic links and `..`, honor the creation mask for transfer and tee outputs, and retain input after positive `head` counts.
+- Read selected ZIP members independently, enable implicit POSIX stdin in rg, and use the standard incremental DEFLATE encoder for gzip compression.
+- Correct `wc` column padding for regular files on POSIX stdin and align workspace dependencies on `moonbitlang/async` 0.22.11 for shared timers.
 
 ## 2026-11-28
 

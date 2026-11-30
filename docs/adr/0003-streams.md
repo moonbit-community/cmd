@@ -396,14 +396,7 @@ Each `Directory::Directory(path)` validates and stores a private canonical root;
 select any number of instances without changing the CLI or sharing request
 buffers. An optional still-encoded route-relative URL path supports mounted
 directories while redirects retain the original public prefix and query.
-Use released `moonbitlang/async@0.22.9` HTTP and filesystem
-APIs without another server framework or shared core mechanism. GET/HEAD,
-index.html and explicit error responses are the complete initial scope.
-Successful file responses use `send_response` and stream each 64 KiB chunk
-through the HTTP connection. `@http` 0.22.9 writes large fixed-length chunks
-directly to the socket instead of copying through its send buffer, and
-accounts for the actual bytes written, so the response keeps the connection
-open. Redirects and errors also leave keep-alive intact.
+Serve uses `moonbitlang/core/async/http` and `moonbitlang/core/async/fs` for GET, HEAD, directory indexes and error responses. File responses set `Content-Length` and stream up to 64 KiB per read through the connection. Redirects and completed responses support keep-alive.
 The module is independent of cli/core and has an untimed disposition in the
 [real workload registry](../../tests/benchmark/real-coverage.json); registered
 request/policy scenarios establish correctness only. Add a genuine HTTP workload
@@ -425,6 +418,10 @@ without duplicating sink begin or events. Short reads are not EOF. Counter
 admission cannot depend on an early match or the record being first in a file.
 
 ## Input and output mechanisms
+
+`moonbitlang/async` 0.22.11 shares the standard async timer ID allocator. All workspace modules and scripts that use both runtimes pin this release so timers with the same deadline wake independently.
+
+For positive `head` counts, bounded reads preserve the inherited regular-file position. The regular-file record path caps each read at the number of remaining records. This costs more reads for a long final record. POSIX pipes reuse the standard reader's buffered suffix across operands.
 
 Use synchronous loops over already available records and bytes; suspend at
 actual I/O boundaries. Coalesce output where it preserves visibility and error
@@ -455,7 +452,7 @@ and [ordering](../performance/ordering.md).
 ## Known limits and tradeoffs
 
 Current support boundaries remain in [compatibility.md](../compatibility.md).
-In particular, wc regular-stdin padding needs descriptor metadata; tac retains
+Windows regular-stdin padding in wc needs descriptor metadata. Tac retains
 its overlapping-separator discrepancy; rg has no effective DFA byte-budget,
 parallel search or mmap implementation. Accounted buffers do not bound all
 record, matcher, child, path or output storage.

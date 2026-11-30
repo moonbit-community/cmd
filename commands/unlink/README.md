@@ -25,6 +25,6 @@ Remove exactly one file or symbolic link. Removing a link does not remove its ta
 
 - Directories and extra operands are rejected.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -12,16 +12,6 @@ fn split_assignment(value : String) -> (String, String)? {
 }
 
 ///|
-fn directory_in(cwd : String, directory : String) -> String {
-  if directory == "" || @path.Path(directory).is_absolute() {
-    directory
-  } else {
-    // Path.join normalizes parent components before filesystem lookup.
-    cwd + "/" + directory
-  }
-}
-
-///|
 #cfg(target="native")
 const NATIVE_CHILD_ENVIRONMENT : Bool = true
 
@@ -126,13 +116,13 @@ pub async fn run_main() -> Unit {
       }
       i += 1
       chdir_requested = true
-      cwd = directory_in(base_cwd, args[i])
+      cwd = @fsops.path_in(base_cwd, args[i])
     } else if options && arg.has_prefix("--chdir=") {
       chdir_requested = true
-      cwd = directory_in(base_cwd, arg[8:].to_owned())
+      cwd = @fsops.path_in(base_cwd, arg[8:].to_owned())
     } else if options && arg.has_prefix("-C") && arg.length() > 2 {
       chdir_requested = true
-      cwd = directory_in(base_cwd, arg[2:].to_owned())
+      cwd = @fsops.path_in(base_cwd, arg[2:].to_owned())
     } else if options && metadata_option_matches("unset", arg) {
       if i + 1 >= args.length() {
         @stdio.stderr.text.write("env: option requires an argument: \{arg}\n")

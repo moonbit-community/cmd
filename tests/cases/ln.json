@@ -2,6 +2,179 @@
   "schema": 2,
   "cases": [
     {
+      "id": "ln-relative-parent-is-target",
+      "command": "ln",
+      "args": [
+        "-sr",
+        ".",
+        "self"
+      ],
+      "files": [],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "self",
+          "kind": "symlink",
+          "target": "."
+        }
+      ]
+    },
+    {
+      "id": "ln-relative-physical-target-and-directory",
+      "command": "ln",
+      "args": [
+        "-sr",
+        "target",
+        "alias/../dest"
+      ],
+      "files": [
+        {
+          "path": "deep/tree/leaf",
+          "kind": "directory"
+        },
+        {
+          "path": "deep/tree/dest",
+          "kind": "directory"
+        },
+        {
+          "path": "deep/tree/target",
+          "content_text": "actual"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        },
+        {
+          "path": "target",
+          "content_text": "other"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "deep/tree/leaf"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "deep/tree/dest/target",
+          "kind": "symlink",
+          "target": "../../../target"
+        },
+        {
+          "path": "dest/target",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "ln-relative-unresolved-link-preserves-destination",
+      "command": "ln",
+      "args": [
+        "-srf",
+        "dangling",
+        "saved"
+      ],
+      "files": [
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "saved",
+          "content_text": "original"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "unresolved symbolic-link target requires readlink",
+      "diagnostic_reason": "The resolved component includes the test working directory.",
+      "expected_files": [
+        {
+          "path": "saved",
+          "content_text": "original"
+        }
+      ]
+    },
+    {
+      "id": "ln-directory-after-symlink-parent",
+      "command": "ln",
+      "args": [
+        "-s",
+        "target",
+        "alias/../dest"
+      ],
+      "files": [
+        {
+          "path": "physical/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "physical/dest",
+          "kind": "directory"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "physical/deep"
+        },
+        {
+          "path": "target",
+          "content_text": "data\n"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "physical/dest/target",
+          "kind": "symlink",
+          "target": "target"
+        },
+        {
+          "path": "dest/target",
+          "exists": false
+        }
+      ]
+    },
+    {
       "id": "phase4-ln-symbolic",
       "command": "ln",
       "args": [
@@ -553,7 +726,7 @@
         "version"
       ],
       "source_version": "workspace cli/ln@0.2.5 metadata contract",
-      "expected_stdout_text": "ln 0.2.8\n",
+      "expected_stdout_text": "ln 0.2.9\n",
       "expected_stderr_text": ""
     },
     {

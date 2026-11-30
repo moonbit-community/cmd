@@ -130,22 +130,21 @@ These correctness changes make no new timing or memory-acceptance claim.
 
 ## DEFLATE encoding
 
-[deflate_encoder](../../core/gzipops/deflate_encoder.mbt) coordinates
-[LZ matching](../../core/gzipops/deflate_lz.mbt),
-[Huffman construction](../../core/gzipops/deflate_huffman.mbt) and
-[block selection](../../core/gzipops/deflate_blocks.mbt). A 32 KiB history
-supports 3–258-byte matches; levels vary search effort. Stored, fixed and dynamic
-blocks are compared by complete coding cost over the selected chunks.
-
-Preserve levels, input history, ties and valid output, rather than demanding
-byte-identical GNU compression. Benchmarks decode the result independently and
-compare the original bytes. Named replacement and metadata restoration remain
-[filesystem boundaries](../adr/0004-filesystem.md).
+The [gzip codec](../../core/gzipops/codec.mbt) feeds 64 KiB input slices to
+`moonbitlang/core/compress/flate.IncrementalEncoder` and drains each output
+slice before reusing its buffer. The encoder owns match history and block
+selection. The codec writes the level-dependent RFC 1952 header, feeds each
+input slice to `justjavac/crc32.update`, and writes the IEEE CRC-32 and byte
+count modulo 2³² in the trailer. The [level tests](../../core/gzipops/deflate_encoder_wbtest.mbt)
+check round trips and headers for levels 1 through 9. Named replacement and
+metadata restoration follow the [filesystem profile](../adr/0004-filesystem.md).
 
 ## Buffered DEFLATE decoding
 
-[inflate.mbt](../../core/gzipops/inflate.mbt) owns headers, block state, Huffman
-trees, output history, CRC and trailers. Its
+The [member reader](../../core/gzipops/codec.mbt) checks optional header fields
+in borrowed input slices and verifies the trailer of each member.
+[inflate.mbt](../../core/gzipops/inflate.mbt) owns block state, Huffman trees,
+output history and the running member checksum. Its
 [ready-span loop](../../core/gzipops/inflate_ready.mbt) decodes synchronously
 only while six input bytes are buffered, the upper bound for one complete
 length/distance token. It consumes only the bytes needed by the actual codes.
@@ -156,21 +155,21 @@ and distance, flushes, then continues through the same overlapping history.
 Exactly full output must flush before the next symbol. Short input uses the
 ordinary decoder; complete short Huffman codes need not refill to table width.
 
-Input/output windows are 64 KiB and history is 32 KiB. Reader decoding preserves
-prefixes on CRC, truncation, trailer and read failures; failed writes cannot be
-retried during cleanup. Bytes callers still retain their supplied input. These
-are codec buffer bounds, not whole-process RSS limits.
+The standard raw decoder returns consumed and produced counts only for successful steps. The command keeps its decoder so a late format error can emit bytes already decoded during that step.
 
-The current code uses structured main/secondary Huffman entries and scalar CRC
-updates fused with output expansion. The adopted ready-span loop is distinct
-from earlier experimental packed-table/CRC bundles.
+Input and output windows are 64 KiB and history is 32 KiB. Each flush updates
+the IEEE CRC-32 and member size over the pending output slice, including the
+last partial slice and slices decoded in test-only mode. The writer receives
+each slice at most once. CRC, truncation and read errors preserve the decoded
+prefix. [Stream tests](../../core/gzipops/stream_wbtest.mbt) cover fragmented
+headers, cross-buffer members and failures after output has begun.
 
 ## Approaches already tested
 
 | Approach | Why it is not in the current implementation | Condition for another trial |
 | --- | --- | --- |
 | Packed Huffman entries plus earlier buffered decoder | Incremental gains did not qualify the complete cumulative stored-block controls | Isolate representation from the current loop and qualify all codec artifacts and modes |
-| Separate or deferred block CRC during expansion | Dynamic decoding regressed about 7–14% in the recorded trials | Avoid an additional pass while preserving overlap, test-only output and failure prefixes |
+| Earlier deferred CRC implementations | Dynamic decoding regressed about 7–14% in those trials | Compare library updates on the same stored, fixed and dynamic workloads |
 | Wider CRC16 slicing | Stored decoding regressed over 50% in a stable first window | Identify a different execution/layout mechanism; table width alone is not evidence |
 | Flat CRC8 tables / direct DEFLATE symbol maps | Promising individual rows still failed complete stability gates | Preserve all stored/fixed/dynamic/member controls and establish a changed hypothesis |
 | Unrolled LZ comparison | Qualified rows still cost about 2–3% with no compensating requirement | Demonstrate a concrete benefit on the same registered encoder workload |

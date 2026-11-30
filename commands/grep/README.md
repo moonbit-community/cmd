@@ -36,6 +36,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Directory enumeration uses the filesystem's hidden-entry policy. Search options control which returned files are searched.
+
 Pattern files and `-f -` both require UTF-8. Input records and matched output preserve arbitrary bytes.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.

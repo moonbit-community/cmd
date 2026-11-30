@@ -116,7 +116,7 @@ pub async fn run_main() -> Unit {
       file.close()
     } else {
       @stdio.stderr.write(
-        "touch: cannot update '\{path}': timestamp setters are unavailable in moonbitlang/async 0.22.9\n",
+        "touch: cannot update '\{path}': timestamp setters are unavailable in moonbitlang/async\n",
       )
       failed = true
     }

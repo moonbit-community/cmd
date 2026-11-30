@@ -1,6 +1,6 @@
 name = "cli/install"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -16,5 +16,5 @@ description = "Copy regular files and create directories with a requested POSIX 
 
 import {
   "moonbitlang/x@0.5.9",
-  "cli/core@0.11.10",
+  "cli/core@0.11.12",
 }

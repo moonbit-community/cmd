@@ -53,11 +53,5 @@ pub async fn read_directory(
   path : String,
   include_hidden~ : Bool = true,
 ) -> Array[String] {
-  let directory = @fs.opendir(path)
-  defer directory.close()
-  let names : Array[String] = []
-  while directory.next(include_hidden~) is Some(entry) {
-    names.push(entry.name)
-  }
-  names
+  @fs.readdir(path, include_hidden~, include_special=false, sort=false)
 }

@@ -9,7 +9,7 @@ Updated: 2026-11-27
 Implement each operation's correct subset through released public MoonBit APIs.
 Do not infer inode identity from paths, timestamps or content, use rename as
 inode-preserving overwrite, or rewrite content to simulate touch. Public async
-0.22.9 lacks the identity, raw mode, handle truncation, timestamp-setting,
+0.22.11 lacks the identity, raw mode, handle truncation, timestamp-setting,
 hard-link and readlink operations required by the boundaries below. Host
 observers, private APIs and FFI do not expand the product's capabilities.
 
@@ -37,7 +37,7 @@ permissions never relaxes the selected instance's containment checks.
 Launcher-supplied Wasm policy can separately
 grant root-only reads and loopback bind, without writes or outbound connections.
 It does not replace URL containment checks when the caller grants broader reads.
-Path canonicalization and open remain separate operations: released async 0.22.9
+Path canonicalization and open remain separate operations: released async 0.22.11
 does not provide descriptor-relative confined opening on Wasm, and the current
 host policy does not establish race-free filesystem isolation. Hostile concurrent
 replacement is an explicit unsupported boundary. Reopen this decision when a
@@ -346,12 +346,15 @@ source followed to its own symlink destination can disappear between removal
 and open. A missing source before removal preserves the old destination.
 The caller must control the destination namespace throughout the operation.
 
+Relative symbolic links use the resolved source and the physical parent of the new link. An unresolved source link requires its stored target text, so `ln -sr` reports the `readlink` boundary before moving or removing an existing destination.
+
 ## Archive members
 
 GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linux.
 Linux, macOS and Windows run the same Wasm command modules. The ustar reader
 checks header sums, sizes, padding and termination. The standard gzip and ZIP
 codecs check compressed data and ZIP checksums within the 64 MiB budget.
+Unzip reads the central directory by offset in regular files and buffers streamed archives within the same limit. Listing needs only directory metadata. Other actions verify selected payloads, and extraction completes their checks before creating files.
 The public async filesystem supplies directory enumeration and exclusive file
 creation. A member can supply regular-file bytes or a directory. Archive modes,
 ownership, timestamps and links do not alter host metadata.

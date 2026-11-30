@@ -11,6 +11,7 @@ pub let chunk_size : Int32
 
 pub async fn flush_binary(&@moonbitlang/core/async/io.BinaryWriter, @buffer.Buffer) -> Unit
 
+#deprecated
 pub async fn flush_buffer(&@moonbitlang/async/io.Writer, @buffer.Buffer) -> Unit
 
 pub async fn read_chunk(&@moonbitlang/async/io.Reader) -> Bytes?
@@ -60,6 +61,7 @@ pub fn RecordBatch::next(Self) -> RecordView?
 
 type RecordReader
 pub fn RecordReader::from_binary(&@moonbitlang/core/async/io.BinaryReader, delimiter? : Byte) -> Self
+#deprecated
 pub fn RecordReader::new(&@moonbitlang/async/io.Reader, delimiter? : Byte) -> Self
 pub async fn RecordReader::next_batch(Self) -> RecordBatch?
 

@@ -121,7 +121,9 @@ async fn HttpWire::write_exchange_payload(
   }
   if self.request_chunked {
     let framed = Buffer()
-    framed.write_bytesview(@utf8.encode(wire_hex(bytes.length()) + "\r\n"))
+    framed.write_bytesview(
+      @utf8.encode(bytes.length().to_string(radix=16) + "\r\n"),
+    )
     framed.write_bytesview(bytes)
     framed.write_bytesview(b"\r\n")
     self.write_transport(framed.to_bytes(), transport)

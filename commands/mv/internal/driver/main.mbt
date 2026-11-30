@@ -140,13 +140,13 @@ async fn move_one(
     options.update != @fsops.UpdateNone &&
     options.update != @fsops.UpdateNoneFail {
     // Resolve parent aliases without following a final symlink entry.
-    let source_entry = @fsops.join(
+    let source_entry = @fsops.destination_in(
       @fs.realpath(@fsops.dirname(source)),
-      @fsops.basename(source),
+      source,
     )
-    let target_entry = @fsops.join(
+    let target_entry = @fsops.destination_in(
       @fs.realpath(@fsops.dirname(target)),
-      @fsops.basename(target),
+      target,
     )
     if source_entry == target_entry ||
       (
@@ -337,7 +337,7 @@ pub async fn run_main() -> Unit {
   for source in sources {
     let target = if sources.length() > 1 ||
       (!options.no_target_directory && destination_kind == Some(Directory)) {
-      @fsops.join(destination, @fsops.basename(source))
+      @fsops.destination_in(destination, source)
     } else {
       destination
     }

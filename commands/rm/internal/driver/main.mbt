@@ -293,7 +293,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
           for index = entries.length() - 1; index >= 0; index = index - 1 {
             pending.push(
               Visit(
-                @fsops.join(path, entries[index]),
+                @fsops.path_in(path, entries[index]),
                 child_label(label, entries[index]),
               ),
             )

@@ -28,7 +28,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-- Checksums are verified. A corrupt later member may fail after earlier decompressed bytes have already been written.
+- Each member's IEEE CRC-32 and uncompressed size are checked. A corrupt later member may fail after earlier decompressed bytes have already been written.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

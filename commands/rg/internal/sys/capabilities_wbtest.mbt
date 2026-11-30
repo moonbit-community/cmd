@@ -2,7 +2,10 @@
 test "unavailable system detection remains explicit" {
   assert_true(is_tty(0) is Unavailable(_))
   assert_true(is_tty(1) is Unavailable(_))
-  assert_true(stdin_is_readable() is Unavailable(_))
+  match @async.platform {
+    Linux | MacOS => assert_true(stdin_is_readable() is Available(_))
+    _ => assert_true(stdin_is_readable() is Unavailable(_))
+  }
   assert_true(
     try {
       ignore(read_link("unread-link"))

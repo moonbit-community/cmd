@@ -1,14 +1,13 @@
 # Internal public-API system adapter
 
-The rg.mbt system boundary uses the public `moonbitlang/async@0.22.9` APIs and
+The rg.mbt system boundary uses the public `moonbitlang/async@0.22.11` APIs and
 `moonbitlang/core/env` for process exit. Wasm commands and development tests
 use this adapter. The standalone child fixture also uses `moonbitlang/core/env`
 for its exit status.
 
 File/stdio reads and writes, directory advancement, metadata times and
 user-selected child processes are asynchronous. File identity is `None` when
-unavailable. `Capability::Unavailable(reason)` preserves unknown stdin/terminal
-state; it does not report a fabricated false query. Creation time and readlink
+unavailable. POSIX stdin classification inspects the descriptor through `cli/core/terminal`. Windows stdin classification and terminal-device detection return `Capability::Unavailable(reason)`. Creation time and readlink
 text remain explicit gaps. Canonical realpath supports followed-file size and
 directory loop checks. OS diagnostics retain their public runtime text.
 

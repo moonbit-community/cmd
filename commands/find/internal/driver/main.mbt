@@ -261,7 +261,7 @@ fn join_path(parent : String, name : String) -> String {
   } else if parent == "/" {
     "/" + name
   } else {
-    @fsops.join(parent, name)
+    @fsops.path_in(parent, name)
   }
 }
 

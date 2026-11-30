@@ -13,7 +13,7 @@ moonx cli/cksum -a sha256 --untagged input.bin > checksums.txt
 moonx cli/cksum -a sha256 -c checksums.txt
 ```
 
-Default output contains the POSIX CRC checksum, byte count and optional filename. Modern digest algorithms also support checksum manifests.
+Default output contains the POSIX CRC checksum, byte count and optional filename. The POSIX algorithm folds the byte count into the checksum. Use `-a crc32b` for the IEEE CRC-32 of the input bytes. Modern digest algorithms also support checksum manifests.
 
 ## Common options
 

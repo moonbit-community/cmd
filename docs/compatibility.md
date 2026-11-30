@@ -46,7 +46,11 @@ standard binary stdout. Binary output preserves arbitrary bytes. `env`, `timeout
 external commands launched by `sh` use standard async child processes. Shell
 redirections retain the parent-owned pipes until the child exits. Curl and wget
 use standard async TCP and TLS through `cli/core/netops`. Serve exposes a
-`moonbitlang/core/async/http` request handler.
+`moonbitlang/core/async/http` request handler. The workspace pins `moonbitlang/async` 0.22.11 so legacy and standard timers can share deadlines.
+Filesystem commands append child names to the supplied directory without collapsing `..`. On POSIX a preceding symbolic link determines which parent is reached. New `tee`, `curl` and `wget` data files request mode `0666` before the process umask is applied. Existing files keep their mode.
+
+On Linux and macOS, `wc` sizes multiple count columns using the byte length of a regular file redirected to stdin.
+
 Workspace commands use the RC1 runtime entry point and the shared byte-search
 code uses the standard library's experimental SIMD package on Wasm.
 
@@ -85,7 +89,7 @@ identify the principal refusals and platform differences.
 | [truncate](../commands/truncate/README.md) | Path-based zero truncation, sparse creation and extension, relative size and rounding. | Reducing an already-open file needs handle truncation. Growth assumes exclusive access. |
 | [tar](../commands/tar/README.md) | GNU tar create, list, extract and stdout profiles for ustar and gzip. | UTF-8 names, regular files and directories, fixed archive metadata, new files only. |
 | [zip](../commands/zip/README.md) | Info-ZIP recursive archive creation, stored entries and Deflate levels 1–9. | New archives, relative names, synthetic metadata. |
-| [unzip](../commands/unzip/README.md) | Info-ZIP name listing, verification, stdout and named-directory extraction. | Exact selections, regular files and directories, no overwrite or metadata restoration. |
+| [unzip](../commands/unzip/README.md) | Directory-only listing, selected-member CRC verification, stdout and extraction. Partial `-p` matches emit the matched data and return 11. | Exact member names, 64 MiB archive and selected payload limits. Regular files and directories only. |
 | [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile for UTF-8 records, fields, EREs, functions, arrays, printf, local getline and file redirection. | Ordinary LF input streams. Custom record separators, CSV and getline with main or dynamic input buffer standard input. Process pipes and system() report status 2. |
 | [base32](../commands/base32/README.md) | RFC 4648 Base32 encoding and decoding; wrapping and garbage filtering. | Uppercase alphabet; decoding retains the whole input. |
 | [base64](../commands/base64/README.md) | Streaming Base64 encoding and decoding; wrapping and garbage filtering. | Standard alphabet and canonical tail bits; malformed padding fails. |
@@ -114,12 +118,12 @@ identify the principal refusals and platform differences.
 | [grep](../commands/grep/README.md) | BRE/ERE/literal search, context, recursion and binary policies. | C-byte and C.UTF-8 scalar matching with original byte offsets. |
 | [gunzip](../commands/gunzip/README.md) | Streaming multi-member gzip decompression and integrity checks. | Partial output on corruption; named-file metadata/replacement limits. |
 | [gzip](../commands/gzip/README.md) | Streaming gzip levels 1–9 and checked multi-member decompression. | Named compression requires -nc; no saved metadata or file replacement. |
-| [head](../commands/head/README.md) | Line/byte prefixes, negative counts, headers and NUL records. | Finite Int64 counts. |
+| [head](../commands/head/README.md) | Line/byte prefixes, repeated stdin operands, negative counts, headers and NUL records. A regular stdin file retains its position after a positive count. | Finite Int64 counts. |
 | [hexdump](../commands/hexdump/README.md) | Canonical/custom dumps, offsets, duplicate suppression and colors. | Fixed numeric profile; forward stdin discard is an extension. |
 | [join](../commands/join/README.md) | Field joins, unpaired rows, headers, output selection and order checks. | C and C.UTF-8 byte ordering, with ASCII uppercase keys for -i. |
 | [jq](../commands/jq/README.md) | JSON filters, lexical functions, modules, shared input cursor and stream events. | Subset language; exact numeric ordering at or above 2^53 is not claimed. |
 | [jqlog](../commands/jqlog/README.md) | JSONL filtering with compact results and per-line evaluation. | Skips invalid JSON; no module/input effects. |
-| [ln](../commands/ln/README.md) | POSIX symbolic links, relative targets, replacement and backups. | No hard links or Windows creation. |
+| [ln](../commands/ln/README.md) | POSIX symbolic links, physical relative targets, replacement and backups. | An unresolved target link needs readlink for `-sr`. Hard links and Windows creation need additional host support. |
 | [ls](../commands/ls/README.md) | Names, layouts, quoting, timestamps/size sorting and explicit colors. | No long/owner/inode/mode listings or automatic terminal color. |
 | [make](../commands/make/README.md) | Dependencies, variables, recipes, parallel jobs and selected jobserver support. | Partial GNU make; host process/jobserver transport boundaries. |
 | [md5sum](../commands/md5sum/README.md) | Streaming MD5 and checksum manifest verification. | Binary/text modes do not translate bytes. |
@@ -135,7 +139,7 @@ identify the principal refusals and platform differences.
 | [pwd](../commands/pwd/README.md) | Physical or validated logical working-directory paths. | Invalid logical PWD falls back to the runtime directory. |
 | [realpath](../commands/realpath/README.md) | Component-wise canonicalization, missing paths and relative output. | Physical link resolution depends on public host APIs. |
 | [rev](../commands/rev/README.md) | ASCII line/NUL-record reversal. | Rejects non-ASCII; buffers one record. |
-| [rg](../commands/rg/README.md) | Unicode regex, ignore/glob/type filters, preprocessing and JSON results. | Explicit input; no PCRE2/compressed search; single-threaded, no mmap. |
+| [rg](../commands/rg/README.md) | Unicode regex, ignore/glob/type filters, preprocessing, JSON and implicit POSIX input. | Explicit input on Windows. Single-threaded search with no PCRE2, compressed search or mmap. |
 | [rm](../commands/rm/README.md) | File/tree removal, explicit prompts and root protection. | No implicit terminal-sensitive prompts; partial effects remain on failure. |
 | [rmdir](../commands/rmdir/README.md) | Empty-directory removal and upward parent removal. | POSIX symlink and Windows junction behavior differ. |
 | [sed](../commands/sed/README.md) | BRE/ERE substitution, addresses, hold space, branches and multiline editing. | No -i or full GNU grammar; script-dependent memory. |
@@ -178,6 +182,13 @@ caller-owned listeners, with independent path checks and preserved redirect
 prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
+
+`cksum -a crc32b` computes the IEEE CRC-32 of the input bytes. The default
+`cksum` uses the POSIX CRC and folds in the byte count. Gzip checks the optional
+header CRC and each member's IEEE CRC-32 and uncompressed size, including in
+`-t` mode. A trailer error can follow bytes already written to stdout. Gzip
+format diagnostics give the command, operand and cause, such as
+`gzip: bad.gz: invalid compressed data--crc error`.
 
 For untagged checksum records, the Windows default marker is `*`. POSIX uses
 a space. Explicit `-b` and `-t` select the marker on both platforms. All
@@ -281,7 +292,7 @@ module-owned regression fixtures.
 
 The current rg implementation provides Unicode regex search, ignore/glob/type
 selection, encoding conversion, preprocessing and structured output.
-Pass paths explicitly, or `-` for stdin. Effective PCRE2, compressed-search,
+Linux and macOS read a redirected regular file, pipe or socket by default and otherwise search the current directory. Windows requires a path or `-` for stdin. Effective PCRE2, compressed-search,
 one-filesystem and byte-based DFA cache-limit requests reject. Compatibility
 flags for threads and mmap do not enable parallel search or memory mapping.
 Preprocessors require permission to launch children; multiline search can

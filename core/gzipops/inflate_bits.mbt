@@ -64,7 +64,7 @@ fn Bits::drop_bits(self : Bits, count : Int32) -> Unit {
 ///|
 async fn Bits::take(self : Bits, count : Int32) -> Int32 {
   while self.available < count {
-    guard self.fill_byte() else { fail("unexpected end of file") }
+    guard self.fill_byte() else { raise GzipError("unexpected end of file") }
   }
   let value = self.peek(count)
   self.drop_bits(count)
