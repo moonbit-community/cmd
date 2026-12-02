@@ -36,7 +36,7 @@ test "corner: tojson then fromjson roundtrip" {
 }
 
 ///|
-test "corner: type of various values" {
+test "type identifies null" {
   debug_inspect(
     test_query("type", "null"),
     content=(

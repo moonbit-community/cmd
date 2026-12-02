@@ -1,5 +1,5 @@
 ///|
-test "invalid UTF-8 percent hosts reject at the URL boundary for both s" {
+test "invalid UTF-8 percent hosts reject at the URL boundary" {
   for host in ["a%FF.example", "a%C3%28.example", "a%ED%A0%80.example"] {
     try
       @netops.parse_absolute_url("http://" + host + "/").for_transfer()
@@ -58,16 +58,16 @@ test "mapped brackets cannot acquire the native loopback cookie exception" {
 }
 
 ///|
-test "mapped host authority remains the curl request Host value" {
+test "curl preserves normalized endpoints and explicit ports across relative redirects" {
   for
-    (input, _) in [
-      ("http://foo：80.bü.example/start", "[foo:80.xn--b-eha.example]"),
+    (input, expected) in [
+      ("http://foo：80.bü.example/start", "foo:80.xn--b-eha.example"),
       (
-        "http://foo：80.bü.example:8123/start", "[foo:80.xn--b-eha.example]:8123",
+        "http://foo：80.bü.example:8123/start", "foo:80.xn--b-eha.example:8123",
       ),
-      ("http://[::1]:80/start", "[::1]"),
-      ("https://[::1]:443/start", "[::1]"),
-      ("http://example.com:80/start", "example.com"),
+      ("http://[::1]:80/start", "[::1]:80"),
+      ("https://[::1]:443/start", "[::1]:443"),
+      ("http://example.com:80/start", "example.com:80"),
       ("http://example.com:443/start", "example.com:443"),
     ] {
     let parsed = @netops.parse_absolute_url(input).for_transfer()
@@ -76,7 +76,8 @@ test "mapped host authority remains the curl request Host value" {
     )
     assert_eq(relative.host, parsed.host)
     assert_eq(relative.port, parsed.port)
-    assert_eq(parsed.request_host(), parsed.endpoint)
+    assert_eq(parsed.endpoint, expected)
+    assert_eq(relative.endpoint, expected)
   }
 }
 

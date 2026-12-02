@@ -1,4 +1,12 @@
 ///|
+using @textwidth {type TabError, type TabStops}
+
+///|
+fn parse_tabs(values : Array[String]) -> TabStops raise TabError {
+  TabStops::parse(values[:], default_width=DEFAULT_TABS)
+}
+
+///|
 fn expand_bytes(
   data : Bytes,
   initial_only : Bool,
@@ -17,7 +25,7 @@ fn expand_bytes(
       column = 0
       seen_nonblank = false
     } else if byte == b'\t' && (!initial_only || !seen_nonblank) {
-      match next_tab(column, stops) {
+      match stops.next(column) {
         Some(stop) => {
           for current = column; current < stop; current = current + 1 {
             output.push(b' ')
@@ -60,12 +68,6 @@ fn expand_bytes(
 }
 
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 async fn read_input(path : String) -> Bytes {
   if path == "-" {
     @stdio.stdin.read_all()
@@ -89,7 +91,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.text.write(help_message() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let stops = parse_tabs(parsed.values("tabs")) catch {

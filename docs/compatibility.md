@@ -71,7 +71,21 @@ The 2026-11-28 release resolved every coordinate through
 MoonX on Linux, macOS and Windows. Linux also compared the installed
 artifacts with their pinned upstream tools. [Release acceptance](https://github.com/moonbit-community/cmd/actions/runs/46149462673).
 
+### Published commands and source builds
+
+The November 28 release and the workspace differ on these operations.
+
+| Operation | Published coordinate | First source version with the change |
+| --- | --- | --- |
+| Pipe input to `rg PATTERN` | `rg@0.1.5` requires `-` for stdin. | `rg@0.1.6` selects redirected stdin on Linux and macOS. |
+| Run another reader after `head` on the same regular stdin | `head@0.2.8` can consume bytes past a positive count. | `head@0.2.9` leaves the next byte available. |
+| Pad multiple `wc` counts on regular stdin | `wc@0.2.10` uses a minimum width of seven. | `wc@0.2.11` sizes columns using the file length on Linux and macOS. |
+| Create POSIX output files | `tee@0.2.7`, `curl@0.2.10` and `wget@0.2.10` request `0644` before umask. | `tee@0.2.8`, `curl@0.2.11` and `wget@0.2.11` request `0666` before umask. |
+| Read one ZIP member | `unzip@0.1.0` validates the full archive. A missing name makes `-p` exit 1 before output. | `unzip@0.1.1` decodes selected members. With a partial match, `-p` writes the matching data and exits 11. |
+
 ## Command support
+
+In the workspace, `expand` and `unexpand` share tab-stop parsing and overflow diagnostics. HTTP response framing and range validation are shared by `curl` and `wget`. Each command still decides how to handle an incomplete transfer and when to commit file output.
 
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
@@ -90,7 +104,7 @@ identify the principal refusals and platform differences.
 | [tar](../commands/tar/README.md) | GNU tar create, list, extract and stdout profiles for ustar and gzip. | UTF-8 names, regular files and directories, fixed archive metadata, new files only. |
 | [zip](../commands/zip/README.md) | Info-ZIP recursive archive creation, stored entries and Deflate levels 1–9. | New archives, relative names, synthetic metadata. |
 | [unzip](../commands/unzip/README.md) | Directory-only listing, selected-member CRC verification, stdout and extraction. Partial `-p` matches emit the matched data and return 11. | Exact member names, 64 MiB archive and selected payload limits. Regular files and directories only. |
-| [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile for UTF-8 records, fields, EREs, functions, arrays, printf, local getline and file redirection. | Ordinary LF input streams. Custom record separators, CSV and getline with main or dynamic input buffer standard input. Process pipes and system() report status 2. |
+| [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile for UTF-8 records, fields, EREs, functions, arrays, printf, local getline and file redirection. | Ordinary LF input streams. Custom record separators, CSV and getline with main or dynamic input buffer standard input. Default field splitting treats carriage return as whitespace. Process pipes and system() report status 2. |
 | [base32](../commands/base32/README.md) | RFC 4648 Base32 encoding and decoding; wrapping and garbage filtering. | Uppercase alphabet; decoding retains the whole input. |
 | [base64](../commands/base64/README.md) | Streaming Base64 encoding and decoding; wrapping and garbage filtering. | Standard alphabet and canonical tail bits; malformed padding fails. |
 | [basename](../commands/basename/README.md) | Lexical basename and literal suffix removal; multiple and NUL-separated output. | No filesystem lookup. |
@@ -122,7 +136,7 @@ identify the principal refusals and platform differences.
 | [hexdump](../commands/hexdump/README.md) | Canonical/custom dumps, offsets, duplicate suppression and colors. | Fixed numeric profile; forward stdin discard is an extension. |
 | [join](../commands/join/README.md) | Field joins, unpaired rows, headers, output selection and order checks. | C and C.UTF-8 byte ordering, with ASCII uppercase keys for -i. |
 | [jq](../commands/jq/README.md) | JSON filters, lexical functions, modules, shared input cursor and stream events. | Subset language; exact numeric ordering at or above 2^53 is not claimed. |
-| [jqlog](../commands/jqlog/README.md) | JSONL filtering with compact results and per-line evaluation. | Skips invalid JSON; no module/input effects. |
+| [jqlog](../commands/jqlog/README.md) | JSONL filtering with compact results and per-line evaluation. | Emits complete records before EOF and accepts a final unterminated record. Skips invalid JSON. Malformed UTF-8 is replaced in files and ends stdin processing with status 2. No module/input effects. |
 | [ln](../commands/ln/README.md) | POSIX symbolic links, physical relative targets, replacement and backups. | An unresolved target link needs readlink for `-sr`. Hard links and Windows creation need additional host support. |
 | [ls](../commands/ls/README.md) | Names, layouts, quoting, timestamps/size sorting and explicit colors. | No long/owner/inode/mode listings or automatic terminal color. |
 | [make](../commands/make/README.md) | Dependencies, variables, recipes, parallel jobs and selected jobserver support. | Partial GNU make; host process/jobserver transport boundaries. |
@@ -142,7 +156,7 @@ identify the principal refusals and platform differences.
 | [rg](../commands/rg/README.md) | Unicode regex, ignore/glob/type filters, preprocessing, JSON and implicit POSIX input. | Explicit input on Windows. Single-threaded search with no PCRE2, compressed search or mmap. |
 | [rm](../commands/rm/README.md) | File/tree removal, explicit prompts and root protection. | No implicit terminal-sensitive prompts; partial effects remain on failure. |
 | [rmdir](../commands/rmdir/README.md) | Empty-directory removal and upward parent removal. | POSIX symlink and Windows junction behavior differ. |
-| [sed](../commands/sed/README.md) | BRE/ERE substitution, addresses, hold space, branches and multiline editing. | No -i or full GNU grammar; script-dependent memory. |
+| [sed](../commands/sed/README.md) | BRE/ERE substitution, addresses, hold space, branches and multiline editing. | In-place editing and `y/source/dest/` are unsupported. Memory depends on the script. |
 | [seq](../commands/seq/README.md) | Numeric ranges, custom separators, equal width and printf formatting. | Fixed numeric profile and bounded precision/exponents. |
 | [serve](../commands/serve/README.md) | Static GET/HEAD, index files, MIME types, persistent connections and public directory handlers. | Trusted stable roots; no TLS/ranges/listing or race-free confinement. |
 | [sh](../commands/sh/README.md) | Persistent shell state, expansions, pipelines, control flow and builtins. | Partial shell grammar and descriptor/terminal/filesystem API boundaries. |
@@ -150,7 +164,7 @@ identify the principal refusals and platform differences.
 | [sha256sum](../commands/sha256sum/README.md) | Streaming SHA-256 and checksum manifest verification. | Binary/text modes do not translate bytes. |
 | [sha512sum](../commands/sha512sum/README.md) | Streaming SHA-512 and checksum manifest verification. | Binary/text modes do not translate bytes. |
 | [sleep](../commands/sleep/README.md) | Summed fractional second/minute/hour/day delays. | Host signal parity is outside the supported profile. |
-| [sort](../commands/sort/README.md) | Keyed sort, exact numeric order, stable ties, merge/check and external runs. | C/C.UTF-8 byte order, accounted buffer and output-identity limits. |
+| [sort](../commands/sort/README.md) | Keyed sort, exact numeric order, stable ties, merge/check and external runs. | Version ordering covers GNU punctuation, dot names, numeric ties and filename extensions. C/C.UTF-8 byte order, accounted buffer and output-identity limits. |
 | [split](../commands/split/README.md) | Line/byte/record/chunk splitting, suffixes and shell filters. | No existing-output replacement; spooling and child permissions may apply. |
 | [strings](../commands/strings/README.md) | Printable 7-bit/8-bit runs, minimum lengths, offsets and names. | No wide encodings, Unicode classes or object-section parsing. |
 | [tac](../commands/tac/README.md) | Reverse records with fixed or regex separators. | Regex mode uses whole-input memory; stdin may need temporary storage. |
@@ -166,7 +180,7 @@ identify the principal refusals and platform differences.
 | [unexpand](../commands/unexpand/README.md) | Leading/all-blank tab conversion with custom stops. | C-byte and C.UTF-8 cell positions. |
 | [uniq](../commands/uniq/README.md) | Adjacent deduplication, counts, groups and selected comparison fields. | No global deduplication; C-locale bytes. |
 | [unlink](../commands/unlink/README.md) | One file or symlink removal. | No directories or multiple operands. |
-| [wc](../commands/wc/README.md) | Counts, C/C.UTF-8 character and display widths, totals and NUL-separated file lists. | Stdin position boundary. |
+| [wc](../commands/wc/README.md) | Counts, C/C.UTF-8 character and display widths, totals and NUL-separated file lists. | Only `C.UTF-8` and `C.utf8` select Unicode. Regional UTF-8 locale names count bytes. Regular stdin position can differ from GNU. |
 | [wget](../commands/wget/README.md) | HTTP(S) downloads, Basic auth, cookies, config, retry and resume. | No FTP/mirroring/HSTS; stdin authentication replay unavailable. |
 | [which](../commands/which/README.md) | PATH/direct executable lookup, all matches and quiet mode. | No shell aliases, functions or builtins. |
 | [xargs](../commands/xargs/README.md) | Argument batching, replacement, delimiters, confirmation and concurrency. | Host argument transport and process permissions. |

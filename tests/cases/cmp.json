@@ -12,11 +12,11 @@
       "files": [
         {
           "path": "left",
-          "content_text": "a\n"
+          "content_hex": "610a00ff4c"
         },
         {
           "path": "right",
-          "content_text": "b\n"
+          "content_hex": "610a00fe4c"
         }
       ],
       "environment": {},
@@ -25,7 +25,7 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "left right differ: char 1, line 1\n"
+      "expected_stdout_text": "left right differ: char 4, line 2\n"
     },
     {
       "id": "p9-cmp-implicit-stdin",

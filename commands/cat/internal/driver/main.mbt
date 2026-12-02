@@ -11,12 +11,6 @@ let command : @argparse.Command = @argparse.Command(
 )
 
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 fn append_char(output : Array[Byte], char : Char) -> Unit {
   output.push(char.to_int().to_byte())
 }
@@ -239,7 +233,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.flags.contains("help") {
-    @stdio.stdout.text.write(help_message() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let operands = parsed.values.get("operands").unwrap_or([])

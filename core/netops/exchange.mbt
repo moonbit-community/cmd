@@ -62,6 +62,7 @@ pub(all) enum BodyRead {
 ///|
 pub struct ResponseScope {
   priv wire : HttpWire
+  priv headers : Map[@http.CaseInsensitiveString, String]
   priv head : ResponseHead
   priv transport : Transport
   priv mut closed : Bool
@@ -194,10 +195,16 @@ pub async fn[T] with_response(
   }
   let closed = Ref(false)
   defer (if !closed.val { wire.close() })
-  let response = exchange_request(wire, request, transport, receive_header?)
+  let (head, headers) = exchange_request(
+    wire,
+    request,
+    transport,
+    receive_header?,
+  )
   let scope = {
     wire,
-    head: response,
+    head,
+    headers,
     transport,
     closed: false,
     received_bytes: 0L,

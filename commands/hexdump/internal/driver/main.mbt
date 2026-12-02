@@ -1,10 +1,4 @@
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
   if metadata_args.length() == 1 && metadata_args[0] == "--version" {
@@ -20,7 +14,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.text.write(help_message() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {

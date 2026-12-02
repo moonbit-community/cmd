@@ -4,6 +4,7 @@ fn exact_stream(fixture : Case, stream : String) -> Bool {
     "stdout" =>
       fixture.expected_stdout_json is None &&
       (
+        fixture.expected_stdout_sha256 is Some(_) ||
         fixture.expected_stdout_hex is Some(_) ||
         (fixture.expected_stdout_text is Some(text) && !runtime_template(text))
       )
@@ -14,11 +15,9 @@ fn exact_stream(fixture : Case, stream : String) -> Bool {
 }
 
 ///|
-// These two metadata cases execute the driver's complete help assertions.
 fn has_runtime_output(fixture : Case) -> Bool {
   fixture.expected_stdout_json is Some(_) ||
-  runtime_template(fixture.expected_stdout_text.unwrap_or("")) ||
-  ["release-metadata-rg-help", "compat-catalog-line-277"].contains(fixture.id)
+  runtime_template(fixture.expected_stdout_text.unwrap_or(""))
 }
 
 ///|

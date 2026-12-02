@@ -44,8 +44,9 @@
     {
       "id": "phase3-sha256sum-stdin",
       "command": "sha256sum",
-      "args": ["-t"],
-      "stdin_text": "hello\n",
+      "args": [
+        "-t"
+      ],
       "files": [],
       "environment": {},
       "expected_status": 0,
@@ -53,7 +54,8 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  -\n"
+      "expected_stdout_text": "2d75f84de96be6dba9b1e48d2994df26ede680ad1f7cfb0263d1252f08655694  -\n",
+      "stdin_hex": "00ff0a80"
     },
     {
       "id": "p9-sha256sum-quiet-check",

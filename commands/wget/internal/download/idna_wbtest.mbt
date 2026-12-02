@@ -1,5 +1,5 @@
 ///|
-test "invalid UTF-8 percent hosts reject at the URL boundary for both s" {
+test "wget rejects percent-encoded invalid UTF-8 hosts before connecting" {
   for host in ["a%FF.example", "a%C3%28.example", "a%ED%A0%80.example"] {
     try
       @netops.parse_absolute_url("http://" + host + "/").for_transfer()

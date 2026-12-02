@@ -7,11 +7,10 @@
       "args": [
         "-dc"
       ],
-      "stdin_hex": "1f8b08000000000000034b4c4a0600c2412435030000001f8b08000000000000034b4c4a0600c241243503000000",
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c2412435030000001f8b080000000000000363f8cf05007ecdb08c03000000",
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "abcabc",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
@@ -20,7 +19,8 @@
         "-c"
       ],
       "oracle": true,
-      "source_version": "GNU gzip 1.14"
+      "source_version": "GNU gzip 1.14",
+      "expected_stdout_hex": "61626300ff0a"
     },
     {
       "id": "p1-gzip-validate",

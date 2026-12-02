@@ -48,7 +48,6 @@
         "a-z",
         "A-Z"
       ],
-      "stdin_text": "hello\n",
       "files": [],
       "environment": {},
       "expected_status": 0,
@@ -56,7 +55,8 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "HELLO\n"
+      "stdin_hex": "617a5a3000ff62",
+      "expected_stdout_hex": "415a5a3000ff42"
     },
     {
       "id": "p9-tr-equivalence-repeat",

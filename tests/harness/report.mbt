@@ -112,6 +112,13 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
     ].contains(comparison) {
     errors.push("unknown comparison: " + comparison)
   }
+  if fixture.expected_stdout_sha256 is Some(digest) &&
+    (
+      digest.length() != 64 ||
+      !digest.iter().all(c => c is ('0'..<='9' | 'a'..<='f'))
+    ) {
+    errors.push("stdout SHA-256 must contain 64 lowercase hex digits")
+  }
   if fixture.expected_rejection is Some(reason) && reason.trim().is_empty() {
     errors.push("rejection reason must be nonempty")
   }
@@ -274,7 +281,8 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         "single-command contract has no filesystem expectation; use a scenario or differential case for observe",
       )
     }
-    if fixture.expected_stdout_hex is None &&
+    if fixture.expected_stdout_sha256 is None &&
+      fixture.expected_stdout_hex is None &&
       fixture.expected_stdout_text is None &&
       fixture.expected_stdout_json is None &&
       fixture.expected_stdout_contains is None &&
@@ -312,6 +320,14 @@ pub fn check_contract(
   http_base? : String,
 ) -> Array[String] {
   let errors = contract_errors(fixture)
+  if fixture.expected_stdout_sha256 is Some(expected) {
+    let actual = sha256_bytes(result.stdout)
+    if actual != expected {
+      errors.push(
+        "stdout SHA-256 differs: " + actual + ", expected " + expected,
+      )
+    }
+  }
   if result.status != fixture.expected_status {
     errors.push(
       "exit status \{result.status}, expected \{fixture.expected_status}",

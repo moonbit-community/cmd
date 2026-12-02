@@ -1,14 +1,4 @@
 ///|
-fn invalid_tabs(values : Array[String]) -> String {
-  try {
-    ignore(parse_tabs(values))
-    "accepted"
-  } catch {
-    TabError(message) => message
-  }
-}
-
-///|
 test "unexpand converts leading and all blanks" {
   assert_eq(
     unexpand_bytes(b"        x\n", false, false, parse_tabs([])),
@@ -77,23 +67,7 @@ test "unexpand pending blanks preserve isolated spaces and existing tabs" {
 }
 
 ///|
-test "unexpand tab parser accumulates lists and rejects conflicting suffixes" {
-  assert_eq(next_tab(6L, parse_tabs(["4", "6,+8"])), Some(14L))
-  assert_eq(next_tab(4L, parse_tabs(["4,+0"])), Some(8L))
-  assert_eq(next_tab(4L, parse_tabs(["4,/0"])), Some(8L))
-  assert_eq(next_tab(0L, parse_tabs(["2147483648"])), Some(2147483648L))
-  assert_eq(
-    invalid_tabs(["4,+8", "6,+8"]),
-    "'+' specifier only allowed with the last value",
-  )
-  assert_eq(
-    invalid_tabs(["4,/8,+4"]),
-    "'/' specifier is mutually exclusive with '+'",
-  )
-  assert_eq(
-    invalid_tabs(["9223372036854775808"]),
-    "tab stop is too large '9223372036854775808'",
-  )
+test "unexpand rejects a following character after the largest representable tab stop" {
   let overflow = try {
     ignore(
       unexpand_bytes(b"\tX", true, false, parse_tabs(["9223372036854775807"])),

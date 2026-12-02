@@ -152,6 +152,7 @@ pub async fn execute_scenario(
         "diff-directory-devices-boundary" =>
           diff_directory_devices_boundary_scenario(root, work)
         "process-lifecycle" => process_lifecycle_scenario(root, work)
+        "jqlog-open-stdin" => jqlog_pipe_scenario(root, work)
         "yes-stream-lifecycle" =>
           yes_stream_lifecycle_scenario(root, work, oracle_image?)
         "compression-selectors" => compression_selectors_scenario(root, work)

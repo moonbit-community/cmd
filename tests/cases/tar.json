@@ -55,7 +55,7 @@
       "files": [
         {
           "path": "reference.tgz",
-          "content_hex": "1f8b0800a1b9096b00032b4ecc2dc84965a0293030303033315100d1e666a6601a086034089828189a1a1b18191b9b9899182a18181a991b19332818d0d65910505a5c925804744a79665e496a116e75e519a9a93978cc41f59402b59d492b90c890f47fa0dd300a46c1281805a380fe0000a5c8988b00080000"
+          "content_hex": "1f8b080031350d6b0003edd54d0e8320100560d63d0547187e3d0f26343681da008dc76fd1c445db0437028bceb7991d3ed19799d36403a90b00b494749d8356dbccf6993145991220b8e052330a8c2b2d0885cab936cf984cc85196db3d956e6299ac7585733e5f8a9e1db39679fdfed45b3fda70e91d0635178d7f385bf71987fd07f9ddff8133ec7f0b868cafde19503fe65afceb4f71dcffdffd2f39f6bf056762c2bd8f1042ffe70d58bda46500100000"
         }
       ],
       "environment": {},
@@ -69,7 +69,21 @@
       ],
       "expected_stderr_text": "",
       "oracle": true,
-      "expected_stdout_hex": "610062ff"
+      "expected_stdout_hex": "610062ff",
+      "expected_files": [
+        {
+          "path": "sample",
+          "exists": false
+        },
+        {
+          "path": "other",
+          "exists": false
+        },
+        {
+          "path": "after",
+          "exists": false
+        }
+      ]
     },
     {
       "id": "archive-tar-extract-directory",

@@ -216,7 +216,7 @@ async fn output_for(
         None,
       )
     None => {
-      let path = selected_name.unwrap_or_else(() => @download.remote_name(url))
+      let path = selected_name.unwrap_or_else(() => @netops.remote_name(url))
       let disposition = options.content_disposition && selected_name is None
       if options.continue_download && !defer_resume && @fs.exists(path) {
         let file = @fs.open(path, mode=ReadOnly)
@@ -472,7 +472,7 @@ async fn run(
   lookup_env~ : (String) -> String? = @env.get_env_var,
 ) -> Int32 {
   if options.help {
-    @stdio.stdout.write(usage())
+    @stdio.stdout.write(metadata_help())
     return 0
   }
   let log = open_log(options) catch {
@@ -561,7 +561,7 @@ pub async fn run_main() -> Unit {
     return
   }
   if metadata_args == ["--help"] {
-    @stdio.stdout.write(usage())
+    @stdio.stdout.write(metadata_help())
     return
   }
   let options = parse_options(configured_arguments(@env.args()[1:])) catch {

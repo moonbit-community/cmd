@@ -1,4 +1,20 @@
 ///|
+using @netops {
+  type HttpMethod,
+  type HttpHeader,
+  type RequestBody,
+  type TransferError,
+  type ParsedUrl,
+  transfer_error,
+  failure_context,
+  with_failure_context,
+  response_body_failure,
+  has_basic_challenge,
+  uses_basic_authentication,
+  invalid_url,
+}
+
+///|
 #derive(Eq, Debug)
 pub(all) enum RedirectPolicy {
   NoRedirects

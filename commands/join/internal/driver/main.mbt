@@ -5,12 +5,6 @@ priv suberror JoinError {
 }
 
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 priv struct JoinRow {
   fields : Array[Bytes]
 }
@@ -514,7 +508,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.text.write(help_message() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let field1 = match parsed.last_value("field1") {
@@ -631,7 +625,7 @@ pub async fn run_main() -> Unit {
   }
   if files.length() != 2 {
     @stdio.stderr.text.write(
-      "join: expected exactly two files\n\n" + help_message() + "\n",
+      "join: expected exactly two files\n\n" + metadata_help(),
     )
     @env.exit(1)
     return

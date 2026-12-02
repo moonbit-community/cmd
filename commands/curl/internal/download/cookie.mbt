@@ -9,10 +9,3 @@ priv struct Cookie {
   secure : Bool
   http_only : Bool
 }
-
-///|
-priv struct Response {
-  code : Int32
-  reason : String
-  headers : Map[@http.CaseInsensitiveString, String]
-}

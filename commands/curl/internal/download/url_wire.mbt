@@ -30,6 +30,21 @@ fn decode_host(value : String) -> String raise TransferError {
 }
 
 ///|
+pub fn proxy_bypassed(
+  url : String,
+  no_proxy : String?,
+  utf8_hosts~ : Bool = true,
+) -> Bool {
+  guard no_proxy is Some(list) else { return false }
+  let host = @netops.parse_absolute_url(url)
+    .for_transfer(utf8_hosts~)
+    .socket_host() catch {
+      _ => return false
+    }
+  @netops.matches_no_proxy(host, list)
+}
+
+///|
 fn ParsedUrl::transfer_host(
   self : ParsedUrl,
   utf8_hosts : Bool,
@@ -71,7 +86,7 @@ fn request_component(
       guard redirect else {
         raise invalid_url("URL rejected: Malformed input to a URL function")
       }
-      if redirect && query && character == ' ' {
+      if query && character == ' ' {
         result.write_char('+')
         continue
       }
@@ -84,11 +99,6 @@ fn request_component(
     }
   }
   result.to_string()
-}
-
-///|
-fn ParsedUrl::request_host(self : ParsedUrl) -> String {
-  self.endpoint
 }
 
 ///|

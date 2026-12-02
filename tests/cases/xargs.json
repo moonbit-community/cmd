@@ -7,10 +7,11 @@
       "args": [
         "-I{}",
         "${PRINTF_CHILD}",
-        "<%s>\\n",
-        "{}"
+        "<%s|%s>\\n",
+        "{}",
+        "prefix:{}"
       ],
-      "stdin_text": "first line\nsecond line\n",
+      "stdin_text": "first line\n\nsecond line\n",
       "files": [],
       "environment": {},
       "expected_status": 0,
@@ -18,7 +19,7 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "<first line>\n<second line>\n"
+      "expected_stdout_text": "<first line|prefix:first line>\n<second line|prefix:second line>\n"
     },
     {
       "id": "phase5-xargs-child-status",

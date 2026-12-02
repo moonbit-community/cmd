@@ -27,12 +27,6 @@ fn printable(byte : Byte, eight_bit : Bool) -> Bool {
 }
 
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 fn parse_radix(value : String) -> Int32? {
   match value {
     "d" => Some(10)
@@ -142,7 +136,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.text.write(help_message() + "\n")
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {

@@ -53,12 +53,6 @@ priv suberror UsageError {
 }
 
 ///|
-fn usage() -> String {
-  let text = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  text + "\n"
-}
-
-///|
 fn parse_nonnegative(value : String, option : String) -> Int32 raise UsageError {
   let result = @string.parse_int(value) catch {
     _ => raise UsageError("\{option}: expected a non-negative integer")

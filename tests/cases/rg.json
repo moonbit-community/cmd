@@ -630,7 +630,7 @@
       "files": [
         {
           "path": "hay",
-          "content_text": "alpha\nbeta alpha\nomega\n"
+          "content_text": "none\nalpha alpha\n\nbeta alpha\nomega"
         }
       ],
       "environment": {},
@@ -638,7 +638,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": true,
-      "expected_stdout_text": "1:alpha\n2:beta alpha\n",
+      "expected_stdout_text": "2:alpha alpha\n4:beta alpha\n",
       "expected_stderr_text": ""
     },
     {
@@ -1454,15 +1454,8 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_contains_all": [
-        "Usage: rg",
-        "--help",
-        "--version",
-        "Compressed search is deferred"
-      ],
-      "expected_stdout_ends_with_newline": true,
-      "expected_stderr_text": "",
-      "diagnostic_reason": "Metadata heading and options are stable; imported long option descriptions are maintained separately."
+      "expected_stdout_sha256": "73a4b6b37ef83f050357f9d91cae891cdafd4b09f03e3525a790b33a2a4b5e86",
+      "expected_stderr_text": ""
     },
     {
       "id": "rg-compat-color-basic",

@@ -187,7 +187,7 @@ async fn HttpWire::response(
   request_method : HttpMethod,
   capture_header_eof~ : Bool = false,
   receive_header? : async (ResponseLine) -> HttpHeader?,
-) -> ResponseHead {
+) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   for interim = 0; ; interim = interim + 1 {
     guard interim <= MAX_INTERIM_RESPONSES else {
       raise transfer_error(ReceiveFailure, "too many informational responses")
@@ -287,27 +287,28 @@ async fn HttpWire::response(
     if complete && code >= 100 && code < 200 && code != 101 {
       continue
     }
-    if !response_has_body(code, request_method) {
-      self.body = Finished
+    let framing : ResponseFraming = if !response_has_body(code, request_method) {
+      Bodyless
     } else if headers.get("Transfer-Encoding") is Some(encoding) {
       guard encoding.to_lower() == "chunked" else {
         raise transfer_error(ReceiveFailure, "unsupported HTTP transfer coding")
       }
-      self.body = ChunkSize
+      Chunked
     } else if headers.get("Content-Length") is Some(value) {
-      let length = wire_content_length(value)
-      self.body = Fixed(length)
+      FixedLength(wire_content_length(value))
     } else {
-      self.body = UntilClose
+      CloseDelimited
     }
-    let framing = match self.body {
-      Finished => Bodyless
-      Fixed(length) => FixedLength(length)
-      ChunkSize => Chunked
-      UntilClose => CloseDelimited
-      _ => abort("invalid initial response body state")
+    self.body = match framing {
+      Bodyless => Finished
+      FixedLength(length) => Fixed(length)
+      Chunked => ChunkSize
+      CloseDelimited => UntilClose
     }
-    return { code, reason, fields: response_fields, framing, complete, }
+    return (
+      { code, reason, fields: response_fields, framing, complete, },
+      headers,
+    )
   }
 }
 

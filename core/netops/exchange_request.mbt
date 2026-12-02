@@ -210,7 +210,7 @@ async fn exchange_request(
   request : Request,
   transport : Transport,
   receive_header? : async (ResponseLine) -> HttpHeader?,
-) -> ResponseHead {
+) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   try {
     wire.start_exchange(request, transport)
     wire.write_exchange_body(request.body, transport)

@@ -11,7 +11,11 @@
       "files": [
         {
           "path": "file",
-          "content_text": "preserved unless removed"
+          "content_text": "removed"
+        },
+        {
+          "path": "file.old",
+          "content_hex": "006bff"
         }
       ],
       "environment": {
@@ -29,6 +33,11 @@
         {
           "path": "file",
           "exists": false
+        },
+        {
+          "path": "file.old",
+          "unchanged": true,
+          "content_hex": "006bff"
         }
       ],
       "oracle": true

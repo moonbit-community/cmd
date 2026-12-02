@@ -117,7 +117,7 @@ test "if-then-elif-else: multiple conditions" {
 }
 
 ///|
-test "try-catch: error handling" {
+test "try returns null for a missing field without entering catch" {
   debug_inspect(
     test_query("try .x catch \"error\"", "{}"),
     content=(

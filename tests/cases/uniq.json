@@ -5,7 +5,7 @@
       "id": "phase3-uniq-adjacent",
       "command": "uniq",
       "args": [],
-      "stdin_text": "a\na\nb\n",
+      "stdin_text": "a\na\nb\na\n\n\nb",
       "files": [],
       "environment": {},
       "expected_status": 0,
@@ -14,7 +14,7 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "a\nb\n"
+      "expected_stdout_text": "a\nb\na\n\nb\n"
     },
     {
       "id": "compat-text-line-476",

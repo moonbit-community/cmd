@@ -1,10 +1,4 @@
 ///|
-fn help_message() -> String {
-  let message = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  message
-}
-
-///|
 fn stripped(name : String, count : Int32?) -> String raise @hunks.PatchError {
   let pieces = name.split("/").filter(s => s != "").to_array()
   let drop = count.unwrap_or((pieces.length() - 1).max(0))
@@ -25,7 +19,7 @@ fn stripped(name : String, count : Int32?) -> String raise @hunks.PatchError {
 async fn run(args : ArrayView[String]) -> Int32 {
   let parsed = @cli.parse(args, option_specs())
   if parsed.contains("help") {
-    @stdio.stdout.write(help_message() + "\n")
+    @stdio.stdout.write(metadata_help())
     return 0
   }
   if parsed.contains("version") {

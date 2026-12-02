@@ -1,11 +1,21 @@
 ///|
-fn response_content_length(response : Response) -> Int64? {
-  if response.headers.get("Transfer-Encoding") is Some(encoding) &&
-    encoding.to_lower() == "chunked" {
-    return None
-  }
-  match response.headers.get("Content-Length") {
-    Some(value) => {
+/// Return comma-joined values of a response field. Set-Cookie remains separate in head().fields.
+pub fn ResponseScope::header(self : ResponseScope, name : String) -> String? {
+  self.headers.get(@http.CaseInsensitiveString(name))
+}
+
+///|
+/// A bodyless response can still advertise the length of its representation.
+pub fn ResponseScope::content_length(self : ResponseScope) -> Int64? {
+  match self.head.framing {
+    FixedLength(length) => Some(length)
+    Chunked | CloseDelimited => None
+    Bodyless => {
+      if self.header("Transfer-Encoding") is Some(value) &&
+        value.to_lower() == "chunked" {
+        return None
+      }
+      guard self.header("Content-Length") is Some(value) else { return None }
       let length = @string.parse_int64(value) catch { _ => return None }
       if length >= 0L {
         Some(length)
@@ -13,61 +23,42 @@ fn response_content_length(response : Response) -> Int64? {
         None
       }
     }
-    None => None
   }
 }
 
 ///|
-fn response_framing(
-  response : Response,
-  request_method : HttpMethod,
-) -> ResponseFraming {
-  if !response_has_body(response.code, request_method) {
-    return Bodyless
-  }
-  if response.headers.get("Transfer-Encoding") is Some(encoding) &&
-    encoding.to_lower() == "chunked" {
-    return Chunked
-  }
-  match response_content_length(response) {
-    Some(length) => FixedLength(length)
-    None => CloseDelimited
-  }
-}
-
-///|
-fn response_body_eof(
-  response : Response,
-  request_method : HttpMethod,
-  received : Int64,
-) -> TransferError {
-  if response_has_body(response.code, request_method) {
-    if response.headers.get("Transfer-Encoding") is Some(encoding) &&
-      encoding.to_lower() == "chunked" {
-      return transfer_error(
+/// Describe an incomplete body when the command rejects the observed EOF boundary.
+pub fn ResponseScope::incomplete_error(self : ResponseScope) -> TransferError {
+  let received = self.received_bytes
+  match self.head.framing {
+    Chunked =>
+      transfer_error(
         PartialBodyFailure,
         "chunked response body ended after \{received} bytes before its terminator",
       )
-    }
-    if response_content_length(response) is Some(expected) {
-      return transfer_error(
+    FixedLength(expected) =>
+      transfer_error(
         PartialBodyFailure,
         "response body ended after \{received} of \{expected} bytes",
       )
-    }
+    Bodyless | CloseDelimited =>
+      transfer_error(
+        ReceiveFailure,
+        "response body read failed: unexpected EOF",
+      )
   }
-  transfer_error(ReceiveFailure, "response body read failed: unexpected EOF")
 }
 
 ///|
-fn resumed_response_range(
-  response : Response,
+/// Validate a 206 range before a command appends any bytes to its output.
+pub fn ResponseScope::resumed_range(
+  self : ResponseScope,
   resume_from : Int64?,
 ) -> (Int64, Int64?) raise TransferError {
-  guard resume_from is Some(offset) && offset > 0L && response.code == 206 else {
+  guard resume_from is Some(offset) && offset > 0L && self.head.code == 206 else {
     return (0L, None)
   }
-  guard response.headers.get("Content-Range") is Some(value) &&
+  guard self.header("Content-Range") is Some(value) &&
     value.has_prefix("bytes ") else {
     raise transfer_error(
       ProtocolFailure,
@@ -105,8 +96,7 @@ fn resumed_response_range(
       )
     }
   }
-  if response_content_length(response) is Some(length) &&
-    length != end - start + 1L {
+  if self.content_length() is Some(length) && length != end - start + 1L {
     raise transfer_error(
       ProtocolFailure,
       "resumed range and Content-Length disagree",
@@ -116,7 +106,7 @@ fn resumed_response_range(
 }
 
 ///|
-fn content_disposition_filename(value : String) -> String? {
+pub fn content_disposition_filename(value : String) -> String? {
   let mut regular : String? = None
   for part in value.split(";") {
     let item = part.trim().to_owned()
@@ -127,7 +117,7 @@ fn content_disposition_filename(value : String) -> String? {
         Some(index) => raw[index + 2:].to_owned()
         None => raw
       }
-      return Some(@netops.percent_decode(encoded))
+      return Some(percent_decode(encoded))
     }
     if lower.has_prefix("filename=") {
       let raw = item[9:].trim().to_owned()
@@ -141,16 +131,4 @@ fn content_disposition_filename(value : String) -> String? {
     }
   }
   regular
-}
-
-///|
-fn response_has_body(code : Int32, request_method : HttpMethod) -> Bool {
-  if request_method == Head ||
-    (code >= 100 && code < 200) ||
-    code == 204 ||
-    code == 205 ||
-    code == 304 {
-    return false
-  }
-  !(request_method == Connect && code >= 200 && code < 300)
 }

@@ -74,3 +74,38 @@ async fn yes_stream_lifecycle_scenario(
     }
   }
 }
+
+///|
+async fn jqlog_pipe_scenario(root : String, work : String) -> Unit {
+  @async.with_task_group(group => {
+    let (stdin, writer) = @process.write_to_process()
+    let (stdout, output) = @process.read_from_process()
+    let (stderr, diagnostic) = @process.read_from_process()
+    let child = @harness.spawn(
+      group,
+      @harness.command_program(),
+      @harness.command_args(root, "jqlog", [".items[]"]),
+      cwd=work,
+      stdin~,
+      stdout=output,
+      stderr=diagnostic,
+      cancel_handler=@process.hard_cancel(),
+    )
+    group.add_defer(() => {
+      writer.close()
+      stdout.close()
+      stderr.close()
+      child.cancel()
+      @async.protect_from_cancel(() => ignore(child.wait()))
+    })
+    writer.write("noise\n{\"items\":[]}\n{\"items\":[1")
+    writer.write(",2]}\r\n")
+    // The next input depends on receiving both results, so waiting for EOF fails.
+    scenario_read_exact(stdout, work + "/../stdout.bin", "1\n2\n")
+    writer.write("{\"items\":[3]}")
+    writer.close()
+    assert_eq(stdout.read_all().binary(), b"3\n")
+    assert_eq(stderr.read_all().binary(), b"")
+    assert_eq(child.wait(), 0)
+  })
+}

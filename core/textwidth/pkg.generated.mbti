@@ -9,6 +9,9 @@ pub fn current() -> Profile
 pub fn is_blank(Char?) -> Bool
 
 // Errors
+pub(all) suberror TabError {
+  TabError(String)
+}
 
 // Types and methods
 pub struct Decoder {
@@ -23,6 +26,12 @@ pub(all) enum Profile {
   Utf8
 }
 pub fn Profile::next(Self, BytesView, Int32, eof? : Bool) -> (Char?, Int32)
+
+pub struct TabStops {
+  // private fields
+}
+pub fn TabStops::next(Self, Int64) -> Int64? raise TabError
+pub fn TabStops::parse(ArrayView[String], default_width~ : Int32) -> Self raise TabError
 
 // Type aliases
 

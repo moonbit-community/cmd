@@ -31,36 +31,6 @@ async fn check_catalog(
 }
 
 ///|
-async fn expect(
-  bin_root : String,
-  command : String,
-  args : Array[String],
-  stdin : Bytes?,
-  status : Int32,
-  stdout : Bytes,
-  failures : Array[String],
-) -> Unit {
-  let result = @harness.run_command(bin_root, command, args, stdin?) catch {
-    err => {
-      compat_fail("\{command}: failed to execute: \{err}", failures)
-      return
-    }
-  }
-  if result.status != status {
-    compat_fail(
-      "\{command}: expected status \{status}, got \{result.status}; stderr=\{@utf8.decode_lossy(result.stderr)}",
-      failures,
-    )
-  }
-  if !@harness.bytes_equal(result.stdout, stdout) {
-    compat_fail(
-      "\{command}: stdout mismatch; expected \{stdout}, got \{result.stdout}",
-      failures,
-    )
-  }
-}
-
-///|
 /// Run a follow session against a set of regular files. The caller controls
 /// the initial contents, one append pass, and an optional replacement pass;
 /// the child is cancelled after both observations have had time to flush.

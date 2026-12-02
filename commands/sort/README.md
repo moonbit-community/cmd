@@ -38,6 +38,7 @@ Use `--help` for the complete option list.
 ## Notes
 
 C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GNU byte dictionary classes in both locales.
+Version sorting compares numeric runs by value, places a tilde before the end of a name, and compares filename stems before their extensions. For example, `pkg2` sorts before `pkg-1`.
 Temporary runs use binary I/O and are closed before cleanup.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.

@@ -9,10 +9,10 @@ priv struct TransferSink {
 ///|
 async fn TransferSink::new(
   output : TransferOutput,
-  response : Response,
+  filename : String?,
 ) -> TransferSink {
   {
-    sink: open_sink(output, response),
+    sink: open_sink(output, filename),
     started: false,
     committed: 0L,
     write_uncertain: false,
@@ -67,17 +67,10 @@ async fn TransferSink::cleanup_after_error(self : TransferSink) -> Unit {
 }
 
 ///|
-fn output_path(output : TransferOutput, response : Response) -> String? {
+fn output_path(output : TransferOutput, filename : String?) -> String? {
   match output {
     FileOutput(path~, content_disposition=true, ..) =>
-      match response.headers.get("Content-Disposition") {
-        Some(value) =>
-          match content_disposition_filename(value) {
-            Some(name) => Some(@fsops.basename(name))
-            None => Some(path)
-          }
-        None => Some(path)
-      }
+      Some(filename.map(@fsops.basename).unwrap_or(path))
     FileOutput(path~, ..) => Some(path)
     StandardOutput | DiscardOutput => None
   }
@@ -91,25 +84,17 @@ priv enum OutputSink {
 }
 
 ///|
-async fn open_sink(
-  output : TransferOutput,
-  response : Response,
-  exclusive~ : Bool = false,
-) -> OutputSink {
+async fn open_sink(output : TransferOutput, filename : String?) -> OutputSink {
   match output {
     StandardOutput => StdoutSink
     DiscardOutput => DiscardSink
     FileOutput(mode~, remove_on_error~, ..) => {
-      let path = output_path(output, response).unwrap()
+      let path = output_path(output, filename).unwrap()
       let opened = try {
-        if exclusive {
-          (path, @fsops.open_output(path, CreateNew))
-        } else {
-          match mode {
-            Truncate => (path, @fsops.open_output(path, CreateOrTruncate))
-            Append => (path, @fsops.open_output(path, AppendOrCreate))
-            Unique => open_unique_numbered_output(path)
-          }
+        match mode {
+          Truncate => (path, @fsops.open_output(path, CreateOrTruncate))
+          Append => (path, @fsops.open_output(path, AppendOrCreate))
+          Unique => open_unique_numbered_output(path)
         }
       } catch {
         err =>

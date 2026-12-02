@@ -45,12 +45,6 @@ priv suberror ArgError {
 }
 
 ///|
-fn help_message() -> String {
-  let help = metadata_help().strip_suffix("\n").unwrap().to_owned()
-  help
-}
-
-///|
 fn json_string_literal(value : String) -> String {
   Json::string(value).stringify()
 }
@@ -115,19 +109,19 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
   }
   let parsed = @cli.parse(normalized, option_specs()) catch {
     @cli.CliError(option~, message~, ..) =>
-      return Error("jq: \{message}: '\{option}'\n\{help_message()}")
+      return Error("jq: \{message}: '\{option}'\n\{metadata_help()}")
   }
   if parsed.contains("help") {
     return Help
   }
   if parsed.contains("logs") && parsed.contains("null-input") {
     return Error(
-      "jq: logs and null-input are mutually exclusive\n\{help_message()}",
+      "jq: logs and null-input are mutually exclusive\n\{metadata_help()}",
     )
   }
   if parsed.contains("logs") && parsed.contains("raw-input") {
     return Error(
-      "jq: logs and raw-input are mutually exclusive\n\{help_message()}",
+      "jq: logs and raw-input are mutually exclusive\n\{metadata_help()}",
     )
   }
   let mut indent = 2
@@ -202,7 +196,7 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
   let positionals = parsed.operands
   let query = if parsed.contains("from-file") {
     guard positionals.get(0) is Some(path) else {
-      return Error("jq: --from-file requires a filter file\n" + help_message())
+      return Error("jq: --from-file requires a filter file\n" + metadata_help())
     }
     QuerySource::File(path)
   } else {
@@ -321,7 +315,7 @@ pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
   match parse_cli(args) {
     Help => {
-      @stdio.stdout.write(help_message() + "\n")
+      @stdio.stdout.write(metadata_help())
       return
     }
     Error(msg) => {

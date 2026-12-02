@@ -13,7 +13,7 @@ pub(all) struct ParsedUrl {
 }
 
 ///|
-fn invalid_url(message : String) -> TransferError {
+pub fn invalid_url(message : String) -> TransferError {
   TransferError(kind=InvalidUrl, message~, status=None, context=None)
 }
 
@@ -311,4 +311,60 @@ pub fn percent_decode(value : String) -> String {
   @utf8.decode(Bytes::from_array(bytes)) catch {
     _ => value
   }
+}
+
+///|
+pub fn remote_name(url : String) -> String raise TransferError {
+  let parsed = parse_absolute_url(url)
+  let path = parsed.path.trim_end(chars="/").to_owned()
+  if path == "" {
+    return "index.html"
+  }
+  let name = match path.rev_find("/") {
+    Some(index) => path[index + 1:].to_owned()
+    None => path
+  }
+  let decoded = percent_decode(name)
+  if decoded == "" || decoded == "." || decoded == ".." {
+    "index.html"
+  } else {
+    decoded.replace_all(old="/", new="_").replace_all(old="\\", new="_")
+  }
+}
+
+///|
+/// Match a normalized socket hostname against a comma-separated NO_PROXY list.
+pub fn matches_no_proxy(host : String, list : String) -> Bool {
+  let host = host.to_lower()
+  for part in list.split(",") {
+    let raw = part.trim().to_owned().to_lower()
+    if raw == "" {
+      continue
+    }
+    if raw == "*" {
+      return true
+    }
+    let candidate = if raw.has_prefix("[") {
+      match raw.find("]") {
+        Some(index) => raw[1:index].to_owned()
+        None => raw
+      }
+    } else {
+      match raw.rev_find(":") {
+        Some(index) if !raw[:index].to_owned().contains(":") =>
+          raw[:index].to_owned()
+        _ => raw
+      }
+    }
+    let candidate = if candidate.has_prefix(".") {
+      candidate[1:].to_owned()
+    } else {
+      candidate
+    }
+    let suffix = "." + candidate
+    if host == candidate || host.has_suffix(suffix) {
+      return true
+    }
+  }
+  false
 }

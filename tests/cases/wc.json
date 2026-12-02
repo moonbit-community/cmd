@@ -2,6 +2,46 @@
   "schema": 2,
   "cases": [
     {
+      "id": "wc-locale-ctype-after-empty-all",
+      "command": "wc",
+      "args": [
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "",
+        "LC_CTYPE": "C.utf8",
+        "LANG": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stderr_text": "",
+      "stdin_text": "中é\n",
+      "expected_stdout_text": "3\n",
+      "source_version": "Workspace C.utf8 character profile"
+    },
+    {
+      "id": "wc-locale-regional-all-before-ctype",
+      "command": "wc",
+      "args": [
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "zh_CN.UTF-8",
+        "LC_CTYPE": "C.UTF-8",
+        "LANG": "C.utf8"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stderr_text": "",
+      "stdin_text": "中é\n",
+      "expected_stdout_text": "6\n",
+      "source_version": "Workspace regional locale byte profile"
+    },
+    {
       "id": "wc-regular-stdin-count-width",
       "command": "wc",
       "args": [],
@@ -96,7 +136,7 @@
       "args": [
         "-l"
       ],
-      "stdin_text": "a\nb\n",
+      "stdin_text": "a\r\n\nunterminated",
       "files": [],
       "environment": {},
       "expected_status": 0,

@@ -1068,7 +1068,7 @@
         "compact-output",
         "group-key-order"
       ],
-      "source_version": "Independent jq 1.8 manual-derived group ordering expectation; current candidate execution pending"
+      "source_version": "Independent jq 1.8 manual-derived group ordering expectation"
     },
     {
       "id": "proof-jq-group-member-order",
@@ -1092,7 +1092,7 @@
         "group-key-order",
         "stable-group-members"
       ],
-      "source_version": "Independent jq group ordering and stable same-key member expectation; current candidate execution pending"
+      "source_version": "Independent jq group ordering and stable same-key member expectation"
     },
     {
       "id": "proof-jq-group-numeric-order",
@@ -1116,7 +1116,7 @@
         "group-key-order",
         "numeric-key-order"
       ],
-      "source_version": "Independent jq 1.8 manual-derived numeric sorting expectation; current candidate execution pending"
+      "source_version": "Independent jq 1.8 manual-derived numeric sorting expectation"
     },
     {
       "id": "proof-jq-sort-stable-equal-keys",
@@ -1140,7 +1140,7 @@
         "sort-key-order",
         "stable-equal-keys"
       ],
-      "source_version": "Independent stable jq key sorting expectation; current candidate execution pending"
+      "source_version": "Independent stable jq key sorting expectation"
     },
     {
       "id": "proof-jq-full-group-key-stream",

@@ -107,7 +107,7 @@ async fn connect_endpoint(
           "\r\nUser-Agent: moonbit-http-client/1.1\r\nAccept-Encoding: gzip,identity\r\n\r\n",
         ),
       )
-      let response = wire.response(Connect)
+      let (response, _) = wire.response(Connect)
       guard response.code >= 200 && response.code < 300 else {
         raise transfer_error(ProxyFailure, "proxy connection failed")
       }

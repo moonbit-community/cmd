@@ -5,36 +5,43 @@
       "id": "phase3-printenv-selected",
       "command": "printenv",
       "args": [
+        "CMD_CASE_EMPTY",
+        "ORACLE_VALUE",
         "ORACLE_VALUE"
       ],
       "stdin_text": "",
       "files": [],
       "environment": {
-        "ORACLE_VALUE": "visible"
+        "ORACLE_VALUE": "two words",
+        "CMD_CASE_EMPTY": ""
       },
       "expected_status": 0,
       "normalizations": [],
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "visible\n"
+      "expected_stdout_text": "\ntwo words\ntwo words\n"
     },
     {
       "id": "compat-text-printenv-present-missing",
       "command": "printenv",
       "args": [
+        "P9_MISSING",
+        "P9_EMPTY",
         "P9_VALUE",
-        "P9_MISSING"
+        "P9_MISSING",
+        "P9_VALUE"
       ],
       "files": [],
       "environment": {
-        "P9_VALUE": "visible"
+        "P9_VALUE": "visible",
+        "P9_EMPTY": ""
       },
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
       "source_version": "workspace 0.2.0 retained compat assertions",
-      "expected_stdout_text": "visible\n",
+      "expected_stdout_text": "\nvisible\nvisible\n",
       "expected_stderr_text": "",
       "aliases": [
         "p9-printenv-mixed-status"

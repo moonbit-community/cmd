@@ -51,24 +51,35 @@
       "id": "phase0-tee-filesystem",
       "command": "tee",
       "args": [
-        "copy.txt"
+        "copy.txt",
+        "new.txt"
       ],
-      "stdin_text": "side-effect\n",
-      "files": [],
+      "files": [
+        {
+          "path": "copy.txt",
+          "content_text": "stale suffix"
+        }
+      ],
       "environment": {},
       "expected_status": 0,
       "normalizations": [],
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "side-effect\n",
       "expected_files": [
         {
           "path": "copy.txt",
           "kind": "file",
-          "content_text": "side-effect\n"
+          "content_hex": "00ff"
+        },
+        {
+          "path": "new.txt",
+          "kind": "file",
+          "content_hex": "00ff"
         }
-      ]
+      ],
+      "stdin_hex": "00ff",
+      "expected_stdout_hex": "00ff"
     },
     {
       "id": "compat-text-tee-partial-output",

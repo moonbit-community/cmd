@@ -6,11 +6,19 @@ import {
 }
 
 // Values
+pub fn content_disposition_filename(String) -> String?
+
 pub fn cookie_ip_literal(String) -> Bool
 
 pub fn cookie_longest_suffix(String) -> String
 
 pub fn cookie_public_suffix(String) -> Bool
+
+pub fn failure_context(TransferPhase, framing? : ResponseFraming, sent_bytes? : Int64, received_bytes? : Int64, committed_bytes? : Int64, write_outcome_uncertain? : Bool) -> TransferFailureContext
+
+pub fn has_basic_challenge(String) -> Bool
+
+pub fn has_header(ArrayView[HttpHeader], String) -> Bool
 
 pub fn hex_value(Char) -> Int32?
 
@@ -20,6 +28,10 @@ pub fn http_header_bytes(String, Bytes) -> HttpHeader
 
 pub fn idna_host(String) -> String raise HostNameError
 
+pub fn invalid_url(String) -> TransferError
+
+pub fn matches_no_proxy(String, String) -> Bool
+
 pub fn parse_absolute_url(String) -> ParsedUrl raise TransferError
 
 pub fn parse_header_line(Bytes) -> HttpHeader?
@@ -28,9 +40,19 @@ pub fn parse_http_method(String) -> HttpMethod raise TransferError
 
 pub fn percent_decode(String) -> String
 
+pub fn remote_name(String) -> String raise TransferError
+
 pub fn resolve_location(ParsedUrl, String) -> ParsedUrl raise TransferError
 
+pub fn response_body_failure(TransferError, ResponseFraming, received_bytes~ : Int64, committed_bytes~ : Int64, write_outcome_uncertain? : Bool) -> TransferError
+
+pub fn transfer_error(TransferErrorKind, String, status? : Int32, context? : TransferFailureContext) -> TransferError
+
+pub fn uses_basic_authentication(String) -> Bool
+
 pub fn validate_headers(ArrayView[HttpHeader]) -> Unit raise TransferError
+
+pub fn with_failure_context(TransferError, TransferFailureContext) -> TransferError
 
 pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
 
@@ -125,6 +147,7 @@ pub(all) enum RequestBody {
   FileBody(String)
   StdinBody
 }
+pub async fn RequestBody::length(Self) -> Int64?
 pub fn RequestBody::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -157,8 +180,12 @@ pub struct ResponseScope {
   // private fields
 }
 pub fn ResponseScope::close(Self) -> Unit
+pub fn ResponseScope::content_length(Self) -> Int64?
 pub fn ResponseScope::head(Self) -> ResponseHead
+pub fn ResponseScope::header(Self, String) -> String?
+pub fn ResponseScope::incomplete_error(Self) -> TransferError
 pub async fn ResponseScope::read(Self, max_len? : Int32) -> BodyRead
+pub fn ResponseScope::resumed_range(Self, Int64?) -> (Int64, Int64?) raise TransferError
 pub fn ResponseScope::sent_bytes(Self) -> Int64
 
 #derive(Eq, @debug.Debug)

@@ -52,9 +52,9 @@
       "command": "tail",
       "args": [
         "-n",
-        "1"
+        "2"
       ],
-      "stdin_text": "one\ntwo\n",
+      "stdin_text": "drop\n\nunterminated",
       "files": [],
       "environment": {},
       "expected_status": 0,
@@ -62,7 +62,7 @@
       "comparison": "contract",
       "oracle": true,
       "expected_stderr_text": "",
-      "expected_stdout_text": "two\n"
+      "expected_stdout_text": "\nunterminated"
     },
     {
       "id": "compat-tail-follow-stdin",

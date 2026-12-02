@@ -1,4 +1,21 @@
 ///|
+using @netops {
+  type HttpMethod,
+  type HttpHeader,
+  type RequestBody,
+  type TransferErrorKind,
+  type TransferError,
+  type ParsedUrl,
+  transfer_error,
+  failure_context,
+  with_failure_context,
+  response_body_failure,
+  has_basic_challenge,
+  uses_basic_authentication,
+  invalid_url,
+}
+
+///|
 #derive(Eq, Debug)
 pub(all) enum RedirectPolicy {
   NoRedirects
@@ -135,7 +152,8 @@ pub fn TransferResult::content_disposition_filename(
   self : TransferResult,
 ) -> String? {
   match self.header("Content-Disposition") {
-    Some(value) => content_disposition_filename(value).map(@fsops.basename)
+    Some(value) =>
+      @netops.content_disposition_filename(value).map(@fsops.basename)
     None => None
   }
 }
