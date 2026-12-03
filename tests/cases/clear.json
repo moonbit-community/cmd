@@ -83,6 +83,28 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "upstream-clear-version-alias",
+      "command": "clear",
+      "args": [
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "clear 0.1.1\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "version"
+      ]
     }
   ]
 }

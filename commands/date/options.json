@@ -1,21 +1,36 @@
 {
   "schema": 1,
   "command": "date",
-  "help": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n{{help:utc:0}}\n{{help:date:0}}\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n{{help:rfc-email:0}}\n{{help:help:0}}\n{{help:version:0}}\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %Z %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n{{help:utc:0}}\n{{help:date:0}}\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n{{help:rfc-email:0}}\n{{help:reference:0}}\n{{help:rfc-3339:0}}\n{{help:file:0}}\n{{help:help:0}}\n{{help:version:0}}\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "utc",
     "date",
     "iso-8601",
     "rfc-email",
-    "version"
+    "version",
+    "reference",
+    "rfc-3339",
+    "file"
   ],
-  "readme_options": ["utc","date","iso","rfc-email","help","version"],
+  "readme_options": [
+    "utc",
+    "date",
+    "iso",
+    "rfc-email",
+    "help",
+    "version",
+    "iso-8601",
+    "reference",
+    "rfc-3339",
+    "file"
+  ],
   "options": [
     {
       "name": "utc",
       "aliases": [
         "-u",
-        "--utc"
+        "--utc",
+        "--universal"
       ],
       "value": "none",
       "description": "Use UTC.",
@@ -23,7 +38,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -u, --utc           use UTC"
+        "  -u, --utc, --universal  Use UTC."
       ]
     },
     {
@@ -96,6 +111,60 @@
       "help_lines": [
         "      --version       display version and exit"
       ]
+    },
+    {
+      "name": "iso-8601",
+      "aliases": [
+        "-I",
+        "--iso-8601"
+      ],
+      "value": "optional",
+      "description": "Set ISO 8601 precision. The default is date.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "reference",
+      "aliases": [
+        "-r",
+        "--reference"
+      ],
+      "value": "required",
+      "description": "Format the modification time of FILE.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "r",
+      "help_lines": [
+        "  -r, --reference=FILE  Use FILE's modification time."
+      ]
+    },
+    {
+      "name": "rfc-3339",
+      "aliases": [
+        "--rfc-3339"
+      ],
+      "value": "required",
+      "description": "Print an RFC 3339 date, seconds or nanoseconds.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --rfc-3339=PRECISION  Use date, seconds or ns precision."
+      ]
+    },
+    {
+      "name": "file",
+      "aliases": [
+        "-f",
+        "--file"
+      ],
+      "value": "required",
+      "description": "Read and render one date per input line. A filename of - reads standard input.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "f",
+      "help_lines": [
+        "  -f FILE, --file=FILE  Format each input date on its own line."
+      ]
     }
   ],
   "tables": [
@@ -108,7 +177,10 @@
         "iso",
         "rfc-email",
         "help",
-        "version"
+        "version",
+        "reference",
+        "rfc-3339",
+        "file"
       ]
     }
   ]

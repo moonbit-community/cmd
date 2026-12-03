@@ -30,6 +30,10 @@ pub fn Space::text(self : Space) -> String {
 }
 
 ///|
-pub fn Space::append(self : Space, other : Space) -> Space {
-  Space::from_text(self.text() + "\n" + other.text(), other.terminated)
+pub fn Space::append(
+  self : Space,
+  other : Space,
+  separator~ : String = "\n",
+) -> Space {
+  Space::from_text(self.text() + separator + other.text(), other.terminated)
 }

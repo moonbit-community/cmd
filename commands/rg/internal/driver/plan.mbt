@@ -97,6 +97,7 @@ priv struct InputPlan {
   no_ignore_vcs : Bool
   no_require_git : Bool
   pre : String?
+  search_zip : Bool
   pre_globs : @ignore.Override
   sort : SortMode?
   types : @ignore.Types
@@ -406,9 +407,6 @@ async fn sort_supported(sort : SortMode) -> Unit {
 ///|
 /// Validate raw arguments and freeze search, input and output policy before execution.
 async fn ExecutionPlan::from_low_args(low : LowArgs) -> ExecutionPlan {
-  if low.search_zip {
-    raise RgError("compressed search (-z/--search-zip) is deferred in cli/rg")
-  }
   if low.one_file_system {
     raise RgError(
       "--one-file-system requires released public device/inode metadata APIs",
@@ -530,6 +528,7 @@ async fn ExecutionPlan::from_low_args(low : LowArgs) -> ExecutionPlan {
       no_ignore_vcs: low.no_ignore_vcs,
       no_require_git: low.no_require_git,
       pre: low.pre,
+      search_zip: low.search_zip,
       pre_globs,
       sort: low.sort,
       types,

@@ -1,6 +1,6 @@
 name = "cli/zip"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Create ZIP archives containing files and directories."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.14",
 }

@@ -13,15 +13,17 @@ pub(all) enum Comparison {
 ///|
 pub(all) enum Action {
   Print(Bool)
-  Exec(Array[String], Bool)
+  Format(Array[FormatPart])
+  Exec(Array[String], Int32?)
   Delete
+  Quit
 }
 
 ///|
 pub(all) enum Expression {
   Always(Bool)
-  Name(Regex)
-  Path(Regex)
+  Name(@fswalk.Glob)
+  Path(@fswalk.Glob)
   Kind(Char)
   Empty
   Size(Comparison, UInt64, UInt64)
@@ -48,7 +50,7 @@ pub(all) struct Parser {
   mut max_depth : Int32
   mut depth_first : Bool
   mut explicit_depth : Bool
-  mut action : Action?
+  actions : Array[Action]
 }
 
 ///|
@@ -66,55 +68,8 @@ fn Parser::take(self : Parser) -> String raise ParseError {
 }
 
 ///|
-fn regex_escape_char(out : StringBuilder, c : Char) -> Unit {
-  if c is ('.' | '^' | '$' | '+' | '(' | ')' | '{' | '}' | '|' | '\\') {
-    out.write_char('\\')
-  }
-  out.write_char(c)
-}
-
-///|
-fn glob_regex(pattern : String) -> Regex raise ParseError {
-  let chars : Array[Char] = pattern.iter().collect()
-  let out = StringBuilder()
-  out.write_char('^')
-  let mut i = 0
-  while i < chars.length() {
-    match chars[i] {
-      '*' => out.write_string(".*")
-      '?' => out.write_char('.')
-      '[' => {
-        let mut end = i + 1
-        while end < chars.length() && chars[end] != ']' {
-          end += 1
-        }
-        if end >= chars.length() {
-          regex_escape_char(out, '[')
-        } else {
-          out.write_char('[')
-          let mut start = i + 1
-          if start < end && (chars[start] == '!' || chars[start] == '^') {
-            out.write_char('^')
-            start += 1
-          }
-          for j in start..<end {
-            if chars[j] == '\\' {
-              out.write_char('\\')
-            }
-            out.write_char(chars[j])
-          }
-          out.write_char(']')
-          i = end
-        }
-      }
-      c => regex_escape_char(out, c)
-    }
-    i += 1
-  }
-  out.write_char('$')
-  Regex(out.to_string()) catch {
-    _ => raise ParseError("invalid pattern: '\{pattern}'")
-  }
+fn glob_regex(source : String, insensitive~ : Bool = false) -> @fswalk.Glob {
+  @fswalk.Glob::compile(source, insensitive~)
 }
 
 ///|
@@ -200,11 +155,9 @@ fn timestamp_kind(code : Char) -> @fsops.TimestampKind raise ParseError {
 }
 
 ///|
-fn Parser::set_action(self : Parser, action : Action) -> Unit raise ParseError {
-  if self.action is Some(_) {
-    raise ParseError("only one output or execution action is supported")
-  }
-  self.action = Some(action)
+fn Parser::action(self : Parser, action : Action) -> Expression {
+  self.actions.push(action)
+  Action(action)
 }
 
 ///|
@@ -224,8 +177,15 @@ fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
       expression
     }
     "!" | "-not" => Not(self.parse_primary())
-    "-name" => Name(glob_regex(self.take()))
-    "-path" | "-wholename" => Path(glob_regex(self.take()))
+    "-name" | "-iname" =>
+      Name(glob_regex(self.take(), insensitive=token == "-iname"))
+    "-path" | "-wholename" | "-ipath" | "-iwholename" =>
+      Path(
+        glob_regex(
+          self.take(),
+          insensitive=token == "-ipath" || token == "-iwholename",
+        ),
+      )
     "-type" => {
       let kind = self.take()
       if kind.length() != 1 ||
@@ -265,7 +225,7 @@ fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
       }
       XKind(kind.get_char(0).unwrap())
     }
-    "-depth" => {
+    "-depth" | "-d" => {
       self.depth_first = true
       self.explicit_depth = true
       Always(true)
@@ -279,39 +239,42 @@ fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
       self.min_depth = parse_depth(self.take(), "minimum depth")
       Always(true)
     }
-    "-print" => {
-      self.set_action(Print(false))
-      Action(Print(false))
-    }
-    "-print0" => {
-      self.set_action(Print(true))
-      Action(Print(true))
-    }
+    "-print" => self.action(Print(false))
+    "-print0" => self.action(Print(true))
+    "-printf" => self.action(Format(parse_format(self.take())))
+    "-quit" => self.action(Quit)
     "-exec" => {
       let command : Array[String] = []
-      while self.peek() is Some(next) && next != ";" && next != "+" {
+      while self.peek() is Some(next) &&
+            next != ";" &&
+            !(next == "+" && command.last() == Some("{}")) {
         command.push(self.take())
       }
       if command.is_empty() || self.peek() is None {
         raise ParseError("-exec: missing command or terminator")
       }
       let terminator = self.take()
-      if self.peek() is Some(_) {
-        raise ParseError("-exec ... ; must be the final expression action")
+      if terminator == "+" &&
+        (
+          command.last() != Some("{}") ||
+          command.filter(v => v.contains("{}")).length() != 1
+        ) {
+        raise ParseError("-exec ... + requires one trailing '{}' placeholder")
       }
-      if terminator == "+" && !command.any(argument => argument == "{}") {
-        raise ParseError("-exec ... + requires '{}' placeholder")
-      }
-      if terminator != ";" && terminator != "+" {
-        raise ParseError("-exec: expected ';' or '+' terminator")
-      }
-      self.set_action(Exec(command, terminator == "+"))
-      Action(Exec(command, terminator == "+"))
+      self.action(
+        Exec(
+          command,
+          if terminator == "+" {
+            Some(self.actions.length())
+          } else {
+            None
+          },
+        ),
+      )
     }
     "-delete" => {
       self.depth_first = true
-      self.set_action(Delete)
-      Action(Delete)
+      self.action(Delete)
     }
     "-true" => Always(true)
     "-false" => Always(false)

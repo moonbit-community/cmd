@@ -108,9 +108,20 @@ fn creation_error(error : Error) -> String {
 }
 
 ///|
-async fn create_unique(template : Template, directory : Bool) -> String {
+async fn create_unique(
+  template : Template,
+  directory : Bool,
+  dry_run~ : Bool = false,
+) -> String {
   for _ in 0..<238328 {
     let candidate = template.fill()
+    if dry_run {
+      let _ = @fs.kind(candidate, follow_symlink=false) catch {
+        @os_error.OSError(_) as error if error.is_ENOENT() => return candidate
+        error => raise error
+      }
+      continue
+    }
     try {
       if directory {
         @fs.mkdir(candidate, permission=0o700)
@@ -234,7 +245,8 @@ pub async fn run_main() -> Unit {
   let display_template = spec.prefix + "X".repeat(spec.width) + spec.suffix
   let make_directory = parsed.contains("directory")
   let quiet = parsed.contains("quiet")
-  let result = create_unique(spec, make_directory) catch {
+  let dry_run = parsed.contains("dry-run")
+  let result = create_unique(spec, make_directory, dry_run~) catch {
     error => {
       if !quiet {
         let kind = if make_directory { "directory" } else { "file" }
@@ -248,11 +260,11 @@ pub async fn run_main() -> Unit {
   }
   @stdio.stdout.write(result + "\n") catch {
     error => {
-      if make_directory {
+      if !dry_run && make_directory {
         @fs.rmdir(result) catch {
           _ => ()
         }
-      } else {
+      } else if !dry_run {
         @fs.remove(result) catch {
           _ => ()
         }

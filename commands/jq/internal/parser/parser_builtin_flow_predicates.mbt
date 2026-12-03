@@ -9,25 +9,26 @@ fn Parser::parse_builtin_flow_predicates(
   name : String,
 ) -> @ast.Expr? raise ParseError {
   match name {
-    "any" =>
-      if self.consume(TLeftParen) {
-        let gen_expr = self.parse_pipe()
-        self.expect(TSemicolon)
-        let cond_expr = self.parse_pipe()
-        self.expect(TRightParen)
-        Some(AnyGen(gen_expr, cond_expr))
-      } else {
-        Some(Any)
+    "any" | "all" => {
+      let args = self.parse_arguments()
+      let (source, condition) = match args {
+        [] => return Some(if name == "all" { All } else { Any })
+        [condition] => (@ast.Expr::Index([]), condition)
+        [source, condition] => (source, condition)
+        _ => return None
       }
-    "all" =>
-      if self.consume(TLeftParen) {
-        let gen_expr = self.parse_pipe()
-        self.expect(TSemicolon)
-        let cond_expr = self.parse_pipe()
-        self.expect(TRightParen)
-        Some(AllGen(gen_expr, cond_expr))
-      } else {
-        Some(All)
+      Some(
+        if name == "all" {
+          AllGen(source, condition)
+        } else {
+          AnyGen(source, condition)
+        },
+      )
+    }
+    "isempty" =>
+      match self.parse_arguments() {
+        [source] => Some(AllGen(source, Literal(Bool(false))))
+        _ => None
       }
     _ => None
   }

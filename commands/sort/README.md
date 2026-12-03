@@ -6,6 +6,7 @@ Sort, merge or check text records through MoonX.
 
 ```sh
 moonx cli/sort input.txt
+moonx cli/sort --files0-from=paths.nul
 
 moonx cli/sort -n numbers.txt
 

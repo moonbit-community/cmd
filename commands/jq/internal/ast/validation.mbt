@@ -113,6 +113,7 @@ fn validate_call(
 ///|
 fn Expr::children(self : Expr) -> Array[Expr] {
   match self {
+    BinaryMath(_, left, right) => [left, right]
     Pipe(a, b) | Comma(a, b) | Operation(a, _, b) | IfThenElse(a, b, _) =>
       match self {
         IfThenElse(_, _, c) => [a, b, c]
@@ -155,6 +156,8 @@ fn Expr::children(self : Expr) -> Array[Expr] {
     | MaxBy(a)
     | Contains(a)
     | Inside(a)
+    | Has(a)
+    | SearchSorted(a)
     | In(a)
     | WithEntries(a)
     | MapValues(a)
@@ -170,6 +173,7 @@ fn Expr::children(self : Expr) -> Array[Expr] {
     | GetPath(a)
     | DelPaths(a)
     | Limit(_, a)
+    | Negate(a)
     | Pow(a) => [a]
     RangeFromTo(a, b)
     | AnyGen(a, b)

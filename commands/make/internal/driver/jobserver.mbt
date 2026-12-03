@@ -32,10 +32,13 @@ fn apply_makefile_flags(
   let mut keep_going = settings.keep_going
   for argument in arguments {
     match argument {
-      "-s" | "--silent" => silent = true
-      "-n" | "--just-print" => dry_run = true
+      "-s" | "--silent" | "--quiet" => silent = true
+      "--no-silent" => silent = false
+      "-n" | "--just-print" | "--dry-run" | "--recon" => dry_run = true
       "-B" | "--always-make" => always_make = true
       "-k" | "--keep-going" => keep_going = true
+      "-S" | "--stop" | "--no-keep-going" => keep_going = false
+      "-b" | "-m" => ()
       "-j" | "--jobs" => jobs = 0
       value if value.has_prefix("-j") || value.has_prefix("--jobs=") => {
         let count = value[if value.has_prefix("--") { 7 } else { 2 }:].to_owned()
@@ -261,7 +264,7 @@ fn inherited_make_tokens(
             result.push(Option("-j"))
           }
           break
-        } else if char is ('k' | 's' | 'n' | 'B') {
+        } else if char is ('k' | 's' | 'n' | 'B' | 'S' | 'b' | 'm') {
           result.push(Option("-" + char.to_string()))
         } else if char is ('w' | 'r' | 'R') {
           ()

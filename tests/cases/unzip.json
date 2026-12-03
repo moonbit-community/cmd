@@ -264,7 +264,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "unzip 0.1.1\n",
+      "expected_stdout_text": "unzip 0.1.2\n",
       "expected_stderr_text": ""
     },
     {
@@ -455,7 +455,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n",
+      "expected_stdout_text": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -qq  Suppress the final test summary.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n",
       "expected_stderr_text": ""
     }
   ]

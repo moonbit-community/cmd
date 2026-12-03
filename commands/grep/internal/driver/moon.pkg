@@ -4,6 +4,7 @@ import {
   "cli/core/bytere",
   "cli/core/textwidth",
   "cli/core/cli",
+  "cli/core/terminal",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",

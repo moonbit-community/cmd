@@ -6,6 +6,12 @@ async fn report(path : String, error : Error) -> Unit {
     )
     return
   }
+  if path != "" && error is (@os_error.OsError(_) as e) {
+    @stdio.stderr.text.write(
+      "du: cannot access '\{path}': " + os_message(e) + "\n",
+    )
+    return
+  }
   let message = match error {
     Failure(reason) => reason
     @cli.CliError(option~, message~, ..) => message + ": " + option
@@ -27,6 +33,55 @@ async fn run(args : ArrayView[String]) -> Int32 {
     @stdio.stdout.text.write("du \{MODULE_VERSION}\n")
     return 0
   }
+  let mut depth : Int64? = None
+  for value in parsed.values("max-depth") {
+    depth = Some(
+      @usage.parse_depth(value) catch {
+        _ =>
+          raise Failure(
+            "invalid maximum depth '\{value}'\nTry 'du --help' for more information.",
+          )
+      },
+    )
+  }
+  let summary = parsed.contains("summarize")
+  guard !(parsed.contains("all") && summary) else {
+    raise Failure(
+      "cannot both summarize and show all entries\nTry 'du --help' for more information.",
+    )
+  }
+  if summary && depth is Some(limit) {
+    if limit == 0L {
+      @stdio.stderr.text.write(
+        "du: warning: summarizing is the same as using --max-depth=0\n",
+      )
+    } else {
+      raise Failure(
+        "warning: summarizing conflicts with --max-depth=\{limit}\nTry 'du --help' for more information.",
+      )
+    }
+  }
+  let threshold = parsed
+    .values("threshold")
+    .map(@usage.threshold)
+    .last()
+    .unwrap_or(0L)
+  let block_size = parsed.values("block-size").map(@usage.output_unit).last()
+  if parsed.contains("one-file-system") {
+    raise Failure(
+      "--one-file-system requires the filesystem device ID of each entry",
+    )
+  }
+  let time = match parsed.occurrences.get("time") {
+    Some(values) => {
+      let mut kind : @fsops.TimestampKind = ModificationTime
+      for arg in values {
+        kind = time_kind(arg)
+      }
+      Some(kind)
+    }
+    None => None
+  }
   let apparent = parsed.contains("bytes") || parsed.contains("apparent-size")
   let inodes = parsed.contains("inodes")
   guard apparent || inodes else {
@@ -34,49 +89,115 @@ async fn run(args : ArrayView[String]) -> Int32 {
       "allocated block counts are unavailable; use --apparent-size or -b",
     )
   }
-  guard !(parsed.contains("all") && parsed.contains("summarize")) else {
-    raise Failure("cannot both summarize and show all entries")
-  }
   if inodes && apparent {
     @stdio.stderr.text.write(
       "du: warning: options --apparent-size and -b are ineffective with --inodes\n",
     )
   }
-  let unit = match
-    parsed.last_occurrence(["bytes", "block-size", "kilobytes"]) {
-    Some("bytes") => 1L
-    Some("block-size") =>
-      @usage.block_size(parsed.last_value("block-size").unwrap())
-    _ => 1024L
+  let unit : @usage.UnitSize = match
+    parsed.last_occurrence([
+      "bytes", "block-size", "kilobytes", "megabytes", "human-readable", "si",
+    ]) {
+    Some("human-readable") => Human(1024L)
+    Some("si") => Human(1000L)
+    Some("bytes") => Fixed(1L)
+    Some("block-size") => block_size.unwrap()
+    Some("megabytes") => Fixed(1048576L)
+    Some("kilobytes") => Fixed(1024L)
+    _ => default_unit()
   }
   let end = if parsed.contains("null") { "\u0000" } else { "\n" }
   let mut status = 0
-  let operands = if parsed.operands.is_empty() {
-    ["."]
-  } else {
-    parsed.operands
+  let patterns = parsed.values("exclude").map(s => @fswalk.Glob::compile(s))
+  for path in parsed.values("exclude-from") {
+    for line in list_entries(path, b'\n', filenames=false) {
+      patterns.push(@fswalk.Glob::compile(line))
+    }
   }
-  let print_size : async (String, Int64) -> Unit = (path, size) => {
+  let source = parsed.values("files0-from").last()
+  let operands = match source {
+    Some(list) => {
+      if parsed.operands.get(0) is Some(extra) {
+        raise Failure(
+          "extra operand '\{extra}'\nfile operands cannot be combined with --files0-from\nTry 'du --help' for more information.",
+        )
+      }
+      let names = []
+      for i, entry in list_entries(list, b'\x00', filenames=true) {
+        if entry.is_empty() {
+          @stdio.stderr.text.write(
+            "du: \{list}:\{i+1}: invalid zero-length file name\n",
+          )
+          status = 1
+        } else if list == "-" && entry == "-" {
+          @stdio.stderr.text.write(
+            "du: when reading file names from standard input, no file name of '-' allowed\n",
+          )
+          status = 1
+        } else {
+          names.push(entry)
+        }
+      }
+      names
+    }
+    None => if parsed.operands.is_empty() { ["."] } else { parsed.operands }
+  }
+  let format = match time {
+    None => None
+    Some(_) =>
+      Some((@time_zone.load(), time_format(parsed.last_value("time-style"))))
+  }
+  let print_size : async (String, @usage.Total) -> Unit = (path, value) => {
+    let timestamp = match format {
+      None => ""
+      Some((zone, pattern)) => {
+        let t = value.latest.unwrap_or({ seconds: 0L, nanoseconds: 0, })
+        let instant = zone.at_unix(t.seconds, nanosecond=t.nanoseconds)
+        @time_zone.format(
+          instant,
+          pattern,
+          abbreviation=zone.abbreviation(t.seconds),
+        ) +
+        "\t"
+      }
+    }
     @stdio.stdout.text.write(
-      @usage.blocks(size, if inodes { 1L } else { unit }).to_string() +
-      "\t" +
-      path +
-      end,
+      unit.format(value.size, inodes~) + "\t" + timestamp + path + end,
     )
   }
   let total = @usage.measure(
     operands[:],
     detail=if parsed.contains("all") {
       All
-    } else if parsed.contains("summarize") {
+    } else if summary {
       Summary
     } else {
       Directories
     },
-    follow=parsed.contains("dereference"),
+    max_depth=depth.unwrap_or(@int64.MAX_VALUE),
+    links=match
+      parsed.last_occurrence([
+        "dereference", "dereference-args", "no-dereference",
+      ]) {
+      Some("dereference") => Logical
+      Some("dereference-args") => Arguments
+      _ => Physical
+    },
+    separate_dirs=parsed.contains("separate-dirs"),
+    exclude=patterns,
     count_links=parsed.contains("count-links"),
     inodes~,
-    emit=print_size,
+    time?,
+    emit=(path, value) => {
+      if threshold == @int64.MIN_VALUE ||
+        (if threshold < 0L {
+          value.size <= -threshold
+        } else {
+          value.size >= threshold
+        }) {
+        print_size(path, value)
+      }
+    },
     report=(path, error) => {
       status = 1
       report(path, error)

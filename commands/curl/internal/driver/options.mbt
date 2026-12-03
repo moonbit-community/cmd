@@ -21,6 +21,10 @@ priv struct Options {
   mut silent : Bool
   mut show_error : Bool
   mut fail : Bool
+  mut fail_early : Bool
+  mut get : Bool
+  mut version : Bool
+  mut user_agent : String?
   mut location : Bool
   mut max_redirects : Int32
   mut head : Bool
@@ -146,6 +150,10 @@ fn default_options() -> Options {
     silent: DEFAULT_SILENT,
     show_error: DEFAULT_SHOW_ERROR,
     fail: DEFAULT_FAIL,
+    fail_early: false,
+    get: false,
+    version: false,
+    user_agent: None,
     location: DEFAULT_LOCATION,
     max_redirects: DEFAULT_MAX_REDIRECTS,
     head: DEFAULT_HEAD,
@@ -203,6 +211,10 @@ fn parse_options(
   options.silent = enabled(parsed, "silent")
   options.show_error = enabled(parsed, "show-error")
   options.fail = enabled(parsed, "fail")
+  options.fail_early = enabled(parsed, "fail-early")
+  options.get = enabled(parsed, "get")
+  options.version = parsed.contains("version")
+  options.user_agent = parsed.last_value("user-agent")
   options.location = enabled(parsed, "location")
   options.head = enabled(parsed, "head")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
@@ -241,6 +253,7 @@ fn parse_options(
   let data_positions : Map[String, Int32] = Map([])
   for name in parsed.order {
     if name == "data" ||
+      name == "data-ascii" ||
       name == "data-raw" ||
       name == "data-binary" ||
       name == "data-urlencode" {
@@ -249,7 +262,7 @@ fn parse_options(
       data_positions[name] = position + 1
       options.data_specs.push({
         kind: match name {
-          "data" => FormData
+          "data" | "data-ascii" => FormData
           "data-raw" => RawData
           "data-binary" => BinaryData
           _ => UrlEncodedData

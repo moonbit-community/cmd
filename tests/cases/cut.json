@@ -161,7 +161,7 @@
       "comparison": "contract",
       "source_version": "Issue #22: ordinary usage failure status corrected to the fixed command baseline; capability refusals remain separate.",
       "expected_stdout_text": "",
-      "expected_stderr_contains": "single byte",
+      "expected_stderr_contains": "the delimiter must be a single character",
       "diagnostic_reason": "Retains the existing diagnostic contract; command branding and OS error details may vary, while status and empty stdout are exact.",
       "coverage": [
         "delimiter",
@@ -205,7 +205,7 @@
         "help"
       ],
       "source_version": "workspace cli/cut@0.2.6 metadata contract",
-      "expected_stdout_text": "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [--output-delimiter=STRING] [-z] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [-O STRING] [--output-delimiter=STRING] [-z] [FILE...]\n  -n, --no-partial  With -b, avoid splitting multibyte characters.\n  -F LIST  Select fields using blank runs and a space output delimiter.\n      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks.\n  -w  Separate fields by runs of blanks.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": ""
     },
     {
@@ -224,7 +224,7 @@
         "version"
       ],
       "source_version": "workspace cli/cut@0.2.6 metadata contract",
-      "expected_stdout_text": "cut 0.2.10\n",
+      "expected_stdout_text": "cut 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -562,6 +562,384 @@
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_stderr_contains": "option",
       "diagnostic_reason": "Both implementations identify an option error; local text, empty stdout and status are exact, while upstream help trailers differ."
+    },
+    {
+      "id": "upstream-cut-utf8-scalar",
+      "command": "cut",
+      "args": [
+        "-c1"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true,
+      "stdin_hex": "e4b8ad610a",
+      "expected_stdout_hex": "e4b8ad0a"
+    },
+    {
+      "id": "upstream-cut-utf8-range-separator",
+      "command": "cut",
+      "args": [
+        "-c1,3",
+        "-O",
+        "|"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true,
+      "stdin_hex": "e4b8ad61f09f98800a",
+      "expected_stdout_hex": "e4b8ad7cf09f98800a"
+    },
+    {
+      "id": "upstream-cut-utf8-byte",
+      "command": "cut",
+      "args": [
+        "-b1"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true,
+      "stdin_hex": "e4b8ad610a",
+      "expected_stdout_hex": "e40a"
+    },
+    {
+      "id": "upstream-cut-no-partial-tail",
+      "command": "cut",
+      "args": [
+        "-nb3"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "no-partial"
+      ],
+      "oracle": true,
+      "stdin_hex": "e4b8ad610a",
+      "expected_stdout_hex": "e4b8ad0a"
+    },
+    {
+      "id": "upstream-cut-no-partial-head",
+      "command": "cut",
+      "args": [
+        "--no-partial",
+        "-b1-2"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "no-partial"
+      ],
+      "oracle": true,
+      "stdin_hex": "e4b8ad610a",
+      "expected_stdout_hex": "0a"
+    },
+    {
+      "id": "upstream-cut-utf8-complement",
+      "command": "cut",
+      "args": [
+        "-c2",
+        "--complement",
+        "-z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true,
+      "stdin_hex": "e4b8ad61c3a900",
+      "expected_stdout_hex": "e4b8adc3a900"
+    },
+    {
+      "id": "upstream-cut-malformed",
+      "command": "cut",
+      "args": [
+        "-c2"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true,
+      "stdin_hex": "61ff620a",
+      "expected_stdout_hex": "ff0a"
+    },
+    {
+      "id": "upstream-cut-field-shorthand",
+      "command": "cut",
+      "args": [
+        "-F2,3"
+      ],
+      "stdin_text": "  a \t b   c  \nsolo\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a b\nsolo\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "blank-fields"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-blank-runs",
+      "command": "cut",
+      "args": [
+        "-wf2,3"
+      ],
+      "stdin_text": "  a \t b   c  \nsolo\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\tb\nsolo\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "blank-runs"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-trimmed",
+      "command": "cut",
+      "args": [
+        "--whitespace-delimited=trimmed",
+        "-sf1,2"
+      ],
+      "stdin_text": "  a \t b   c  \nsolo\n  \n  a \n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\tb\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "whitespace-delimited"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-trimmed-no-delimiter",
+      "command": "cut",
+      "args": [
+        "--whitespace-delimited=trimmed",
+        "-f2"
+      ],
+      "stdin_text": "  a  \n  \n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "whitespace-delimited"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-explicit-output-before-F",
+      "command": "cut",
+      "args": [
+        "-O|",
+        "-F1-"
+      ],
+      "stdin_text": "  a \t b   c  \n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "|a|b|c|\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "blank-fields"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-F-with-input-delimiter",
+      "command": "cut",
+      "args": [
+        "-F1,3",
+        "-d:"
+      ],
+      "stdin_text": "a:b:c\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a c\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "blank-fields"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-unicode-delimiter",
+      "command": "cut",
+      "args": [
+        "-dé",
+        "-f2,3"
+      ],
+      "stdin_text": "aé中éc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "中éc\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "delimiter"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-unicode-blanks",
+      "command": "cut",
+      "args": [
+        "--whitespace-delimited=trimmed",
+        "-f2"
+      ],
+      "stdin_text": "前　中\t尾\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "中\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "whitespace-delimited"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-literal-blank-conflict",
+      "command": "cut",
+      "args": [
+        "-d:",
+        "-w",
+        "-f1"
+      ],
+      "stdin_text": "a:b\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cut: -d and -w are mutually exclusive\nTry 'cut --help' for more information.\n",
+      "comparison": "contract",
+      "coverage": [
+        "blank-runs"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-cut-duplicate-list",
+      "command": "cut",
+      "args": [
+        "-f1",
+        "-f2"
+      ],
+      "stdin_text": "a\tb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cut: only one list may be specified\nTry 'cut --help' for more information.\n",
+      "comparison": "contract",
+      "coverage": [
+        "fields"
+      ],
+      "oracle": true
     }
   ]
 }

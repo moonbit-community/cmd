@@ -13,7 +13,12 @@ pub fn proxy_bypassed(String, String?, utf8_hosts? : Bool) -> Bool
 
 pub async fn transfer(String, TransferOutput, Options, observer? : async (TransferEvent) -> Unit) -> TransferResult
 
+pub async fn transfer_file(String, TransferOutput, head~ : Bool, upload_file~ : String?) -> Unit
+
 // Errors
+pub(all) suberror FileTransferError {
+  FileTransferError(Int32, String)
+}
 
 // Types and methods
 pub struct CookieJar {

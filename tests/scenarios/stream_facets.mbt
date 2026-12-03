@@ -24,6 +24,24 @@ async fn wc_stdin_width(root : String, work : String) -> Unit {
 }
 
 ///|
+async fn sed_shared_pipe(root : String, work : String) -> Unit {
+  let result = @harness.run(
+    "/bin/sh",
+    [
+      "-c",
+      "printf 'one\\ntwo\\nthree\\n' | { \"$@\" || exit; printf '|'; cat; }",
+      "fixture",
+      ..@harness.command_line(root, "sed", ["-u", "s/^/edited-/;1q"]),
+    ],
+    cwd=work,
+    stdin=b"",
+  )
+  assert_eq(result.status, 0)
+  assert_eq(result.stderr, b"")
+  assert_eq(result.stdout, b"edited-one\n|two\nthree\n")
+}
+
+///|
 async fn head_shared_stdin(root : String, work : String) -> Unit {
   @fs.write_file(work + "/input", "skip\none\ntwo\nend")
   for

@@ -1,26 +1,26 @@
 ///|
 // jq 1.8's decimal literal context retains precision independently of the
 // evaluator's Double value. These bounds follow its fixed decNumber context.
-const STREAM_DECIMAL_MAX_EXPONENT : Int64 = 999999999L
+const DECIMAL_MAX_EXPONENT : Int64 = 999999999L
 
 ///|
-const STREAM_DECIMAL_MIN_EXPONENT : Int64 = -1147483646L
+const DECIMAL_MIN_EXPONENT : Int64 = -1147483646L
 
 ///|
-fn stream_increment(digits : String) -> String {
-  let bytes = @utf8.encode(digits).to_array()
+fn increment_coefficient(digits : String) -> String {
+  let bytes = @encoding/utf8.encode(digits).to_array()
   for index = bytes.length() - 1; index >= 0; index = index - 1 {
     if bytes[index] < b'9' {
       bytes[index] = (bytes[index].to_int() + 1).to_byte()
-      return @utf8.decode_lossy(Bytes::from_array(bytes))
+      return @encoding/utf8.decode_lossy(Bytes::from_array(bytes))
     }
     bytes[index] = b'0'
   }
-  "1" + @utf8.decode_lossy(Bytes::from_array(bytes))
+  "1" + @encoding/utf8.decode_lossy(Bytes::from_array(bytes))
 }
 
 ///|
-fn stream_number(text : String) -> Json? {
+pub fn parse_number(text : String) -> Json? {
   let sign = if text.has_prefix("-") { "-" } else { "" }
   let unsigned = if text.has_prefix("-") || text.has_prefix("+") {
     text[1:].to_owned()
@@ -32,7 +32,7 @@ fn stream_number(text : String) -> Json? {
   }
   let maximum = sign + "1.7976931348623157e+308"
   if unsigned.to_lower() == "infinity" || unsigned.to_lower() == "inf" {
-    return stream_number_value(maximum)
+    return decimal_value(maximum)
   }
   let (mantissa, exponent) = match unsigned.to_lower().split_once("e") {
     Some((mantissa, exponent)) => (mantissa.to_owned(), exponent.to_owned())
@@ -50,8 +50,8 @@ fn stream_number(text : String) -> Json? {
   // Beyond the context plus the token length, later decimal-point adjustment
   // cannot bring an exponent back into range. Saturate before arithmetic.
   let margin = mantissa.length().to_int64() + 1L
-  let lower = STREAM_DECIMAL_MIN_EXPONENT - margin
-  let upper = STREAM_DECIMAL_MAX_EXPONENT + margin
+  let lower = DECIMAL_MIN_EXPONENT - margin
+  let upper = DECIMAL_MAX_EXPONENT + margin
   let mut scale = (@string.parse_int64(exponent) catch {
       _ => if exponent.has_prefix("-") { lower } else { upper }
     })
@@ -80,11 +80,11 @@ fn stream_number(text : String) -> Json? {
     coefficient = "0"
   }
   if coefficient != "0" &&
-    scale + coefficient.length().to_int64() - 1L > STREAM_DECIMAL_MAX_EXPONENT {
-    return stream_number_value(maximum)
+    scale + coefficient.length().to_int64() - 1L > DECIMAL_MAX_EXPONENT {
+    return decimal_value(maximum)
   }
-  if scale < STREAM_DECIMAL_MIN_EXPONENT {
-    let discard = STREAM_DECIMAL_MIN_EXPONENT - scale
+  if scale < DECIMAL_MIN_EXPONENT {
+    let discard = DECIMAL_MIN_EXPONENT - scale
     let retain = (coefficient.length().to_int64() - discard).max(0L).to_int()
     let round_up = discard <= coefficient.length().to_int64() &&
       coefficient.code_unit_at(retain) >= '5'
@@ -94,12 +94,12 @@ fn stream_number(text : String) -> Json? {
       coefficient[:retain].to_owned()
     }
     if round_up {
-      coefficient = stream_increment(coefficient)
+      coefficient = increment_coefficient(coefficient)
     }
-    scale = STREAM_DECIMAL_MIN_EXPONENT
+    scale = DECIMAL_MIN_EXPONENT
   }
-  if coefficient == "0" && scale > STREAM_DECIMAL_MAX_EXPONENT {
-    scale = STREAM_DECIMAL_MAX_EXPONENT
+  if coefficient == "0" && scale > DECIMAL_MAX_EXPONENT {
+    scale = DECIMAL_MAX_EXPONENT
   }
   let adjusted = scale + coefficient.length().to_int64() - 1L
   let literal = if scale <= 0L && adjusted >= -6L {
@@ -124,11 +124,23 @@ fn stream_number(text : String) -> Json? {
     (if adjusted >= 0L { "+" } else { "" }) +
     adjusted.to_string()
   }
-  stream_number_value(sign + literal)
+  decimal_value(sign + literal)
 }
 
 ///|
-fn stream_number_value(literal : String) -> Json? {
+fn negate_decimal(n : Double, literal : String) -> Json {
+  let negative = literal.has_prefix("-")
+  let magnitude = if negative { literal[1:] } else { literal[:] }
+  let zero = !magnitude
+    .iter()
+    .take_while(c => c != 'e' && c != 'E')
+    .any(c => c >= '1' && c <= '9')
+  let repr = if negative || zero { magnitude.to_owned() } else { "-" + literal }
+  Json::number(if zero { 0.0 } else { -n }, repr~)
+}
+
+///|
+fn decimal_value(literal : String) -> Json? {
   try @json.parse(literal, preserve_number_repr=true) catch {
     _ => None
   } noraise {

@@ -161,6 +161,7 @@ async fn config_file_into(
   read : async (String) -> String,
   depth : Int32,
   file_headers~ : Set[Int32],
+  variables~ : Map[String, Bytes],
 ) -> Unit {
   for index, line in text.split("\n").to_array() {
     let args = config_arguments(line.to_owned()) catch {
@@ -196,7 +197,7 @@ async fn config_file_into(
       }
       error => raise error
     }
-    expand_config_into(output, args, read, depth, file_headers~) catch {
+    expand_config_into(output, args, read, depth, file_headers~, variables~) catch {
       ConfigOptionError(option, reason) as error => {
         config_report(
           output,
@@ -264,6 +265,7 @@ async fn expand_config_into(
   read : async (String) -> String,
   depth : Int32,
   file_headers~ : Set[Int32] = Set([]),
+  variables~ : Map[String, Bytes] = Map([]),
 ) -> Unit {
   let specs = option_specs()
   let mut index = 0
@@ -308,7 +310,9 @@ async fn expand_config_into(
       output.append(["--url", arg])
       continue
     }
-    for (name, attached) in tokens {
+    for (spelling, attached) in tokens {
+      let expand = spelling.has_prefix("--expand-")
+      let name = if expand { "--" + spelling[9:].to_owned() } else { spelling }
       let spec = specs
         .iter()
         .find_first(spec => {
@@ -319,6 +323,9 @@ async fn expand_config_into(
         raise UsageError("unrecognized option: '" + name + "'")
       }
       let takes_value = spec.takes_value
+      if expand && !takes_value {
+        raise UsageError("unrecognized option: '" + spelling + "'")
+      }
       let value = if takes_value && attached is None {
         guard args.get(index) is Some(value) else {
           raise UsageError(name + " requires an argument")
@@ -327,6 +334,26 @@ async fn expand_config_into(
         Some(value)
       } else {
         attached
+      }
+      let value = if expand && value is Some(raw) {
+        Some(expand_variables(raw, variables)) catch {
+          VariableError(message) => {
+            config_report(output, message)
+            raise ConfigOptionError(spelling, "variable expansion failure")
+          }
+        }
+      } else {
+        value
+      }
+      if name == "--variable" && value is Some(definition) {
+        define_variable(definition, variables) catch {
+          VariableError(message) => {
+            config_report(output, message)
+            raise ConfigOptionError(spelling, "variable expansion failure")
+          }
+          e => raise e
+        }
+        continue
       }
       let current = if !takes_value && attached is Some(value) {
         [name + "=" + value]
@@ -398,7 +425,15 @@ async fn expand_config_into(
             )
           }
         }
-        config_file_into(output, text, path, read, depth + 1, file_headers~) catch {
+        config_file_into(
+          output,
+          text,
+          path,
+          read,
+          depth + 1,
+          file_headers~,
+          variables~,
+        ) catch {
           ConfigOptionError(_, reason) => raise ConfigOptionError(name, reason)
           error => raise error
         }
@@ -420,6 +455,7 @@ async fn configured_arguments(
   file_headers~ : Set[Int32],
 ) -> Array[String] {
   let output : Array[String] = []
+  let variables : Map[String, Bytes] = Map([])
   let disabled = args.get(0) == Some("--disable") ||
     args.get(0).map(arg => arg.has_prefix("-q")).unwrap_or(false)
   if !disabled {
@@ -442,13 +478,21 @@ async fn configured_arguments(
     }
     for path in candidates {
       let text = config_text(path) catch { _ => continue }
-      config_file_into(output, text, path, config_text, 0, file_headers~) catch {
+      config_file_into(
+        output,
+        text,
+        path,
+        config_text,
+        0,
+        file_headers~,
+        variables~,
+      ) catch {
         ConfigOptionError(_, _) => ()
         error => raise error
       }
       break
     }
   }
-  expand_config_into(output, args, config_text, 0, file_headers~)
+  expand_config_into(output, args, config_text, 0, file_headers~, variables~)
   output
 }

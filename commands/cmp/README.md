@@ -28,7 +28,7 @@ Report the first difference by default. Exit 0 for equal input, 1 for difference
 | `-n VALUE`, `--bytes VALUE` | Compare at most LIMIT bytes. |
 | `-i VALUE`, `--ignore-initial VALUE` | Skip initial bytes independently. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-v` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

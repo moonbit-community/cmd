@@ -13,6 +13,7 @@ pub(all) enum Column {
   Source
   Type
   Target
+  File
 }
 
 // Type aliases

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.10",
+  "core_version": "0.11.14",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -72,7 +72,7 @@
     {
       "name": "chmod",
       "package_name": "cli/chmod",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -84,7 +84,7 @@
     {
       "name": "cksum",
       "package_name": "cli/cksum",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -103,7 +103,7 @@
     {
       "name": "clear",
       "package_name": "cli/clear",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -117,7 +117,7 @@
     {
       "name": "cmp",
       "package_name": "cli/cmp",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -130,7 +130,7 @@
     {
       "name": "column",
       "package_name": "cli/column",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -167,20 +167,22 @@
     {
       "name": "cp",
       "package_name": "cli/cp",
-      "version": "0.2.9",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
         "version",
-        "remove-destination"
+        "remove-destination",
+        "target-directory",
+        "strip-trailing-slashes"
       ],
       "policy_sensitive": true
     },
     {
       "name": "csplit",
       "package_name": "cli/csplit",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -200,19 +202,27 @@
     {
       "name": "curl",
       "package_name": "cli/curl",
-      "version": "0.2.10",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "data-ascii",
+        "user-agent",
+        "get",
+        "no-get",
+        "fail-early",
+        "no-fail-early",
+        "variable",
+        "expand-parameters"
       ],
       "policy_sensitive": true
     },
     {
       "name": "cut",
       "package_name": "cli/cut",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -225,14 +235,18 @@
         "fields",
         "only-delimited",
         "output-delimiter",
-        "zero-terminated"
+        "zero-terminated",
+        "no-partial",
+        "blank-fields",
+        "whitespace-delimited",
+        "blank-runs"
       ],
       "policy_sensitive": false
     },
     {
       "name": "date",
       "package_name": "cli/date",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -241,14 +255,17 @@
         "help",
         "version",
         "iso-8601",
-        "rfc-email"
+        "rfc-email",
+        "reference",
+        "rfc-3339",
+        "file"
       ],
       "policy_sensitive": false
     },
     {
       "name": "df",
       "package_name": "cli/df",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -302,7 +319,7 @@
     {
       "name": "du",
       "package_name": "cli/du",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -318,7 +335,21 @@
         "dereference",
         "null",
         "help",
-        "version"
+        "version",
+        "max-depth",
+        "human-readable",
+        "si",
+        "megabytes",
+        "separate-dirs",
+        "dereference-args",
+        "follow-args",
+        "no-dereference",
+        "threshold",
+        "exclude",
+        "exclude-from",
+        "files0-from",
+        "time",
+        "time-style"
       ],
       "policy_sensitive": true
     },
@@ -340,7 +371,7 @@
     {
       "name": "env",
       "package_name": "cli/env",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -353,7 +384,7 @@
     {
       "name": "expand",
       "package_name": "cli/expand",
-      "version": "0.1.9",
+      "version": "0.1.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -389,12 +420,16 @@
     {
       "name": "find",
       "package_name": "cli/find",
-      "version": "0.2.9",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "iname",
+        "ipath",
+        "printf",
+        "quit"
       ],
       "policy_sensitive": true
     },
@@ -416,7 +451,7 @@
     {
       "name": "fold",
       "package_name": "cli/fold",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -446,12 +481,18 @@
     {
       "name": "grep",
       "package_name": "cli/grep",
-      "version": "0.3.8",
+      "version": "0.3.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "max-count",
+        "label",
+        "null",
+        "group-separator",
+        "no-group-separator",
+        "no-ignore-case"
       ],
       "policy_sensitive": false
     },
@@ -470,7 +511,7 @@
     {
       "name": "gunzip",
       "package_name": "cli/gunzip",
-      "version": "0.1.8",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -482,7 +523,7 @@
     {
       "name": "gzip",
       "package_name": "cli/gzip",
-      "version": "0.1.9",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -494,7 +535,7 @@
     {
       "name": "head",
       "package_name": "cli/head",
-      "version": "0.2.8",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -506,7 +547,7 @@
     {
       "name": "hexdump",
       "package_name": "cli/hexdump",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -553,7 +594,7 @@
     {
       "name": "install",
       "package_name": "cli/install",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -568,7 +609,7 @@
     {
       "name": "join",
       "package_name": "cli/join",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -585,26 +626,29 @@
         "nocheck-order",
         "header",
         "ignore-case",
-        "zero-terminated"
+        "zero-terminated",
+        "join-field"
       ],
       "policy_sensitive": false
     },
     {
       "name": "jq",
       "package_name": "cli/jq",
-      "version": "0.2.12",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "jq",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "ascii-output",
+        "raw-output0"
       ],
       "policy_sensitive": false
     },
     {
       "name": "jqlog",
       "package_name": "cli/jqlog",
-      "version": "0.2.10",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "jqlog",
       "supported_options": [
@@ -630,7 +674,7 @@
     {
       "name": "ln",
       "package_name": "cli/ln",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -642,7 +686,7 @@
     {
       "name": "ls",
       "package_name": "cli/ls",
-      "version": "0.2.8",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -659,26 +703,52 @@
         "show-control-chars",
         "tabsize",
         "version",
-        "width"
+        "width",
+        "ignore-backups",
+        "ignore",
+        "hide",
+        "unsorted",
+        "unsorted-all",
+        "sort-extension",
+        "version-sort",
+        "sort",
+        "slash",
+        "file-type",
+        "indicator-style",
+        "dereference-command-line-symlink-to-dir",
+        "no-group",
+        "author",
+        "format",
+        "zero",
+        "group-directories-first"
       ],
       "policy_sensitive": false
     },
     {
       "name": "make",
       "package_name": "cli/make",
-      "version": "0.2.12",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "make",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "file",
+        "C",
+        "just-print",
+        "silent",
+        "k",
+        "W",
+        "stop",
+        "no-silent",
+        "compatibility"
       ],
       "policy_sensitive": true
     },
     {
       "name": "md5sum",
       "package_name": "cli/md5sum",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -691,7 +761,7 @@
     {
       "name": "mkdir",
       "package_name": "cli/mkdir",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -704,7 +774,7 @@
     {
       "name": "mktemp",
       "package_name": "cli/mktemp",
-      "version": "0.1.7",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -713,19 +783,22 @@
         "quiet",
         "suffix",
         "tmpdir",
-        "version"
+        "version",
+        "dry-run"
       ],
       "policy_sensitive": false
     },
     {
       "name": "mv",
       "package_name": "cli/mv",
-      "version": "0.2.11",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "target-directory",
+        "strip-trailing-slashes"
       ],
       "policy_sensitive": true
     },
@@ -791,7 +864,7 @@
     {
       "name": "patch",
       "package_name": "cli/patch",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -866,7 +939,7 @@
     {
       "name": "readlink",
       "package_name": "cli/readlink",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -877,14 +950,15 @@
         "no-newline",
         "verbose",
         "help",
-        "version"
+        "version",
+        "quiet"
       ],
       "policy_sensitive": true
     },
     {
       "name": "realpath",
       "package_name": "cli/realpath",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -902,19 +976,20 @@
     {
       "name": "rev",
       "package_name": "cli/rev",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "zero"
       ],
       "policy_sensitive": false
     },
     {
       "name": "rg",
       "package_name": "cli/rg",
-      "version": "0.1.5",
+      "version": "0.1.7",
       "published": false,
       "compare_profile": "ripgrep",
       "supported_options": [
@@ -925,27 +1000,30 @@
         "ignore-case",
         "glob",
         "json",
-        "pre"
+        "pre",
+        "search-zip"
       ],
       "policy_sensitive": true
     },
     {
       "name": "rm",
       "package_name": "cli/rm",
-      "version": "0.2.8",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
         "interactive",
-        "version"
+        "version",
+        "prompt-each",
+        "prompt-once"
       ],
       "policy_sensitive": true
     },
     {
       "name": "rmdir",
       "package_name": "cli/rmdir",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -957,12 +1035,16 @@
     {
       "name": "sed",
       "package_name": "cli/sed",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "separate",
+        "null-data",
+        "follow-symlinks",
+        "unbuffered"
       ],
       "policy_sensitive": false
     },
@@ -998,7 +1080,7 @@
     {
       "name": "sh",
       "package_name": "cli/sh",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "posix",
       "supported_options": [
@@ -1012,7 +1094,7 @@
     {
       "name": "sha1sum",
       "package_name": "cli/sha1sum",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1025,7 +1107,7 @@
     {
       "name": "sha256sum",
       "package_name": "cli/sha256sum",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1038,7 +1120,7 @@
     {
       "name": "sha512sum",
       "package_name": "cli/sha512sum",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1063,7 +1145,7 @@
     {
       "name": "sort",
       "package_name": "cli/sort",
-      "version": "0.2.11",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1093,14 +1175,15 @@
         "temporary-directory",
         "unique",
         "version-sort",
-        "zero-terminated"
+        "zero-terminated",
+        "files0-from"
       ],
       "policy_sensitive": true
     },
     {
       "name": "split",
       "package_name": "cli/split",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1122,14 +1205,16 @@
     {
       "name": "stat",
       "package_name": "cli/stat",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "format",
         "dereference",
         "help",
-        "version"
+        "version",
+        "printf",
+        "cached"
       ],
       "policy_sensitive": true
     },
@@ -1155,7 +1240,7 @@
     {
       "name": "tac",
       "package_name": "cli/tac",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1170,7 +1255,7 @@
     {
       "name": "tail",
       "package_name": "cli/tail",
-      "version": "0.2.9",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1183,7 +1268,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1195,14 +1280,22 @@
         "to-stdout",
         "help",
         "version",
-        "directory"
+        "directory",
+        "verbose",
+        "recursion",
+        "no-recursion",
+        "full-time",
+        "utc",
+        "numeric-owner",
+        "keep-old-files",
+        "skip-old-files"
       ],
       "policy_sensitive": true
     },
     {
       "name": "tee",
       "package_name": "cli/tee",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1215,7 +1308,7 @@
     {
       "name": "test",
       "package_name": "cli/test",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1227,12 +1320,14 @@
     {
       "name": "touch",
       "package_name": "cli/touch",
-      "version": "0.2.7",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
         "help",
-        "version"
+        "version",
+        "force",
+        "no-dereference"
       ],
       "policy_sensitive": true
     },
@@ -1264,7 +1359,7 @@
     {
       "name": "tree",
       "package_name": "cli/tree",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1331,7 +1426,7 @@
     {
       "name": "typst",
       "package_name": "cli/typst",
-      "version": "0.1.4",
+      "version": "0.1.6",
       "published": false,
       "compare_profile": "typst",
       "supported_options": [
@@ -1377,7 +1472,7 @@
     {
       "name": "unexpand",
       "package_name": "cli/unexpand",
-      "version": "0.1.9",
+      "version": "0.1.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1411,7 +1506,7 @@
     {
       "name": "unlink",
       "package_name": "cli/unlink",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1423,7 +1518,7 @@
     {
       "name": "unzip",
       "package_name": "cli/unzip",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [
@@ -1434,27 +1529,29 @@
         "never-overwrite",
         "directory",
         "help",
-        "version"
+        "version",
+        "quieter"
       ],
       "policy_sensitive": true
     },
     {
       "name": "uptime",
       "package_name": "cli/uptime",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
         "help",
         "pretty",
-        "version"
+        "version",
+        "since"
       ],
       "policy_sensitive": false
     },
     {
       "name": "wc",
       "package_name": "cli/wc",
-      "version": "0.2.10",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1473,7 +1570,7 @@
     {
       "name": "wget",
       "package_name": "cli/wget",
-      "version": "0.2.10",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1485,7 +1582,7 @@
     {
       "name": "which",
       "package_name": "cli/which",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1525,7 +1622,7 @@
     {
       "name": "xxd",
       "package_name": "cli/xxd",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "vim",
       "supported_options": [
@@ -1539,7 +1636,11 @@
         "revert",
         "seek",
         "upper",
-        "version"
+        "version",
+        "capitalize",
+        "decimal",
+        "usage",
+        "vim-version"
       ],
       "policy_sensitive": false
     },
@@ -1558,7 +1659,7 @@
     {
       "name": "zcat",
       "package_name": "cli/zcat",
-      "version": "0.1.8",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1570,7 +1671,7 @@
     {
       "name": "zip",
       "package_name": "cli/zip",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [
@@ -1588,7 +1689,8 @@
         "9",
         "help",
         "version",
-        "test"
+        "test",
+        "unzip-command"
       ],
       "policy_sensitive": true
     }
@@ -1816,6 +1918,7 @@
     "rg-compat-trim",
     "tput-live-size",
     "typst-eval-raw",
+    "upstream-du-si",
     "awk-environment",
     "awk-subst-match",
     "awk-utf8-fields",
@@ -1975,6 +2078,7 @@
     "typst-eval-input",
     "typst-eval-stdin",
     "typst-fonts-none",
+    "upstream-ls-zero",
     "archive-tar-stdin",
     "archive-unzip-crc",
     "awk-csv-multiline",
@@ -2075,6 +2179,8 @@
     "tree-links-ignore",
     "typst-compile-svg",
     "typst-eval-pretty",
+    "upstream-du-human",
+    "upstream-jq-scale",
     "wc-width-c-counts",
     "archive-tar-stdout",
     "archive-unzip-help",
@@ -2178,6 +2284,11 @@
     "tree-links-size--h",
     "tree-links-size--s",
     "uname-linux-kernel",
+    "upstream-join-both",
+    "upstream-jq-limits",
+    "upstream-make-join",
+    "upstream-make-list",
+    "upstream-make-sort",
     "wget-auth-rejected",
     "archive-tar-invalid",
     "archive-tar-version",
@@ -2344,6 +2455,10 @@
     "typst-version-short",
     "uname-darwin-kernel",
     "uname-extra-operand",
+    "upstream-find-iname",
+    "upstream-find-ipath",
+    "upstream-make-names",
+    "upstream-make-value",
     "awk-getline-redirect",
     "awk-invalid-variable",
     "base32-negative-wrap",
@@ -2594,6 +2709,11 @@
     "typst-fonts-embedded",
     "typst-reject-timings",
     "uname-windows-kernel",
+    "upstream-cut-trimmed",
+    "upstream-du-mebibyte",
+    "upstream-jq-raw-zero",
+    "upstream-make-filter",
+    "upstream-wc-regional",
     "uptime-extra-operand",
     "wc-width-c-max-width",
     "wc-width-utf8-counts",
@@ -2788,6 +2908,21 @@
     "tput-termcap-spelling",
     "typst-eval-arithmetic",
     "uname-linux-reference",
+    "upstream-date-offsets",
+    "upstream-du-depth-hex",
+    "upstream-du-depth-two",
+    "upstream-du-time-kind",
+    "upstream-join-invalid",
+    "upstream-jq-ascii-raw",
+    "upstream-jq-decompose",
+    "upstream-jq-near-zero",
+    "upstream-jq-nonfinite",
+    "upstream-jq-subnormal",
+    "upstream-ls-extension",
+    "upstream-ls-full-time",
+    "upstream-make-replace",
+    "upstream-rev-utf8-nul",
+    "upstream-sed-nul-hold",
     "awk-stderr-before-exit",
     "cat-windows-text-modes",
     "checksum-sha1sum-check",
@@ -2968,6 +3103,19 @@
     "seq-descending-default",
     "tree-links-depth-limit",
     "typst-eval-root-import",
+    "upstream-cp-strip-file",
+    "upstream-cut-malformed",
+    "upstream-cut-utf8-byte",
+    "upstream-date-rfc-3339",
+    "upstream-du-files-list",
+    "upstream-join-attached",
+    "upstream-join-conflict",
+    "upstream-jq-keys-order",
+    "upstream-ls-zero-comma",
+    "upstream-make-branches",
+    "upstream-make-clusters",
+    "upstream-mv-strip-file",
+    "upstream-sed-translate",
     "uptime-linux-reference",
     "whoami-linux-reference",
     "archive-tar-create-gzip",
@@ -3157,6 +3305,24 @@
     "serve-reject-extra-root",
     "sort-exact-field-unique",
     "touch-existing-boundary",
+    "upstream-cp-target-file",
+    "upstream-cp-target-link",
+    "upstream-curl-local-get",
+    "upstream-curl-local-nul",
+    "upstream-cut-blank-runs",
+    "upstream-date-files-rfc",
+    "upstream-date-iso-weeks",
+    "upstream-date-reference",
+    "upstream-du-files-empty",
+    "upstream-du-follow-long",
+    "upstream-du-time-styles",
+    "upstream-find-formatted",
+    "upstream-jq-has-dynamic",
+    "upstream-mv-target-file",
+    "upstream-mv-target-link",
+    "upstream-rg-gzip-member",
+    "upstream-sed-unbuffered",
+    "upstream-sed-zero-range",
     "wc-width-utf8-max-width",
     "wget-config-passive-ftp",
     "awk-default-action-regex",
@@ -3397,6 +3563,32 @@
     "tree-links-explicit-dirs",
     "tree-links-pattern-prune",
     "typst-reject-completions",
+    "upstream-curl-data-ascii",
+    "upstream-curl-fail-early",
+    "upstream-curl-local-head",
+    "upstream-cut-utf8-scalar",
+    "upstream-du-block-suffix",
+    "upstream-du-depth-inodes",
+    "upstream-du-exclude-from",
+    "upstream-du-exclude-root",
+    "upstream-find-iwholename",
+    "upstream-find-quit-alone",
+    "upstream-jq-math-lexical",
+    "upstream-jq-nan-infinity",
+    "upstream-jq-unary-domain",
+    "upstream-ls-hide-pattern",
+    "upstream-ls-long-listing",
+    "upstream-ls-long-numeric",
+    "upstream-ls-sort-invalid",
+    "upstream-ls-width-quoted",
+    "upstream-ls-zero-newline",
+    "upstream-make-assume-new",
+    "upstream-make-recon-long",
+    "upstream-rev-nul-records",
+    "upstream-rev-utf8-scalar",
+    "upstream-sed-nul-records",
+    "upstream-sed-shared-pipe",
+    "upstream-uptime-boot-utc",
     "wget-execute-passive-ftp",
     "archive-tar-linked-parent",
     "archive-tar-pipe-selected",
@@ -3770,6 +3962,39 @@
     "transfer-curl-head-length",
     "transfer-wget-head-length",
     "typst-reject-watch-server",
+    "upstream-cp-target-repeat",
+    "upstream-curl-disable-get",
+    "upstream-date-files-empty",
+    "upstream-date-files-stdin",
+    "upstream-du-depth-summary",
+    "upstream-du-physical-last",
+    "upstream-du-threshold-hex",
+    "upstream-du-threshold-max",
+    "upstream-du-threshold-min",
+    "upstream-find-depth-first",
+    "upstream-find-print-twice",
+    "upstream-grep-limit-count",
+    "upstream-grep-limit-spans",
+    "upstream-jq-add-generator",
+    "upstream-jq-all-predicate",
+    "upstream-jq-any-predicate",
+    "upstream-jq-ascii-unicode",
+    "upstream-jq-binary-fields",
+    "upstream-jq-membership-in",
+    "upstream-jq-version-alias",
+    "upstream-ls-format-commas",
+    "upstream-ls-group-reverse",
+    "upstream-ls-long-no-group",
+    "upstream-ls-long-no-owner",
+    "upstream-ls-unsorted-long",
+    "upstream-make-quiet-alias",
+    "upstream-mv-target-repeat",
+    "upstream-readlink-quiet-q",
+    "upstream-readlink-quiet-s",
+    "upstream-sed-nul-separate",
+    "upstream-sort-files0-file",
+    "upstream-tar-list-verbose",
+    "upstream-zip-test-command",
     "archive-zip-linked-operand",
     "awk-stdin-script-with-file",
     "checksum-sha1sum-last-text",
@@ -3984,6 +4209,51 @@
     "transfer-curl-not-modified",
     "transfer-wget-not-modified",
     "unexpand-width-c-tab-stops",
+    "upstream-cmp-version-short",
+    "upstream-cp-target-missing",
+    "upstream-curl-local-output",
+    "upstream-curl-local-upload",
+    "upstream-curl-variable-env",
+    "upstream-date-locale-clock",
+    "upstream-df-operand-column",
+    "upstream-du-depth-negative",
+    "upstream-du-exclude-suffix",
+    "upstream-du-files-conflict",
+    "upstream-du-follow-operand",
+    "upstream-du-time-aggregate",
+    "upstream-find-format-bytes",
+    "upstream-find-format-roots",
+    "upstream-find-quit-ordered",
+    "upstream-grep-silent-alias",
+    "upstream-head-silent-multi",
+    "upstream-jq-convert-scalar",
+    "upstream-jq-logs-exponents",
+    "upstream-jq-negate-decimal",
+    "upstream-jq-numeric-errors",
+    "upstream-jq-raw-zero-ascii",
+    "upstream-jq-raw-zero-error",
+    "upstream-ls-ignore-backups",
+    "upstream-ls-ignore-operand",
+    "upstream-ls-sort-ambiguous",
+    "upstream-ls-zero-recursive",
+    "upstream-make-dry-run-long",
+    "upstream-make-restore-echo",
+    "upstream-mv-target-missing",
+    "upstream-rg-plain-with-zip",
+    "upstream-sed-nul-multiline",
+    "upstream-sed-separate-hold",
+    "upstream-sed-separate-last",
+    "upstream-sed-separate-next",
+    "upstream-sed-separate-quit",
+    "upstream-sort-files0-check",
+    "upstream-sort-files0-empty",
+    "upstream-sort-files0-extra",
+    "upstream-sort-files0-merge",
+    "upstream-sort-files0-stdin",
+    "upstream-stat-format-order",
+    "upstream-tail-silent-multi",
+    "upstream-tar-skip-existing",
+    "upstream-xxd-version-short",
     "wget-exit-auth-before-http",
     "wget-exit-http-before-auth",
     "archive-tar-existing-member",
@@ -4251,6 +4521,44 @@
     "sort-exact-zero-equivalence",
     "tree-links-size-dirs-filter",
     "tree-links-windows-junction",
+    "upstream-cp-target-attached",
+    "upstream-cp-target-conflict",
+    "upstream-cp-target-multiple",
+    "upstream-curl-variable-json",
+    "upstream-curl-version-alias",
+    "upstream-cut-duplicate-list",
+    "upstream-cut-unicode-blanks",
+    "upstream-date-files-missing",
+    "upstream-grep-filename-null",
+    "upstream-grep-limit-context",
+    "upstream-grep-limit-invalid",
+    "upstream-grep-limit-records",
+    "upstream-grep-version-alias",
+    "upstream-gzip-version-alias",
+    "upstream-join-same-explicit",
+    "upstream-jq-bsearch-members",
+    "upstream-jq-has-stream-keys",
+    "upstream-jq-round-half-even",
+    "upstream-jq-trim-whitespace",
+    "upstream-jq-value-selectors",
+    "upstream-ls-format-repeated",
+    "upstream-ls-hide-almost-all",
+    "upstream-ls-ignore-repeated",
+    "upstream-ls-indicator-reset",
+    "upstream-ls-indicator-slash",
+    "upstream-ls-version-reverse",
+    "upstream-make-version-short",
+    "upstream-mv-target-attached",
+    "upstream-mv-target-conflict",
+    "upstream-mv-target-multiple",
+    "upstream-sed-translate-hold",
+    "upstream-sed-translate-utf8",
+    "upstream-sort-files0-repeat",
+    "upstream-stat-terse-blocker",
+    "upstream-tar-create-verbose",
+    "upstream-uptime-boot-offset",
+    "upstream-xxd-offset-decimal",
+    "upstream-zcat-version-alias",
     "awk-program-files-and-source",
     "awk-redirection-close-append",
     "checksum-md5sum-tag-boundary",
@@ -4455,6 +4763,35 @@
     "transfer-wget-empty-complete",
     "transfer-wget-fixed-complete",
     "uname-fields-linux-reference",
+    "upstream-clear-version-alias",
+    "upstream-curl-local-bad-host",
+    "upstream-curl-variable-range",
+    "upstream-cut-field-shorthand",
+    "upstream-cut-no-partial-head",
+    "upstream-cut-no-partial-tail",
+    "upstream-cut-utf8-complement",
+    "upstream-du-block-unit-label",
+    "upstream-du-depth-zero-total",
+    "upstream-du-exclude-dir-path",
+    "upstream-du-threshold-inodes",
+    "upstream-du-time-empty-total",
+    "upstream-grep-context-custom",
+    "upstream-grep-limit-per-file",
+    "upstream-grep-no-ignore-case",
+    "upstream-jqlog-add-generator",
+    "upstream-jqlog-all-predicate",
+    "upstream-jqlog-any-predicate",
+    "upstream-ls-zero-after-comma",
+    "upstream-ls-zero-after-quote",
+    "upstream-make-makefile-stdin",
+    "upstream-readlink-quiet-long",
+    "upstream-sed-nul-n-and-print",
+    "upstream-sed-unbuffered-null",
+    "upstream-sort-files0-missing",
+    "upstream-stat-cached-default",
+    "upstream-tar-uncompress-list",
+    "upstream-xxd-capitalize-long",
+    "upstream-zip-failed-verifier",
     "archive-tar-extract-directory",
     "awk-multiple-files-assignment",
     "awk-rules-fields-and-counters",
@@ -4653,6 +4990,33 @@
     "tree-links-explicit-dirs-json",
     "tree-links-size-ignore-filter",
     "unexpand-width-utf8-tab-stops",
+    "upstream-curl-get-query-agent",
+    "upstream-curl-local-authority",
+    "upstream-curl-local-directory",
+    "upstream-du-block-environment",
+    "upstream-gunzip-version-alias",
+    "upstream-jq-all-short-circuit",
+    "upstream-jq-any-short-circuit",
+    "upstream-jq-binary-generators",
+    "upstream-ls-deref-dir-operand",
+    "upstream-ls-group-directories",
+    "upstream-ls-indicator-invalid",
+    "upstream-ls-inode-unavailable",
+    "upstream-ls-unsorted-all-name",
+    "upstream-ls-unsorted-operands",
+    "upstream-ls-version-ascending",
+    "upstream-ls-zero-before-quote",
+    "upstream-rg-gzip-concatenated",
+    "upstream-sed-nul-control-data",
+    "upstream-sed-nul-range-change",
+    "upstream-sed-nul-unterminated",
+    "upstream-sed-translate-ranges",
+    "upstream-stat-data-block-unit",
+    "upstream-stat-local-and-epoch",
+    "upstream-uptime-boot-priority",
+    "upstream-uptime-short-version",
+    "upstream-wc-locale-precedence",
+    "upstream-xxd-capitalize-short",
     "wget-exit-auth-before-network",
     "wget-exit-http-before-network",
     "wget-exit-network-before-auth",
@@ -4795,6 +5159,22 @@
     "sha512sum-posix-default-marker",
     "transfer-curl-trailer-complete",
     "transfer-wget-trailer-complete",
+    "upstream-cut-unicode-delimiter",
+    "upstream-gzip-upstream-aliases",
+    "upstream-jq-isempty-generators",
+    "upstream-jq-isempty-propagates",
+    "upstream-jqlog-numeric-filters",
+    "upstream-ls-blocks-unavailable",
+    "upstream-ls-ignore-option-name",
+    "upstream-ls-name-after-version",
+    "upstream-ls-short-group-author",
+    "upstream-readlink-verbose-wins",
+    "upstream-sed-nul-append-insert",
+    "upstream-sed-translate-escaped",
+    "upstream-sed-translate-overlap",
+    "upstream-sed-translate-unequal",
+    "upstream-tar-list-numeric-full",
+    "upstream-zcat-upstream-aliases",
     "wget-system-config-passive-ftp",
     "awk-read-and-write-same-program",
     "compat-filesystem-symbolic-link",
@@ -4927,6 +5307,17 @@
     "sort-locale-utf8-byte-collation",
     "transfer-curl-chunk-initial-eof",
     "transfer-wget-chunk-initial-eof",
+    "upstream-date-files-empty-lines",
+    "upstream-date-files-last-source",
+    "upstream-du-files-stdin-newline",
+    "upstream-du-filesystem-id-limit",
+    "upstream-grep-limit-before-open",
+    "upstream-jq-any-empty-condition",
+    "upstream-jq-binary-empty-errors",
+    "upstream-make-makefiles-ordered",
+    "upstream-sort-files0-stdin-name",
+    "upstream-touch-historical-force",
+    "upstream-touch-nofollow-missing",
     "async-0225-mv-file-symbolic-link",
     "compat-tail-follow-name-boundary",
     "compat-text-cmp-different-status",
@@ -5038,6 +5429,28 @@
     "tr-locale-utf8-byte-case-classes",
     "transfer-curl-stdin-redirect-307",
     "tree-links-target-color-boundary",
+    "upstream-cp-strip-into-directory",
+    "upstream-cp-target-missing-input",
+    "upstream-curl-variable-undefined",
+    "upstream-date-default-dst-summer",
+    "upstream-date-default-dst-winter",
+    "upstream-df-operands-with-source",
+    "upstream-du-depth-attached-files",
+    "upstream-du-depth-multiple-roots",
+    "upstream-find-unavailable-format",
+    "upstream-gunzip-upstream-aliases",
+    "upstream-jq-add-object-generator",
+    "upstream-ls-indicator-file-types",
+    "upstream-mv-strip-into-directory",
+    "upstream-mv-strip-literal-target",
+    "upstream-mv-target-missing-input",
+    "upstream-sed-separate-zero-range",
+    "upstream-sed-translate-separator",
+    "upstream-sort-files0-empty-entry",
+    "upstream-sort-files0-zero-output",
+    "upstream-stat-filesystem-blocker",
+    "upstream-tar-no-recursive-create",
+    "upstream-uptime-since-host-limit",
     "wget-execute-passive-ftp-invalid",
     "base32-nonzero-tail-bits-rejected",
     "compat-text-sha256sum-last-binary",
@@ -5144,6 +5557,18 @@
     "s1-grep-ignore-case-negated-class",
     "sed-spec-branch-cross-expressions",
     "sed-spec-lazy-inactive-last-range",
+    "upstream-curl-variables-in-config",
+    "upstream-cut-trimmed-no-delimiter",
+    "upstream-cut-utf8-range-separator",
+    "upstream-find-printf-zero-padding",
+    "upstream-grep-count-filename-null",
+    "upstream-jq-exponent-and-negation",
+    "upstream-jqlog-isempty-generators",
+    "upstream-ls-group-directory-links",
+    "upstream-ls-ignore-leading-period",
+    "upstream-make-historical-switches",
+    "upstream-rev-nul-embedded-newline",
+    "upstream-stat-printf-literal-null",
     "checksum-sha512sum-status-mismatch",
     "compat-text-comm-pairable-unsorted",
     "f17-cp-reject-backup-control-value",
@@ -5237,6 +5662,20 @@
     "sed-spec-append-join-missing-quiet",
     "sed-spec-append-next-missing-quiet",
     "transfer-curl-chunked-stdin-upload",
+    "upstream-curl-continue-after-error",
+    "upstream-du-depth-summary-conflict",
+    "upstream-find-quit-flushes-batches",
+    "upstream-grep-context-no-separator",
+    "upstream-head-verbose-after-silent",
+    "upstream-jq-add-generator-captures",
+    "upstream-jq-conversion-diagnostics",
+    "upstream-jqlog-computed-membership",
+    "upstream-ls-format-long-overridden",
+    "upstream-ls-format-short-overrides",
+    "upstream-ls-indicator-abbreviation",
+    "upstream-sed-separate-line-numbers",
+    "upstream-stat-cache-policy-refusal",
+    "upstream-tail-verbose-after-silent",
     "awk-dynamic-getline-with-main-stdin",
     "compat-tail-interval-without-follow",
     "compat-text-comm-nocheck-precedence",
@@ -5299,6 +5738,15 @@
     "rg-compat-color-max-columns-preview",
     "sed-spec-static-missing-label-input",
     "transfer-curl-cookie-line-injection",
+    "upstream-cut-F-with-input-delimiter",
+    "upstream-cut-literal-blank-conflict",
+    "upstream-date-files-source-conflict",
+    "upstream-du-threshold-negative-zero",
+    "upstream-grep-matches-filename-null",
+    "upstream-ls-group-disabled-unsorted",
+    "upstream-make-stop-keep-going-order",
+    "upstream-sed-follow-symlinks-stdout",
+    "upstream-tar-extract-verbose-stdout",
     "compat-text-chmod-reference-rejected",
     "compat-text-printenv-present-missing",
     "compat-text-sha256sum-ignore-missing",
@@ -5351,6 +5799,12 @@
     "sed-spec-append-next-missing-default",
     "sed-spec-lazy-unused-last-after-quit",
     "serve-failure-diagnostic-source-name",
+    "upstream-cp-target-looks-like-option",
+    "upstream-curl-variable-base64-decode",
+    "upstream-ls-hide-directory-recursive",
+    "upstream-mv-target-looks-like-option",
+    "upstream-sed-separate-numeric-ranges",
+    "upstream-touch-nofollow-skip-missing",
     "async-0225-mv-directory-symbolic-link",
     "compat-filesystem-windows-ln-boundary",
     "compat-text-make-include-cli-override",
@@ -5400,6 +5854,13 @@
     "rg-compat-color-replace-only-matching",
     "rg-compat-max-columns-preview-context",
     "rg-compat-summary-files-without-match",
+    "upstream-cut-explicit-output-before-F",
+    "upstream-date-files-invalid-continues",
+    "upstream-du-depth-invalid-before-stat",
+    "upstream-jq-raw-zero-null-input-error",
+    "upstream-sed-in-place-backup-boundary",
+    "upstream-touch-nofollow-existing-link",
+    "upstream-zip-test-archive-placeholder",
     "base32-prefix-before-malformed-padding",
     "compat-filesystem-rm-current-directory",
     "f17-sort-output-value-internal-looking",
@@ -5433,6 +5894,9 @@
     "quality-cp-recursive-command-line-link",
     "repair-alias-sort-general-numeric-sort",
     "repair-final-jqlog-non-json-whitespace",
+    "upstream-du-separate-directories-total",
+    "upstream-ls-zero-after-filename-option",
+    "upstream-stat-format-literal-backslash",
     "f17-cp-literal-internal-looking-operand",
     "f17-mv-literal-internal-looking-operand",
     "f17-rmdir-ignored-failure-stops-parents",
@@ -5492,6 +5956,7 @@
     "repair-alias-ls-dereference-command-line",
     "s1-grep-ignore-case-negative-space-class",
     "transfer-wget-unsatisfied-without-resume",
+    "upstream-sed-separate-missing-terminator",
     "async-0225-mv-windows-junction-no-clobber",
     "f29-find-macos-directory-size-unavailable",
     "f29-find-prune-delete-explicit-depth-late",
@@ -5515,6 +5980,7 @@
     "proof-cat-nonblank-overrides-number-first",
     "rg-compat-summary-files-with-matches-null",
     "sh-command-substitution-trailing-newlines",
+    "upstream-ls-ignore-leading-period-literal",
     "f17-touch-rejected-alias-modification-time",
     "f29-find-prune-delete-explicit-depth-early",
     "f29-find-prune-delete-reject-short-circuit",
@@ -5540,6 +6006,8 @@
     "o10-realpath-relative-base-prefix-boundary",
     "o2-sort-r-missing-seed-before-input-output",
     "s1-grep-ignore-case-negative-word-boundary",
+    "upstream-find-literal-plus-and-placeholder",
+    "upstream-zip-ignored-verifier-without-test",
     "f29-find-delete-preserves-enumeration-error",
     "f31-make-audit-boundary-unsupported-archive",
     "f31-make-eof-assignment-forced-continuation",
@@ -5606,6 +6074,7 @@
     "proof-basename-literal-suffix-implies-multiple",
     "quality-cp-recursive-command-line-link-control",
     "tree-links-windows-junction-trailing-separator",
+    "upstream-sed-separate-retains-previous-pattern",
     "f31-make-eof-assignment-forced-missing-argument",
     "f31-make-eof-assignment-no-command-continuation",
     "f31-make-export-audit-ignored-recipe-arithmetic",

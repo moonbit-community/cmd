@@ -1,6 +1,8 @@
 import {
   "cli/core/cli",
   "cli/core/fsops",
+  "cli/core/fswalk",
+  "cli/core/filevercmp",
   "cli/core/quoting",
   "moonbitlang/async",
   "moonbitlang/async/fs",

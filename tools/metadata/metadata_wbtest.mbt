@@ -1,4 +1,17 @@
 ///|
+test "catalog rejects a duplicated option even when the declaration exists" {
+  let metadata = { ..sample(), catalog_options: ["help", "help"], }
+  try validate(metadata) catch {
+    error =>
+      assert_true(
+        error.to_string().contains("duplicate catalog option: sample"),
+      )
+  } noraise {
+    _ => fail("duplicate catalog option accepted")
+  }
+}
+
+///|
 test "README option replacement preserves LF and CRLF checkout line endings" {
   for newline in ["\n", "\r\n"] {
     let before = "# Sample" +
@@ -211,6 +224,39 @@ fn sample() -> Metadata raise {
 }
 
 ///|
+test "upstream inventory accounts for newly implemented spellings and preserves unmapped options" {
+  let baseline : UpstreamOptions = {
+    reference: "Example 1.0",
+    source: "https://example.org/source",
+    declared: ["-o"],
+    unmapped: ["--output", "-v"],
+  }
+  assert_eq(unmapped_spellings("example", baseline, Set(["-o", "--output"])), [
+    "-v",
+  ])
+  for
+    (base, declared, expected) in [
+      (baseline, Set(["--output"]), "lost option declaration: example -o"),
+      (
+        { ..baseline, unmapped: ["-o"], },
+        Set(["-o"]),
+        "invalid or duplicate upstream spelling: example -o",
+      ),
+      (
+        { ..baseline, source: "", },
+        Set(["-o"]),
+        "missing upstream source: example",
+      ),
+    ] {
+    try unmapped_spellings("example", base, declared) catch {
+      error => assert_true(error.to_string().contains(expected))
+    } noraise {
+      _ => fail("invalid upstream inventory accepted")
+    }
+  }
+}
+
+///|
 test "metadata rejects duplicate options missing parser bindings and adapted grammars" {
   let metadata = sample()
   validate(metadata)
@@ -224,7 +270,7 @@ test "metadata rejects duplicate options missing parser bindings and adapted gra
         options: [
           metadata.options[0],
           metadata.options[1],
-          { ..metadata.options[2], value: "optional", },
+          { ..metadata.options[2], value: "adapter", },
         ],
       },
     ] {

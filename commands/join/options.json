@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "join",
-  "help": "Usage: join [options] FILE1 FILE2\n{{help:help:0}}\n{{help:version:0}}\n\nJoin lines of two files sorted on their join fields.\n\nOptions:\n{{help:field1:0}}\n{{help:field2:0}}\n{{help:separator:0}}\n              blanks; the output separator becomes CHAR as well.\n{{help:after:0}}\n{{help:only:0}}\n{{help:empty:0}}\n{{help:output:0}}\n{{help:ignore-case:0}}\n{{help:header:0}}\n{{help:check-order:0}}\n{{help:nocheck-order:0}}\n{{help:zero-terminated:0}}\n\nUse '-' as a file name to read stdin.\n\nProject aliases: --field1 = -1; --field2 = -2; --separator = -t.\n{{help:after:1}}\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: join [options] FILE1 FILE2\n{{help:join-field:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nJoin lines of two files sorted on their join fields.\n\nOptions:\n{{help:field1:0}}\n{{help:field2:0}}\n{{help:separator:0}}\n              blanks; the output separator becomes CHAR as well.\n{{help:after:0}}\n{{help:only:0}}\n{{help:empty:0}}\n{{help:output:0}}\n{{help:ignore-case:0}}\n{{help:header:0}}\n{{help:check-order:0}}\n{{help:nocheck-order:0}}\n{{help:zero-terminated:0}}\n\nUse '-' as a file name to read stdin.\n\nProject aliases: --field1 = -1; --field2 = -2; --separator = -t.\n{{help:after:1}}\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "1",
     "2",
@@ -15,9 +15,21 @@
     "header",
     "help",
     "ignore-case",
-    "zero-terminated"
+    "zero-terminated",
+    "join-field"
   ],
-  "readme_options": ["field1","field2","separator","after","empty","output","ignore-case","help","version"],
+  "readme_options": [
+    "field1",
+    "field2",
+    "separator",
+    "after",
+    "empty",
+    "output",
+    "ignore-case",
+    "help",
+    "version",
+    "join-field"
+  ],
   "options": [
     {
       "name": "field1",
@@ -226,6 +238,20 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "join-field",
+      "aliases": [
+        "-j"
+      ],
+      "value": "required",
+      "description": "Join both files on the same field.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "j",
+      "help_lines": [
+        "  -j FIELD    Join on this field of both files."
+      ]
     }
   ],
   "tables": [
@@ -245,7 +271,8 @@
         "help",
         "check-order",
         "nocheck-order",
-        "zero-terminated"
+        "zero-terminated",
+        "join-field"
       ]
     }
   ]

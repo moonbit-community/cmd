@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-27
+Updated: 2026-12-03
 
 ## Decision
 
@@ -319,8 +319,14 @@ GNU du includes regular files and symbolic links in apparent bytes. Directory
 entries contribute zero bytes and one inode each. Du traverses directory
 trees and uses x identities for POSIX duplicate suppression and cycle checks.
 Windows directory walks require physical traversal and explicit link counting.
-Allocated blocks require additional metadata. Linux df reports selected mount-table columns from procfs.
-Capacity requires a public filesystem-statistics operation.
+The starting operand is depth zero. `du -d N` limits the records written while traversal still measures every descendant. `du -b -d 2` reports logical bytes and `du --inodes -d 2` reports entry counts. Default `du -d 2` needs each entry's allocated block count (`st_blocks`). Logical length cannot supply this value for sparse files. The released file identity supports equality but does not expose the device component (`st_dev`) needed by `du -x` to detect mount boundaries.
+
+Formatted `stat` timestamps and `du --time` use the public access, modification and status-change timestamps. `stat --cached=always` and `never` need control over attribute-cache policy. Default and terse `stat` records also need mode bits, numeric file identity, ownership and allocated blocks. The device number of a block or character special file needs `st_rdev`.
+
+Linux df obtains mount device numbers and visible paths from `/proc/self/mountinfo`. It can select a GNU-style mount label for a bind-mounted pseudo-filesystem and display the original operand in `--output=file`.
+
+GNU sed in-place editing replaces the input while preserving its numeric ownership and permissions. The public API does not supply these operations. `sed -i` rejects before creating a replacement or backup, including when `--follow-symlinks` is present.
+Capacity requires a public filesystem-statistics operation. Updating the times of an existing file with `touch` needs a timestamp setter. `touch -h` additionally needs that setter to address the link itself. Reading numeric permission bits is required to reproduce `ls -l`, relative `chmod` and mode-preserving `cp`.
 
 Readlink and realpath use the same component resolver. A resolved pathname
 answers canonicalization queries. Relative and dangling link text requires

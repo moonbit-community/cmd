@@ -19,6 +19,7 @@ priv suberror InvalidCRecord {
 priv struct RevOutput {
   writer : &@io.BinaryWriter
   buffer : FixedArray[Byte]
+  delimiter : Byte
   mut length : Int32
   mut pending : (BytesView, Bool, Int32)?
   count : Ref[Int64]
@@ -68,7 +69,7 @@ fn RevOutput::append(
     return false
   }
   if terminated {
-    self.buffer[self.length] = b'\n'
+    self.buffer[self.length] = self.delimiter
     self.length += 1
   }
   self.count.val += 1L
@@ -77,7 +78,7 @@ fn RevOutput::append(
 }
 
 ///|
-fn invalid_c_record(data : BytesView) -> Bool {
+fn contains_non_ascii(data : BytesView) -> Bool {
   let mut index = 0
   while data.length() - index >= 8 {
     if (data.unsafe_read_uint64_le(index) & 0x8080808080808080UL) != 0UL {
@@ -96,11 +97,6 @@ fn invalid_c_record(data : BytesView) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("rev \{MODULE_VERSION}\n")
-    return
-  }
   let parsed = command.parse(argv=@env.args()[1:], env=Map([])) catch {
     error => {
       let text = error.to_string()
@@ -112,7 +108,8 @@ pub async fn run_main() -> Unit {
         [.. "error: unexpected argument '--", .. rest] => {
           let spelling = rest.strip_suffix("' found").unwrap_or(rest)
           let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") && ["help"].contains(name) {
+          let message = if spelling.contains("=") &&
+            ["help", "version", "zero"].contains(name) {
             "flag does not accept a value"
           } else {
             "unknown option"
@@ -136,9 +133,15 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write(metadata_help())
     return
   }
+  if parsed.flags.contains("version") {
+    @stdio.stdout.text.write("rev \{MODULE_VERSION}\n")
+    return
+  }
+  let delimiter = if parsed.flags.contains("zero") { b'\x00' } else { b'\n' }
+  let profile = @textwidth.current()
   if operands.is_empty() {
     let lines = Ref(0L)
-    reverse_reader(@stdio.stdin, lines) catch {
+    reverse_reader(@stdio.stdin, lines, delimiter~, profile~) catch {
       error => {
         @stdio.stderr.text.write(
           "rev: stdin: " +
@@ -164,7 +167,7 @@ pub async fn run_main() -> Unit {
         @stdio.stderr.text.write("rev: " + path + ": 0: Is a directory\n")
         status = 1
       } else {
-        reverse_reader(file, lines)
+        reverse_reader(file, lines, delimiter~, profile~)
       }
     } catch {
       error => {
@@ -187,11 +190,14 @@ pub async fn run_main() -> Unit {
 async fn reverse_reader(
   reader : &@io.BinaryReader,
   count : Ref[Int64],
+  delimiter~ : Byte = b'\n',
+  profile~ : @textwidth.Profile = CBytes,
   writer~ : &@io.BinaryWriter = @stdio.stdout,
 ) -> Unit {
-  let lines = @stream.RecordReader::from_binary(reader)
+  let lines = @stream.RecordReader::from_binary(reader, delimiter~)
   let output : RevOutput = {
     writer,
+    delimiter,
     buffer: FixedArray::make(65536, b'\x00'),
     length: 0,
     pending: None,
@@ -200,12 +206,33 @@ async fn reverse_reader(
   }
   let mut invalid = false
   let consume = (data : BytesView, terminated : Bool) => {
-    if invalid_c_record(data) {
-      invalid = true
-      false
-    } else {
-      output.append(data, terminated, data.length())
+    if !contains_non_ascii(data) {
+      return output.append(data, terminated, data.length())
     }
+    guard profile is Utf8 else {
+      invalid = true
+      return false
+    }
+    // append reads backwards. Reverse bytes within each valid scalar first
+    // so that the resulting record reverses scalars and retains their encoding.
+    let bytes = FixedArray::make(data.length(), b'\x00')
+    let mut at = 0
+    while at < data.length() {
+      let (scalar, width) = profile.next(data, at)
+      guard scalar is Some(_) else {
+        invalid = true
+        return false
+      }
+      for n in 0..<width {
+        bytes[at + n] = data[at + width - 1 - n]
+      }
+      at += width
+    }
+    output.append(
+      bytes.unsafe_reinterpret_as_bytes()[:],
+      terminated,
+      data.length(),
+    )
   }
   let processing_error = try {
     while lines.next_batch() is Some(batch) {

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "wc",
-  "help": "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n{{help:total:0}}\n{{help:help:0}}\n{{help:version:0}}\nIn C.UTF-8, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n{{help:total:0}}\n{{help:help:0}}\n{{help:version:0}}\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "bytes",
     "chars",
@@ -11,7 +11,16 @@
     "total",
     "words"
   ],
-  "readme_options": ["lines","words","bytes","chars","max-line-length","files0-from","help","version"],
+  "readme_options": [
+    "lines",
+    "words",
+    "bytes",
+    "chars",
+    "max-line-length",
+    "files0-from",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "short": "l",

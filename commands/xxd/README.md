@@ -6,6 +6,7 @@ Create and reverse hexadecimal dumps through MoonX.
 
 ```sh
 moonx cli/xxd input.bin
+moonx cli/xxd -i -C input.bin
 
 moonx cli/xxd -p input.bin > hex.txt
 
@@ -21,13 +22,13 @@ Read files or stdin and write a formatted dump. Reverse mode accepts supported d
 
 | Option | Description |
 | --- | --- |
-| `-p`, `--plain` | plain hexadecimal display |
-| `-r`, `--reverse` | reverse a dump |
-| `-g VALUE`, `--group VALUE` | bytes per group |
-| `-c VALUE`, `--cols VALUE` | bytes per line |
-| `-l VALUE`, `--len VALUE` | maximum input bytes |
-| `-s VALUE`, `--seek VALUE` | input seek or reverse address adjustment |
-| `-h`, `--help` | Show help. |
+| `-p`, `--plain`, `-ps`, `-postscript`, `-plain`, `--postscript` | plain hexadecimal display |
+| `-r`, `--reverse`, `-revert`, `--revert` | reverse a dump |
+| `-g VALUE`, `--group VALUE`, `-groupsize VALUE`, `-group VALUE` | bytes per group |
+| `-c VALUE`, `--cols VALUE`, `-cols VALUE` | bytes per line |
+| `-l VALUE`, `--len VALUE`, `-len VALUE` | maximum input bytes |
+| `-s VALUE`, `--seek VALUE`, `-skip VALUE`, `-seek VALUE`, `--skip VALUE` | input seek or reverse address adjustment |
+| `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 

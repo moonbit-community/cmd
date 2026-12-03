@@ -33,6 +33,7 @@ pub(all) enum Action {
   Quit
   Number
   Substitute(PatternRef, String, Bool, Int32, Bool)
+  Transliterate(Translation)
   HoldCopy
   HoldAppend
   Get
@@ -149,7 +150,6 @@ fn Script::address(self : Script) -> Address? raise {
       self.index += 1
     }
     let number = @string.parse_int(self.source[start:self.index])
-    guard number > 0 else { fail("zero address is not supported") }
     return Some(Number(number))
   }
   None
@@ -244,6 +244,10 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
       None
     }
     parser.blanks()
+    if (first is Some(Number(0)) && !(last is Some(Search(_)))) ||
+      last is Some(Number(0)) {
+      fail("invalid usage of line address 0")
+    }
     let invert = parser.index < source.length() && source[parser.index] == '!'
     if invert {
       parser.index += 1
@@ -299,6 +303,19 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
       'a' => Append(parser.text())
       'i' => Insert(parser.text())
       'c' => Change(parser.text())
+      'y' => {
+        guard parser.index < source.length() else {
+          fail("unterminated `y' command")
+        }
+        let delimiter = source[parser.index]
+        guard delimiter != '\n' && delimiter < 128 else {
+          fail("invalid transliteration delimiter")
+        }
+        parser.index += 1
+        let from = parser.delimited(delimiter)
+        let to = parser.delimited(delimiter)
+        Transliterate(Translation::new(from, to, delimiter))
+      }
       's' => {
         guard parser.index < source.length() else {
           fail("missing substitution delimiter")
@@ -365,7 +382,14 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
         fail("extra characters after command")
       }
     }
-    commands.push({ first, last, invert, action, inside: false, closed: false, })
+    commands.push({
+      first,
+      last,
+      invert,
+      action,
+      inside: first is Some(Number(0)),
+      closed: false,
+    })
   }
   guard groups.is_empty() else { fail("unmatched `{'") }
   for (index, name) in jumps {

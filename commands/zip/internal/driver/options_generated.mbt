@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: zip [-q0-9r] ARCHIVE FILE...\n  -r  Include directory contents recursively.\n  -q  Suppress progress messages.\n  -0  Store entries without compression.\n  -1  Use Deflate compression level 1.\n  -2  Use Deflate compression level 2.\n  -3  Use Deflate compression level 3.\n  -4  Use Deflate compression level 4.\n  -5  Use Deflate compression level 5.\n  -6  Use Deflate compression level 6.\n  -7  Use Deflate compression level 7.\n  -8  Use Deflate compression level 8.\n  -9  Use Deflate compression level 9.\n  -T  Verify an existing or newly created archive.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n"
+  "Usage: zip [-q0-9r] ARCHIVE FILE...\n  -r  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0  Store entries without compression.\n  -1  Use Deflate compression level 1.\n  -2  Use Deflate compression level 2.\n  -3  Use Deflate compression level 3.\n  -4  Use Deflate compression level 4.\n  -5  Use Deflate compression level 5.\n  -6  Use Deflate compression level 6.\n  -7  Use Deflate compression level 7.\n  -8  Use Deflate compression level 8.\n  -9  Use Deflate compression level 9.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n"
 }
 
 ///|
@@ -23,5 +23,6 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("help"),
     @cli.flag("version"),
     @cli.flag("test", short='T'),
+    @cli.option("unzip-command"),
   ]
 }

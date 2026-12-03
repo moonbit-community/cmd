@@ -71,6 +71,7 @@ pub async fn run_main() -> Unit {
   }
   let files = operands
   let no_create = parsed.flags.contains("no-create")
+  let no_dereference = parsed.flags.contains("no-dereference")
   if files.is_empty() {
     @stdio.stderr.write("touch: missing file operand\n")
     @env.exit(1)
@@ -90,7 +91,25 @@ pub async fn run_main() -> Unit {
   }
   let mut failed = false
   for path in files {
-    let exists = @fs.exists(path) catch {
+    let exists = try {
+      if no_dereference {
+        let _ = @fs.kind(path, follow_symlink=false) catch {
+          @os_error.OSError(_) as error if error.is_ENOENT() => {
+            if !no_create {
+              @stdio.stderr.write(
+                "touch: setting times of '\{path}': No such file or directory\n",
+              )
+              failed = true
+            }
+            continue
+          }
+          error => raise error
+        }
+        true
+      } else {
+        @fs.exists(path)
+      }
+    } catch {
       err => {
         @stdio.stderr.write("touch: cannot inspect '\{path}': \{err}\n")
         failed = true

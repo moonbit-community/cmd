@@ -50,10 +50,12 @@ fn normalized_args(
       result.push(arg)
     }
     if options {
-      value_next = ["--suffix", "--no-preserve"].contains(arg)
+      value_next = ["--suffix", "--no-preserve", "--target-directory"].contains(
+        arg,
+      )
       if arg.has_prefix("-") && !arg.has_prefix("--") {
         for offset in 1..<arg.length() {
-          if arg[offset] == 'S' {
+          if arg[offset] is ('S' | 't') {
             value_next = offset + 1 == arg.length()
             break
           }
@@ -97,10 +99,13 @@ async fn copy_one(
   // A no-op selected by the command does not require copy capabilities.
   let kind = @fs.kind(source) catch {
     @os_error.OSError(_) as err if options.remove_destination && err.is_ENOENT() =>
-      raise RemoveDestinationError(
-        "cannot stat '\{source}': No such file or directory",
-      )
+      raise CopyDiagnostic("cannot stat '\{source}': No such file or directory")
+    @os_error.OSError(_) as err if err.is_ENOTDIR() =>
+      raise CopyDiagnostic("cannot stat '\{source}': Not a directory")
     error => raise error
+  }
+  if kind != Directory && @fsops.strip_source_slashes(source) != source {
+    raise CopyDiagnostic("cannot stat '\{source}': Not a directory")
   }
   if kind == Regular {
     match replacement_decision(source, target, options) {
@@ -161,11 +166,17 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  let operands = parsed.operands
-  if operands.length() < 2 {
-    @stdio.stderr.write("cp: missing source or destination operand\n")
-    @env.exit(1)
-    return
+  let (sources, destination) = @fsops.transfer_operands(
+    "cp",
+    parsed.operands,
+    parsed.values("target-directory"),
+    no_target_directory=parsed.contains("no-target-directory"),
+  ) catch {
+    @fsops.FsOpError(message) => {
+      @stdio.stderr.write("cp: \{message}\n")
+      @env.exit(1)
+      return
+    }
   }
   let update_text = match parsed.last_occurrence(["update", "update-mode"]) {
     Some("update") => "older"
@@ -195,7 +206,7 @@ pub async fn run_main() -> Unit {
   let recursive = parsed.contains("recursive")
   if remove_destination &&
     (
-      operands.length() != 2 ||
+      sources.length() != 1 ||
       recursive ||
       parsed.contains("interactive") ||
       backup != NoBackup
@@ -226,30 +237,30 @@ pub async fn run_main() -> Unit {
     update,
     preserve_permissions: !parsed.contains("no-preserve"),
   }
-  let destination = operands[operands.length() - 1]
-  let sources = operands[0:operands.length() - 1]
   if options.no_target_directory && sources.length() > 1 {
     @stdio.stderr.write("cp: -T cannot be used with multiple sources\n")
     @env.exit(1)
     return
   }
-  let destination_kind = try {
-    let kind = @fsops.kind_if_exists(destination)
-    if remove_destination &&
-      !options.no_target_directory &&
-      kind is Some(SymLink) {
-      Some(@fs.kind(destination)) catch {
-        @os_error.OSError(_) as err if err.is_ENOENT() => kind
-        error => raise error
+  let destination_kind : @fs.FileKind? = if parsed.contains("target-directory") {
+    Some(Directory)
+  } else {
+    try {
+      let kind = @fsops.kind_if_exists(destination)
+      if !options.no_target_directory && kind is Some(SymLink) {
+        Some(@fs.kind(destination)) catch {
+          @os_error.OSError(_) as err if err.is_ENOENT() => kind
+          error => raise error
+        }
+      } else {
+        kind
       }
-    } else {
-      kind
-    }
-  } catch {
-    err => {
-      @stdio.stderr.write("cp: cannot inspect '\{destination}': \{err}\n")
-      @env.exit(1)
-      return
+    } catch {
+      err => {
+        @stdio.stderr.write("cp: cannot inspect '\{destination}': \{err}\n")
+        @env.exit(1)
+        return
+      }
     }
   }
   if sources.length() > 1 && destination_kind != Some(Directory) {
@@ -260,15 +271,22 @@ pub async fn run_main() -> Unit {
     return
   }
   let mut failed = false
-  for source in sources {
-    let target = if sources.length() > 1 ||
-      (!options.no_target_directory && destination_kind == Some(Directory)) {
+  let into_directory = !options.no_target_directory &&
+    destination_kind == Some(Directory)
+  let strip = into_directory && parsed.contains("strip-trailing-slashes")
+  for operand in sources {
+    let source = if strip {
+      @fsops.strip_source_slashes(operand)
+    } else {
+      operand
+    }
+    let target = if into_directory {
       @fsops.destination_in(destination, source)
     } else {
       destination
     }
     let copied = copy_one(source, target, options) catch {
-      RemoveDestinationError(message) => {
+      CopyDiagnostic(message) => {
         @stdio.stderr.write("cp: \{message}\n")
         failed = true
         false

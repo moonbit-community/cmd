@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.0\n",
+      "expected_stdout_text": "tar 0.1.1\n",
       "expected_stderr_text": ""
     },
     {
@@ -311,7 +311,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Use UTC in verbose listings.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
       "expected_stderr_text": ""
     },
     {
@@ -353,6 +353,249 @@
         {
           "path": "new.tar",
           "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-verbose",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "new.tar",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "610a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-list-verbose",
+      "command": "tar",
+      "args": [
+        "-tvf",
+        "ref.tgz"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800a1b9096b00032b4ecc2dc84965a0293030303033315100d1e666a6601a086034089828189a1a1b18191b9b9899182a18181a991b19332818d0d65910505a5c925804744a79665e496a116e75e519a9a93978cc41f59402b59d492b90c890f47fa0dd300a46c1281805a380fe0000a5c8988b00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-r--r-- winter/wheel      4 2026-11-27 17:10 sample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "verbose"
+      ]
+    },
+    {
+      "id": "upstream-tar-list-numeric-full",
+      "command": "tar",
+      "args": [
+        "--numeric-owner",
+        "--full-time",
+        "--utc",
+        "-tvf",
+        "ref.tgz"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800a1b9096b00032b4ecc2dc84965a0293030303033315100d1e666a6601a086034089828189a1a1b18191b9b9899182a18181a991b19332818d0d65910505a5c925804744a79665e496a116e75e519a9a93978cc41f59402b59d492b90c890f47fa0dd300a46c1281805a380fe0000a5c8988b00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-r--r-- 501/0             4 2026-11-27 17:10:57 sample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "numeric-owner",
+        "full-time",
+        "utc"
+      ]
+    },
+    {
+      "id": "upstream-tar-extract-verbose-stdout",
+      "command": "tar",
+      "args": [
+        "--get",
+        "--gunzip",
+        "-vOf",
+        "ref.tgz"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800a1b9096b00032b4ecc2dc84965a0293030303033315100d1e666a6601a086034089828189a1a1b18191b9b9899182a18181a991b19332818d0d65910505a5c925804744a79665e496a116e75e519a9a93978cc41f59402b59d492b90c890f47fa0dd300a46c1281805a380fe0000a5c8988b00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "sample\n",
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_hex": "610062ff",
+      "coverage": [
+        "extract",
+        "verbose",
+        "gzip"
+      ]
+    },
+    {
+      "id": "upstream-tar-uncompress-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "ref.tgz",
+        "--ungzip"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800a1b9096b00032b4ecc2dc84965a0293030303033315100d1e666a6601a086034089828189a1a1b18191b9b9899182a18181a991b19332818d0d65910505a5c925804744a79665e496a116e75e519a9a93978cc41f59402b59d492b90c890f47fa0dd300a46c1281805a380fe0000a5c8988b00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "sample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-tar-skip-existing",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "ref.tgz",
+        "--skip-old-files"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800a1b9096b00032b4ecc2dc84965a0293030303033315100d1e666a6601a086034089828189a1a1b18191b9b9899182a18181a991b19332818d0d65910505a5c925804744a79665e496a116e75e519a9a93978cc41f59402b59d492b90c890f47fa0dd300a46c1281805a380fe0000a5c8988b00080000"
+        },
+        {
+          "path": "sample",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "sample",
+          "content_text": "old"
+        }
+      ],
+      "coverage": [
+        "skip-old-files"
+      ]
+    },
+    {
+      "id": "upstream-tar-no-recursive-create",
+      "command": "tar",
+      "args": [
+        "--no-recursion",
+        "-cvf",
+        "new.tar",
+        "nested"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "nested/file",
+          "content_text": "some"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "nested/\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-recursion"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "archive_members": [
+            {
+              "path": "nested/",
+              "content_hex": ""
+            }
+          ]
         }
       ]
     }

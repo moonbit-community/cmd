@@ -10,6 +10,8 @@ pub fn flag(String, short? : Char, repeatable? : Bool) -> OptionSpec
 
 pub fn option(String, short? : Char, repeatable? : Bool, allow_attached? : Bool) -> OptionSpec
 
+pub fn optional(String, short? : Char, repeatable? : Bool) -> OptionSpec
+
 pub fn parse(ArrayView[String], ArrayView[OptionSpec]) -> ParsedArgs raise CliError
 
 pub fn parse_idle_timeout(String) -> Int32 raise CliError
@@ -42,7 +44,9 @@ pub struct OptionSpec {
   takes_value : Bool
   repeatable : Bool
   allow_attached : Bool
+  // private fields
 }
+pub fn OptionSpec::with_spellings(Self, Array[String]) -> Self
 
 pub(all) struct ParsedArgs {
   occurrences : Map[String, Array[String?]]

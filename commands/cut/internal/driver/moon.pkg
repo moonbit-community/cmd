@@ -1,6 +1,7 @@
 import {
   "cli/core/cli",
   "cli/core/stream",
+  "cli/core/textwidth",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",

@@ -1025,7 +1025,7 @@
         "help"
       ],
       "source_version": "workspace cli/jq@0.2.7 metadata contract",
-      "expected_stdout_text": "Usage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stdout_text": "Usage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1044,7 +1044,7 @@
         "version"
       ],
       "source_version": "workspace cli/jq@0.2.7 metadata contract",
-      "expected_stdout_text": "jq 0.2.13\n",
+      "expected_stdout_text": "jq 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -1477,7 +1477,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "jq: logs and null-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stderr_text": "jq: logs and null-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "oracle": false,
       "source_version": "Issue #22 independently specified argument-boundary and extension contract; project-only spellings are kept separate from fixed-upstream invocations."
     },
@@ -1496,7 +1496,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "jq: logs and null-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stderr_text": "jq: logs and null-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "oracle": false,
       "source_version": "Issue #22 independently specified argument-boundary and extension contract; project-only spellings are kept separate from fixed-upstream invocations."
     },
@@ -1515,7 +1515,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "jq: logs and raw-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stderr_text": "jq: logs and raw-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "oracle": false,
       "source_version": "Issue #22 independently specified argument-boundary and extension contract; project-only spellings are kept separate from fixed-upstream invocations."
     },
@@ -1534,7 +1534,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "jq: logs and raw-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stderr_text": "jq: logs and raw-input are mutually exclusive\nUsage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "oracle": false,
       "source_version": "Issue #22 independently specified argument-boundary and extension contract; project-only spellings are kept separate from fixed-upstream invocations."
     },
@@ -1918,7 +1918,7 @@
       "comparison": "contract",
       "expected_status": 2,
       "expected_stdout_text": "",
-      "expected_stderr_text": "jq: --from-file requires a filter file\nUsage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stderr_text": "jq: --from-file requires a filter file\nUsage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "oracle": true,
       "coverage": [
         "from-file"
@@ -1962,7 +1962,7 @@
       "comparison": "contract",
       "expected_status": 2,
       "expected_stdout_text": "",
-      "expected_stderr_text": "jq: flag does not accept a value: 'from-file'\nUsage: jq [OPTION]... [FILTER] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
+      "expected_stderr_text": "jq: flag does not accept a value: 'from-file'\nUsage: jq [OPTION]... [FILTER] [FILE...]\n  -a, --ascii-output      escape non-ASCII characters in JSON output\n      --raw-output0       write raw strings and terminate results with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n  -c, --compact-output    print compact JSON\n  -r, --raw-output        print strings without JSON quotes\n  -j, --join-output       raw output without result separators\n  -n, --null-input        evaluate once with null; input/inputs may still read\n  -s, --slurp             collect input values in an array\n  -R, --raw-input         read text lines; -Rs reads all text\n  -l, --logs              skip non-JSON lines (project extension)\n      --stream            emit path/value leaves and container-end events\n      --stream-errors     emit parse errors as stream events and recover\n  -S, --sort-keys         sort object keys recursively\n  -e, --exit-status       return 1 for false/null, 4 for no result\n  -f, --from-file         read the first positional argument as a filter file\n      --arg NAME VALUE   bind a string variable\n      --argjson NAME JSON bind a JSON variable\n  -L DIRECTORY           search modules here; replaces the default paths\n      --indent N         indentation -1 (tabs) through 7\n      --tab              indent with tabs\n  -C, --color-output      emit ANSI colors (JQ_COLORS customizes the palette)\n  -M, --monochrome-output disable colors, including when -C is present\n\nOption values and operands after -- remain literal during alias normalization.\n-f is a mode flag; other options may precede the filter filename. Use -- for a leading-dash filename.\n",
       "oracle": true,
       "coverage": [
         "from-file"
@@ -6704,6 +6704,890 @@
           "comment": "Normalize the immutable oracle working directory and isolated candidate directory."
         }
       ]
+    },
+    {
+      "id": "upstream-jq-has-dynamic",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "{x:0}|has((keys[]),\"absent\")"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "true\nfalse\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-has-stream-keys",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "[1,2]|[has(0,-1,1,2)]"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[true,false,true,false]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-membership-in",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "1|in([5,6])"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "true\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-keys-order",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[keys,keys_unsorted]"
+      ],
+      "stdin_text": "{\"z\":0,\"a\":1,\"x\":null}\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[\"a\",\"x\",\"z\"],[\"z\",\"a\",\"x\"]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-value-selectors",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "[1,false,null,{a:0},[],\"x\"] | [(.[]|values)],[(.[]|iterables)],[(.[]|scalars)]"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[1,false,{\"a\":0},[],\"x\"]\n[{\"a\":0},[]]\n[1,false,null,\"x\"]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-convert-scalar",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "[(\"3e2\",\"+.5\"|tonumber),(\"true\",\"false\"|toboolean),(\"a🌕\"|utf8bytelength)]"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[3E+2,0.5,true,false,5]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-trim-whitespace",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "\"\\u2002 moon \\t\"|[trim,ltrim,rtrim]"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[\"moon\",\"moon \\t\",\"  moon\"]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-bsearch-members",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "[1,3,8]|[bsearch(0,3,7,9)]"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[-1,1,-3,-4]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-nonfinite",
+      "command": "jq",
+      "args": [
+        "-nc",
+        "[\"nan\",\"INF\",\"-Infinity\",\"0\",\"-2\"]|map(tonumber)|[.,map(isnan),map(isinfinite),map(isnormal)]"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[null,1.7976931348623157e+308,-1.7976931348623157e+308,0,-2],[true,false,false,false,false],[false,true,true,false,false],[false,false,false,false,true]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-ascii-unicode",
+      "command": "jq",
+      "args": [
+        "-ac",
+        "."
+      ],
+      "stdin_text": "{\"é\":\"中🌕\"}\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ascii-output"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\"\\u00e9\":\"\\u4e2d\\ud83c\\udf15\"}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-ascii-raw",
+      "command": "jq",
+      "args": [
+        "--ascii-output",
+        "-r",
+        "."
+      ],
+      "stdin_text": "\"中\"\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ascii-output"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\\u4e2d\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-raw-zero",
+      "command": "jq",
+      "args": [
+        "--raw-output0",
+        "."
+      ],
+      "stdin_text": "\"a\\nb\"\n\"中\"\n42\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "raw-output0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\u0000中\u000042\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-raw-zero-error",
+      "command": "jq",
+      "args": [
+        "--raw-output0",
+        "."
+      ],
+      "stdin_text": "\"ok\"\n\"a\\u0000b\"\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "raw-output0"
+      ],
+      "expected_status": 5,
+      "expected_stdout_text": "ok\u0000",
+      "expected_stderr_text": "jq: error (at <stdin>:2): Cannot dump a string containing NUL with --raw-output0 option\n"
+    },
+    {
+      "id": "upstream-jq-raw-zero-null-input-error",
+      "command": "jq",
+      "args": [
+        "-n",
+        "--raw-output0",
+        "\"a\\u0000b\""
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "raw-output0"
+      ],
+      "expected_status": 5,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "jq: error (at <unknown>): Cannot dump a string containing NUL with --raw-output0 option\n"
+    },
+    {
+      "id": "upstream-jq-raw-zero-ascii",
+      "command": "jq",
+      "args": [
+        "-ajn",
+        "--raw-output0",
+        "\"a\\u0000b\",\"中\""
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ascii-output",
+        "raw-output0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"a\\u0000b\"\u0000\"\\u4e2d\"\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-version-alias",
+      "command": "jq",
+      "args": [
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "jq 0.2.14\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "version"
+      ]
+    },
+    {
+      "id": "upstream-jq-any-predicate",
+      "command": "jq",
+      "args": [
+        "-c",
+        "any(. > 2)"
+      ],
+      "stdin_text": "[1,3]\n[]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "true\nfalse\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-all-predicate",
+      "command": "jq",
+      "args": [
+        "-c",
+        "all(. > 0)"
+      ],
+      "stdin_text": "{\"x\":1,\"y\":2}\n[]\n[1,0]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "true\ntrue\nfalse\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-any-short-circuit",
+      "command": "jq",
+      "args": [
+        "-c",
+        "any(if . then true else error(\"late\") end)"
+      ],
+      "stdin_text": "[true,false]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "true\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-all-short-circuit",
+      "command": "jq",
+      "args": [
+        "-c",
+        "all(if . then error(\"late\") else false end)"
+      ],
+      "stdin_text": "[false,true]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "false\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-any-empty-condition",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[any(empty),all(empty)]"
+      ],
+      "stdin_text": "[1,2]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[false,true]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-isempty-generators",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[isempty(empty),isempty(false),isempty(null),isempty((1,error(\"late\")))]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[true,false,false,false]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-isempty-propagates",
+      "command": "jq",
+      "args": [
+        "-c",
+        "try isempty(error(\"first\")) catch ."
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "\"first\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-add-generator",
+      "command": "jq",
+      "args": [
+        "-c",
+        "add(.[])"
+      ],
+      "stdin_text": "[1,2,3]\n[]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "6\nnull\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-add-object-generator",
+      "command": "jq",
+      "args": [
+        "-c",
+        "add(.items[])"
+      ],
+      "stdin_text": "{\"items\":[{\"x\":1},{\"y\":2}]}\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "{\"x\":1,\"y\":2}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-add-generator-captures",
+      "command": "jq",
+      "args": [
+        "-c",
+        "10 as $x | add(.[] | . + $x)"
+      ],
+      "stdin_text": "[1,2]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "23\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-binary-fields",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[pow(.a;.b), hypot(.a;.b), atan2(0;1), fmod(.a;.b), fdim(.a;.b), fdim(.b;.a)]"
+      ],
+      "stdin_text": "{\"a\":3,\"b\":4}\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[81,5,0,3,0,1]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-binary-generators",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[pow((2,3);(1,2))], [hypot((3,0);4)], [atan2(empty;1)]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[2,3,4,9]\n[5,4]\n[]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-binary-empty-errors",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[try hypot(\"x\";error(\"right first\")) catch .], [try hypot(\"x\";null) catch .], [try fmin(2; []) catch .]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[\"right first\"]\n[\"string (\\\"x\\\") number required\"]\n[\"array ([]) number required\"]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-nan-infinity",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[nan | type, isnan, isfinite], [infinite | isinfinite, isnormal], [nan,infinite,-infinite]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[\"number\",true,true]\n[true,false]\n[null,1.7976931348623157e+308,-1.7976931348623157e+308]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-round-half-even",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.[] | [rint,nearbyint,trunc,fabs]]"
+      ],
+      "stdin_text": "[-2.5,-1.5,-0.5,0.5,1.5,2.5,3.125]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[-2,-2,-2,2.5],[-2,-2,-1,1.5],[-0,-0,-0,0.5],[0,0,0,0.5],[2,2,1,1.5],[2,2,2,2.5],[3,3,3,3.125]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-logs-exponents",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.[] | [exp2,exp10,log2,log10]]"
+      ],
+      "stdin_text": "[1,10]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[2,10,0,0],[1024,10000000000,3.321928094887362,1]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-near-zero",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[0|expm1,log1p,sinh,tanh,asinh,atanh], [0|cosh],[1|acosh],[-27,0,64 | (cbrt * 1e12 | round) / 1e12]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[0,0,0,0,0,0]\n[1]\n[0]\n[-3,0,4]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-decompose",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.[] | [frexp,modf,significand,logb]]"
+      ],
+      "stdin_text": "[-5.75,1,16,0]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[[-0.71875,3],[-0.75,-5],-1.4375,2],[[0.5,1],[0,1],1,0],[[0.5,5],[0,16],1,4],[[0,0],[0,0],0,-1.7976931348623157e+308]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-scale",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.[] | frexp | ldexp(.[0];.[1])], [scalbln(0.5;4),ldexp(4;-1.9)]"
+      ],
+      "stdin_text": "[-5.75,1,16,0]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[-5.75,1,16,0]\n[8,2]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-subnormal",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[5e-324 | frexp,logb,significand], [ldexp(0.5;-1073)|frexp]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[0.5,-1073],-1074,1]\n[[0.5,-1073]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-limits",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[fmin(nan;2),fmax(2;nan),fmod(1;0),fdim(nan;1),copysign(3;-2), (nan|frexp), (infinite|modf)]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[2,2,null,null,-3,[null,0],[0,1.7976931348623157e+308]]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-numeric-errors",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.[] | try fabs catch .]"
+      ],
+      "stdin_text": "[null,false,[],{},{\"long\":\"abcdefghijklmnopqrstuvwxyz0123456789\"},\"这是一段足以触发参数摘要截取的中文字符\"]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[\"null (null) number required\",\"boolean (false) number required\",\"array ([]) number required\",\"object ({}) number required\",\"object ({\\\"long\\\":\\\"abcdefghijklmnop...}) number required\",\"string (\\\"这是一段足以触发...\\\") number required\"]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-conversion-diagnostics",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[try tonumber catch ., try toboolean catch .]"
+      ],
+      "stdin_text": "\"123456789012345678901234567890ABCDEF\"\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[\"string (\\\"123456789012345678901234...\\\") cannot be parsed as a number\",\"string (\\\"123456789012345678901234...\\\") cannot be parsed as a boolean\"]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-math-lexical",
+      "command": "jq",
+      "args": [
+        "-c",
+        "def hypot(a;b): [a,b]; [hypot(.a;.b),pow(.a;.b)]"
+      ],
+      "stdin_text": "{\"a\":3,\"b\":2}\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[[3,2],9]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-unary-domain",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[(-1|log1p),(-2|acosh|isnan),(8|cbrt),(0|log2|isinfinite)]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[-1.7976931348623157e+308,true,2,true]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-exponent-and-negation",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.[] | -.], [1e+2 - 1E1, -2.5e-1], [try (-\"x\") catch .]"
+      ],
+      "stdin_text": "[2,-3,0]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[-2,3,0]\n[90,-0.25]\n[\"string (\\\"x\\\") cannot be negated\"]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jq-negate-decimal",
+      "command": "jq",
+      "args": [
+        "-c",
+        "[.,-.]"
+      ],
+      "stdin_text": "0.00\n-0\n900719925474099312349\n-2.1000\n1e10000\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[0.00,0.00]\n[-0,0]\n[900719925474099312349,-900719925474099312349]\n[-2.1000,2.1000]\n[1E+10000,-1E+10000]\n",
+      "expected_stderr_text": ""
     }
   ]
 }

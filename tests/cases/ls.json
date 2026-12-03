@@ -1644,7 +1644,7 @@
         "help"
       ],
       "source_version": "workspace cli/ls@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-142"
@@ -1668,7 +1668,7 @@
         "version"
       ],
       "source_version": "workspace cli/ls@0.2.5 metadata contract",
-      "expected_stdout_text": "ls 0.2.9\n",
+      "expected_stdout_text": "ls 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -8419,6 +8419,2892 @@
         "quote"
       ],
       "aliases": []
+    },
+    {
+      "id": "upstream-ls-hide-pattern",
+      "command": "ls",
+      "args": [
+        "--hide=v*",
+        "-1"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "hide"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\na\na.a\na~\nd\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-hide-almost-all",
+      "command": "ls",
+      "args": [
+        "-1A",
+        "--hide=*"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "hide",
+        "almost-all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\n.dot\n.save~\na\na.a\na~\nd\nv10\nv2\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-ignore-repeated",
+      "command": "ls",
+      "args": [
+        "-1",
+        "-Iv*",
+        "--ignore",
+        "a*"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\nd\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-ignore-leading-period",
+      "command": "ls",
+      "args": [
+        "-1a",
+        "-I*"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore",
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": ".\n..\n.dot\n.save~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-ignore-leading-period-literal",
+      "command": "ls",
+      "args": [
+        "-1a",
+        "--ignore=.*"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore",
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\na\na.a\na~\nd\nv10\nv2\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-ignore-operand",
+      "command": "ls",
+      "args": [
+        "-I*",
+        "a"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-ignore-option-name",
+      "command": "ls",
+      "args": [
+        "-I",
+        "--color"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\na.a\na~\nd\nv10\nv2\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-ignore-backups",
+      "command": "ls",
+      "args": [
+        "-1aB"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-backups"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\n.\n..\n.dot\na\na.a\nd\nv10\nv2\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-hide-directory-recursive",
+      "command": "ls",
+      "args": [
+        "-R1",
+        "--hide=d",
+        "--ignore=v*"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "hide",
+        "ignore",
+        "recursive"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": ".:\n--color\na\na.a\na~\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-extension",
+      "command": "ls",
+      "args": [
+        "-AX1"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort-extension"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\na\na~\nd\nv10\nv2\nwith space\nz.10\nz.2\na.a\n.dot\n.save~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-version-ascending",
+      "command": "ls",
+      "args": [
+        "-v1"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "version-sort"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a~\na\na.a\nd\nv2\nv10\nwith space\nz.2\nz.10\n--color\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-version-reverse",
+      "command": "ls",
+      "args": [
+        "-r",
+        "--sort=version",
+        "-d",
+        "v2",
+        "v10"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort",
+        "reverse"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "v10\nv2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-width-quoted",
+      "command": "ls",
+      "args": [
+        "-1b",
+        "--sort=wid"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort",
+        "escape"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nd\na~\nv2\na.a\nv10\nz.2\nz.10\n--color\nwith\\ space\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-name-after-version",
+      "command": "ls",
+      "args": [
+        "-v",
+        "--sort=name",
+        "-d",
+        "v2",
+        "v10"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort",
+        "version-sort"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "v10\nv2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-unsorted-operands",
+      "command": "ls",
+      "args": [
+        "-Urd",
+        "v2",
+        "a",
+        "v10"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "unsorted"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "v2\na\nv10\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-unsorted-long",
+      "command": "ls",
+      "args": [
+        "--sort=none",
+        "-d",
+        "v2",
+        "a",
+        "v10"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "v2\na\nv10\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-unsorted-all-name",
+      "command": "ls",
+      "args": [
+        "-f",
+        "--sort=name"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "unsorted-all",
+        "sort"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--color\n.\n..\n.dot\n.save~\na\na.a\na~\nd\nv10\nv2\nwith space\nz.10\nz.2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-indicator-slash",
+      "command": "ls",
+      "args": [
+        "-p",
+        "d",
+        "-d"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "slash"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-indicator-file-types",
+      "command": "ls",
+      "args": [
+        "--file-type",
+        "-d",
+        "a",
+        "d"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "file-type"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nd/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-indicator-reset",
+      "command": "ls",
+      "args": [
+        "-p",
+        "--indicator-style=none",
+        "-d",
+        "d"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "indicator-style",
+        "slash"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-indicator-abbreviation",
+      "command": "ls",
+      "args": [
+        "--indicator-style=sl",
+        "-d",
+        "d"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "indicator-style"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-deref-dir-operand",
+      "command": "ls",
+      "args": [
+        "-F",
+        "--dereference-command-line-symlink-to-dir",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dereference-command-line-symlink-to-dir"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\nsub/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-sort-invalid",
+      "command": "ls",
+      "args": [
+        "--sort=nope",
+        "-X"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument 'nope' for '--sort'\nValid arguments are:\n  - 'none'\n  - 'size'\n  - 'time'\n  - 'version'\n  - 'extension'\n  - 'name'\n  - 'width'\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-sort-ambiguous",
+      "command": "ls",
+      "args": [
+        "--sort=n"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "sort"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: ambiguous argument 'n' for '--sort'\nValid arguments are:\n  - 'none'\n  - 'size'\n  - 'time'\n  - 'version'\n  - 'extension'\n  - 'name'\n  - 'width'\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-indicator-invalid",
+      "command": "ls",
+      "args": [
+        "--indicator-style=not-a-style"
+      ],
+      "files": [
+        {
+          "path": ".dot",
+          "content_text": "x"
+        },
+        {
+          "path": ".save~",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "a~",
+          "content_text": "x"
+        },
+        {
+          "path": "a.a",
+          "content_text": "x"
+        },
+        {
+          "path": "z.2",
+          "content_text": "x"
+        },
+        {
+          "path": "z.10",
+          "content_text": "x"
+        },
+        {
+          "path": "v2",
+          "content_text": "x"
+        },
+        {
+          "path": "v10",
+          "content_text": "x"
+        },
+        {
+          "path": "with space",
+          "content_text": "x"
+        },
+        {
+          "path": "--color",
+          "content_text": "x"
+        },
+        {
+          "path": "d/file",
+          "content_text": "x"
+        },
+        {
+          "path": "d/sub/n",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "indicator-style"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument 'not-a-style' for '--indicator-style'\nValid arguments are:\n  - 'none'\n  - 'slash'\n  - 'file-type'\n  - 'classify'\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-format-commas",
+      "command": "ls",
+      "args": [
+        "--format=commas",
+        "b",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "format"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a, b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-format-repeated",
+      "command": "ls",
+      "args": [
+        "--format=long",
+        "--format=single-column",
+        "b",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "format"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-format-long-overridden",
+      "command": "ls",
+      "args": [
+        "-l",
+        "--format=single-column",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "format",
+        "long"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-format-short-overrides",
+      "command": "ls",
+      "args": [
+        "-gn",
+        "-C",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "columns",
+        "omit-owner",
+        "numeric-uid-gid"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-short-group-author",
+      "command": "ls",
+      "args": [
+        "-G",
+        "--author",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-group",
+        "author"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-long-listing",
+      "command": "ls",
+      "args": [
+        "-l1",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "long"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-long-no-owner",
+      "command": "ls",
+      "args": [
+        "-g",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "omit-owner"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-long-no-group",
+      "command": "ls",
+      "args": [
+        "-o",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "omit-group"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-long-numeric",
+      "command": "ls",
+      "args": [
+        "--numeric-uid-gid",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "numeric-uid-gid"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-full-time",
+      "command": "ls",
+      "args": [
+        "--full-time",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "full-time"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-inode-unavailable",
+      "command": "ls",
+      "args": [
+        "-i",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "inode"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: numeric inode numbers are unavailable: '--inode'\n",
+      "expected_rejection": "numeric inode numbers are unavailable",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-blocks-unavailable",
+      "command": "ls",
+      "args": [
+        "-s",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "size"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: allocated block counts are unavailable: '--size'\n",
+      "expected_rejection": "allocated block counts are unavailable",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-ls-zero",
+      "command": "ls",
+      "args": [
+        "--zero",
+        "-d",
+        "a a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "612061006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-zero-newline",
+      "command": "ls",
+      "args": [
+        "--zero",
+        "-d",
+        "I\nJ"
+      ],
+      "files": [
+        {
+          "path": "I\nJ",
+          "content_text": "read"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "490a4a00",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-ls-zero-after-quote",
+      "command": "ls",
+      "args": [
+        "-Q",
+        "--zero",
+        "-d",
+        "a a"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "61206100",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-zero-before-quote",
+      "command": "ls",
+      "args": [
+        "--zero",
+        "-Q",
+        "-d",
+        "a a"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "226120612200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-zero-comma",
+      "command": "ls",
+      "args": [
+        "--zero",
+        "-m",
+        "-d",
+        "a a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "6120612c206200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-zero-after-comma",
+      "command": "ls",
+      "args": [
+        "-m",
+        "--zero",
+        "-d",
+        "a a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "612061006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-zero-recursive",
+      "command": "ls",
+      "args": [
+        "-R",
+        "--zero",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "747265653a0a66696c6500737562000a747265652f7375623a0a7800",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-zero-after-filename-option",
+      "command": "ls",
+      "args": [
+        "-I",
+        "--zero",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "66696c650a7375620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-group-directories",
+      "command": "ls",
+      "args": [
+        "--group-directories-first",
+        "-d",
+        "a a",
+        "zdir",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "group-directories-first"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7a6469720a6120610a620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-group-reverse",
+      "command": "ls",
+      "args": [
+        "--group-directories-first",
+        "-rd",
+        "a a",
+        "zdir",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "group-directories-first"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7a6469720a620a6120610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-group-disabled-unsorted",
+      "command": "ls",
+      "args": [
+        "-Ud",
+        "--group-directories-first",
+        "b",
+        "zdir",
+        "a a"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "group-directories-first"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "620a7a6469720a6120610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-group-directory-links",
+      "command": "ls",
+      "args": [
+        "-d",
+        "--group-directories-first",
+        "--file-type",
+        "a a",
+        "zlink",
+        "zdir"
+      ],
+      "files": [
+        {
+          "path": "a a",
+          "content_text": "A"
+        },
+        {
+          "path": "b",
+          "content_text": "B"
+        },
+        {
+          "path": "zdir",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/sub/x",
+          "content_text": "x"
+        },
+        {
+          "path": "zlink",
+          "kind": "symlink",
+          "target": "zdir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "group-directories-first"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7a6469722f0a7a6c696e6b400a6120610a",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
     }
   ]
 }

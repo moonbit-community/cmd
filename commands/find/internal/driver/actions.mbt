@@ -24,6 +24,9 @@ async fn run_find_child(argv : Array[String]) -> Int32 {
 }
 
 ///|
+priv suberror QuitWalk
+
+///|
 async fn Action::execute(
   self : Action,
   entry : Entry,
@@ -34,19 +37,17 @@ async fn Action::execute(
       @stdio.stdout.write(entry.path + (if zero { "\u0000" } else { "\n" }))
       true
     }
+    Format(parts) => entry.print_format(parts)
+    Quit => raise QuitWalk
     Exec(command, grouped) =>
-      if grouped {
-        if !context.batch.unwrap().push(entry.path) {
+      if grouped is Some(id) {
+        if !context.batches[id].push(entry.path) {
           entry.failed = true
         }
         true
       } else {
         let argv = command.map(argument => {
-          if argument == "{}" {
-            entry.path
-          } else {
-            argument
-          }
+          argument.replace_all(old="{}", new=entry.path)
         })
         let code = run_find_child(argv)
         if code < 0 {

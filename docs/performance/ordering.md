@@ -6,6 +6,7 @@ The call path is [invocation](../../commands/sort/internal/driver/invocation.mbt
 [input batching](../../commands/sort/internal/driver/input.mbt),
 [key preparation](../../commands/sort/internal/order/keys.mbt),
 [comparison](../../commands/sort/internal/order/compare.mbt),
+[filename-version ordering shared with `ls`](../../core/filevercmp/compare.mbt),
 [external runs](../../commands/sort/internal/driver/external.mbt) and
 [output](../../commands/sort/internal/driver/output.mbt).
 

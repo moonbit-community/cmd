@@ -20,8 +20,8 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 | Option | Description |
 | --- | --- |
 | `-t`, `--test` | Validate compressed input without output. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h`, `-H` | Show help. |
+| `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

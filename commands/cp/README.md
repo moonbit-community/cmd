@@ -12,6 +12,8 @@ moonx cli/cp --no-preserve=mode -R source-dir new-dir
 
 Copying requires --no-preserve=mode. Recursive copies check the source tree before creating destinations; explicit skip modes can succeed without copying.
 
+`-t DIR` copies one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
+
 ## Common options
 
 <!-- BEGIN GENERATED OPTIONS -->
@@ -29,13 +31,14 @@ Copying requires --no-preserve=mode. Recursive copies check the source tree befo
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `--remove-destination` | Unlink an existing POSIX destination before copying a regular source. |
+| `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-When a destination directory contains a symbolic link followed by `..`, copies use the directory reached by following that link.
+`--strip-trailing-slashes` removes source separators when copying into a directory. For a single file destination, a trailing slash on the source still requires a directory. When a destination path contains a symbolic link followed by `..`, copies use the directory reached by following that link.
 
 - With `--remove-destination --no-preserve=mode`, one regular source can replace a regular destination or symbolic link on POSIX. The destination directory must remain under the caller's control. Existing aliases keep the old file. After unlinking, a source-open failure leaves the destination absent and a copy failure can leave a partial file.
 - A regular source and the same directory entry are rejected. Distinct hard-link entries may be detached. An explicit target-directory symlink is followed unless `-T` selects the link itself. Interactive, backup and recursive removal profiles are unsupported.

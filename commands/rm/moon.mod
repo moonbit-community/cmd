@@ -1,6 +1,6 @@
 name = "cli/rm"
 
-version = "0.2.9"
+version = "0.2.10"
 
 readme = "README.md"
 

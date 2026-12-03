@@ -1219,7 +1219,7 @@
         "help"
       ],
       "source_version": "workspace cli/mv@0.2.7 metadata contract",
-      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\n",
+      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-166"
@@ -1243,7 +1243,7 @@
         "version"
       ],
       "source_version": "workspace cli/mv@0.2.7 metadata contract",
-      "expected_stdout_text": "mv 0.2.12\n",
+      "expected_stdout_text": "mv 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -1935,6 +1935,494 @@
       "coverage": [
         "backup",
         "backup-control"
+      ]
+    },
+    {
+      "id": "upstream-mv-target-multiple",
+      "command": "mv",
+      "args": [
+        "-t",
+        "dest",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "b",
+          "content_hex": "ff00"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest/b",
+          "content_hex": "ff00"
+        },
+        {
+          "path": "a",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-target-attached",
+      "command": "mv",
+      "args": [
+        "-tdest",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-target-link",
+      "command": "mv",
+      "args": [
+        "--target-directory=alias",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "dest"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "a",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-mv-target-file",
+      "command": "mv",
+      "args": [
+        "-t",
+        "b",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "b",
+          "content_hex": "ff00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target directory 'b': Not a directory\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-target-missing",
+      "command": "mv",
+      "args": [
+        "-t",
+        "absent",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target directory 'absent': No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "absent",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-target-conflict",
+      "command": "mv",
+      "args": [
+        "-T",
+        "-t",
+        "dest",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --target-directory (-t) and --no-target-directory (-T)\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-target-repeat",
+      "command": "mv",
+      "args": [
+        "-t",
+        "dest",
+        "--target-directory=dest",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: multiple target directories specified\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-target-missing-input",
+      "command": "mv",
+      "args": [
+        "-tdest"
+      ],
+      "files": [
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: missing file operand\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-target-looks-like-option",
+      "command": "mv",
+      "args": [
+        "--target-directory",
+        "--backup",
+        "--",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "--backup",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "--backup/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-strip-file",
+      "command": "mv",
+      "args": [
+        "--strip-trailing-slashes",
+        "a///",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-trailing-slashes"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot move 'a' to 'out': Not a directory\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        },
+        {
+          "path": "a",
+          "content_text": "A\n",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-strip-into-directory",
+      "command": "mv",
+      "args": [
+        "--strip-trailing-slashes",
+        "a///",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-trailing-slashes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-mv-strip-literal-target",
+      "command": "mv",
+      "args": [
+        "-T",
+        "--strip-trailing-slashes",
+        "a///",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-trailing-slashes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "A\n"
+        },
+        {
+          "path": "a",
+          "exists": false
+        }
       ]
     }
   ]

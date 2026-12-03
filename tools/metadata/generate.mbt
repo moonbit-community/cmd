@@ -27,6 +27,8 @@ fn parser_table(table : Table, options : Array[OptionMetadata]) -> String {
       type_
     } else if option.value == "none" {
       "flag"
+    } else if option.value == "optional" {
+      "optional"
     } else {
       "option"
     }
@@ -57,7 +59,13 @@ fn parser_table(table : Table, options : Array[OptionMetadata]) -> String {
     if kind == "option" && !option.allow_attached {
       out.write_string(", allow_attached=false")
     }
-    out.write_string("),\n")
+    out.write_string(")")
+    if option.parser_spellings == Some(true) {
+      out.write_string(
+        ".with_spellings([" + option.aliases.map(quoted).join(", ") + "])",
+      )
+    }
+    out.write_string(",\n")
   }
   out.write_string("  ]\n}\n")
   out.to_string()

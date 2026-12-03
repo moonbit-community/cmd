@@ -1,7 +1,16 @@
 import {
   "cli/core/cli",
+  "cli/core/fswalk",
+  "cli/core/fsops",
+  "cli/core/time_zone",
+  "cli/core/stream",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/int64",
   "cli/du/internal/usage",
 }
 

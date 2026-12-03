@@ -6,6 +6,7 @@ Summarize apparent bytes or inode counts in filesystem trees.
 
 ```sh
 moonx cli/du -b archive.bin
+MOON_HOME="$HOME/.moon-accounts/cli" moon run commands/du -- -b -d 2 .
 moonx cli/du --inodes -s src
 ```
 
@@ -29,10 +30,29 @@ moonx cli/du --inodes -s src
 | `-0`, `--null` | Terminate each record with NUL. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-d VALUE`, `--max-depth VALUE` | Print entries at most N levels below each starting path. |
+| `-h`, `--human-readable` | Scale totals by powers of 1024. |
+| `--si` | Scale totals by powers of 1000. |
+| `-m` | Use units of 1048576 bytes. |
+| `-S`, `--separate-dirs` | Exclude nested directory totals from their parent's displayed size. |
+| `-D`, `--dereference-args` | Follow symbolic links supplied as operands. |
+| `-H` | Follow symbolic links supplied as operands. |
+| `-P`, `--no-dereference` | Measure symbolic links themselves. |
+| `-t VALUE`, `--threshold VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
+| `--exclude VALUE` | Skip matching entries and their descendants. |
+| `-X VALUE`, `--exclude-from VALUE` | Read one exclude pattern per line. |
+| `--files0-from VALUE` | Read NUL-delimited starting paths from FILE or standard input (-). |
+| `--time[=VALUE]` | Print the newest modification, access or status-change time. |
+| `--time-style VALUE` | Choose full-iso, long-iso, iso or a custom +FORMAT. |
+| `-x`, `--one-file-system` | Comparing filesystem device IDs needs additional host metadata. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Use -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.
+The depth example runs the development version from the repository root. Published `cli/du@0.1.0` lacks `-d`. Each starting path has depth zero. `-d 2` prints through the second level and includes deeper entries in their ancestors' totals. Use `-b` for logical bytes or `--inodes` for entry counts. Directory entries contribute zero logical bytes. The MoonX filesystem does not expose allocated block counts, which GNU `du` uses by default.
+
+`-t SIZE` filters displayed totals. `--exclude` and `-X` omit matching subtrees from the counts. `--files0-from` reads NUL-separated roots, including names with spaces or newlines. `--time` reports the latest selected timestamp among entries contributing to each total.
+
+An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or a directory tree, and use physical traversal for directory trees.
 
 See the [compatibility guide](../../docs/compatibility.md).

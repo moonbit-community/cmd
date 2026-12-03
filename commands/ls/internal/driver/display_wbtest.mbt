@@ -139,7 +139,9 @@ async test "color suffix precedence preserves bytes and exact case exceptions" {
     name,
     path: name,
     kind: Some(Regular),
+    directory_for_sort: false,
     timestamp: None,
+    display_width: 0,
     size: None,
   }
   assert_eq(entry_color(entry("lower.txt"), palette), Some(b"T"))
@@ -189,8 +191,10 @@ async test "type and target color uses public file kind without executable guess
     name,
     path: root + "/" + name,
     kind: Some(SymLink),
+    directory_for_sort: false,
     timestamp: None,
     size: None,
+    display_width: 0,
   }
   assert_eq(entry_color(entry("link.txt"), palette), Some(b"T"))
   assert_eq(entry_color(entry("orphan"), palette), Some(b"O"))

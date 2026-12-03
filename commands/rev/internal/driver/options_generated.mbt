@@ -2,10 +2,14 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: rev [OPTION]... [FILE]...\n      --help      display this help and exit\n      --version   display version and exit\n\nReverse each line from ordered FILE operands, or standard input if absent.\nThe fixed Linux C-locale profile reverses bytes and rejects non-ASCII records.\nAn explicit - is a filename, as in the frozen util-linux profile.\nInput streams one record at a time; memory follows the longest record.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: rev [OPTION]... [FILE]...\n  -0, --zero      terminate records with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version information and exit\n\nReverse each line from ordered FILE operands, or standard input if absent.\nUTF-8 locales reverse Unicode characters. The C locale rejects non-ASCII records.\nAn explicit - is a filename, as in the frozen util-linux profile.\nInput streams one record at a time; memory follows the longest record.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
 }
 
 ///|
 fn command_flags() -> Array[@argparse.FlagArg] {
-  [@argparse.FlagArg("help")]
+  [
+    @argparse.FlagArg("help", short='h'),
+    @argparse.FlagArg("zero", short='0'),
+    @argparse.FlagArg("version", short='V'),
+  ]
 }

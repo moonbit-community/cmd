@@ -18,6 +18,8 @@ priv struct CliOptions {
   stream : Bool
   stream_errors : Bool
   raw_output : Bool
+  ascii_output : Bool
+  raw_zero : Bool
   compact_output : Bool
   null_input : Bool
   sort_keys : Bool
@@ -220,7 +222,9 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     logs: parsed.contains("logs"),
     stream: parsed.contains("stream") || parsed.contains("stream-errors"),
     stream_errors: parsed.contains("stream-errors"),
-    raw_output: parsed.contains("raw-output"),
+    raw_output: parsed.contains("raw-output") || parsed.contains("raw-output0"),
+    ascii_output: parsed.contains("ascii-output"),
+    raw_zero: parsed.contains("raw-output0"),
     compact_output,
     null_input: parsed.contains("null-input"),
     sort_keys: parsed.contains("sort-keys"),
@@ -271,6 +275,11 @@ fn render_result(
 }
 
 ///|
+priv suberror RenderError {
+  RenderError(String)
+}
+
+///|
 async fn write_results(
   results : Iter[Json],
   raw_output : Bool,
@@ -280,15 +289,29 @@ async fn write_results(
   indent : Int32?,
   tab : Bool,
   colors : Array[String]?,
+  ascii~ : Bool = false,
+  zero~ : Bool = false,
 ) -> Json? {
   let mut last : Json? = None
   for value in results {
-    @stdio.stdout.write(
-      render_result(
-        value, raw_output, compact_output, sort_keys, indent, tab, colors,
-      ),
+    if zero && !ascii && value is String(text) && text.contains("\u0000") {
+      raise RenderError(
+        "Cannot dump a string containing NUL with --raw-output0 option",
+      )
+    }
+    let rendered = render_result(
+      value,
+      raw_output && !ascii,
+      compact_output,
+      sort_keys,
+      indent,
+      tab,
+      colors,
     )
-    if !join_output {
+    @stdio.stdout.write(if ascii { ascii_json(rendered) } else { rendered })
+    if zero {
+      @stdio.stdout.write("\u0000")
+    } else if !join_output {
       @stdio.stdout.write("\n")
     }
     last = Some(value)
@@ -308,7 +331,7 @@ fn status_for_results(values : Array[Json]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  if metadata_args is ["--version" | "-V"] {
     @stdio.stdout.write("jq \{MODULE_VERSION}\n")
     return
   }
@@ -421,6 +444,15 @@ pub async fn run_main() -> Unit {
           )
         }
       } catch {
+        RenderError(message) => {
+          let location = match cursor.sources.filename {
+            Some(file) => "\{file}:\{cursor.sources.line}"
+            None => "<unknown>"
+          }
+          @stdio.stderr.write("jq: error (at \{location}): \{message}\n")
+          @env.exit(5)
+          return
+        }
         @ast.InputError(message) => {
           let filename = cursor.sources.filename.unwrap_or("<stdin>")
           @stdio.stderr.write(

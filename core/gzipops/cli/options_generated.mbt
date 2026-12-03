@@ -3,11 +3,15 @@
 ///|
 fn compression_options() -> Array[@args.OptionSpec] {
   [
-    @args.flag("stdout", short='c'),
-    @args.flag("decompress", short='d'),
+    @args.flag("stdout", short='c').with_spellings([
+      "-c", "--stdout", "--to-stdout",
+    ]),
+    @args.flag("decompress", short='d').with_spellings([
+      "-d", "--decompress", "--uncompress",
+    ]),
     @args.flag("test", short='t'),
     @args.flag("no-name", short='n'),
-    @args.flag("quiet", short='q'),
+    @args.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
     @args.flag("fast", short='1'),
     @args.flag("2", short='2'),
     @args.flag("3", short='3'),
@@ -17,14 +21,14 @@ fn compression_options() -> Array[@args.OptionSpec] {
     @args.flag("7", short='7'),
     @args.flag("8", short='8'),
     @args.flag("best", short='9'),
-    @args.flag("help"),
-    @args.flag("version"),
+    @args.flag("help").with_spellings(["--help", "-h", "-H"]),
+    @args.flag("version").with_spellings(["--version", "-V"]),
   ]
 }
 
 ///|
 fn help(command : String) -> String {
-  "Usage: {{command}} [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout       Write to stdout and keep input files.\n  -d, --decompress   Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -q, --quiet        Suppress trailing-garbage warnings.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n      --help         display this help and exit\n      --version      display version and exit\n\nNamed-file gzip compression requires -cn.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement, saved-name metadata and recursion are unsupported.\n".replace(
+  "Usage: {{command}} [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -q, --quiet, --silent  Suppress trailing-garbage warnings.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nNamed-file gzip compression requires -cn.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement, saved-name metadata and recursion are unsupported.\n".replace(
     old="{{command}}",
     new=command,
   )

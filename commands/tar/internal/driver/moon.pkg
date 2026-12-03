@@ -4,6 +4,7 @@ import {
   "moonbitlang/core/env",
   "cli/core/cli",
   "cli/core/archivefs",
+  "cli/core/time_zone",
   "cli/tar/internal/ustar",
 }
 

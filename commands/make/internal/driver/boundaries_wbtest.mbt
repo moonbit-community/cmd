@@ -2,7 +2,7 @@
 async test "unsupported lazy functions reject before expanding side-effect arguments" {
   let root = @fs.tmpdir(prefix="make-function-boundary-")
   defer @fs.rmdir(root, recursive=true)
-  for name in ["if", "or", "and", "foreach", "error", "eval", "file"] {
+  for name in ["error", "eval", "file"] {
     try
       expand(
         "$(" + name + " yes,$(shell printf wrong >marker))",
@@ -26,20 +26,16 @@ async test "unsupported lazy functions reject before expanding side-effect argum
     "variable",
   )
   for space in [" ", "\t", "\r", "\n", "\u000b", "\u000c"] {
-    try
+    assert_eq(
       expand(
         "$(if" + space + "yes,ok,$(shell printf wrong >marker))",
         {},
         {},
         0,
         cwd=root,
-      )
-    catch {
-      MakeError(message) => assert_true(message.contains("GNU function 'if'"))
-      error => raise error
-    } noraise {
-      _ => fail("GNU function whitespace boundary was ignored")
-    }
+      ),
+      "ok",
+    )
     assert_false(@fs.exists(root + "/marker"))
     assert_eq(expand("$(shell" + space + "printf ok)", {}, {}, 0), "ok")
   }

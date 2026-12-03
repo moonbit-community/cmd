@@ -215,6 +215,19 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         )
         .end_response()
       }
+      target if target.has_prefix("/request-target?") => {
+        let response = @utf8.encode(
+          oracle_request_name(request) +
+          " " +
+          target +
+          " " +
+          request.headers.get("User-Agent").unwrap_or(""),
+        )
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
       "/inspect" => {
         let content = body.read_all().binary()
         let marker = request.headers.get("X-Marker").unwrap_or("")

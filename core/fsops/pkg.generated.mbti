@@ -41,6 +41,10 @@ pub async fn remove_path(String, Bool) -> Unit
 
 pub async fn restore_backup(String, String) -> Unit
 
+pub fn strip_source_slashes(String) -> String
+
+pub async fn transfer_operands(String, Array[String], Array[String], no_target_directory~ : Bool) -> (ArrayView[String], String) raise FsOpError
+
 // Errors
 pub(all) suberror FsOpError {
   FsOpError(String)

@@ -16,6 +16,8 @@ priv struct Options {
   cols : Int32
   group : Int32
   upper : Bool
+  capitalize : Bool
+  decimal : Bool
   ebcdic : Bool
   autoskip : Bool
   reverse : Bool
@@ -125,7 +127,10 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
       "-autoskip" => "--autoskip"
       "-bits" => "--bits"
       "-littleendian" => "--little"
-      "-ebcdic" => "--ebcdic"
+      "-ebcdic" | "-EBCDIC" => "--ebcdic"
+      "-capitalize" => "--capitalize"
+      "-help" | "-h" => "--usage"
+      "-version" => "--vim-version"
       "-groupsize" | "-group" => "--group"
       "-offset" => "--offset"
       "-cols" => "--cols"
@@ -211,6 +216,8 @@ fn options(parsed : @cli.ParsedArgs) -> Options raise CliError {
     cols,
     group,
     upper: parsed.contains("upper"),
+    capitalize: parsed.contains("capitalize"),
+    decimal: parsed.contains("decimal"),
     ebcdic: parsed.contains("ebcdic"),
     autoskip,
     reverse: parsed.contains("reverse"),

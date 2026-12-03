@@ -12,11 +12,19 @@ async fn run() -> Unit {
   guard parsed.operands.is_empty() else {
     raise Failure::Failure("unexpected operand: " + parsed.operands[0])
   }
-  guard parsed.contains("pretty") else {
+  guard parsed.contains("pretty") || parsed.contains("since") else {
     raise Failure::Failure("select -p for elapsed system uptime")
   }
   guard @async.platform is Linux else {
     raise Failure::Failure("query requires Linux procfs")
+  }
+  if parsed.contains("since") {
+    let instant = boot_seconds(@fs.read_text("/proc/stat"))
+    let zone = @time_zone.load(utc=false)
+    @stdio.stdout.text.write(
+      @time_zone.format(zone.at_unix(instant), "%F %T") + "\n",
+    )
+    return
   }
   let fields = @fs.read_text("/proc/uptime").split(" ")
   let seconds = @string.parse_double(fields.next().unwrap())

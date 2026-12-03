@@ -1,4 +1,29 @@
 ///|
+test "declared spellings share option precedence and keep literal operands" {
+  let spec = flag("quiet", short='q').with_spellings([
+    "-q", "-s", "--quiet", "--silent",
+  ])
+  let parsed = parse(["--silent", "-sq", "--", "--silent"], [spec])
+  assert_eq(parsed.order, ["quiet", "quiet", "quiet"])
+  assert_eq(parsed.operands, ["--silent"])
+  let short_only = flag("blank-runs", short='w').with_spellings(["-w"])
+  try parse(["--blank-runs"], [short_only]) catch {
+    CliError(kind=UnknownOption, ..) => ()
+    e => raise e
+  } noraise {
+    _ => fail("accepted an undeclared long spelling")
+  }
+}
+
+///|
+test "optional values attach to their option and preserve bare occurrences" {
+  let specs = [optional("time", short='T')]
+  let parsed = parse(["--time=x", "--time", "file", "-Ty", "-T"], specs)
+  assert_eq(parsed.occurrences["time"], [Some("x"), None, Some("y"), None])
+  assert_eq(parsed.operands, ["file"])
+}
+
+///|
 test "parse option forms and operands" {
   let specs = [
     flag("all", short='a'),

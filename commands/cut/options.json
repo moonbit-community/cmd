@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "cut",
-  "help": "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [--output-delimiter=STRING] [-z] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [-O STRING] [--output-delimiter=STRING] [-z] [FILE...]\n{{help:no-partial:0}}\n{{help:blank-fields:0}}\n{{help:whitespace-delimited:0}}\n{{help:blank-runs:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "bytes",
     "characters",
@@ -10,7 +10,11 @@
     "fields",
     "only-delimited",
     "output-delimiter",
-    "zero-terminated"
+    "zero-terminated",
+    "no-partial",
+    "blank-fields",
+    "whitespace-delimited",
+    "blank-runs"
   ],
   "options": [
     {
@@ -68,7 +72,7 @@
         "--characters"
       ],
       "value": "required",
-      "description": "Select characters under the C-byte profile.",
+      "description": "Select character positions in the current encoding.",
       "short": "c",
       "repeatable": true,
       "allow_attached": true
@@ -86,12 +90,14 @@
     {
       "name": "output-delimiter",
       "aliases": [
-        "--output-delimiter"
+        "--output-delimiter",
+        "-O"
       ],
       "value": "required",
       "description": "Join selected fields/ranges; empty means NUL.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "short": "O"
     },
     {
       "name": "zero-terminated",
@@ -130,6 +136,64 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "no-partial",
+      "aliases": [
+        "-n",
+        "--no-partial"
+      ],
+      "value": "none",
+      "description": "With -b, avoid splitting multibyte characters.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "n",
+      "help_lines": [
+        "  -n, --no-partial  With -b, avoid splitting multibyte characters."
+      ]
+    },
+    {
+      "name": "blank-fields",
+      "aliases": [
+        "-F"
+      ],
+      "value": "required",
+      "description": "Select fields using blank runs and a space as the default output delimiter.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "F",
+      "help_lines": [
+        "  -F LIST  Select fields using blank runs and a space output delimiter."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "whitespace-delimited",
+      "aliases": [
+        "--whitespace-delimited"
+      ],
+      "value": "optional",
+      "description": "Use runs of blank characters as the field delimiter; trimmed ignores outer blanks.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks."
+      ]
+    },
+    {
+      "name": "blank-runs",
+      "aliases": [
+        "-w"
+      ],
+      "value": "none",
+      "description": "Use each run of blank characters as one field delimiter.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "w",
+      "help_lines": [
+        "  -w  Separate fields by runs of blanks."
+      ],
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -145,7 +209,11 @@
         "complement",
         "output-delimiter",
         "zero-terminated",
-        "help"
+        "help",
+        "no-partial",
+        "blank-fields",
+        "whitespace-delimited",
+        "blank-runs"
       ]
     }
   ]

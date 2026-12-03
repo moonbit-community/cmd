@@ -18,7 +18,7 @@ moonx cli/clear -T xterm
 | `-T VALUE` | Use the specified terminal description. |
 | `-x` | Preserve scrollback. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

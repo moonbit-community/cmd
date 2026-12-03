@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "zip 0.1.0\n",
+      "expected_stdout_text": "zip 0.1.1\n",
       "expected_stderr_text": ""
     },
     {
@@ -359,7 +359,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: zip [-q0-9r] ARCHIVE FILE...\n  -r  Include directory contents recursively.\n  -q  Suppress progress messages.\n  -0  Store entries without compression.\n  -1  Use Deflate compression level 1.\n  -2  Use Deflate compression level 2.\n  -3  Use Deflate compression level 3.\n  -4  Use Deflate compression level 4.\n  -5  Use Deflate compression level 5.\n  -6  Use Deflate compression level 6.\n  -7  Use Deflate compression level 7.\n  -8  Use Deflate compression level 8.\n  -9  Use Deflate compression level 9.\n  -T  Verify an existing or newly created archive.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
+      "expected_stdout_text": "Usage: zip [-q0-9r] ARCHIVE FILE...\n  -r  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0  Store entries without compression.\n  -1  Use Deflate compression level 1.\n  -2  Use Deflate compression level 2.\n  -3  Use Deflate compression level 3.\n  -4  Use Deflate compression level 4.\n  -5  Use Deflate compression level 5.\n  -6  Use Deflate compression level 6.\n  -7  Use Deflate compression level 7.\n  -8  Use Deflate compression level 8.\n  -9  Use Deflate compression level 9.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
       "expected_stderr_text": ""
     },
     {
@@ -402,6 +402,167 @@
         {
           "path": "new.zip",
           "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-test-command",
+      "command": "zip",
+      "args": [
+        "-qT",
+        "-TT",
+        "true {}",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "696e7075740a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-test-archive-placeholder",
+      "command": "zip",
+      "args": [
+        "-qT",
+        "--unzip-command",
+        "test -s {}",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "696e7075740a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-failed-verifier",
+      "command": "zip",
+      "args": [
+        "-qT",
+        "-TT",
+        "false",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 8,
+      "expected_stdout_text": "test of new.zip FAILED\n\nzip error: Zip file invalid, could not spawn unzip, or wrong unzip (original files unmodified)\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-ignored-verifier-without-test",
+      "command": "zip",
+      "args": [
+        "-q",
+        "-TT",
+        "false",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "696e7075740a"
+            }
+          ]
         }
       ]
     }

@@ -14,6 +14,8 @@ moonx cli/mv --backup=simple report.txt archive/
 
 Move a source to a destination, or multiple sources into a directory. Select overwrite, update and backup behavior explicitly.
 
+`-t DIR` moves one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
+
 ## Common options
 
 <!-- BEGIN GENERATED OPTIONS -->
@@ -30,13 +32,14 @@ Move a source to a destination, or multiple sources into a directory. Select ove
 | `-v`, `--verbose` | Show moves. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-For a directory destination, the source basename is appended after the filesystem resolves the supplied directory.
+For a directory destination, the source basename is appended after the filesystem resolves the supplied directory. With `--strip-trailing-slashes`, a regular source ending in `/` can move into a directory or to an explicit `-T` destination. A two-operand rename to an absent destination still checks the original trailing slash.
 
 - `--no-copy` moves by rename. If the rename fails after `-b` saved the destination, its previous contents remain at the backup name. The default move restores that backup on failure. Cross-filesystem copying remains unsupported. Windows rejects moving symlinks/junctions and backing up destination links.
 - On POSIX, `-u` skips distinct files with equal timestamps and `-i` prompts before replacing them. Without backups, both detect hard-link aliases before moving. Windows retains the equal-time refusal because the filesystem type cannot be verified.

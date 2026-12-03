@@ -21,7 +21,7 @@ fn without_line_endings(data : Bytes) -> Bytes {
 }
 
 ///|
-fn url_encode(data : Bytes) -> Bytes {
+fn url_encode(data : Bytes, form~ : Bool = false) -> Bytes {
   let output = @buffer.Buffer(capacity=data.length())
   let digits = b"0123456789ABCDEF"
   for byte in data {
@@ -34,6 +34,8 @@ fn url_encode(data : Bytes) -> Bytes {
       byte == b'_' ||
       byte == b'~' {
       output.write_byte(byte)
+    } else if form && byte == b' ' {
+      output.write_byte(b'+')
     } else {
       output.write_byte(b'%')
       output.write_byte(digits[value >> 4])
@@ -62,16 +64,16 @@ async fn read_data(spec : DataSpec) -> Bytes {
     UrlEncodedData => {
       let value = spec.value
       if value.has_prefix("@") {
-        url_encode(@fs.read_file(value[1:]).binary())
+        url_encode(@fs.read_file(value[1:]).binary(), form=true)
       } else if value.find("@") is Some(index) && index > 0 {
         let name = value[:index].to_owned()
         @utf8.encode(name + "=") +
-        url_encode(@fs.read_file(value[index + 1:]).binary())
+        url_encode(@fs.read_file(value[index + 1:]).binary(), form=true)
       } else if value.find("=") is Some(index) {
         @utf8.encode(value[:index + 1].to_owned()) +
-        url_encode(@utf8.encode(value[index + 1:].to_owned()))
+        url_encode(@utf8.encode(value[index + 1:].to_owned()), form=true)
       } else {
-        url_encode(@utf8.encode(value))
+        url_encode(@utf8.encode(value), form=true)
       }
     }
   }
@@ -102,7 +104,7 @@ fn request_method(options : Options) -> @netops.HttpMethod {
     Some(request) => request
     None if options.head => @netops.Head
     None if options.upload_file is Some(_) => @netops.Put
-    None if options.data_specs.length() > 0 => @netops.Post
+    None if !options.get && options.data_specs.length() > 0 => @netops.Post
     None => @netops.Get
   }
 }
@@ -183,7 +185,11 @@ fn output_for(
         context=None,
       )
     }
-    let path = @netops.remote_name(url)
+    let path = if url.length() >= 5 && url[:5].to_lower() == "file:" {
+      normalized.split("/").last().unwrap().to_owned()
+    } else {
+      @netops.remote_name(url)
+    }
     return @download.FileOutput(
       path~,
       mode=@download.Truncate,
@@ -405,6 +411,39 @@ async fn transfer_one(
   index : Int32,
   jar : @download.CookieJar?,
 ) -> Int32 {
+  if url.length() >= 5 && url[:5].to_lower() == "file:" {
+    try {
+      let output = output_for(options, url, index)
+      let transfer = () => {
+        @download.transfer_file(
+          url,
+          output,
+          head=options.head,
+          upload_file=options.upload_file,
+        )
+      }
+      if options.max_time_ms is Some(limit) {
+        @async.with_timeout(limit, transfer)
+      } else {
+        transfer()
+      }
+    } catch {
+      error => {
+        let (code, message) = match error {
+          @download.FileTransferError(code, message) => (code, message)
+          @netops.TransferError(kind~, message~, ..) =>
+            (exit_code(kind), message)
+          @async.TimeoutError => (28, "Operation timed out")
+          other => (37, other.to_string())
+        }
+        if !options.silent || options.show_error {
+          @stdio.stderr.write("curl: (\{code}) \{message}\n")
+        }
+        return code
+      }
+    }
+    return 0
+  }
   let body = request_body(options) catch {
     err => {
       if !options.silent || options.show_error {
@@ -413,10 +452,52 @@ async fn transfer_one(
       return 26
     }
   }
+  let (url, body) = match body {
+    @netops.BytesBody(data) if options.get => {
+      let query = @utf8.decode(data, ignore_bom=false) catch {
+        _ => {
+          if !options.silent || options.show_error {
+            @stdio.stderr.write(
+              "curl: (3) URL rejected: Malformed input to a URL function\n",
+            )
+          }
+          return 3
+        }
+      }
+      let (base, fragment) = match url.find("#") {
+        Some(index) => (url[:index], url[index:])
+        None => (url[:], url[url.length():])
+      }
+      (
+        if query == "" {
+          url
+        } else {
+          base.to_owned() +
+          (if !base.contains("?") {
+            "?"
+          } else if base.has_suffix("?") {
+            ""
+          } else {
+            "&"
+          }) +
+          query +
+          fragment.to_owned()
+        },
+        @netops.EmptyBody,
+      )
+    }
+    _ => (url, body)
+  }
   let headers : Array[@netops.HttpHeader] = []
-  if !has_header(options.headers, "user-agent") &&
+  if options.user_agent != Some("") &&
+    !has_header(options.headers, "user-agent") &&
     !options.suppressed_headers.contains("user-agent") {
-    headers.push(@netops.http_header("User-Agent", "curl/8.22.0"))
+    headers.push(
+      @netops.http_header(
+        "User-Agent",
+        options.user_agent.unwrap_or("curl/8.22.0"),
+      ),
+    )
   }
   headers.append(options.headers)
   let explicit_cookies = options.cookies.filter(value => value.contains("="))
@@ -429,7 +510,8 @@ async fn transfer_one(
     !options.suppressed_headers.contains("accept") {
     headers.push(@netops.http_header("Accept", "*/*"))
   }
-  if options.data_specs.length() > 0 &&
+  if !options.get &&
+    options.data_specs.length() > 0 &&
     !has_header(headers, "content-type") &&
     !options.suppressed_headers.contains("content-type") {
     headers.push(
@@ -627,6 +709,10 @@ async fn transfer_one(
 
 ///|
 async fn run(options : Options) -> Int32 {
+  if options.version {
+    @stdio.stdout.write("curl \{MODULE_VERSION}\n")
+    return 0
+  }
   if options.help {
     @stdio.stdout.write(metadata_help())
     return 0
@@ -649,6 +735,9 @@ async fn run(options : Options) -> Int32 {
         _ => ()
       }
     }
+    if status != 0 && options.fail_early {
+      return status
+    }
   }
   status
 }
@@ -656,11 +745,11 @@ async fn run(options : Options) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  if metadata_args is ["--version" | "-V"] {
     @stdio.stdout.write("curl \{MODULE_VERSION}\n")
     return
   }
-  if metadata_args == ["--help"] {
+  if metadata_args is ["--help" | "-h"] {
     @stdio.stdout.write(metadata_help())
     return
   }

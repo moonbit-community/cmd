@@ -1,6 +1,13 @@
 import {
   "cli/core/cli",
+  "cli/core/quoting",
+  "cli/core/stream",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
   "cli/core/time_zone",
+  "cli/core/fsops",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/string",

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
   "catalog_options": [
     "create",
     "list",
@@ -11,7 +11,15 @@
     "to-stdout",
     "help",
     "version",
-    "directory"
+    "directory",
+    "verbose",
+    "recursion",
+    "no-recursion",
+    "full-time",
+    "utc",
+    "numeric-owner",
+    "keep-old-files",
+    "skip-old-files"
   ],
   "options": [
     {
@@ -48,7 +56,8 @@
       "name": "extract",
       "aliases": [
         "-x",
-        "--extract"
+        "--extract",
+        "--get"
       ],
       "value": "none",
       "description": "Extract selected members.",
@@ -56,8 +65,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -x  Extract selected members."
-      ]
+        "  -x, --extract, --get  Extract selected members."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "file",
@@ -78,7 +88,9 @@
       "name": "gzip",
       "aliases": [
         "-z",
-        "--gzip"
+        "--gzip",
+        "--gunzip",
+        "--ungzip"
       ],
       "value": "none",
       "description": "Use gzip compression.",
@@ -86,8 +98,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -z  Use gzip compression."
-      ]
+        "  -z, --gzip, --gunzip, --ungzip  Use gzip compression."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "to-stdout",
@@ -107,15 +120,17 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-?"
       ],
       "value": "none",
       "description": "Show command help.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --help  Show command help."
-      ]
+        "  -?, --help  Show command help."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "version",
@@ -144,6 +159,114 @@
       "help_lines": [
         "  -C DIRECTORY  Choose an existing extraction directory."
       ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v",
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "List processed members; repeat for stored metadata.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "help_lines": [
+        "  -v --verbose  List processed members; repeat for stored metadata."
+      ]
+    },
+    {
+      "name": "recursion",
+      "aliases": [
+        "--recursion"
+      ],
+      "value": "none",
+      "description": "Descend into selected directories.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --recursion  Descend into selected directories."
+      ]
+    },
+    {
+      "name": "no-recursion",
+      "aliases": [
+        "--no-recursion"
+      ],
+      "value": "none",
+      "description": "Select directory entries without their descendants.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-recursion  Select directory entries without their descendants."
+      ]
+    },
+    {
+      "name": "full-time",
+      "aliases": [
+        "--full-time"
+      ],
+      "value": "none",
+      "description": "Include seconds in verbose listing times.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --full-time  Include seconds in verbose listing times."
+      ]
+    },
+    {
+      "name": "utc",
+      "aliases": [
+        "--utc"
+      ],
+      "value": "none",
+      "description": "Use UTC in verbose listings.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --utc  Use UTC in verbose listings."
+      ]
+    },
+    {
+      "name": "numeric-owner",
+      "aliases": [
+        "--numeric-owner"
+      ],
+      "value": "none",
+      "description": "Print numeric user and group IDs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --numeric-owner  Print numeric user and group IDs."
+      ]
+    },
+    {
+      "name": "keep-old-files",
+      "aliases": [
+        "-k",
+        "--keep-old-files"
+      ],
+      "value": "none",
+      "description": "Report an error if an extracted file already exists.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "k",
+      "help_lines": [
+        "  -k --keep-old-files  Report an error if an extracted file already exists."
+      ]
+    },
+    {
+      "name": "skip-old-files",
+      "aliases": [
+        "--skip-old-files"
+      ],
+      "value": "none",
+      "description": "Leave existing files in place during extraction.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --skip-old-files  Leave existing files in place during extraction."
+      ]
     }
   ],
   "tables": [
@@ -159,7 +282,15 @@
         "to-stdout",
         "help",
         "version",
-        "directory"
+        "directory",
+        "verbose",
+        "recursion",
+        "no-recursion",
+        "full-time",
+        "utc",
+        "numeric-owner",
+        "keep-old-files",
+        "skip-old-files"
       ]
     }
   ]

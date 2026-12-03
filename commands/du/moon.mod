@@ -1,6 +1,6 @@
 name = "cli/du"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -16,5 +16,5 @@ description = "Summarize apparent bytes or inode counts in filesystem trees."
 
 import {
   "moonbitlang/x@0.5.9",
-  "cli/core@0.11.10",
+  "cli/core@0.11.14",
 }

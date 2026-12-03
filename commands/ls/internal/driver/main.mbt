@@ -4,6 +4,10 @@ priv enum SortMode {
   SortByName
   SortByTime
   SortBySize
+  SortByExtension
+  SortByVersion
+  SortByWidth
+  DirectoryOrder
 }
 
 ///|
@@ -20,7 +24,11 @@ priv struct Options {
   all : Bool
   almost_all : Bool
   directory : Bool
-  classify : Bool
+  indicator : IndicatorStyle
+  ignore : Array[NamePattern]
+  ignore_backups : Bool
+  group_directories : Bool
+  terminator : Byte
   recursive : Bool
   reverse : Bool
   sort : SortMode
@@ -41,6 +49,8 @@ priv struct Entry {
   kind : @fs.FileKind?
   timestamp : @fsops.FileTimestamp?
   size : Int64?
+  display_width : Int32
+  directory_for_sort : Bool
 }
 
 ///|
@@ -109,13 +119,23 @@ fn is_symlink_loop(error : @os_error.OSError) -> Bool {
 }
 
 ///|
-async fn indicator(path : String, kind : @fs.FileKind) -> String {
+async fn indicator(
+  path : String,
+  kind : @fs.FileKind,
+  style : IndicatorStyle,
+) -> String {
+  if style == NoIndicators {
+    return ""
+  }
+  if style == DirectorySlashes {
+    return if kind == Directory { "/" } else { "" }
+  }
   match kind {
     Directory => "/"
     SymLink => "@"
     Pipe => "|"
     Socket => "="
-    Regular => if @fs.can_execute(path) { "*" } else { "" }
+    Regular => if style == Classify && @fs.can_execute(path) { "*" } else { "" }
     _ => ""
   }
 }
@@ -147,13 +167,56 @@ async fn read_entry(
   } else {
     None
   }
-  { name, path, kind: Some(kind), timestamp, size, }
+  let display_width = if options.sort == SortByWidth {
+    let (_, width, _) = quote_name(
+      name,
+      options.quoting,
+      options.hide_controls,
+      extra=if options.indicator is (Classify | FileTypes) {
+        "=>@|"
+      } else {
+        ""
+      },
+    )
+    width
+  } else {
+    0
+  }
+  let directory_for_sort = if kind == SymLink && options.group_directories {
+    (@fs.kind(path) == Directory) catch {
+      @os_error.OSError(_) as error if error.is_ENOENT() ||
+        error.is_ENOTDIR() ||
+        is_symlink_loop(error) => false
+      error => raise error
+    }
+  } else {
+    kind == Directory
+  }
+  {
+    name,
+    path,
+    kind: Some(kind),
+    timestamp,
+    size,
+    display_width,
+    directory_for_sort,
+  }
 }
 
 ///|
 fn compare_entries(left : Entry, right : Entry, options : Options) -> Int32 {
+  if options.group_directories &&
+    left.directory_for_sort != right.directory_for_sort {
+    return if left.directory_for_sort { -1 } else { 1 }
+  }
   let primary = match options.sort {
     SortByName => c_locale_compare(left.name, right.name)
+    SortByExtension =>
+      c_locale_compare(extension(left.name), extension(right.name))
+    SortByVersion =>
+      @filevercmp.compare(@utf8.encode(left.name), @utf8.encode(right.name))
+    SortByWidth => left.display_width.compare(right.display_width)
+    DirectoryOrder => return 0
     SortByTime =>
       match (left.timestamp, right.timestamp) {
         (Some(left), Some(right)) => -@fsops.compare_timestamps(left, right)
@@ -191,16 +254,21 @@ async fn sorted_entries(
   let names = @fs.readdir(
     path,
     include_hidden=true,
-    include_special=false,
+    include_special=options.all,
     sort=false,
   )
   if options.all {
-    names.push(".")
-    names.push("..")
+    for special in [".", ".."] {
+      if !names.contains(special) {
+        names.push(special)
+      }
+    }
   }
   let entries : Array[Entry] = []
   for name in names {
-    if name.has_prefix(".") && !options.all && !options.almost_all {
+    if (name.has_prefix(".") && !options.all && !options.almost_all) ||
+      (options.ignore_backups && name.has_suffix("~")) ||
+      options.ignore.any(pattern => pattern.matches(name)) {
       continue
     }
     let full_path = join_path(path, name)
@@ -222,12 +290,16 @@ async fn sorted_entries(
           kind: fallback_kind,
           timestamp: None,
           size: None,
+          display_width: 0,
+          directory_for_sort: fallback_kind == Some(Directory),
         }
       }
     }
     entries.push(entry)
   }
-  entries.sort_by((left, right) => compare_entries(left, right, options))
+  if options.sort != DirectoryOrder {
+    entries.sort_by((left, right) => compare_entries(left, right, options))
+  }
   entries
 }
 
@@ -246,10 +318,14 @@ async fn print_entries(
       entry.name,
       options.quoting,
       options.hide_controls,
-      extra=if options.classify { "=>@|" } else { "" },
+      extra=if options.indicator is (Classify | FileTypes) {
+        "=>@|"
+      } else {
+        ""
+      },
     )
     let suffix = match entry.kind {
-      Some(kind) if options.classify => indicator(entry.path, kind)
+      Some(kind) => indicator(entry.path, kind, options.indicator)
       _ => ""
     }
     let color = match palette {
@@ -346,6 +422,12 @@ fn parse_arguments(
       value_next = false
       continue
     }
+    if options && arg == "--zero" {
+      normalized.append([
+        "--literal", "--show-control-chars", "--color=never", "-1", arg,
+      ])
+      continue
+    }
     if arg == "--" {
       options = false
     }
@@ -359,12 +441,13 @@ fn parse_arguments(
       },
     )
     if options {
-      value_next = ["--width", "--tabsize", "--quoting-style", "--time"].contains(
-        arg,
-      )
+      value_next = [
+        "--width", "--tabsize", "--quoting-style", "--time", "--sort", "--ignore",
+        "--hide", "--indicator-style", "--format",
+      ].contains(arg)
       if arg.has_prefix("-") && !arg.has_prefix("--") {
         for offset in 1..<arg.length() {
-          if arg[offset] is ('w' | 'T') {
+          if arg[offset] is ('w' | 'T' | 'I') {
             value_next = offset + 1 == arg.length()
             break
           }
@@ -377,12 +460,26 @@ fn parse_arguments(
 
 ///|
 fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
-  let layout = match
-    parsed.last_occurrence(["one", "columns", "across", "commas"]) {
-    Some("columns") => Columns
-    Some("across") => Across
-    Some("commas") => Commas
-    _ => Lines
+  guard selected_layout(parsed) is Some(layout) else {
+    raise @cli.CliError(
+      kind=InvalidValue,
+      option="-l",
+      message="long format requires file modes, link counts and numeric owner and group IDs",
+    )
+  }
+  if parsed.contains("inode") {
+    raise @cli.CliError(
+      kind=InvalidValue,
+      option="--inode",
+      message="numeric inode numbers are unavailable",
+    )
+  }
+  if parsed.contains("size") {
+    raise @cli.CliError(
+      kind=InvalidValue,
+      option="--size",
+      message="allocated block counts are unavailable",
+    )
   }
   let quoting = match
     parsed.last_occurrence(["escape", "literal", "quote", "quoting-style"]) {
@@ -436,36 +533,43 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
     Some("time") => parse_time(parsed.last_value("time").unwrap())
     _ => @fsops.TimestampKind::ModificationTime
   }
+  let indicator = selected_indicator(parsed)
   let links = match
     parsed.last_occurrence([
-      "dereference-command-line", "dereference", "no-dereference",
+      "dereference-command-line", "dereference", "no-dereference", "dereference-command-line-symlink-to-dir",
     ]) {
     Some("dereference") => FollowAllLinks
     Some("dereference-command-line") => FollowCommandLineLinks
     Some("no-dereference") => NeverFollowLinks
+    Some("dereference-command-line-symlink-to-dir") =>
+      FollowCommandLineDirectories
     _ =>
-      if parsed.contains("directory") || parsed.contains("classify") {
+      if parsed.contains("directory") || indicator == Classify {
         NeverFollowLinks
       } else {
         FollowCommandLineDirectories
       }
   }
-  let sort = match parsed.last_occurrence(["sort-time", "sort-size"]) {
-    Some("sort-time") => SortByTime
-    Some("sort-size") => SortBySize
-    _ =>
-      if parsed.last_occurrence(["access-time", "change-time", "time"])
-        is Some(_) {
-        SortByTime
-      } else {
-        SortByName
-      }
+  let sort = selected_sort(parsed)
+  let visibility = parsed.last_occurrence(["all", "almost-all", "unsorted-all"])
+  let ignore = parsed.values("ignore").map(NamePattern::compile)
+  if visibility is None {
+    ignore.append(parsed.values("hide").map(NamePattern::compile))
   }
   {
-    all: parsed.last_occurrence(["all", "almost-all"]) == Some("all"),
-    almost_all: parsed.contains("almost-all"),
+    all: visibility is Some("all" | "unsorted-all"),
+    almost_all: visibility == Some("almost-all"),
     directory: parsed.contains("directory"),
-    classify: parsed.contains("classify"),
+    indicator,
+    ignore,
+    ignore_backups: parsed.contains("ignore-backups"),
+    terminator: if parsed.contains("zero") {
+      b'\x00'
+    } else {
+      b'\n'
+    },
+    group_directories: sort != DirectoryOrder &&
+    parsed.contains("group-directories-first"),
     recursive: parsed.contains("recursive"),
     reverse: parsed.contains("reverse"),
     sort,
@@ -560,7 +664,9 @@ pub async fn run_main() -> Unit {
       files.push(entry)
     }
   }
-  files.sort_by((left, right) => compare_entries(left, right, options))
+  if options.sort != DirectoryOrder {
+    files.sort_by((left, right) => compare_entries(left, right, options))
+  }
   if options.sort == SortBySize && directories.length() > 1 {
     @stdio.stderr.write(
       "ls: -S cannot sort multiple directory operands without directory size metadata\n",
@@ -568,7 +674,9 @@ pub async fn run_main() -> Unit {
     @env.exit(2)
     return
   }
-  directories.sort_by((left, right) => compare_entries(left, right, options))
+  if options.sort != DirectoryOrder {
+    directories.sort_by((left, right) => compare_entries(left, right, options))
+  }
   print_entries(files, options, palette, used_color) catch {
     @fsops.FsOpError(message) => {
       @stdio.stderr.write("ls: \{message}\n")

@@ -1,5 +1,8 @@
 import {
   "moonbitlang/async/fs",
+  "cli/core/bytere",
+  "cli/core/textwidth",
+  "moonbitlang/core/encoding/utf8",
 }
 
 import {

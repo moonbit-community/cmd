@@ -218,7 +218,8 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         file.same_mtime_as is Some(_) ||
         file.same_mode_as is Some(_) ||
         file.different_identity_as is Some(_) ||
-        file.mode_mask is Some(_)
+        file.mode_mask is Some(_) ||
+        file.archive_members is Some(_)
       ) {
       errors.push(
         "absent file expectation cannot assert ignored metadata or content",
@@ -507,6 +508,12 @@ pub async fn check_expected_files(
     guard found is Some(actual) else {
       errors.push(file.path + ": missing")
       continue
+    }
+    if file.archive_members is Some(members) {
+      if actual.kind != "file" ||
+        read_archive_members(root, file.path) != members {
+        errors.push(file.path + ": archive members differ")
+      }
     }
     if file.kind is Some(kind) && actual.kind != kind {
       errors.push(file.path + ": type differs")

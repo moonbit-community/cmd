@@ -30,13 +30,22 @@ Select hidden entries, layout, quoting and sorting explicitly. Paths are listed 
 | `--color VALUE` | Explicit always or never color; bare flag means always. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-I VALUE`, `--ignore VALUE` | Exclude directory entries matching this shell pattern. |
+| `--sort VALUE` | Sort by name, none, size, time, version, extension or display width. |
+| `-p` | Append a slash to directory names. |
+| `-l` | Long listings require file modes, link counts and numeric ownership. |
+| `--format VALUE` | Select a layout. Verbose and long need additional filesystem metadata. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-- Long listings and ownership, inode, permission or capability metadata are unsupported.
+`-I PATTERN` filters directory entries, including during recursion. `--hide=PATTERN` is overridden by `-a` or `-A`. An explicit operand is always listed. `-B` removes backup names ending in `~`.
+
+`-v` orders filenames by version, `-X` groups extensions and `-U` preserves directory order. `--group-directories-first` groups directories and links to directories before sorting. `--zero` writes NUL-terminated names for scripts, including names containing newlines. `-p` marks directories with `/`. `--file-type` also marks links, pipes and sockets.
+
+- `-l`, `-g`, `-o`, `-n` and `--format=long` need file modes, link counts and numeric ownership. `-i` needs a numeric inode and `-s` needs allocated blocks. Each request reports the missing metadata. `--format` also accepts single-column, vertical, horizontal and comma-separated listings.
 - Automatic terminal color is unavailable; select --color=always or never. -P is a project extension.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.

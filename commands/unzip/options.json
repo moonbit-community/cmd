@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "unzip",
-  "help": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n{{help:names:0}}\n{{help:pipe:0}}\n{{help:test:0}}\n{{help:quiet:0}}\n{{help:never-overwrite:0}}\n{{help:directory:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n",
+  "help": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n{{help:names:0}}\n{{help:pipe:0}}\n{{help:test:0}}\n{{help:quiet:0}}\n{{help:never-overwrite:0}}\n{{help:directory:0}}\n{{help:quieter:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n",
   "catalog_options": [
     "names",
     "pipe",
@@ -10,7 +10,8 @@
     "never-overwrite",
     "directory",
     "help",
-    "version"
+    "version",
+    "quieter"
   ],
   "options": [
     {
@@ -120,6 +121,19 @@
       "allow_attached": false,
       "help_lines": [
         "  --version  Show the package version."
+      ]
+    },
+    {
+      "name": "quieter",
+      "aliases": [
+        "-qq"
+      ],
+      "value": "none",
+      "description": "Suppress the test summary as well as per-entry output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -qq  Suppress the final test summary."
       ]
     }
   ],

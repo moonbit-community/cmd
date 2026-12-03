@@ -21,7 +21,7 @@ Print ten lines by default. A leading + starts at the specified one-based line o
 
 | Option | Description |
 | --- | --- |
-| `-q`, `--quiet` | Suppress file headers. |
+| `-q`, `--quiet`, `--silent` | Suppress file headers. |
 | `-v`, `--verbose` | Always print file headers. |
 | `-f`, `--follow` | Follow an open regular file. |
 | `-F`, `--follow-name` | Follow regular files by name and retry on Linux and macOS. |

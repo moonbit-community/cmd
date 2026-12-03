@@ -34,7 +34,7 @@ fn command_options(name : String) -> Array[String] {
         "archive", "force", "no-clobber", "no-target-directory", "no-preserve", "preserve",
         "recursive", "verbose", "interactive", "update", "update-mode", "backup",
         "backup-control", "suffix", "dereference-command-line", "dereference", "no-dereference",
-        "remove-destination",
+        "remove-destination", "target-directory", "strip-trailing-slashes",
       ]
     "csplit" =>
       [
@@ -48,14 +48,20 @@ fn command_options(name : String) -> Array[String] {
         "output", "proxy", "remote-header-name", "remote-name", "remove-on-error",
         "request", "retry", "retry-all-errors", "retry-connrefused", "retry-delay",
         "retry-max-time", "show-error", "silent", "upload-file", "user", "basic",
-        "cookie", "cookie-jar", "config", "disable", "url",
+        "cookie", "cookie-jar", "config", "disable", "url", "data-ascii", "user-agent",
+        "get", "no-get", "fail-early", "no-fail-early", "variable", "expand-parameters",
       ]
     "cut" =>
       [
         "bytes", "characters", "complement", "delimiter", "fields", "only-delimited",
-        "output-delimiter", "zero-terminated",
+        "output-delimiter", "zero-terminated", "no-partial", "blank-fields", "whitespace-delimited",
+        "blank-runs",
       ]
-    "date" => ["utc", "date", "iso-8601", "rfc-email", "version"]
+    "date" =>
+      [
+        "utc", "date", "iso-8601", "rfc-email", "version", "reference", "rfc-3339",
+        "file",
+      ]
     "df" => ["output", "help", "version"]
     "diff" =>
       [
@@ -69,6 +75,9 @@ fn command_options(name : String) -> Array[String] {
       [
         "bytes", "apparent-size", "block-size", "kilobytes", "all", "summarize",
         "inodes", "total", "count-links", "dereference", "null", "help", "version",
+        "max-depth", "human-readable", "si", "megabytes", "separate-dirs", "dereference-args",
+        "follow-args", "no-dereference", "threshold", "exclude", "exclude-from",
+        "files0-from", "time", "time-style", "one-file-system",
       ]
     "echo" =>
       ["enable-escapes", "disable-escapes", "help", "no-newline", "version"]
@@ -83,6 +92,7 @@ fn command_options(name : String) -> Array[String] {
       [
         "expression-language", "amin", "atime", "cmin", "ctime", "mmin", "anewer",
         "cnewer", "newerXY", "used", "readable", "writable", "executable", "xtype",
+        "iname", "ipath", "printf", "quit",
       ]
     "fmt" =>
       [
@@ -98,7 +108,8 @@ fn command_options(name : String) -> Array[String] {
         "files-without-match", "fixed-strings", "ignore-case", "include", "invert-match",
         "line-number", "line-regexp", "no-filename", "no-messages", "null-data",
         "only-matching", "quiet", "recursive", "regexp", "text", "with-filename",
-        "without-match", "word-regexp",
+        "without-match", "word-regexp", "max-count", "label", "null", "group-separator",
+        "no-group-separator", "no-ignore-case",
       ]
     "groups" => []
     "gunzip" =>
@@ -124,14 +135,14 @@ fn command_options(name : String) -> Array[String] {
     "join" =>
       [
         "1", "2", "after", "empty", "only", "output", "t", "check-order", "nocheck-order",
-        "header", "help", "ignore-case", "zero-terminated",
+        "header", "help", "ignore-case", "zero-terminated", "join-field",
       ]
     "jq" =>
       [
         "color-output", "monochrome-output", "compact-output", "exit-status", "from-file",
         "indent", "join-output", "logs", "null-input", "raw-input", "sort-keys",
         "slurp", "tab", "raw-output", "arg", "argjson", "stream", "stream-errors",
-        "library-path",
+        "library-path", "ascii-output", "raw-output0",
       ]
     "jqlog" => ["file", "help"]
     "kill" => ["list"]
@@ -147,12 +158,16 @@ fn command_options(name : String) -> Array[String] {
         "change-time", "reverse", "sort-size", "dereference-command-line", "dereference",
         "no-dereference", "time", "columns", "across", "commas", "one", "width",
         "tabsize", "quoting-style", "escape", "literal", "quote", "hide-control-chars",
-        "show-control-chars", "color",
+        "show-control-chars", "color", "ignore-backups", "ignore", "hide", "unsorted",
+        "unsorted-all", "sort-extension", "version-sort", "sort", "slash", "file-type",
+        "indicator-style", "dereference-command-line-symlink-to-dir", "long", "omit-owner",
+        "omit-group", "numeric-uid-gid", "full-time", "no-group", "author", "inode",
+        "size", "format", "zero", "group-directories-first",
       ]
     "make" =>
       [
         "always-make", "directory", "file", "jobs", "keep-going", "just-print", "silent",
-        "what-if",
+        "what-if", "stop", "no-silent", "compatibility",
       ]
     "md5sum" =>
       [
@@ -160,11 +175,12 @@ fn command_options(name : String) -> Array[String] {
         "text", "warn", "zero",
       ]
     "mkdir" => ["mode", "parents", "verbose"]
-    "mktemp" => ["directory", "quiet", "suffix", "tmpdir"]
+    "mktemp" => ["directory", "quiet", "suffix", "tmpdir", "dry-run"]
     "mv" =>
       [
         "no-copy", "force", "no-clobber", "no-target-directory", "verbose", "interactive",
-        "update", "update-mode", "backup", "backup-control", "suffix",
+        "update", "update-mode", "backup", "backup-control", "suffix", "target-directory",
+        "strip-trailing-slashes",
       ]
     "nl" =>
       [
@@ -192,14 +208,14 @@ fn command_options(name : String) -> Array[String] {
     "readlink" =>
       [
         "canonicalize", "canonicalize-existing", "canonicalize-missing", "zero",
-        "no-newline", "verbose", "help", "version",
+        "no-newline", "verbose", "help", "version", "quiet",
       ]
     "realpath" =>
       [
         "canonicalize", "canonicalize-existing", "canonicalize-missing", "quiet",
         "relative-base", "relative-to", "strip", "no-symlinks", "zero",
       ]
-    "rev" => []
+    "rev" => ["zero"]
     "rg" =>
       [
         "regexp", "file", "fixed-strings", "ignore-case", "smart-case", "word-regexp",
@@ -214,11 +230,14 @@ fn command_options(name : String) -> Array[String] {
     "rm" =>
       [
         "dir", "force", "interactive", "preserve-root", "no-preserve-root", "recursive",
-        "verbose",
+        "verbose", "prompt-each", "prompt-once",
       ]
     "rmdir" => ["ignore-fail-on-non-empty", "parents", "verbose"]
     "sed" =>
-      ["expression", "file", "extended-regexp", "quiet", "silent", "in-place"]
+      [
+        "expression", "file", "extended-regexp", "quiet", "silent", "in-place", "follow-symlinks",
+        "unbuffered", "separate", "null-data",
+      ]
     "seq" => ["equal-width", "format", "separator", "version"]
     "serve" => ["host", "port"]
     "sh" => ["command", "stdin-script", "interactive"]
@@ -245,13 +264,18 @@ fn command_options(name : String) -> Array[String] {
         "ignore-leading-blanks", "ignore-nonprinting", "key", "merge", "month-sort",
         "numeric-sort", "output", "random-sort", "random-source", "reverse", "sort",
         "stable", "temporary-directory", "unique", "version-sort", "zero-terminated",
+        "files0-from",
       ]
     "split" =>
       [
         "bytes", "lines", "number", "line-bytes", "numeric-suffixes", "hex-suffixes",
         "suffix-length", "additional-suffix", "elide-empty-files", "filter",
       ]
-    "stat" => ["format", "dereference", "help", "version"]
+    "stat" =>
+      [
+        "format", "dereference", "help", "version", "printf", "cached", "file-system",
+        "terse",
+      ]
     "strings" =>
       [
         "all", "bytes", "encoding", "octal", "print-file-name", "radix", "output-separator",
@@ -266,7 +290,8 @@ fn command_options(name : String) -> Array[String] {
     "tar" =>
       [
         "create", "list", "extract", "file", "gzip", "to-stdout", "help", "version",
-        "directory",
+        "directory", "verbose", "recursion", "no-recursion", "full-time", "utc",
+        "numeric-owner", "keep-old-files", "skip-old-files",
       ]
     "tee" => ["append", "output-error"]
     "test" =>
@@ -278,7 +303,7 @@ fn command_options(name : String) -> Array[String] {
     "touch" =>
       [
         "access-time", "date", "modification-time", "no-create", "reference", "stamp",
-        "time",
+        "time", "force", "no-dereference",
       ]
     "tput" => ["terminal"]
     "tr" => ["complement", "delete", "squeeze-repeats", "truncate-set1"]
@@ -311,9 +336,9 @@ fn command_options(name : String) -> Array[String] {
     "unzip" =>
       [
         "names", "pipe", "test", "quiet", "never-overwrite", "directory", "help",
-        "version",
+        "version", "quieter",
       ]
-    "uptime" => ["pretty"]
+    "uptime" => ["pretty", "since"]
     "wc" =>
       [
         "bytes", "chars", "files0-from", "lines", "max-line-length", "total", "words",
@@ -338,7 +363,8 @@ fn command_options(name : String) -> Array[String] {
     "xxd" =>
       [
         "autoskip", "bits", "cols", "ebcdic", "little", "group", "include", "len",
-        "name", "offset", "plain", "reverse", "revert", "seek", "upper",
+        "name", "offset", "plain", "reverse", "revert", "seek", "upper", "capitalize",
+        "decimal", "usage", "vim-version",
       ]
     "yes" => []
     "zcat" =>
@@ -349,7 +375,7 @@ fn command_options(name : String) -> Array[String] {
     "zip" =>
       [
         "recursive", "quiet", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "help",
-        "version", "test",
+        "version", "test", "unzip-command",
       ]
     _ => abort("unregistered command option declaration")
   }

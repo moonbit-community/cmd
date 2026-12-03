@@ -37,6 +37,8 @@ pub fn lower(expr : @ast.Expr) -> @ast.Expr {
     MaxBy(a) => MaxBy(lower(a))
     Contains(a) => Contains(lower(a))
     Inside(a) => Inside(lower(a))
+    SearchSorted(value) => SearchSorted(lower(value))
+    Has(key) => Has(lower(key))
     In(a) => In(lower(a))
     WithEntries(a) => WithEntries(lower(a))
     MapValues(a) => MapValues(lower(a))

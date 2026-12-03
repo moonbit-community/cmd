@@ -141,7 +141,7 @@
         "help"
       ],
       "source_version": "workspace cli/cmp@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: cmp [-b] [-s|-l] [-n LIMIT] [-i SKIP[:SKIP2]] FILE1 [FILE2]\n  -b, --print-bytes  print differing octal and visible byte values\n  -s, --silent      report status only; stop at the first difference\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stdout_text": "Usage: cmp [-b] [-s|-l] [-n LIMIT] [-i SKIP[:SKIP2]] FILE1 [FILE2]\n  -b, --print-bytes  print differing octal and visible byte values\n  -s, --silent      report status only; stop at the first difference\n      --help      display this help and exit\n  -v, --version   display version information and exit\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-40"
@@ -165,7 +165,7 @@
         "version"
       ],
       "source_version": "workspace cli/cmp@0.2.4 metadata contract",
-      "expected_stdout_text": "cmp 0.2.7\n",
+      "expected_stdout_text": "cmp 0.2.8\n",
       "expected_stderr_text": ""
     },
     {
@@ -469,6 +469,25 @@
       "expected_stderr_text": "",
       "stdin_text": "",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-cmp-version-short",
+      "command": "cmp",
+      "args": [
+        "-v"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "cmp 0.2.8\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": false
     }
   ]
 }

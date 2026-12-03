@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-08
+Updated: 2026-12-03
 
 ## Decision
 
@@ -22,6 +22,8 @@ direct-child subset. Cancellation wrappers that discard OS errors cannot
 implement a faithful kill command.
 
 ## Command contracts
+
+`zip -T -TT COMMAND` runs an explicitly supplied archive verifier through the shared MoonBit shell. The verifier receives a private candidate archive. The driver waits for its result before writing the destination and removes the temporary directory on success or failure. Ordinary archive verification runs inside the command.
 
 `tput` and `clear` emit compiled ncurses bytes even on redirected stdout. The directory database supports portable profiles with explicitly installed entries. ncurses defines extended capability-name offsets relative to the end of string values, which the adapter converts for cstoooo/terminfo 0.1.0. POSIX files, pipes and sockets prove negative tty results. Character-device identity, termios, PTY resize, full-screen watch and arbitrary PID signal delivery still require public Wasm primitives. Shell redirections are evaluated against the shell session streams, so an OS standard descriptor cannot classify them.
 Selected Linux process columns come from one `/proc/PID/stat` read, with PID width from the kernel PID limit. The default `id` report requires names from authoritative local sources and omits a security context only when the POSIX report or kernel support permits it.

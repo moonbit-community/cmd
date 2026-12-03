@@ -7,7 +7,7 @@
 test "integration: built-in functions" {
   json_inspect(jq("length", "[1,2,3,4,5]"), content=[5])
   json_inspect(jq("length", "\"hello\""), content=[5])
-  json_inspect(jq("keys", "{\"b\": 1, \"a\": 2}"), content=[["b", "a"]])
+  json_inspect(jq("keys", "{\"b\": 1, \"a\": 2}"), content=[["a", "b"]])
   json_inspect(jq("type", "42"), content=["number"])
   json_inspect(jq("type", "\"hi\""), content=["string"])
 }

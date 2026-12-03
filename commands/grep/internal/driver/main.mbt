@@ -26,6 +26,10 @@ priv struct GrepOptions {
   recursive : Bool
   suppress_messages : Bool
   zero_terminated : Bool
+  null_filename : Bool
+  stdin_label : String
+  group_separator : String?
+  max_count : UInt64?
   before_context : Int32
   after_context : Int32
   context_enabled : Bool
@@ -227,7 +231,13 @@ async fn write_record(
     let prefix = StringBuilder()
     if prefix_filename {
       prefix.write_string(path)
-      prefix.write_char(separator)
+      prefix.write_char(
+        if options.null_filename {
+          '\u0000'
+        } else {
+          separator
+        },
+      )
     }
     if options.line_number {
       prefix.write_string(record.number.to_string())
@@ -256,7 +266,16 @@ async fn process_source(
   prefix_filename : Bool,
 ) -> Bool {
   if path == "-" {
-    process_reader(@stdio.stdin, path, matcher, options, prefix_filename)
+    let preserve_offset = options.max_count is Some(_) &&
+      (@terminal.descriptor_kind(0) catch { _ => Regular }) is Regular
+    process_reader(
+      @stdio.stdin,
+      options.stdin_label,
+      matcher,
+      options,
+      prefix_filename,
+      preserve_offset~,
+    )
   } else {
     let file = @fs.open(path, mode=ReadOnly)
     defer file.close()
@@ -267,7 +286,7 @@ async fn process_source(
 ///|
 pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
-  if args.length() == 1 && args[0] == "--version" {
+  if args.length() == 1 && (args[0] == "--version" || args[0] == "-V") {
     @stdio.stdout.text.write("grep \{MODULE_VERSION}\n")
     return
   }
@@ -321,6 +340,30 @@ pub async fn run_main() -> Unit {
         }
       }
   }
+  let max_count = match parsed.last_value("max-count") {
+    Some(text) => {
+      let trimmed = text.trim_start(chars=" \t")
+      let digits = match trimmed {
+        ['+' | '-', .. rest] => rest
+        _ => trimmed
+      }
+      if digits.is_empty() || !digits.iter().all(c => c is ('0'..<='9')) {
+        @stdio.stderr.text.write("grep: invalid max count\n")
+        @env.exit(2)
+        return
+      }
+      if trimmed.has_prefix("-") && digits.iter().any(c => c != '0') {
+        None
+      } else {
+        try @string.parse_uint64(digits) catch {
+          _ => None
+        } noraise {
+          n => Some(n)
+        }
+      }
+    }
+    None => None
+  }
   let options : GrepOptions = {
     fixed: parsed.last_occurrence([
       "fixed-strings", "extended-regexp", "basic-regexp",
@@ -331,7 +374,8 @@ pub async fn run_main() -> Unit {
     ]) ==
     Some("extended-regexp"),
     only_matching: parsed.contains("only-matching"),
-    ignore_case: parsed.contains("ignore-case"),
+    ignore_case: parsed.last_occurrence(["ignore-case", "no-ignore-case"]) ==
+    Some("ignore-case"),
     invert: parsed.contains("invert-match"),
     line_number: parsed.contains("line-number"),
     byte_offset: parsed.contains("byte-offset"),
@@ -339,13 +383,26 @@ pub async fn run_main() -> Unit {
     files_with_matches: parsed.contains("files-with-matches"),
     files_without_match: parsed.contains("files-without-match"),
     quiet: parsed.contains("quiet"),
-    force_filename: parsed.contains("with-filename"),
-    no_filename: parsed.contains("no-filename"),
+    force_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
+    Some("with-filename"),
+    no_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
+    Some("no-filename"),
     whole_line: parsed.contains("line-regexp"),
     word: parsed.contains("word-regexp"),
     recursive: parsed.contains("recursive"),
     suppress_messages: parsed.contains("no-messages"),
     zero_terminated: parsed.contains("null-data"),
+    null_filename: parsed.contains("null"),
+    stdin_label: parsed.last_value("label").unwrap_or("(standard input)"),
+    group_separator: if parsed.last_occurrence([
+        "group-separator", "no-group-separator",
+      ]) ==
+      Some("no-group-separator") {
+      None
+    } else {
+      Some(parsed.last_value("group-separator").unwrap_or("--"))
+    },
+    max_count,
     before_context,
     after_context,
     context_enabled: parsed.contains("before-context") ||
@@ -363,6 +420,10 @@ pub async fn run_main() -> Unit {
       return
     }
     patterns.push(files.remove(0))
+  }
+  if max_count == Some(0UL) {
+    @env.exit(1)
+    return
   }
   for pattern_file in pattern_files {
     let text = read_text(pattern_file) catch {

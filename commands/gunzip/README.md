@@ -19,11 +19,11 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 
 | Option | Description |
 | --- | --- |
-| `-c`, `--stdout` | Write to stdout and keep input files. |
+| `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
 | `-t`, `--test` | Validate compressed input without output. |
-| `-q`, `--quiet` | Suppress trailing-garbage warnings. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-q`, `--quiet`, `--silent` | Suppress trailing-garbage warnings. |
+| `--help`, `-h`, `-H` | Show help. |
+| `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

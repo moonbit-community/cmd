@@ -1,0 +1,121 @@
+///|
+fn Entry::format_path(self : Entry, field : Char) -> String {
+  let path = self.path
+  match field {
+    'H' => self.root
+    'p' => path
+    'P' =>
+      if self.depth == 0 {
+        ""
+      } else {
+        let offset = self.root.length()
+        if offset < path.length() && path[offset] == '/' {
+          path[offset + 1:].to_owned()
+        } else {
+          path[offset:].to_owned()
+        }
+      }
+    'f' => {
+      let base = base_name(path)
+      if path.has_suffix("/") && base != "/" && base != "" {
+        base + "/"
+      } else {
+        base
+      }
+    }
+    'h' => {
+      let mut end = path.length()
+      while end > 0 && path[end - 1] == '/' {
+        end -= 1
+      }
+      let view = if end > 1 { path[:end] } else { path[:] }
+      match view.rev_find("/") {
+        Some(index) => view[:index].to_owned()
+        None => "."
+      }
+    }
+    'y' =>
+      match self.kind {
+        Regular => "f"
+        Directory => "d"
+        SymLink => "l"
+        Pipe => "p"
+        Socket => "s"
+        BlockDevice => "b"
+        CharDevice => "c"
+        _ => "U"
+      }
+    _ => abort("unexpected pathname directive")
+  }
+}
+
+///|
+async fn pad_output(byte : Byte, count : Int32) -> Unit {
+  if count <= 0 {
+    return
+  }
+  let chunk = Bytes::make(count.min(4096), byte)
+  for remaining = count; remaining > 0; remaining = remaining - chunk.length() {
+    if remaining >= chunk.length() {
+      @stdio.stdout.write(chunk)
+    } else {
+      @stdio.stdout.write(chunk[:remaining].to_owned())
+    }
+  }
+}
+
+///|
+async fn Entry::print_format(
+  self : Entry,
+  parts : Array[@expression.FormatPart],
+) -> Bool {
+  for part in parts {
+    match part {
+      Literal(bytes) => @stdio.stdout.write(bytes)
+      Field(field, width, precision, left, zero, sign) => {
+        let text = match field {
+          'd' => self.depth.to_string()
+          's' => {
+            guard self.byte_size() is Some(n) else { return false }
+            n.to_string()
+          }
+          _ => self.format_path(field)
+        }
+        let bytes = @utf8.encode(text)
+        let length = if field == 'd' {
+          if self.depth == 0 && precision == Some(0) {
+            0
+          } else {
+            bytes.length()
+          }
+        } else {
+          bytes.length().min(precision.unwrap_or(bytes.length()))
+        }
+        let prefix = if field == 'd' { sign } else { "" }
+        let leading = if field == 'd' {
+          (precision.unwrap_or(0) - length).max(0)
+        } else {
+          0
+        }
+        let padding = (width - length - leading).max(0) - prefix.length()
+        let zero_pad = zero && !left && field == 'd' && precision is None
+        if !left && !zero_pad {
+          pad_output(b' ', padding)
+        }
+        if prefix != "" {
+          @stdio.stdout.write(prefix)
+        }
+        pad_output(b'0', if zero_pad { padding } else { leading })
+        if length == bytes.length() {
+          @stdio.stdout.write(bytes)
+        } else if length != 0 {
+          @stdio.stdout.write(bytes[:length].to_owned())
+        }
+        if left {
+          pad_output(b' ', padding)
+        }
+      }
+    }
+  }
+  true
+}

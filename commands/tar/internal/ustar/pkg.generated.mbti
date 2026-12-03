@@ -3,16 +3,23 @@ package "cli/tar/internal/ustar"
 
 import {
   "cli/core/archivefs",
+  "cli/core/time_zone",
 }
 
 // Values
-pub fn read(BytesView) -> Array[@archivefs.Member] raise
+pub fn read(BytesView) -> Array[Entry] raise
 
 pub fn write(ArrayView[@archivefs.Member]) -> Bytes raise
 
 // Errors
 
 // Types and methods
+pub struct Entry {
+  name : String
+  content : @archivefs.Content
+  // private fields
+}
+pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool) -> String raise
 
 // Type aliases
 

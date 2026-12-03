@@ -1,14 +1,23 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/du/internal/usage"
 
+import {
+  "cli/core/fsops",
+  "cli/core/fswalk",
+}
+
 // Values
 pub fn add(Int64, Int64) -> Int64 raise
 
-pub fn block_size(String) -> Int64 raise
-
 pub fn blocks(Int64, Int64) -> Int64
 
-pub async fn measure(ArrayView[String], detail~ : Detail, follow~ : Bool, count_links~ : Bool, inodes~ : Bool, emit~ : async (String, Int64) -> Unit, report~ : async (String, Error) -> Unit) -> Int64
+pub async fn measure(ArrayView[String], detail~ : Detail, max_depth? : Int64, links~ : Links, separate_dirs? : Bool, exclude? : Array[@fswalk.Glob], count_links~ : Bool, inodes~ : Bool, time? : @fsops.TimestampKind, emit~ : async (String, Total) -> Unit, report~ : async (String, Error) -> Unit) -> Total
+
+pub fn output_unit(String) -> UnitSize raise
+
+pub fn parse_depth(String) -> Int64 raise
+
+pub fn threshold(String) -> Int64 raise
 
 // Errors
 pub(all) suberror WalkError {
@@ -21,6 +30,24 @@ pub(all) enum Detail {
   All
   Summary
 }
+
+pub(all) enum Links {
+  Physical
+  Arguments
+  Logical
+}
+
+pub(all) struct Total {
+  size : Int64
+  latest : @fsops.FileTimestamp?
+}
+
+pub(all) enum UnitSize {
+  Fixed(Int64)
+  Labelled(Int64, String)
+  Human(Int64)
+}
+pub fn UnitSize::format(Self, Int64, inodes~ : Bool) -> String
 
 // Type aliases
 

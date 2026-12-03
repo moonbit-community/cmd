@@ -29,12 +29,14 @@ Use basic regular expressions by default, -E for extended expressions or -F for 
 | `-r`, `--recursive` | Recurse without following links. |
 | `-C VALUE`, `--context VALUE` | Print this many records before and after a match. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-m NUM` limits selected lines separately for each input. Use `-Z` to terminate filename prefixes with NUL and `--label=NAME` to name standard input. `--group-separator=TEXT` and `--no-group-separator` control the break between context groups.
 
 Directory enumeration uses the filesystem's hidden-entry policy. Search options control which returned files are searched.
 
@@ -42,7 +44,7 @@ Pattern files and `-f -` both require UTF-8. Input records and matched output pr
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- In C.UTF-8 and C.utf8, patterns consume Unicode scalars and -i uses simple uppercase equivalence. Byte offsets and -o output refer to the original input. C retains byte matching and ASCII case folding.
+- In UTF-8 locales, patterns consume Unicode scalars and `-i` uses simple uppercase equivalence. Byte offsets and `-o` output refer to the original input. The C locale uses byte matching and ASCII case folding.
 - -a preserves malformed bytes in selected records. With the default output policy a malformed output line triggers the binary-match diagnostic. -I suppresses that line. Backreferences may require additional time and memory.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

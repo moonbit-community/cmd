@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "grep",
-  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
   "catalog_options": [
     "after-context",
     "before-context",
@@ -31,9 +31,25 @@
     "text",
     "with-filename",
     "without-match",
-    "word-regexp"
+    "word-regexp",
+    "max-count",
+    "label",
+    "null",
+    "group-separator",
+    "no-group-separator",
+    "no-ignore-case"
   ],
-  "readme_options": ["extended-regexp","fixed-strings","ignore-case","line-number","recursive","only-matching","context","help","version"],
+  "readme_options": [
+    "extended-regexp",
+    "fixed-strings",
+    "ignore-case",
+    "line-number",
+    "recursive",
+    "only-matching",
+    "context",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "fixed-strings",
@@ -171,13 +187,18 @@
       "name": "quiet",
       "aliases": [
         "-q",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
       "description": "Suppress output and stop after selecting a match.",
       "short": "q",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -q, --quiet, --silent  Suppress output."
+      ]
     },
     {
       "name": "with-filename",
@@ -268,7 +289,9 @@
     },
     {
       "name": "without-match",
-      "aliases": ["-I"],
+      "aliases": [
+        "-I"
+      ],
       "value": "none",
       "description": "Suppress binary input as for --binary-files=without-match.",
       "short": "I",
@@ -403,14 +426,15 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "  -V, --version  Print the command version."
       ]
     },
     {
@@ -424,6 +448,88 @@
       "short": "R",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "max-count",
+      "aliases": [
+        "-m",
+        "--max-count"
+      ],
+      "value": "required",
+      "description": "Stop after NUM selected lines per input.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "m",
+      "help_lines": [
+        "  -m --max-count  Stop after NUM selected lines per input."
+      ]
+    },
+    {
+      "name": "label",
+      "aliases": [
+        "--label"
+      ],
+      "value": "required",
+      "description": "Use LABEL as the name for standard input.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --label  Use LABEL as the name for standard input."
+      ]
+    },
+    {
+      "name": "null",
+      "aliases": [
+        "-Z",
+        "--null"
+      ],
+      "value": "none",
+      "description": "Write NUL after each printed filename.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "Z",
+      "help_lines": [
+        "  -Z --null  Write NUL after each printed filename."
+      ]
+    },
+    {
+      "name": "group-separator",
+      "aliases": [
+        "--group-separator"
+      ],
+      "value": "required",
+      "description": "Use TEXT between context groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --group-separator  Use TEXT between context groups."
+      ]
+    },
+    {
+      "name": "no-group-separator",
+      "aliases": [
+        "--no-group-separator"
+      ],
+      "value": "none",
+      "description": "Omit context group separators.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-group-separator  Omit context group separators."
+      ]
+    },
+    {
+      "name": "no-ignore-case",
+      "aliases": [
+        "--no-ignore-case"
+      ],
+      "value": "none",
+      "description": "Use case-sensitive matching.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-ignore-case  Use case-sensitive matching."
+      ]
     }
   ],
   "tables": [
@@ -461,7 +567,13 @@
         "binary-files",
         "regexp",
         "file",
-        "help"
+        "help",
+        "max-count",
+        "label",
+        "null",
+        "group-separator",
+        "no-group-separator",
+        "no-ignore-case"
       ]
     }
   ]

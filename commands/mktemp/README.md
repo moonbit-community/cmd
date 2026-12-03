@@ -26,11 +26,12 @@ Create exclusively and print the path. Templates need at least three consecutive
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-t` | use DIR, then TMPDIR, then /tmp |
+| `-u`, `--dry-run` | Print an available name without creating it. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- Unsafe -u dry runs are unsupported. Suffixes cannot contain path separators.
+- `-u` or `--dry-run` prints an available name without creating the file or directory. Suffixes cannot contain path separators.
 - Without an explicit destination, TMPDIR or /tmp must name an existing directory.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.

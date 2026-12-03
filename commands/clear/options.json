@@ -45,15 +45,17 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show the version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
-      ]
+        "  -V, --version  Display version and exit."
+      ],
+      "parser_spellings": true
     }
   ],
   "tables": [

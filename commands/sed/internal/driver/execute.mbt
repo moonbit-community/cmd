@@ -2,6 +2,8 @@
 priv struct Runtime {
   mut previous : PreparedPattern?
   mut missing_newline : Bool
+  mut quit : Bool
+  delimiter : Byte
   output : @stream.BlockWriter
 }
 
@@ -93,9 +95,10 @@ fn output_record(
   text : String,
   terminated : Bool,
   missing_newline : Bool,
+  delimiter~ : Byte = b'\n',
 ) -> Bytes {
   let bytes = @bytere.bytes(text)
-  output_bytes_record(bytes[:], terminated, missing_newline)
+  output_bytes_record(bytes[:], terminated, missing_newline, delimiter~)
 }
 
 ///|
@@ -103,13 +106,14 @@ fn output_bytes_record(
   bytes : BytesView,
   terminated : Bool,
   missing_newline : Bool,
+  delimiter~ : Byte = b'\n',
 ) -> Bytes {
   let prefix = if missing_newline { 1 } else { 0 }
   let suffix = if terminated { 1 } else { 0 }
   if prefix + suffix == 0 {
     return bytes.to_owned()
   }
-  output_record_buffer(bytes, terminated, missing_newline).unsafe_reinterpret_as_bytes()
+  output_record_buffer(bytes, terminated, missing_newline, delimiter~).unsafe_reinterpret_as_bytes()
 }
 
 ///|
@@ -117,10 +121,11 @@ fn output_record_buffer(
   bytes : BytesView,
   terminated : Bool,
   missing_newline : Bool,
+  delimiter~ : Byte = b'\n',
 ) -> FixedArray[Byte] {
   let prefix = if missing_newline { 1 } else { 0 }
   let suffix = if terminated { 1 } else { 0 }
-  let output = FixedArray::make(prefix + bytes.length() + suffix, b'\n')
+  let output = FixedArray::make(prefix + bytes.length() + suffix, delimiter)
   output.blit_from_bytesview(prefix, bytes)
   output
 }
@@ -131,7 +136,14 @@ async fn Runtime::emit(
   text : String,
   terminated : Bool,
 ) -> Unit {
-  self.output.write_bytes(output_record(text, terminated, self.missing_newline))
+  self.output.write_bytes(
+    output_record(
+      text,
+      terminated,
+      self.missing_newline,
+      delimiter=self.delimiter,
+    ),
+  )
   self.missing_newline = !terminated
 }
 
@@ -148,6 +160,7 @@ fn Runtime::buffer_space(
     bytes,
     space.terminated,
     self.missing_newline,
+    delimiter=self.delimiter,
   )
   if self.output.try_write_slice(output, 0, output.length()) {
     self.missing_newline = !space.terminated
@@ -173,6 +186,8 @@ priv struct Input {
   mut file : @fs.File?
   mut reader : @stream.ChunkReader?
   mut buffer : Bytes
+  delimiter : Bytes
+  read_size : Int32
   mut position : Int32
   mut number : Int32
   mut status : Int32
@@ -197,13 +212,15 @@ async fn Input::open_next(self : Input) -> Bool {
     self.path = self.paths[self.index]
     self.index += 1
     if self.path == "-" {
-      self.reader = Some(@stream.ChunkReader::new(@stdio.stdin))
+      self.reader = Some(
+        @stream.ChunkReader::new(@stdio.stdin, size=self.read_size),
+      )
       return true
     }
     try {
       let file = @fs.open(self.path, mode=ReadOnly)
       self.file = Some(file)
-      self.reader = Some(@stream.ChunkReader::new(file))
+      self.reader = Some(@stream.ChunkReader::new(file, size=self.read_size))
       return true
     } catch {
       err => {
@@ -266,7 +283,7 @@ async fn Input::has_next(self : Input) -> Bool {
 fn Input::next_cached(self : Input) -> @stream.RecordView? {
   let first = self.position
   guard first < self.buffer.length() &&
-    self.buffer[first:].find(b"\n") is Some(length) else {
+    self.buffer[first:].find(self.delimiter) is Some(length) else {
     return None
   }
   self.position = first + length + 1
@@ -289,7 +306,7 @@ async fn Input::next(self : Input) -> @stream.RecordView? {
   let mut terminated = false
   for ;; {
     guard self.fill() else { break }
-    if self.buffer[:].find(b"\n") is Some(length) {
+    if self.buffer[:].find(self.delimiter) is Some(length) {
       pending.write_bytesview(self.buffer[:length])
       self.position = length + 1
       terminated = true
@@ -305,7 +322,7 @@ async fn Input::next(self : Input) -> @stream.RecordView? {
 ///|
 async fn Runtime::finish_line(self : Runtime) -> Unit {
   if self.missing_newline {
-    self.output.write_bytes(b"\n")
+    self.output.write_bytes(Bytes::make(1, self.delimiter))
     self.missing_newline = false
   }
 }
@@ -314,7 +331,19 @@ async fn Runtime::finish_line(self : Runtime) -> Unit {
 async fn Runtime::text(self : Runtime, text : String) -> Unit {
   if text != "" {
     self.finish_line()
-    self.output.write_bytes(@bytere.bytes(text))
+    let bytes = @bytere.bytes(text)
+    if self.delimiter != b'\n' && bytes.has_suffix(b"\n") {
+      self.output.write_bytes(
+        output_bytes_record(
+          bytes[:bytes.length() - 1],
+          true,
+          false,
+          delimiter=self.delimiter,
+        ),
+      )
+    } else {
+      self.output.write_bytes(bytes)
+    }
   }
 }
 
@@ -361,6 +390,7 @@ async fn execute_cycles(
   quiet : Bool,
   runtime : Runtime,
 ) -> Unit {
+  let separator = if runtime.delimiter == b'\n' { "\n" } else { "\u0000" }
   let mut hold = Space::from_text("", true)
   let queue : Array[String] = []
   for ;; {
@@ -411,7 +441,7 @@ async fn execute_cycles(
         }
         Print => runtime.emit_space(pattern)
         PrintFirst =>
-          match pattern.text().find("\n") {
+          match pattern.text().find(separator) {
             Some(end) => runtime.emit(pattern.text()[:end].to_owned(), true)
             None => runtime.emit_space(pattern)
           }
@@ -421,7 +451,7 @@ async fn execute_cycles(
           break
         }
         DeleteFirst =>
-          match pattern.text().find("\n") {
+          match pattern.text().find(separator) {
             Some(end) => {
               pattern = Space::from_text(
                 pattern.text()[end + 1:].to_owned(),
@@ -440,12 +470,13 @@ async fn execute_cycles(
             runtime.emit_space(pattern)
           }
           flush_append(queue, runtime, force=true)
+          runtime.quit = true
           return
         }
         HoldCopy => hold = pattern
-        HoldAppend => hold = hold.append(pattern)
+        HoldAppend => hold = hold.append(pattern, separator~)
         Get => pattern = hold
-        GetAppend => pattern = pattern.append(hold)
+        GetAppend => pattern = pattern.append(hold, separator~)
         Exchange => {
           let previous = pattern
           pattern = hold
@@ -478,9 +509,10 @@ async fn execute_cycles(
             break
           }
           let space = Space::from_bytes(next.data, next.terminated)
-          pattern = if join { pattern.append(space) } else { space }
+          pattern = if join { pattern.append(space, separator~) } else { space }
           replaced = false
         }
+        Transliterate(table) => pattern = table.apply(pattern)
         Substitute(reference, replacement, global, occurrence, print) => {
           let prepared = reference.resolve(runtime)
           let re = prepared.pattern

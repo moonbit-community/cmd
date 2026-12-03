@@ -40,7 +40,7 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "df: capacity fields are unavailable; select --output=source,fstype,target\n",
+      "expected_stderr_text": "df: capacity fields are unavailable; select --output=source,fstype,target,file\n",
       "comparison": "contract",
       "coverage": []
     },
@@ -82,7 +82,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype or target columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n",
+      "expected_stdout_text": "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -102,7 +102,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "df 0.1.0\n",
+      "expected_stdout_text": "df 0.1.1\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -123,6 +123,59 @@
       "comparison": "scenario",
       "host_platforms": [
         "linux"
+      ]
+    },
+    {
+      "id": "upstream-df-operand-column",
+      "command": "df",
+      "args": [
+        "--output=file",
+        "/proc/",
+        "/sys"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "File\n/proc/\n/sys\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-df-operands-with-source",
+      "command": "df",
+      "args": [
+        "--output=file,source",
+        "/proc/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "File   Filesystem\n/proc/ proc\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "output"
       ]
     }
   ]

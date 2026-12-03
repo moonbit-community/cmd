@@ -1,6 +1,6 @@
 name = "cli/gunzip"
 
-version = "0.1.9"
+version = "0.1.10"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "gunzip command for MoonX."
 
 import {
-  "cli/core@0.11.12",
+  "cli/core@0.11.14",
 }

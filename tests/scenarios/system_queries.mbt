@@ -4,8 +4,12 @@ async fn system_reference(
   root : String,
   name : String,
   args : Array[String],
+  timezone? : String,
 ) -> Unit {
-  let locale = { "LC_ALL": "C", "POSIXLY_CORRECT": "1" }
+  let locale : Map[String, String] = { "LC_ALL": "C", "POSIXLY_CORRECT": "1" }
+  if timezone is Some(zone) {
+    locale["TZ"] = zone
+  }
   let reference = @harness.run(name, args, stdin=b"", extra_env=locale)
   let candidate = scenario_run(work, root, name, args, extra_env=locale)
   assert_eq(reference.status, 0)

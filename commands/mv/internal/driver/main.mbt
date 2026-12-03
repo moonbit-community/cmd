@@ -67,10 +67,10 @@ fn normalized_args(
       result.push(arg)
     }
     if options {
-      value_next = arg == "--suffix"
+      value_next = ["--suffix", "--target-directory"].contains(arg)
       if arg.has_prefix("-") && !arg.has_prefix("--") {
         for offset in 1..<arg.length() {
-          if arg[offset] == 'S' {
+          if arg[offset] is ('S' | 't') {
             value_next = offset + 1 == arg.length()
             break
           }
@@ -106,10 +106,14 @@ async fn move_one(
   source : String,
   target : String,
   options : MvOptions,
+  require_directory~ : Bool = false,
   rename~ : async (String, String, Bool) -> Unit = rename_move_entry,
   restore~ : async (String, String) -> Unit = @fsops.restore_backup,
 ) -> MoveResult {
   let source_kind = @fs.kind(source, follow_symlink=false)
+  if require_directory && source_kind != Directory {
+    raise @fsops.FsOpError("Not a directory")
+  }
   if source_kind == Directory {
     @fsops.ensure_not_nested_destination(source, target)
   }
@@ -270,11 +274,17 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write(metadata_help())
     return
   }
-  let operands = parsed.operands
-  if operands.length() < 2 {
-    @stdio.stderr.write("mv: missing source or destination operand\n")
-    @env.exit(1)
-    return
+  let (sources, destination) = @fsops.transfer_operands(
+    "mv",
+    parsed.operands,
+    parsed.values("target-directory"),
+    no_target_directory=parsed.contains("no-target-directory"),
+  ) catch {
+    @fsops.FsOpError(message) => {
+      @stdio.stderr.write("mv: \{message}\n")
+      @env.exit(1)
+      return
+    }
   }
   let update_text = match parsed.last_occurrence(["update", "update-mode"]) {
     Some("update") => "older"
@@ -312,18 +322,20 @@ pub async fn run_main() -> Unit {
     backup,
     suffix: parsed.last_value("suffix").unwrap_or(DEFAULT_SUFFIX),
   }
-  let destination = operands[operands.length() - 1]
-  let sources = operands[0:operands.length() - 1]
   if options.no_target_directory && sources.length() > 1 {
     @stdio.stderr.write("mv: -T cannot be used with multiple sources\n")
     @env.exit(1)
     return
   }
-  let destination_kind = @fsops.kind_if_exists(destination) catch {
-    err => {
-      @stdio.stderr.write("mv: cannot inspect '\{destination}': \{err}\n")
-      @env.exit(1)
-      return
+  let destination_kind : @fs.FileKind? = if parsed.contains("target-directory") {
+    Some(Directory)
+  } else {
+    @fsops.kind_if_exists(destination) catch {
+      err => {
+        @stdio.stderr.write("mv: cannot inspect '\{destination}': \{err}\n")
+        @env.exit(1)
+        return
+      }
     }
   }
   if sources.length() > 1 && destination_kind != Some(Directory) {
@@ -334,14 +346,25 @@ pub async fn run_main() -> Unit {
     return
   }
   let mut failed = false
-  for source in sources {
-    let target = if sources.length() > 1 ||
-      (!options.no_target_directory && destination_kind == Some(Directory)) {
+  let into_directory = !options.no_target_directory &&
+    destination_kind == Some(Directory)
+  let strip = parsed.contains("strip-trailing-slashes")
+  for operand in sources {
+    let source = if strip {
+      @fsops.strip_source_slashes(operand)
+    } else {
+      operand
+    }
+    let target = if into_directory {
       @fsops.destination_in(destination, source)
     } else {
       destination
     }
-    let moved = move_one(source, target, options) catch {
+    // GNU's two-operand rename checks the original trailing slash when the destination is absent.
+    let require_directory = !options.no_target_directory &&
+      destination_kind is None &&
+      source != operand
+    let moved = move_one(source, target, options, require_directory~) catch {
       @fsops.FsOpError(message) => {
         @stdio.stderr.write(
           "mv: cannot move '\{source}' to '\{target}': \{message}\n",

@@ -30,7 +30,7 @@
         "help"
       ],
       "source_version": "workspace cli/rev@0.1.7 metadata contract",
-      "expected_stdout_text": "Usage: rev [OPTION]... [FILE]...\n      --help      display this help and exit\n      --version   display version and exit\n\nReverse each line from ordered FILE operands, or standard input if absent.\nThe fixed Linux C-locale profile reverses bytes and rejects non-ASCII records.\nAn explicit - is a filename, as in the frozen util-linux profile.\nInput streams one record at a time; memory follows the longest record.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: rev [OPTION]... [FILE]...\n  -0, --zero      terminate records with NUL\n  -h, --help      display this help and exit\n  -V, --version   display version information and exit\n\nReverse each line from ordered FILE operands, or standard input if absent.\nUTF-8 locales reverse Unicode characters. The C locale rejects non-ASCII records.\nAn explicit - is a filename, as in the frozen util-linux profile.\nInput streams one record at a time; memory follows the longest record.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": ""
     },
     {
@@ -49,7 +49,7 @@
         "version"
       ],
       "source_version": "workspace cli/rev@0.1.7 metadata contract",
-      "expected_stdout_text": "rev 0.1.10\n",
+      "expected_stdout_text": "rev 0.1.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -371,6 +371,90 @@
       "expected_stdout_text": "",
       "expected_stderr_text": "rev: unknown option: 'unknown-option'\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+    },
+    {
+      "id": "upstream-rev-nul-records",
+      "command": "rev",
+      "args": [
+        "-0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "zero"
+      ],
+      "oracle": true,
+      "stdin_hex": "616200636400",
+      "expected_stdout_hex": "626100646300"
+    },
+    {
+      "id": "upstream-rev-nul-embedded-newline",
+      "command": "rev",
+      "args": [
+        "--zero"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "zero"
+      ],
+      "oracle": true,
+      "stdin_hex": "610a6200007879",
+      "expected_stdout_hex": "620a6100007978"
+    },
+    {
+      "id": "upstream-rev-utf8-scalar",
+      "command": "rev",
+      "args": [],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true,
+      "stdin_hex": "e4b8ade696870a",
+      "expected_stdout_hex": "e69687e4b8ad0a"
+    },
+    {
+      "id": "upstream-rev-utf8-nul",
+      "command": "rev",
+      "args": [
+        "-0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "zero"
+      ],
+      "oracle": true,
+      "stdin_hex": "61f09f988000",
+      "expected_stdout_hex": "f09f98806100"
     }
   ]
 }

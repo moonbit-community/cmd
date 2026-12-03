@@ -131,7 +131,7 @@ fn cut_fields(
   if cut_fields_into(
       line,
       ranges,
-      Bytes::from_array([delimiter]),
+      Literal(Bytes::from_array([delimiter])),
       only_delimited,
       separator,
       output,

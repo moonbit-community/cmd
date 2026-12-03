@@ -1,6 +1,6 @@
 # curl
 
-Transfer HTTP and HTTPS data through MoonX.
+Transfer HTTP(S) data and local files through MoonX.
 
 ## Usage
 
@@ -29,8 +29,11 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `-X VALUE`, `--request VALUE` | specify a supported HTTP method |
 | `-d VALUE`, `--data VALUE` | HTTP POST data |
 | `--data-binary VALUE` | HTTP POST data without conversion |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-A VALUE`, `--user-agent VALUE` | Set the HTTP User-Agent header. |
+| `-G`, `--get` | Append the data fields to the URL query string. |
+| `--variable VALUE` | Define a byte string from text, a file, stdin or an environment variable. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -43,7 +46,8 @@ Source builds from 0.2.11 request mode `0666` for new POSIX response files. The 
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Protocols other than HTTP(S), non-Basic authentication and password prompts are unsupported. Redirect/replay rules depend on the request body and credential scope.
+- Absolute `file:` URLs support reading, directory listings, `-I` metadata and `-T` uploads. The file adapter accepts local paths and loopback authorities. HTTP transfers support Basic authentication.
+- Use `--variable key=value` or `key@filename` with `--expand-url`, `--expand-header` and other value options. Expansions support byte ranges, environment imports and the `trim`, `url`, `json`, `b64` and `64dec` functions. Final option values must be UTF-8.
 - TLS, proxy and network access depend on the launcher and runtime. Full upstream URL/IRI, config and Cookie grammar is not claimed.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

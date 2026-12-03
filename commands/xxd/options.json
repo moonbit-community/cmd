@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "xxd",
-  "help": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n{{help:autoskip:0}}\n{{help:bits:0}}\n{{help:little:0}}\n{{help:ebcdic:0}}\n{{help:group:0}}\n{{help:upper:0}}\n{{help:offset:0}}\n{{help:plain:0}}\n{{help:include:0}}\n{{help:reverse:0}}\n{{help:cols:0}}\n{{help:len:0}}\n{{help:seek:0}}\n{{help:name:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n{{help:name:1}}\n-h/--help use the project metadata contract: stdout and status 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
+  "help": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n{{help:autoskip:0}}\n{{help:bits:0}}\n{{help:little:0}}\n{{help:ebcdic:0}}\n{{help:group:0}}\n{{help:upper:0}}\n{{help:offset:0}}\n{{help:plain:0}}\n{{help:include:0}}\n{{help:reverse:0}}\n{{help:cols:0}}\n{{help:len:0}}\n{{help:seek:0}}\n{{help:name:0}}\n{{help:capitalize:0}}\n{{help:decimal:0}}\n{{help:usage:0}}\n{{help:vim-version:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n{{help:name:1}}\n-h/--help use the project metadata contract: stdout and status 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
   "catalog_options": [
     "autoskip",
     "bits",
@@ -17,15 +17,29 @@
     "reverse",
     "revert",
     "seek",
-    "upper"
+    "upper",
+    "capitalize",
+    "decimal",
+    "usage",
+    "vim-version"
   ],
-  "readme_options": ["reverse","plain","cols","len","seek","group","help","version"],
+  "readme_options": [
+    "reverse",
+    "plain",
+    "cols",
+    "len",
+    "seek",
+    "group",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "autoskip",
       "aliases": [
         "-a",
-        "--autoskip"
+        "--autoskip",
+        "-autoskip"
       ],
       "value": "none",
       "description": "toggle suppression of zero lines",
@@ -40,7 +54,8 @@
       "name": "bits",
       "aliases": [
         "-b",
-        "--bits"
+        "--bits",
+        "-bits"
       ],
       "value": "none",
       "description": "binary digit display",
@@ -55,7 +70,8 @@
       "name": "little",
       "aliases": [
         "-e",
-        "--little"
+        "--little",
+        "-littleendian"
       ],
       "value": "none",
       "description": "little-endian groups",
@@ -70,7 +86,9 @@
       "name": "ebcdic",
       "aliases": [
         "-E",
-        "--ebcdic"
+        "--ebcdic",
+        "-ebcdic",
+        "-EBCDIC"
       ],
       "value": "none",
       "description": "EBCDIC character display",
@@ -85,7 +103,8 @@
       "name": "upper",
       "aliases": [
         "-u",
-        "--upper"
+        "--upper",
+        "-upper"
       ],
       "value": "none",
       "description": "uppercase hexadecimal digits",
@@ -100,7 +119,11 @@
       "name": "plain",
       "aliases": [
         "-p",
-        "--plain"
+        "--plain",
+        "-ps",
+        "-postscript",
+        "-plain",
+        "--postscript"
       ],
       "value": "none",
       "description": "plain hexadecimal display",
@@ -115,7 +138,8 @@
       "name": "include",
       "aliases": [
         "-i",
-        "--include"
+        "--include",
+        "-include"
       ],
       "value": "none",
       "description": "C include display",
@@ -130,7 +154,9 @@
       "name": "reverse",
       "aliases": [
         "-r",
-        "--reverse"
+        "--reverse",
+        "-revert",
+        "--revert"
       ],
       "value": "none",
       "description": "reverse a dump",
@@ -145,7 +171,9 @@
       "name": "group",
       "aliases": [
         "-g",
-        "--group"
+        "--group",
+        "-groupsize",
+        "-group"
       ],
       "value": "required",
       "description": "bytes per group",
@@ -160,7 +188,8 @@
       "name": "offset",
       "aliases": [
         "-o",
-        "--offset"
+        "--offset",
+        "-offset"
       ],
       "value": "required",
       "description": "add N to displayed offsets",
@@ -180,7 +209,8 @@
       "name": "cols",
       "aliases": [
         "-c",
-        "--cols"
+        "--cols",
+        "-cols"
       ],
       "value": "required",
       "description": "bytes per line",
@@ -195,7 +225,8 @@
       "name": "len",
       "aliases": [
         "-l",
-        "--len"
+        "--len",
+        "-len"
       ],
       "value": "required",
       "description": "maximum input bytes",
@@ -210,7 +241,10 @@
       "name": "seek",
       "aliases": [
         "-s",
-        "--seek"
+        "--seek",
+        "-skip",
+        "-seek",
+        "--skip"
       ],
       "value": "required",
       "description": "input seek or reverse address adjustment",
@@ -225,7 +259,8 @@
       "name": "name",
       "aliases": [
         "-n",
-        "--name"
+        "--name",
+        "-name"
       ],
       "value": "required",
       "description": "C include symbol",
@@ -240,12 +275,10 @@
     {
       "name": "help",
       "aliases": [
-        "-h",
         "--help"
       ],
       "value": "none",
       "description": "Show help / package version.",
-      "short": "h",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -263,6 +296,64 @@
       "allow_attached": false,
       "help_lines": [
         "      --version        display version and exit"
+      ]
+    },
+    {
+      "name": "capitalize",
+      "aliases": [
+        "-C",
+        "-capitalize"
+      ],
+      "value": "none",
+      "description": "Capitalize C include variable names and the length suffix.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "C",
+      "help_lines": [
+        "  -C, -capitalize      capitalize C include variable names"
+      ]
+    },
+    {
+      "name": "decimal",
+      "aliases": [
+        "-d"
+      ],
+      "value": "none",
+      "description": "Print decimal dump offsets.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d",
+      "help_lines": [
+        "  -d                   print decimal offsets"
+      ]
+    },
+    {
+      "name": "usage",
+      "aliases": [
+        "-h",
+        "-help"
+      ],
+      "value": "none",
+      "description": "Write usage to stderr and exit with status 1.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, -help            write usage to stderr and exit 1"
+      ]
+    },
+    {
+      "name": "vim-version",
+      "aliases": [
+        "-v",
+        "-version"
+      ],
+      "value": "none",
+      "description": "Write version information to stderr.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "help_lines": [
+        "  -v, -version         write version information to stderr"
       ]
     }
   ],
@@ -285,7 +376,11 @@
         "len",
         "seek",
         "name",
-        "help"
+        "help",
+        "capitalize",
+        "decimal",
+        "usage",
+        "vim-version"
       ]
     }
   ]

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n"
+  "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n"
 }
 
 ///|
@@ -36,5 +36,29 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("no-dereference", short='P'),
     @cli.option("time"),
     @cli.flag("help"),
+    @cli.flag("ignore-backups", short='B'),
+    @cli.option("ignore", short='I'),
+    @cli.option("hide"),
+    @cli.flag("unsorted", short='U').with_spellings(["-U"]),
+    @cli.flag("unsorted-all", short='f').with_spellings(["-f"]),
+    @cli.flag("sort-extension", short='X').with_spellings(["-X"]),
+    @cli.flag("version-sort", short='v').with_spellings(["-v"]),
+    @cli.option("sort"),
+    @cli.flag("slash", short='p').with_spellings(["-p"]),
+    @cli.flag("file-type"),
+    @cli.option("indicator-style"),
+    @cli.flag("dereference-command-line-symlink-to-dir"),
+    @cli.flag("long", short='l').with_spellings(["-l"]),
+    @cli.flag("omit-owner", short='g').with_spellings(["-g"]),
+    @cli.flag("omit-group", short='o').with_spellings(["-o"]),
+    @cli.flag("numeric-uid-gid", short='n'),
+    @cli.flag("full-time"),
+    @cli.flag("no-group", short='G'),
+    @cli.flag("author"),
+    @cli.flag("inode", short='i'),
+    @cli.flag("size", short='s'),
+    @cli.option("format"),
+    @cli.flag("zero"),
+    @cli.flag("group-directories-first"),
   ]
 }

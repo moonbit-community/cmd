@@ -14,7 +14,11 @@ repeatability, attached-value rules and explicit custom adapters. Help layout
 is stored separately from the README wording so historical output remains
 stable. Custom validators and option precedence stay in command code. Generated
 catalog IDs retain their existing semantic bindings and do not establish
-upstream compatibility. Support limits and rationale remain manually reviewed.
+upstream compatibility. The generator also checks the versioned list in
+`tests/fixtures/oracle/option-spellings.json` and renders the remaining upstream
+spellings per command in `docs/upstream-options.md`. Each new declaration removes
+its matching spellings from that list. Support limits and rationale remain
+manually reviewed.
 
 README tables use the two-column layout in
 [`docs/readme_template.md`](../docs/readme_template.md). Optional

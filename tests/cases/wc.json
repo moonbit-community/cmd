@@ -38,8 +38,8 @@
       "comparison": "contract",
       "expected_stderr_text": "",
       "stdin_text": "中é\n",
-      "expected_stdout_text": "6\n",
-      "source_version": "Workspace regional locale byte profile"
+      "expected_stdout_text": "3\n",
+      "source_version": "UTF-8 character counting in a regional locale"
     },
     {
       "id": "wc-regular-stdin-count-width",
@@ -500,7 +500,7 @@
         "help"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --help      display this help and exit\n      --version   display version and exit\nIn C.UTF-8, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": ""
     },
     {
@@ -519,7 +519,7 @@
         "version"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "wc 0.2.11\n",
+      "expected_stdout_text": "wc 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -1412,6 +1412,53 @@
       "expected_stdout_text": "3\n",
       "expected_stderr_text": "",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+    },
+    {
+      "id": "upstream-wc-regional",
+      "command": "wc",
+      "args": [
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "",
+        "LC_CTYPE": "zh_CN.UTF-8",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "chars"
+      ],
+      "oracle": false,
+      "stdin_text": "中文\n"
+    },
+    {
+      "id": "upstream-wc-locale-precedence",
+      "command": "wc",
+      "args": [
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LC_CTYPE": "zh_CN.UTF-8",
+        "LANG": "C.UTF-8"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "chars"
+      ],
+      "oracle": true,
+      "stdin_text": "中文\n"
     }
   ]
 }

@@ -96,6 +96,16 @@ pub async fn execute_scenario(
           system_reference(work, root, fixture.command, fixture.args)
         "groups-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
+        "upstream-uptime-boot-utc"
+        | "upstream-uptime-boot-offset"
+        | "upstream-uptime-boot-priority" =>
+          system_reference(
+            work,
+            root,
+            fixture.command,
+            fixture.args,
+            timezone?=fixture.environment.get("TZ"),
+          )
         "uptime-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
         "free-linux-reference" =>
@@ -339,6 +349,7 @@ pub async fn execute_scenario(
         }
         "wc-regular-stdin-count-width" => wc_stdin_width(root, work)
         "head-shared-regular-stdin" => head_shared_stdin(root, work)
+        "upstream-sed-shared-pipe" => sed_shared_pipe(root, work)
         "rg-implicit-regular-and-device" => rg_implicit_inputs(root, work)
         "stream-failure-prefixes" => failure_prefix_scenario(root, work)
         "ls-link-facets" => link_dereference_scenario(root, work)

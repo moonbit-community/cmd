@@ -39,6 +39,7 @@ pub(all) struct ExpectedFile {
   different_identity_as : String?
   same_mode_as : String?
   mode_mask : Int32?
+  archive_members : Array[ArchiveMember]?
 }
 
 ///|

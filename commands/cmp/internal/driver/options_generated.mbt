@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cmp [-b] [-s|-l] [-n LIMIT] [-i SKIP[:SKIP2]] FILE1 [FILE2]\n  -b, --print-bytes  print differing octal and visible byte values\n  -s, --silent      report status only; stop at the first difference\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: cmp [-b] [-s|-l] [-n LIMIT] [-i SKIP[:SKIP2]] FILE1 [FILE2]\n  -b, --print-bytes  print differing octal and visible byte values\n  -s, --silent      report status only; stop at the first difference\n      --help      display this help and exit\n  -v, --version   display version information and exit\n"
 }
 
 ///|
@@ -15,5 +15,6 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("bytes", short='n'),
     @cli.option("ignore-initial", short='i'),
     @cli.flag("help"),
+    @cli.flag("version", short='v', repeatable=false),
   ]
 }

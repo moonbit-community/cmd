@@ -437,6 +437,7 @@ pub async fn snapshot(
   stat_path~ : String = "stat",
   readlink_path~ : String = "readlink",
   unreadable_inputs~ : ArrayView[String] = [],
+  archive_outputs~ : ArrayView[String] = [],
 ) -> Array[SnapshotEntry] {
   let entries : Array[SnapshotEntry] = []
   snapshot_into(root, "", entries, observe, stat_path, readlink_path)
@@ -445,6 +446,14 @@ pub async fn snapshot(
   for index in 0..<entries.length() {
     let entry = entries[index]
     if content && entry.kind == "file" {
+      if archive_outputs.contains(entry.path) {
+        let members = read_archive_members(root, entry.path)
+        entries[index] = {
+          ..entry,
+          content: @utf8.encode(ToJson::to_json(members).stringify()),
+        }
+        continue
+      }
       let path = @path.Path(root).join(Path(entry.path)).to_string()
       let sync_timestamp = baseline && observe.contains("atime")
       let content = @fs.read_file(path, sync_timestamp~).binary() catch {

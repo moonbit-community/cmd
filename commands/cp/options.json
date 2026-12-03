@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "cp",
-  "help": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:help:0}}\n{{help:version:0}}\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "archive",
     "force",
@@ -20,7 +20,9 @@
     "dereference-command-line",
     "dereference",
     "no-dereference",
-    "remove-destination"
+    "remove-destination",
+    "target-directory",
+    "strip-trailing-slashes"
   ],
   "readme_options": [
     "no-preserve",
@@ -32,7 +34,8 @@
     "no-target-directory",
     "verbose",
     "help",
-    "version"
+    "version",
+    "target-directory"
   ],
   "options": [
     {
@@ -280,6 +283,34 @@
       "description": "Unlink an existing POSIX destination before copying a regular source.",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "target-directory",
+      "aliases": [
+        "-t",
+        "--target-directory"
+      ],
+      "value": "required",
+      "description": "Place each source in the specified directory.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "t",
+      "help_lines": [
+        "  -t DIR, --target-directory=DIR  Use DIR as the destination directory."
+      ]
+    },
+    {
+      "name": "strip-trailing-slashes",
+      "aliases": [
+        "--strip-trailing-slashes"
+      ],
+      "value": "none",
+      "description": "Remove trailing separators from each source operand.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --strip-trailing-slashes  Remove trailing separators from source paths."
+      ]
     }
   ],
   "tables": [
@@ -306,7 +337,9 @@
         "archive",
         "verbose",
         "help",
-        "remove-destination"
+        "remove-destination",
+        "target-directory",
+        "strip-trailing-slashes"
       ]
     }
   ]

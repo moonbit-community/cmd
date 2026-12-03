@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "curl",
-  "help": "Usage: curl [options...] <url>\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nCompatibility limits: HTTP/HTTPS only; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nCompatibility limits: HTTP/HTTPS only; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
   "catalog_options": [
     "connect-timeout",
     "data",
@@ -36,9 +36,31 @@
     "cookie-jar",
     "config",
     "disable",
-    "url"
+    "url",
+    "data-ascii",
+    "user-agent",
+    "get",
+    "no-get",
+    "fail-early",
+    "no-fail-early",
+    "variable",
+    "expand-parameters"
   ],
-  "readme_options": ["location","output","request","header","data","data-binary","user","cookie-jar","help","version"],
+  "readme_options": [
+    "location",
+    "output",
+    "request",
+    "header",
+    "data",
+    "data-binary",
+    "user",
+    "cookie-jar",
+    "help",
+    "version",
+    "variable",
+    "get",
+    "user-agent"
+  ],
   "options": [
     {
       "name": "disable",
@@ -624,28 +646,32 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
-      ]
+        "  -h, --help  Display help and exit."
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
-      ]
+        "  -V, --version  Display the version and exit."
+      ],
+      "short": "V"
     },
     {
       "name": "no-silent",
@@ -756,6 +782,132 @@
       "description": "Disable --remove-on-error.",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "data-ascii",
+      "aliases": [
+        "--data-ascii"
+      ],
+      "value": "required",
+      "description": "Send POST data using the same input processing as -d.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --data-ascii DATA  Send form data as with -d."
+      ]
+    },
+    {
+      "name": "user-agent",
+      "aliases": [
+        "-A",
+        "--user-agent"
+      ],
+      "value": "required",
+      "description": "Set the HTTP User-Agent header.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "A",
+      "help_lines": [
+        "  -A, --user-agent NAME  Set the HTTP User-Agent header."
+      ]
+    },
+    {
+      "name": "get",
+      "aliases": [
+        "-G",
+        "--get"
+      ],
+      "value": "none",
+      "description": "Append the data fields to the URL query string.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "G",
+      "help_lines": [
+        "  -G, --get  Send data fields in the URL query string."
+      ]
+    },
+    {
+      "name": "no-get",
+      "aliases": [
+        "--no-get"
+      ],
+      "value": "none",
+      "description": "Disable query-string data mode.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "fail-early",
+      "aliases": [
+        "--fail-early"
+      ],
+      "value": "none",
+      "description": "Stop after the first transfer error.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --fail-early  Stop after the first transfer error."
+      ]
+    },
+    {
+      "name": "no-fail-early",
+      "aliases": [
+        "--no-fail-early"
+      ],
+      "value": "none",
+      "description": "Continue with the remaining URLs after an error.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "variable",
+      "aliases": [
+        "--variable"
+      ],
+      "value": "required",
+      "description": "Define a byte string from text, a file, stdin or an environment variable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --variable NAME=TEXT|NAME@FILE  Define a command-line variable."
+      ]
+    },
+    {
+      "name": "expand-parameters",
+      "aliases": [
+        "--expand-config",
+        "--expand-url",
+        "--expand-output",
+        "--expand-max-redirs",
+        "--expand-header",
+        "--expand-user",
+        "--expand-cookie",
+        "--expand-cookie-jar",
+        "--expand-request",
+        "--expand-data",
+        "--expand-data-raw",
+        "--expand-data-binary",
+        "--expand-data-urlencode",
+        "--expand-upload-file",
+        "--expand-retry",
+        "--expand-retry-delay",
+        "--expand-retry-max-time",
+        "--expand-connect-timeout",
+        "--expand-max-time",
+        "--expand-proxy",
+        "--expand-noproxy",
+        "--expand-variable",
+        "--expand-data-ascii",
+        "--expand-user-agent"
+      ],
+      "value": "required",
+      "description": "Expand variables in the arguments of these options.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --expand-OPTION VALUE  Expand variables in a supported option argument."
+      ],
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -798,7 +950,16 @@
         "proxy",
         "noproxy",
         "remove-on-error",
-        "help"
+        "help",
+        "data-ascii",
+        "user-agent",
+        "get",
+        "no-get",
+        "fail-early",
+        "no-fail-early",
+        "variable",
+        "expand-parameters",
+        "version"
       ]
     },
     {

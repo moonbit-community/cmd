@@ -19,16 +19,26 @@ moonx cli/tar -xOf files.tar notes.txt
 | --- | --- |
 | `-c`, `--create` | Create an archive. |
 | `-t`, `--list` | List member names. |
-| `-x`, `--extract` | Extract selected members. |
+| `-x`, `--extract`, `--get` | Extract selected members. |
 | `-f VALUE`, `--file VALUE` | Use this archive or - for a standard stream. |
-| `-z`, `--gzip` | Use gzip compression. |
+| `-z`, `--gzip`, `--gunzip`, `--ungzip` | Use gzip compression. |
 | `-O`, `--to-stdout` | Extract file contents to stdout. |
-| `--help` | Show help. |
+| `--help`, `-?` | Show help. |
 | `--version` | Show the version. |
 | `-C VALUE`, `--directory VALUE` | Choose an existing extraction directory. |
+| `-v`, `--verbose` | List processed members; repeat for stored metadata. |
+| `--recursion` | Descend into selected directories. |
+| `--no-recursion` | Select directory entries without their descendants. |
+| `--full-time` | Include seconds in verbose listing times. |
+| `--utc` | Use UTC in verbose listings. |
+| `--numeric-owner` | Print numeric user and group IDs. |
+| `-k`, `--keep-old-files` | Report an error if an extracted file already exists. |
+| `--skip-old-files` | Leave existing files in place during extraction. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
 
 Archives contain regular files and directories with UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 

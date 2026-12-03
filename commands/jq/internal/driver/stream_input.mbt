@@ -200,7 +200,7 @@ async fn StreamInput::scalar(self : StreamInput) -> Json {
       "null" => return Json::null()
       _ => ()
     }
-    match stream_number(text) {
+    match @ast.parse_number(text) {
       Some(value) => value
       None => {
         let message = if text.has_prefix("t") ||

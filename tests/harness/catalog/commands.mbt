@@ -371,11 +371,11 @@ pub fn commands() -> Array[CommandContract] {
     ]),
     contract(
       "zip",
-      Extended,
+      Restricted,
       OptionalStdin,
       ByteStream,
-      [FileRead, FileWrite],
-      exit_codes=[0, 1],
+      [FileRead, FileWrite, ProcessSpawn],
+      exit_codes=[0, 1, 8],
     ),
     contract(
       "unzip",

@@ -31,6 +31,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
     Some("canonicalize-missing") => Some(Missing)
     _ => None
   }
+  let diagnostics = parsed.last_occurrence(["quiet", "verbose"])
+  let verbose = diagnostics == Some("verbose") ||
+    (diagnostics is None && @env.get_env_var("POSIXLY_CORRECT") is Some(_))
   let multi = parsed.operands.length() > 1
   if multi && parsed.contains("no-newline") {
     @stdio.stderr.text.write(
@@ -50,14 +53,16 @@ async fn run(args : ArrayView[String]) -> Int32 {
       Some(mode) => {
         let resolved = @pathresolve.resolve_path(path, mode, false) catch {
           @pathresolve.ReadlinkBoundary(_) => {
-            @stdio.stderr.text.write(
-              "readlink: stored symbolic-link target unavailable\n",
-            )
+            if diagnostics != Some("quiet") {
+              @stdio.stderr.text.write(
+                "readlink: stored symbolic-link target unavailable\n",
+              )
+            }
             status = 1
             continue
           }
           error => {
-            if parsed.contains("verbose") {
+            if verbose {
               @stdio.stderr.text.write(
                 "readlink: " +
                 path +
@@ -75,18 +80,24 @@ async fn run(args : ArrayView[String]) -> Int32 {
       None => {
         let kind = @fs.kind(path, follow_symlink=false) catch {
           error => {
-            if parsed.contains("verbose") {
-              report(path, error)
+            if verbose {
+              @stdio.stderr.text.write(
+                "readlink: " +
+                path +
+                ": " +
+                @pathresolve.error_text(error) +
+                "\n",
+              )
             }
             status = 1
             continue
           }
         }
-        if kind is SymLink {
+        if kind is SymLink && diagnostics != Some("quiet") {
           @stdio.stderr.text.write(
             "readlink: stored symbolic-link target unavailable\n",
           )
-        } else if parsed.contains("verbose") {
+        } else if verbose {
           @stdio.stderr.text.write("readlink: " + path + ": Invalid argument\n")
         }
         status = 1

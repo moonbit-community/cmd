@@ -390,7 +390,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_encoded.status == 0 &&
       @harness.bytes_equal(curl_encoded.stdout, b"field=a%0D%0Ab%00c") &&
       curl_empty_data.status == 0 &&
-      @harness.bytes_equal(curl_empty_data.stdout, b"&a%20b"),
+      @harness.bytes_equal(curl_empty_data.stdout, b"&a+b"),
       "curl: data file/raw/binary/urlencode behavior mismatch",
       failures,
     )

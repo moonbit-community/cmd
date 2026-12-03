@@ -397,7 +397,7 @@
         "help"
       ],
       "source_version": "workspace cli/cp@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-56"
@@ -421,7 +421,7 @@
         "version"
       ],
       "source_version": "workspace cli/cp@0.2.5 metadata contract",
-      "expected_stdout_text": "cp 0.2.10\n",
+      "expected_stdout_text": "cp 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -2547,6 +2547,447 @@
           "path": "via",
           "kind": "symlink",
           "target": "."
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-multiple",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-t",
+        "dest",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "b",
+          "content_hex": "ff00"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest/b",
+          "content_hex": "ff00"
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-attached",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-tdest",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-link",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--target-directory=alias",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "dest"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/a",
+          "content_text": "A\n"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-cp-target-file",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-t",
+        "b",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "b",
+          "content_hex": "ff00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: target directory 'b': Not a directory\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-missing",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-t",
+        "absent",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: target directory 'absent': No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "absent",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-conflict",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-T",
+        "-t",
+        "dest",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot combine --target-directory (-t) and --no-target-directory (-T)\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-repeat",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-t",
+        "dest",
+        "--target-directory=dest",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: multiple target directories specified\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-target-missing-input",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-tdest"
+      ],
+      "files": [
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: missing file operand\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-target-looks-like-option",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--target-directory",
+        "--backup",
+        "--",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "--backup",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "--backup/a",
+          "content_text": "A\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-strip-file",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--strip-trailing-slashes",
+        "a///",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-trailing-slashes"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot stat 'a///': Not a directory\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        },
+        {
+          "path": "a",
+          "content_text": "A\n",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-strip-into-directory",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--strip-trailing-slashes",
+        "a///",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-trailing-slashes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "a",
+          "content_text": "A\n",
+          "unchanged": true
         }
       ]
     }

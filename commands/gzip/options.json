@@ -18,13 +18,23 @@
     "8",
     "best"
   ],
-  "readme_options": ["stdout","decompress","test","no-name","fast","best","help","version"],
+  "readme_options": [
+    "stdout",
+    "decompress",
+    "test",
+    "no-name",
+    "fast",
+    "best",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "stdout",
       "aliases": [
         "-c",
-        "--stdout"
+        "--stdout",
+        "--to-stdout"
       ],
       "value": "none",
       "description": "Write to stdout and keep input files.",
@@ -32,14 +42,16 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -c, --stdout       Write to stdout and keep input files."
-      ]
+        "  -c, --stdout, --to-stdout  Write to stdout and keep input files."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "decompress",
       "aliases": [
         "-d",
-        "--decompress"
+        "--decompress",
+        "--uncompress"
       ],
       "value": "none",
       "description": "Decompress (default for gunzip and zcat).",
@@ -47,8 +59,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -d, --decompress   Decompress (default for gunzip and zcat)."
-      ]
+        "  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat)."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "test",
@@ -84,7 +97,8 @@
       "name": "quiet",
       "aliases": [
         "-q",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
       "description": "Suppress trailing-garbage warnings.",
@@ -92,8 +106,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -q, --quiet        Suppress trailing-garbage warnings."
-      ]
+        "  -q, --quiet, --silent  Suppress trailing-garbage warnings."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "fast",
@@ -129,28 +144,33 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h",
+        "-H"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help         display this help and exit"
-      ]
+        "  -h, -H, --help     display this help and exit"
+      ],
+      "parser_spellings": true
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version      display version and exit"
-      ]
+        "  -V, --version      display version and exit"
+      ],
+      "parser_spellings": true
     },
     {
       "name": "2",

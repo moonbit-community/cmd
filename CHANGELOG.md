@@ -12,6 +12,19 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-03
+
+- `cp` and `mv` accept explicit target directories and source slash stripping. `ls` adds filename filters, version and extension sorting, file-type indicators and NUL output. `date -f` reads dates by line, Make reads repeated `-f` inputs in order and Linux `uptime -s` displays the boot time.
+
+- `grep` supports per-file match limits, stdin labels and NUL filenames. `tar` adds verbose listings and recursion controls. `mktemp -u` prints an unused name. Compression and header-selection commands accept additional upstream aliases.
+
+- `jq` and `jqlog` support dynamic membership, type selectors, numeric decomposition and scaling, hyperbolic functions, conversions and binary search. `jq` adds ASCII and NUL-delimited output. `rg -z` searches gzip files.
+
+- Development builds add bounded-depth `du` output, UTF-8 character selection in `cut`, regional UTF-8 locale detection, and NUL-delimited `rev`.
+- `du` also accepts NUL-separated roots, exclusions, thresholds and time styles. `stat` accepts formatted timestamps and `--printf`. `date` adds file reference times, RFC 3339 and calendar fields.
+- GNU Make supports text and filename functions, substitution references and lazy conditionals. `sed` supports transliteration, separate files and NUL records. `sort` reads NUL-delimited filename lists.
+- `find` supports case-insensitive globs, ordered actions and early exit. `join -j` selects both keys. `xxd` supports decimal offsets and capitalized C identifiers. Command declarations include additional upstream aliases.
+
 ## 2026-11-30
 
 - Development builds emit jqlog records before pipe EOF and implement GNU filename version ordering in sort.

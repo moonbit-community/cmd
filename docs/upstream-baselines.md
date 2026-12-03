@@ -1,10 +1,12 @@
 # Upstream Baselines
 
-Updated: 2026-11-05
+Updated 2026-12-03
 
 This file fixes the external behavior against which the workspace commands are
 measured. A baseline is an oracle for tests, not a runtime dependency. Product
 code remains pure MoonBit.
+
+The [per-command option inventory](upstream-options.md) lists the spellings recorded from each reference and identifies gaps in the workspace declarations.
 
 ## Pinned Baselines
 
@@ -140,8 +142,8 @@ encoding tables, author notices and package tests are retained in
 [commands/rg](../commands/rg/). Large corpus data and CLI-equivalent printer
 checks are integrated with the [shared test fixtures](../tests/fixtures/rg/README.md)
 and contract runner, without changing their expectations. This source pin differs from the ripgrep semantic
-oracle above. System access uses released public async APIs; compressed search
-is deferred. The removed experiment and migration ledgers remain recoverable
+oracle above. System access uses released public async APIs. Gzip search uses the
+MoonBit streaming decoder. The removed experiment and migration ledgers remain recoverable
 from Git commit `65b4b7eea24c8215776c40721e1e00ad436268ce`.
 
 Current shared dependencies are declared in [core/moon.mod](../core/moon.mod):

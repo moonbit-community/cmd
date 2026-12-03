@@ -1080,7 +1080,7 @@
         "help"
       ],
       "source_version": "workspace cli/grep@0.3.3 metadata contract",
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n-r and -R recurse without following symbolic links.\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --help      display this help and exit\n  -V, --version  Print the command version.\n-r and -R recurse without following symbolic links.\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-99"
@@ -1104,7 +1104,7 @@
         "version"
       ],
       "source_version": "workspace cli/grep@0.3.3 metadata contract",
-      "expected_stdout_text": "grep 0.3.9\n",
+      "expected_stdout_text": "grep 0.3.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -1657,6 +1657,349 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-grep-limit-records",
+      "command": "grep",
+      "args": [
+        "-m",
+        "1",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "x\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "max-count"
+      ]
+    },
+    {
+      "id": "upstream-grep-limit-count",
+      "command": "grep",
+      "args": [
+        "-cm1",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-limit-context",
+      "command": "grep",
+      "args": [
+        "-nm1",
+        "-A4",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1:x\n2-a\n3-x\n4-b\n5-c\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-limit-spans",
+      "command": "grep",
+      "args": [
+        "-om1",
+        "x"
+      ],
+      "stdin_text": "axxx\nx\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "x\nx\nx\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-limit-per-file",
+      "command": "grep",
+      "args": [
+        "-hc",
+        "--max-count=1",
+        "x",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\nx\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\nx\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1\n1\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-limit-before-open",
+      "command": "grep",
+      "args": [
+        "-m0",
+        "x",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-limit-invalid",
+      "command": "grep",
+      "args": [
+        "-m",
+        "NaN",
+        "x"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: invalid max count\n",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-filename-null",
+      "command": "grep",
+      "args": [
+        "-nHZ",
+        "--label=pipe",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "pipe\u00001:x\npipe\u00003:x\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "label",
+        "null"
+      ]
+    },
+    {
+      "id": "upstream-grep-count-filename-null",
+      "command": "grep",
+      "args": [
+        "-cHZ",
+        "--label=one",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "one\u00002\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-matches-filename-null",
+      "command": "grep",
+      "args": [
+        "-oHZ",
+        "--label=one",
+        "x"
+      ],
+      "stdin_text": "xx\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "one\u0000x\none\u0000x\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "upstream-grep-context-custom",
+      "command": "grep",
+      "args": [
+        "-C0",
+        "--group-separator=next",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "x\nnext\nx\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "group-separator"
+      ]
+    },
+    {
+      "id": "upstream-grep-context-no-separator",
+      "command": "grep",
+      "args": [
+        "-C0",
+        "--no-group-separator",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "x\nx\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-group-separator"
+      ]
+    },
+    {
+      "id": "upstream-grep-no-ignore-case",
+      "command": "grep",
+      "args": [
+        "-i",
+        "--no-ignore-case",
+        "hi"
+      ],
+      "stdin_text": "Hi\nhi\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "hi\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-ignore-case"
+      ]
+    },
+    {
+      "id": "upstream-grep-silent-alias",
+      "command": "grep",
+      "args": [
+        "--silent",
+        "x"
+      ],
+      "stdin_text": "x\na\nx\nb\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "quiet"
+      ]
+    },
+    {
+      "id": "upstream-grep-version-alias",
+      "command": "grep",
+      "args": [
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "grep 0.3.10\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "version"
+      ]
     }
   ]
 }

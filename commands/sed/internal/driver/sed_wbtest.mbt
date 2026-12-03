@@ -69,6 +69,8 @@ async test "sed empty patterns use the last executed regular expression" {
   let runtime : Runtime = {
     previous: Some(test_pattern("a")),
     missing_newline: false,
+    quit: false,
+    delimiter: b'\n',
     output: @stream.BlockWriter::from_binary(@stdio.stdout),
   }
   assert_eq(
@@ -140,6 +142,8 @@ async test "sed numeric ranges close permanently when branch or input skips endp
 fn sed_address_input(number : Int32) -> Input {
   {
     paths: [],
+    delimiter: b"\n",
+    read_size: @stream.chunk_size,
     index: 0,
     path: "",
     file: None,

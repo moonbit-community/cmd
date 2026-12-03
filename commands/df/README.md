@@ -6,7 +6,7 @@ Report selected Linux mount fields for existing paths.
 
 ```sh
 moonx cli/df --output=fstype,target /proc
-moonx cli/df --output=source .
+moonx cli/df --output=file,source .
 ```
 
 ## Common options
@@ -16,15 +16,15 @@ moonx cli/df --output=source .
 
 | Option | Description |
 | --- | --- |
-| `--output VALUE` | Print source, fstype or target columns. |
+| `--output VALUE` | Print source, fstype, target or operand file columns. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-The source column uses GNU's 14-character minimum when another column follows.
+The `file` column preserves the supplied operand. When a pseudo-filesystem has several visible mounts with the same device, the mount label follows GNU selection order. The source column uses GNU's 14-character minimum when another column follows.
 
-Linux --output=source,fstype,target reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.
+Linux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.
 
 See the [compatibility guide](../../docs/compatibility.md).

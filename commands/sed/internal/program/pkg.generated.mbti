@@ -26,6 +26,7 @@ pub(all) enum Action {
   Quit
   Number
   Substitute(PatternRef, String, Bool, Int32, Bool)
+  Transliterate(Translation)
   HoldCopy
   HoldAppend
   Get
@@ -77,10 +78,15 @@ pub(all) struct Space {
   data : BytesView?
   terminated : Bool
 }
-pub fn Space::append(Self, Self) -> Self
+pub fn Space::append(Self, Self, separator? : String) -> Self
 pub fn Space::from_bytes(BytesView, Bool) -> Self
 pub fn Space::from_text(String, Bool) -> Self
 pub fn Space::text(Self) -> String
+
+pub struct Translation {
+  // private fields
+}
+pub fn Translation::apply(Self, Space) -> Space
 
 // Type aliases
 

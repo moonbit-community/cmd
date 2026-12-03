@@ -255,7 +255,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [-asclL0] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read exclude patterns from FILE.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Requires filesystem device IDs, unavailable on MoonX.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -275,7 +275,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.0\n",
+      "expected_stdout_text": "du 0.1.1\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -494,6 +494,1220 @@
         "count-links"
       ],
       "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-two",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d",
+        "2",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree/first/second\n7\ttree/first\n7\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-zero-total",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--max-depth=0",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree\n7\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth",
+        "total"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-attached-files",
+      "command": "du",
+      "args": [
+        "-bal",
+        "-d4",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree/first/second/third/leaf\n7\ttree/first/second/third\n7\ttree/first/second\n7\ttree/first\n7\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth",
+        "all"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-inodes",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-ld1",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\ttree/first\n5\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth",
+        "inodes"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-hex",
+      "command": "du",
+      "args": [
+        "-bld0x1",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree/first\n7\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-negative",
+      "command": "du",
+      "args": [
+        "-bld-1",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-multiple-roots",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d0",
+        "tree/first",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree/first\n7\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-separate-directories-total",
+      "command": "du",
+      "args": [
+        "-bSlc",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree/first/second/third\n0\ttree/first/second\n0\ttree/first\n0\ttree\n7\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "separate-dirs",
+        "total"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-summary",
+      "command": "du",
+      "args": [
+        "-blsd0",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\ttree\n",
+      "expected_stderr_text": "du: warning: summarizing is the same as using --max-depth=0\n",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-summary-conflict",
+      "command": "du",
+      "args": [
+        "-blsd2",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: warning: summarizing conflicts with --max-depth=2\nTry 'du --help' for more information.\n",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-depth-invalid-before-stat",
+      "command": "du",
+      "args": [
+        "-d08",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/first/second/third",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/first/second/third/leaf",
+          "content_hex": "31323334353637"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth '08'\nTry 'du --help' for more information.\n",
+      "comparison": "contract",
+      "coverage": [
+        "max-depth"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-follow-operand",
+      "command": "du",
+      "args": [
+        "-bH",
+        "s"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_hex": "616263646566"
+        },
+        {
+          "path": "s",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "6\ts\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "follow-args"
+      ],
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-du-follow-long",
+      "command": "du",
+      "args": [
+        "-b",
+        "--dereference-args",
+        "s"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_hex": "616263646566"
+        },
+        {
+          "path": "s",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "6\ts\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "dereference-args"
+      ],
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-du-physical-last",
+      "command": "du",
+      "args": [
+        "-bDP",
+        "s"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_hex": "616263646566"
+        },
+        {
+          "path": "s",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\ts\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "no-dereference"
+      ],
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-du-human",
+      "command": "du",
+      "args": [
+        "-bh",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_hex": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1.1K\tsample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "human-readable"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-si",
+      "command": "du",
+      "args": [
+        "-b",
+        "--si",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_hex": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1.1k\tsample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "si"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-mebibyte",
+      "command": "du",
+      "args": [
+        "-bm",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_hex": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1\tsample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "megabytes"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-block-suffix",
+      "command": "du",
+      "args": [
+        "-A",
+        "-B1KiB",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_hex": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tsample\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "block-size"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-threshold-min",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-t8",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "8\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "threshold"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-threshold-max",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--threshold=-5",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "5\ttree/deep\n8\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "threshold"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-threshold-hex",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-t0x6",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "8\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "threshold"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-threshold-inodes",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-l",
+        "-t3",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "threshold"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-threshold-negative-zero",
+      "command": "du",
+      "args": [
+        "-b",
+        "-t-0",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --threshold argument '-0'\n",
+      "comparison": "contract",
+      "coverage": [
+        "threshold"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-exclude-suffix",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--exclude=d[ae]ep",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "exclude"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-exclude-dir-path",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--exclude=tree/d*",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ttree\n3\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "exclude"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-exclude-root",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--exclude=t?ee",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "0\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "exclude"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-exclude-from",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "patterns",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        },
+        {
+          "path": "patterns",
+          "content_text": "a\ndeep/b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "0\ttree/deep\n0\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-files-list",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--files0-from=names"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        },
+        {
+          "path": "names",
+          "content_hex": "747265652f6100747265652f646565702f62"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ttree/a\n5\ttree/deep/b\n8\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "files0-from"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-files-stdin-newline",
+      "command": "du",
+      "args": [
+        "-bl0",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "n\nl",
+          "content_text": "ab"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tn\nl\u0000",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "files0-from"
+      ],
+      "oracle": true,
+      "stdin_text": "n\nl\u0000",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-du-files-empty",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "0\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "files0-from"
+      ],
+      "oracle": true,
+      "stdin_text": ""
+    },
+    {
+      "id": "upstream-du-files-conflict",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=absent",
+        "extra"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: extra operand 'extra'\nfile operands cannot be combined with --files0-from\nTry 'du --help' for more information.\n",
+      "comparison": "contract",
+      "coverage": [
+        "files0-from"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-time-styles",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--time",
+        "--time-style=full-iso",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\t2021-01-01 00:00:00.000000000 +0000\tstamp\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "time"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-time-kind",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--time=access",
+        "--time-style=+%s",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\t1577836800\tstamp\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "time"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-time-aggregate",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d0",
+        "--time",
+        "--time-style=iso",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/deep/f",
+          "content_text": "x",
+          "mtime": "203501010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1\t2035-01-01\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "time"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-time-empty-total",
+      "command": "du",
+      "args": [
+        "-blc",
+        "--time",
+        "--time-style=+%s",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "0\t0\ttotal\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "time"
+      ],
+      "oracle": true,
+      "stdin_text": ""
+    },
+    {
+      "id": "upstream-du-block-unit-label",
+      "command": "du",
+      "args": [
+        "-Al",
+        "-BKiB",
+        "tree/a"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1KiB\ttree/a\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "block-size"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-block-environment",
+      "command": "du",
+      "args": [
+        "-Al",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "DU_BLOCK_SIZE": "2"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ttree/deep\n4\ttree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "block-size"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-du-filesystem-id-limit",
+      "command": "du",
+      "args": [
+        "-blx",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: --one-file-system requires the filesystem device ID of each entry\n",
+      "comparison": "contract",
+      "coverage": [
+        "one-file-system"
+      ],
+      "oracle": false,
+      "expected_rejection": "filesystem device ID"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # cut
 
-Select byte ranges or delimited fields through MoonX.
+Select bytes, characters or fields from each input record.
 
 ## Usage
 
@@ -23,18 +23,23 @@ Read files or stdin and write selected portions of each record. Lists accept ind
 | `-d VALUE`, `--delimiter VALUE` | Set the field delimiter; empty means NUL. |
 | `-f VALUE`, `--fields VALUE` | Select fields. |
 | `-b VALUE`, `--bytes VALUE` | Select bytes. |
-| `-c VALUE`, `--characters VALUE` | Select characters under the C-byte profile. |
+| `-c VALUE`, `--characters VALUE` | Select character positions in the current encoding. |
 | `--complement` | Invert the selected positions. |
-| `--output-delimiter VALUE` | Join selected fields/ranges; empty means NUL. |
+| `--output-delimiter VALUE`, `-O VALUE` | Join selected fields/ranges; empty means NUL. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-n`, `--no-partial` | With -b, avoid splitting multibyte characters. |
+| `-F VALUE` | Select fields using blank runs and a space as the default output delimiter. |
+| `--whitespace-delimited[=VALUE]` | Use runs of blank characters as the field delimiter; trimmed ignores outer blanks. |
+| `-w` | Use each run of blank characters as one field delimiter. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Selection is byte-oriented; character mode does not provide multibyte character slicing.
+- In UTF-8 locales `-c` counts Unicode scalar values, including combining marks as individual positions. `-b` counts original bytes. Use `-b -n` to emit whole characters.
+- `-d` accepts a multibyte delimiter. `-w` groups consecutive spaces and tabs, and `--whitespace-delimited=trimmed` also discards leading and trailing blanks.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

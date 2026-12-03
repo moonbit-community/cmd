@@ -200,7 +200,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %X, %Y, %Z and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n",
+      "expected_stdout_text": "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -220,7 +220,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "stat 0.1.0\n",
+      "expected_stdout_text": "stat 0.1.1\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -314,6 +314,279 @@
       "host_platforms": [
         "macos"
       ]
+    },
+    {
+      "id": "upstream-stat-local-and-epoch",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%x|%y|%Y",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "2020-01-01 00:00:00.000000000 +0000|2021-01-01 00:00:00.000000000 +0000|1609459200\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "format"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-stat-data-block-unit",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%B:%r:%R:%Hr:%Lr:%t:%T",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "512:0:0:0:0:0:0\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "format"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-stat-printf-literal-null",
+      "command": "stat",
+      "args": [
+        "--printf=%n\\x3a%s\\000\\377",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "printf"
+      ],
+      "oracle": true,
+      "expected_stdout_hex": "7374616d703a3400ff"
+    },
+    {
+      "id": "upstream-stat-format-literal-backslash",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%s\\n",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\\n\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "format"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-stat-format-order",
+      "command": "stat",
+      "args": [
+        "--printf=%s",
+        "--format",
+        "%n",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "stamp\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "format"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-stat-cached-default",
+      "command": "stat",
+      "args": [
+        "--cached=default",
+        "-c",
+        "%s",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "4\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "cached"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-stat-cache-policy-refusal",
+      "command": "stat",
+      "args": [
+        "--cached=never",
+        "-c",
+        "%s",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "stat: the filesystem API cannot select an attribute-cache policy\n",
+      "comparison": "contract",
+      "coverage": [
+        "cached"
+      ],
+      "oracle": false,
+      "expected_rejection": "attribute-cache policy"
+    },
+    {
+      "id": "upstream-stat-filesystem-blocker",
+      "command": "stat",
+      "args": [
+        "-f",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "stat: filesystem statistics are unavailable\n",
+      "comparison": "contract",
+      "coverage": [
+        "file-system"
+      ],
+      "oracle": false,
+      "expected_rejection": "filesystem statistics"
+    },
+    {
+      "id": "upstream-stat-terse-blocker",
+      "command": "stat",
+      "args": [
+        "-t",
+        "stamp"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "stat: terse output requires raw mode, inode, ownership and allocated blocks\n",
+      "comparison": "contract",
+      "coverage": [
+        "terse"
+      ],
+      "oracle": false,
+      "expected_rejection": "terse output requires"
     }
   ]
 }

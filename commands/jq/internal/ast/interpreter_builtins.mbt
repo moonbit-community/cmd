@@ -20,10 +20,13 @@ fn eval_length(input : Json) -> Iter[Json] raise InterpreterError {
 
 ///|
 /// Evaluate keys
-fn eval_keys(input : Json) -> Iter[Json] raise InterpreterError {
+fn eval_keys(input : Json, sorted~ : Bool) -> Iter[Json] raise InterpreterError {
   match input {
     Object(obj) => {
       let keys = obj.keys().map(Json::string).collect()
+      if sorted {
+        keys.sort_by(compare_json)
+      }
       Iter::singleton(Json::array(keys))
     }
     Array(arr) => {
@@ -35,17 +38,6 @@ fn eval_keys(input : Json) -> Iter[Json] raise InterpreterError {
 }
 
 ///|
-/// Evaluate values
-fn eval_values(input : Json) -> Iter[Json] raise InterpreterError {
-  match input {
-    Object(obj) => {
-      let values = obj.values().collect()
-      Iter::singleton(Json::array(values))
-    }
-    Array(arr) => Iter::singleton(Json::array(arr))
-    _ => raise TypeMismatch("object/array", json_type_name(input))
-  }
-}
 
 ///|
 /// Evaluate type

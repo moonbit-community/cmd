@@ -246,7 +246,7 @@
         "help"
       ],
       "source_version": "workspace cli/find@0.2.6 metadata contract",
-      "expected_stdout_text": "Usage: find [PATH...] [EXPRESSION]\n      --help      display this help and exit\n      --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, depth controls, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "expected_stdout_text": "Usage: find [PATH...] [EXPRESSION]\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -270,7 +270,7 @@
         "version"
       ],
       "source_version": "workspace cli/find@0.2.6 metadata contract",
-      "expected_stdout_text": "find 0.2.10\n",
+      "expected_stdout_text": "find 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -289,17 +289,16 @@
       "stdin_text": "",
       "files": [],
       "environment": {},
-      "expected_status": 1,
+      "expected_status": 0,
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "expected_stdout_text": "",
-      "expected_stderr_text": "find: -exec ... ; must be the final expression action\n",
+      "expected_stdout_text": ".\n",
+      "expected_stderr_text": "",
       "coverage": [
         "expression-language"
       ],
-      "expected_rejection": "must be the final expression action",
-      "source_version": "Documented local expression boundary: -exec must be the final action. This is a rejection/nonmutation witness, not a GNU successful -exec/-o compatibility claim."
+      "source_version": "GNU findutils 4.10.0 evaluates -print when the preceding -exec child exits false."
     },
     {
       "id": "quality-find-exec-true-or-print",
@@ -11017,6 +11016,426 @@
       "source_version": "Issue 29 independently audited cumulative failure and actual deletion effects; immutable GNU comparison is separately executed.",
       "expected_stderr_contains": "Directory not empty",
       "diagnostic_reason": "GNU names the deleting action while the candidate names the failed entry; the actual nonempty-directory reason, final status, retained sentinel and deletion of the later root are independently required."
+    },
+    {
+      "id": "upstream-find-iname",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-iname",
+        "sam[op]le"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree/One/SAMPLE\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "iname"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-ipath",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-ipath",
+        "tree/*/sample"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree/One/SAMPLE\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "ipath"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-iwholename",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-iwholename",
+        "TREE/one/sam?le"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree/One/SAMPLE\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "ipath"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-formatted",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-iname",
+        "sample",
+        "-printf",
+        "%H:%P|%p|%h|%f|%y|%d|%s\\n"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree:One/SAMPLE|Tree/One/SAMPLE|Tree/One|SAMPLE|f|2|3\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "printf"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-format-bytes",
+      "command": "find",
+      "args": [
+        "Tree/One/SAMPLE",
+        "-printf",
+        "\\101\\000%-.3f\\t%%%d\\cno"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "A\u0000SAM\t%0",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "printf"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-format-roots",
+      "command": "find",
+      "args": [
+        "Tree/One/SAMPLE",
+        "Tree",
+        "-maxdepth",
+        "0",
+        "-printf",
+        "<%P> %H %-3y %03d\\n"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "<> Tree/One/SAMPLE f   000\n<> Tree d   000\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "printf"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-print-twice",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-maxdepth",
+        "0",
+        "-print",
+        "-print0"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree\nTree\u0000",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression-language"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-quit-ordered",
+      "command": "find",
+      "args": [
+        "Tree",
+        "missing",
+        "-print",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "quit"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-quit-alone",
+      "command": "find",
+      "args": [
+        "Tree",
+        "missing",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "quit"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-depth-first",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-d",
+        "-printf",
+        "%f\\n"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "SAMPLE\nOne\nTree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "printf",
+        "expression-language"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-find-quit-flushes-batches",
+      "command": "find",
+      "args": [
+        "Tree",
+        "missing",
+        "-exec",
+        "${PRINTF_CHILD}",
+        "a:%s\\n",
+        "{}",
+        "+",
+        "-exec",
+        "${PRINTF_CHILD}",
+        "b:%s\\n",
+        "{}",
+        "+",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a:Tree\nb:Tree\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "quit",
+        "expression-language"
+      ],
+      "oracle": false
+    },
+    {
+      "id": "upstream-find-literal-plus-and-placeholder",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-maxdepth",
+        "0",
+        "-exec",
+        "${PRINTF_CHILD}",
+        "<%s>|%s\\n",
+        "before{}after",
+        "+",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "<beforeTreeafter>|+\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression-language"
+      ],
+      "oracle": false
+    },
+    {
+      "id": "upstream-find-unavailable-format",
+      "command": "find",
+      "args": [
+        "Tree",
+        "-printf",
+        "%b"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unsupported -printf directive: %b\n",
+      "comparison": "contract",
+      "coverage": [
+        "printf"
+      ],
+      "oracle": false
+    },
+    {
+      "id": "upstream-find-printf-zero-padding",
+      "command": "find",
+      "args": [
+        "abc",
+        "-printf",
+        "%05f|%05.1s|%-5f|%05d\\n"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "abc",
+          "content_text": "1234567890"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "  abc|    1|abc  |00000\n",
+      "coverage": [
+        "printf"
+      ]
     }
   ]
 }

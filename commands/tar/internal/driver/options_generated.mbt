@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
+  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Use UTC in verbose listings.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
 }
 
 ///|
@@ -10,12 +10,22 @@ fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("create", short='c'),
     @cli.flag("list", short='t'),
-    @cli.flag("extract", short='x'),
+    @cli.flag("extract", short='x').with_spellings(["-x", "--extract", "--get"]),
     @cli.option("file", short='f'),
-    @cli.flag("gzip", short='z'),
+    @cli.flag("gzip", short='z').with_spellings([
+      "-z", "--gzip", "--gunzip", "--ungzip",
+    ]),
     @cli.flag("to-stdout", short='O'),
-    @cli.flag("help"),
+    @cli.flag("help").with_spellings(["--help", "-?"]),
     @cli.flag("version"),
     @cli.option("directory", short='C'),
+    @cli.flag("verbose", short='v'),
+    @cli.flag("recursion"),
+    @cli.flag("no-recursion"),
+    @cli.flag("full-time"),
+    @cli.flag("utc"),
+    @cli.flag("numeric-owner"),
+    @cli.flag("keep-old-files", short='k'),
+    @cli.flag("skip-old-files"),
   ]
 }

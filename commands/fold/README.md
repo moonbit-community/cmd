@@ -29,7 +29,7 @@ Wrap at 80 columns by default. -s prefers whitespace breaks; -b counts raw bytes
 
 ## Notes
 
-- With C.UTF-8, fold measures scalar display widths and preserves UTF-8 character boundaries in all counting modes.
+- In UTF-8 locales, fold measures scalar display widths and preserves UTF-8 character boundaries in all counting modes.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

@@ -313,15 +313,21 @@ async fn run_case(
   if !unreadable_inputs.is_empty() && !dimensions.contains("mode") {
     dimensions.push("mode")
   }
+  let archive_outputs = fixture.expected_files
+    .unwrap_or([])
+    .filter(file => file.archive_members is Some(_))
+    .map(file => file.path)
   let candidate_files = snapshot(
     candidate_root,
     observe=dimensions,
     unreadable_inputs~,
+    archive_outputs~,
   )
   let oracle_files = snapshot(
     oracle_root,
     observe=dimensions,
     unreadable_inputs~,
+    archive_outputs~,
   )
   if !snapshots_equal(candidate_files, oracle_files) {
     failures.push(

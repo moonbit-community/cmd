@@ -19,14 +19,14 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 
 | Option | Description |
 | --- | --- |
-| `-c`, `--stdout` | Write to stdout and keep input files. |
-| `-d`, `--decompress` | Decompress (default for gunzip and zcat). |
+| `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
+| `-d`, `--decompress`, `--uncompress` | Decompress (default for gunzip and zcat). |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-n`, `--no-name` | Omit name/time metadata when compressing. |
 | `-1`, `--fast` | Same as -1. |
 | `-9`, `--best` | Same as -9. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h`, `-H` | Show help. |
+| `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

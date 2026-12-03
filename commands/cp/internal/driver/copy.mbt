@@ -35,8 +35,8 @@ async fn copy_regular_file(
 }
 
 ///|
-priv suberror RemoveDestinationError {
-  RemoveDestinationError(String)
+priv suberror CopyDiagnostic {
+  CopyDiagnostic(String)
 }
 
 ///|
@@ -51,11 +51,11 @@ async fn copy_new_file(
   }
   let input = @fs.open(source, mode=ReadOnly) catch {
     @os_error.OSError(_) as err if removed && err.is_ENOENT() =>
-      raise RemoveDestinationError(
+      raise CopyDiagnostic(
         "cannot open '\{source}' for reading: No such file or directory",
       )
     @os_error.OSError(_) as err if removed && err.is_EACCES() =>
-      raise RemoveDestinationError(
+      raise CopyDiagnostic(
         "cannot open '\{source}' for reading: Permission denied",
       )
     error => raise error
@@ -127,7 +127,7 @@ async fn copy_removing_destination(
           @fs.kind(source, follow_symlink=false) is SymLink ||
           !distinct_entries(source, destination)
         ) {
-        raise RemoveDestinationError(
+        raise CopyDiagnostic(
           "'\{source}' and '\{destination}' are the same file",
         )
       }

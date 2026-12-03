@@ -10,7 +10,7 @@ moonx cli/touch new-file.txt
 moonx cli/touch -c missing-file.txt
 ```
 
-Create missing files in operand order. With -c, missing files are skipped without creation.
+Create missing files in operand order. With -c, missing files are skipped without creation. `-f` is accepted for GNU compatibility. `-h` checks the link itself. A missing `-h` operand reports an error unless `-c` is also present.
 
 ## Common options
 
@@ -22,6 +22,7 @@ Create missing files in operand order. With -c, missing files are skipped withou
 | `-c`, `--no-create` | Skip missing files without creating them. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-h`, `--no-dereference` | Address the link itself. A missing name stays absent. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

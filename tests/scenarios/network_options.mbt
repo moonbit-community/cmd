@@ -49,7 +49,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
             {
               "path": "/inspect",
               "method": "POST",
-              "body": "name=a%20b%26%C3%A9",
+              "body": "name=a+b%26%C3%A9",
               "auth": "",
             } : Json),
         ),

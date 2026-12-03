@@ -393,7 +393,7 @@
         "help"
       ],
       "source_version": "workspace cli/sed@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: sed [-nE] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/=, s/RE/REPLACEMENT/[gNp], h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
+      "expected_stdout_text": "Usage: sed [-nEszu] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n  -s, --separate   Treat input files as separate streams.\n  -z, --null-data  Terminate records with NUL.\n  -u, --unbuffered  Read minimal input and flush output between records.\n  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation.\n      --follow-symlinks  Follow symlinks in in-place mode.\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/=, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
       "expected_stderr_text": ""
     },
     {
@@ -412,7 +412,7 @@
         "version"
       ],
       "source_version": "workspace cli/sed@0.2.4 metadata contract",
-      "expected_stdout_text": "sed 0.2.8\n",
+      "expected_stdout_text": "sed 0.2.9\n",
       "expected_stderr_text": ""
     },
     {
@@ -2840,7 +2840,7 @@
         }
       ],
       "expected_status": 1,
-      "expected_stderr_text": "sed: cli/core/cli.CliError.CliError\n",
+      "expected_stderr_text": "sed: in-place editing requires preserving file ownership and mode\n",
       "expected_files": [
         {
           "path": "source",
@@ -2858,7 +2858,7 @@
       "comparison": "contract",
       "stdin_text": "",
       "expected_stdout_text": "",
-      "expected_rejection": "CliError",
+      "expected_rejection": "in-place editing requires preserving file ownership and mode",
       "observe": [
         "content",
         "type"
@@ -2867,7 +2867,7 @@
         "in-place",
         "no-mutation"
       ],
-      "source_version": "Documented unsupported option must reject without mutation; current generic parser diagnostic is not a dedicated in-place diagnostic"
+      "source_version": "In-place replacement requires host ownership and permission metadata."
     },
     {
       "id": "coverage-sed-silent",
@@ -2888,7 +2888,7 @@
     {
       "id": "coverage-sed-in-place-short",
       "command": "sed",
-      "expected_rejection": "CliError",
+      "expected_rejection": "in-place editing requires preserving file ownership and mode",
       "args": [
         "-i",
         "s/a/b/",
@@ -2901,7 +2901,7 @@
         }
       ],
       "expected_status": 1,
-      "expected_stderr_text": "sed: cli/core/cli.CliError.CliError\n",
+      "expected_stderr_text": "sed: in-place editing requires preserving file ownership and mode\n",
       "expected_files": [
         {
           "path": "source",
@@ -2939,6 +2939,895 @@
       "aliases": [],
       "coverage": [
         "extended-regexp"
+      ]
+    },
+    {
+      "id": "upstream-sed-translate",
+      "command": "sed",
+      "args": [
+        "y/abc/ABC/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "CAB CAB\nABC",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "cab cab\nabc"
+    },
+    {
+      "id": "upstream-sed-translate-separator",
+      "command": "sed",
+      "args": [
+        "y#\\#ab#xBA#"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "xBA\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "#ab\n"
+    },
+    {
+      "id": "upstream-sed-translate-escaped",
+      "command": "sed",
+      "args": [
+        "y/\\x61\\o142\\d99/ABC/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ACB\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "acb\n"
+    },
+    {
+      "id": "upstream-sed-translate-ranges",
+      "command": "sed",
+      "args": [
+        "2,3y/ab/ba/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ba\nba\nab\nab\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "ba\nab\nba\nab\n"
+    },
+    {
+      "id": "upstream-sed-translate-utf8",
+      "command": "sed",
+      "args": [
+        "y/中é/🙂A/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "🙂-A-🙂\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "中-é-中\n"
+    },
+    {
+      "id": "upstream-sed-translate-overlap",
+      "command": "sed",
+      "args": [
+        "y/aa/AB/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "B\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "a\n"
+    },
+    {
+      "id": "upstream-sed-translate-hold",
+      "command": "sed",
+      "args": [
+        "N;y/\\n#/#\\n/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n#b\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "a#\nb\n"
+    },
+    {
+      "id": "upstream-sed-translate-unequal",
+      "command": "sed",
+      "args": [
+        "y/a/bc/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: strings for `y' command are different lengths\n",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": false,
+      "stdin_text": "abc"
+    },
+    {
+      "id": "upstream-sed-separate-last",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "$p",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "b\ne\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-line-numbers",
+      "command": "sed",
+      "args": [
+        "--separate",
+        "-n",
+        "=",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "1\n2\n1\n2\n3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-numeric-ranges",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "1,2p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-hold",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "x;p;x;h",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "\na\n\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-next",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "N;p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-quit",
+      "command": "sed",
+      "args": [
+        "-s",
+        "1q",
+        "first",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-missing-terminator",
+      "command": "sed",
+      "args": [
+        "-s",
+        "p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a"
+        },
+        {
+          "path": "last",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\nb\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-zero-range",
+      "command": "sed",
+      "args": [
+        "-n",
+        "0,/a/p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "expression"
+      ],
+      "stdin_hex": "610a620a610a",
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-zero-range",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "0,/c/p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-retains-previous-pattern",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "1{/a/p;};2s//X/p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\na\n"
+        },
+        {
+          "path": "last",
+          "content_text": "ba\nba\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nX\nba\nbX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-records",
+      "command": "sed",
+      "args": [
+        "-z",
+        "s/a/A/g"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610a6200636100",
+      "expected_status": 0,
+      "expected_stdout_hex": "410a6200634100",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-multiline",
+      "command": "sed",
+      "args": [
+        "--null-data",
+        "-n",
+        "N;P;D"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610062006300",
+      "expected_status": 0,
+      "expected_stdout_hex": "61006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-hold",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "1h;2{H;g;p;}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610a41006200",
+      "expected_status": 0,
+      "expected_stdout_hex": "610a41006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-n-and-print",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "n;p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "6100620063",
+      "expected_status": 0,
+      "expected_stdout_hex": "6200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-unterminated",
+      "command": "sed",
+      "args": [
+        "-z",
+        "s/b/B/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610062",
+      "expected_status": 0,
+      "expected_stdout_hex": "610042",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-append-insert",
+      "command": "sed",
+      "args": [
+        "-z",
+        "-e",
+        "1i INSERT",
+        "-e",
+        "1a APPEND",
+        "-e",
+        "="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "61006200",
+      "expected_status": 0,
+      "expected_stdout_hex": "494e534552540031006100415050454e440a32006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-range-change",
+      "command": "sed",
+      "args": [
+        "-z",
+        "1,2c CHANGED"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610062006300",
+      "expected_status": 0,
+      "expected_stdout_hex": "4348414e474544006300",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-control-data",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "000a00ff00",
+      "expected_status": 0,
+      "expected_stdout_hex": "000a00ff00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-separate",
+      "command": "sed",
+      "args": [
+        "-szn",
+        "$p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_hex": "61006200"
+        },
+        {
+          "path": "last",
+          "content_hex": "630a0064"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data",
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_hex": "620064",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-unbuffered",
+      "command": "sed",
+      "args": [
+        "-u",
+        "2q"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "one\ntwo\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "unbuffered"
+      ]
+    },
+    {
+      "id": "upstream-sed-unbuffered-null",
+      "command": "sed",
+      "args": [
+        "--unbuffered",
+        "-z",
+        "s/a/A/g"
+      ],
+      "stdin_text": "a\u0000ba\u0000",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "A\u0000bA\u0000",
+      "expected_stderr_text": "",
+      "coverage": [
+        "unbuffered",
+        "null-data"
+      ]
+    },
+    {
+      "id": "upstream-sed-follow-symlinks-stdout",
+      "command": "sed",
+      "args": [
+        "--follow-symlinks",
+        "s/a/A/"
+      ],
+      "stdin_text": "a\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "A\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "follow-symlinks"
+      ]
+    },
+    {
+      "id": "upstream-sed-in-place-backup-boundary",
+      "command": "sed",
+      "args": [
+        "--follow-symlinks",
+        "-i.bak",
+        "s/a/A/",
+        "file"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "file",
+          "content_text": "a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: in-place editing requires preserving file ownership and mode\n",
+      "coverage": [
+        "in-place",
+        "follow-symlinks"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "content_text": "a\n"
+        },
+        {
+          "path": "file.bak",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "in-place editing requires preserving file ownership and mode"
+    },
+    {
+      "id": "upstream-sed-shared-pipe",
+      "command": "sed",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "scenario",
+      "host_platforms": [
+        "posix"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "unbuffered"
       ]
     }
   ]

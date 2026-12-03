@@ -8,6 +8,7 @@ Select filesystem entries and run a supported action through MoonX.
 moonx cli/find . -name '*.mbt' -print
 
 moonx cli/find source-dir -type f -print0
+moonx cli/find source-dir -iname '*.md' -print -quit
 ```
 
 Traverse supplied roots and evaluate supported name, path, type, size, time and access predicates.
@@ -24,8 +25,11 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-maxdepth VALUE` | Control traversal. |
 | `-print` | Print paths followed by a newline. |
 | `-print0` | Print paths followed by a NUL byte. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-help` | Show help. |
+| `--version`, `-version` | Show the version. |
+| `-iname VALUE` | Match the entry name without regard to case. |
+| `-printf VALUE` | Write the requested fields and escapes without adding a newline. |
+| `-quit` | End traversal and run pending command batches. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -36,7 +40,7 @@ Descendants retain the spelling of the starting path, including intermediate `..
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Action combinations and -exec placement follow a limited grammar. Owner/inode and unavailable mode or identity queries are unsupported.
+- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. Owner, inode and permission predicates require additional filesystem metadata.
 - Time predicates use the supported millisecond clock and bounded thresholds.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

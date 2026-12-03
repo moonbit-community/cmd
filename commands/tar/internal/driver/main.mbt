@@ -28,13 +28,28 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if parsed.contains("directory") && mode != "extract" {
     raise @archivefs.ArchiveError("-C requires -x")
   }
+  let verbosity = parsed.occurrences.get("verbose").unwrap_or([]).length()
+  let detailed = verbosity >= (if mode == "list" { 1 } else { 2 })
+  let zone = if detailed {
+    Some(@time_zone.load(utc=parsed.contains("utc")))
+  } else {
+    None
+  }
+  let recursive = parsed.last_occurrence(["recursion", "no-recursion"]) !=
+    Some("no-recursion")
+  let numeric_owner = parsed.contains("numeric-owner")
+  let full_time = parsed.contains("full-time")
+  if parsed.contains("skip-old-files") && parsed.contains("keep-old-files") {
+    raise @archivefs.ArchiveError(
+      "--skip-old-files and --keep-old-files cannot be used together",
+    )
+  }
   if mode == "create" {
     guard !parsed.operands.is_empty() else {
       raise @archivefs.ArchiveError("no files specified")
     }
-    let bytes = @ustar.write(
-      @archivefs.collect(parsed.operands, recursive=true),
-    )
+    let collected = @archivefs.collect(parsed.operands, recursive~)
+    let bytes = @ustar.write(collected)
     let archive = if parsed.contains("gzip") {
       @gzip.compress(bytes)
     } else {
@@ -44,6 +59,20 @@ async fn tar(args : ArrayView[String]) -> Unit {
       raise @archivefs.ArchiveError("archive size limit exceeded")
     }
     @archivefs.write_archive(path, archive)
+    if verbosity > 0 {
+      let writer = if path == "-" { @stdio.stderr } else { @stdio.stdout }
+      if zone is Some(zone) {
+        for entry in @ustar.read(bytes) {
+          writer.text.write(
+            entry.describe(zone, numeric_owner~, full_time~) + "\n",
+          )
+        }
+      } else {
+        for entry in collected {
+          writer.text.write(entry.name + "\n")
+        }
+      }
+    }
     return
   }
   let input = @archivefs.read_archive(path)
@@ -62,7 +91,11 @@ async fn tar(args : ArrayView[String]) -> Unit {
     let mut match_entry = false
     for name in wanted {
       if entry.name == name ||
-        entry.name.has_prefix(name.trim_end(chars="/").to_owned() + "/") {
+        (
+          recursive &&
+          entry.name.has_prefix(name.trim_end(chars="/").to_owned() + "/")
+        ) ||
+        entry.name == name + "/" {
         seen.insert(name)
         match_entry = true
       }
@@ -74,11 +107,24 @@ async fn tar(args : ArrayView[String]) -> Unit {
       raise @archivefs.ArchiveError("member not found: " + name)
     }
   }
-  if mode == "list" {
-    for entry in selected {
-      @stdio.stdout.text.write(entry.name + "\n")
+  if mode == "list" || verbosity > 0 {
+    let writer = if mode == "extract" && parsed.contains("to-stdout") {
+      @stdio.stderr
+    } else {
+      @stdio.stdout
     }
-  } else if parsed.contains("to-stdout") {
+    for entry in selected {
+      let line = match zone {
+        Some(zone) => entry.describe(zone, numeric_owner~, full_time~)
+        None => entry.name
+      }
+      writer.text.write(line + "\n")
+    }
+  }
+  if mode == "list" {
+    return
+  }
+  if parsed.contains("to-stdout") {
     for entry in selected {
       match entry.content {
         Regular(payload) => @stdio.stdout.write(payload)
@@ -91,9 +137,13 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
   } else {
     @archivefs.extract(
-      selected,
+      selected.map(entry => @archivefs.Member::{
+        name: entry.name,
+        content: entry.content,
+      }),
       parsed.last_value("directory").unwrap_or("."),
       create_root=false,
+      skip_existing=parsed.contains("skip-old-files"),
     )
   }
 }

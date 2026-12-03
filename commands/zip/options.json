@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zip",
-  "help": "Usage: zip [-q0-9r] ARCHIVE FILE...\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:test:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
+  "help": "Usage: zip [-q0-9r] ARCHIVE FILE...\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
   "catalog_options": [
     "recursive",
     "quiet",
@@ -17,7 +17,8 @@
     "9",
     "help",
     "version",
-    "test"
+    "test",
+    "unzip-command"
   ],
   "options": [
     {
@@ -37,7 +38,8 @@
     {
       "name": "quiet",
       "aliases": [
-        "-q"
+        "-q",
+        "--quiet"
       ],
       "value": "none",
       "description": "Suppress progress messages.",
@@ -45,7 +47,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -q  Suppress progress messages."
+        "  -q, --quiet  Suppress progress messages."
       ]
     },
     {
@@ -217,7 +219,8 @@
     {
       "name": "test",
       "aliases": [
-        "-T"
+        "-T",
+        "--test"
       ],
       "value": "none",
       "description": "Verify an existing or newly created archive.",
@@ -225,7 +228,21 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -T  Verify an existing or newly created archive."
+        "  -T, --test  Verify the archive."
+      ]
+    },
+    {
+      "name": "unzip-command",
+      "aliases": [
+        "-TT",
+        "--unzip-command"
+      ],
+      "value": "required",
+      "description": "Use COMMAND to test the archive with -T before committing it.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND."
       ]
     }
   ],
@@ -248,7 +265,8 @@
         "9",
         "help",
         "version",
-        "test"
+        "test",
+        "unzip-command"
       ]
     }
   ]

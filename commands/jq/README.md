@@ -28,16 +28,24 @@ Read consecutive JSON values from files or stdin. The default filter is identity
 | `-R`, `--raw-input` | read text lines; -Rs reads all text |
 | `-e`, `--exit-status` | return 1 for false/null, 4 for no result |
 | `-f`, `--from-file` | read the first positional argument as a filter file |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-a`, `--ascii-output` | escape non-ASCII characters in JSON output |
+| `--raw-output0` | write raw strings and terminate results with NUL |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
+`any(condition)` and `all(condition)` test array elements or object values and stop when the answer is known. `isempty(filter)` stops after its first output. `add(filter)` sums the generated values, returning `null` for an empty stream.
+
+`frexp` splits a number into a fraction and a binary exponent. `modf` splits fractional and integral parts. `ldexp`, `hypot`, `atan2` and two-argument `pow` evaluate both argument filters against the input. The evaluator also supports hyperbolic functions, binary and decimal logarithms, rounding to nearest even, `nan` and `infinite`. Transcendental results use the MoonBit double-precision math library.
+
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
+- `--ascii-output` escapes non-ASCII characters. `--raw-output0` terminates each result with NUL and reports embedded NUL in raw strings.
+- `has($key)` accepts computed keys. `keys` sorts object keys, `keys_unsorted` preserves insertion order, and `values` passes through each non-null input.
 - Use -f with a positional filter filename. --arg NAME VALUE and --argjson NAME JSON each consume two arguments.
 - The implemented language is a subset of jq; exact numeric ordering at or above 2^53 and complete upstream diagnostics are not claimed. Invalid later input may follow already-written results.
 - Color requires -C. -l/--logs skips invalid JSON lines. The value-filter engine is also available as cli/jq/engine.

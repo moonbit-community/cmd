@@ -223,6 +223,32 @@ async fn expand(
               trim_newlines=true,
             ),
           )
+        } else if make_function_name(name) is Some(function) &&
+          function_arity(function) is Some((min_args, max_args)) {
+          let raw = @syntax.trim_make_space_start(
+            name[function.length():].to_owned(),
+          )
+          let arguments = function_arguments(raw, open, close, max_args)
+          if arguments.length() < min_args {
+            raise MakeError(
+              "insufficient number of arguments (" +
+              arguments.length().to_string() +
+              ") to function '" +
+              function +
+              "'",
+            )
+          }
+          async fn evaluate(
+            text : String,
+            scope : Map[String, String],
+          ) -> String {
+            expand(text, variables, scope, depth + 1, cwd~, exported~, state~)
+          }
+          output.write_string(
+            evaluate_function(
+              function, arguments, variables, automatic, cwd, evaluate,
+            ),
+          )
         } else {
           let variable = expand(
             name,
@@ -233,21 +259,44 @@ async fn expand(
             exported~,
             state~,
           )
-          if variable.contains(":") && variable.contains("=") {
-            raise MakeError(
-              "substitution references are outside the supported make profile",
-            )
+          let substitution = match variable.split_once(":") {
+            Some((key, tail)) =>
+              tail
+              .split_once("=")
+              .map(pair => {
+                (key.to_owned(), pair.0.to_owned(), pair.1.to_owned())
+              })
+            None => None
           }
+          let key = match substitution {
+            Some((key, _, _)) => key
+            None => variable
+          }
+          let value = lookup_variable(
+            key,
+            variables,
+            automatic,
+            depth,
+            cwd~,
+            exported~,
+            state~,
+          )
           output.write_string(
-            lookup_variable(
-              variable,
-              variables,
-              automatic,
-              depth,
-              cwd~,
-              exported~,
-              state~,
-            ),
+            match substitution {
+              None => value
+              Some((_, from, to)) => {
+                let pattern = PercentPattern::parse(from)
+                if pattern.suffix is None {
+                  replace_words(
+                    { prefix: "", suffix: Some(pattern.prefix), },
+                    "%" + to,
+                    value,
+                  )
+                } else {
+                  replace_words(pattern, to, value)
+                }
+              }
+            },
           )
         }
         index = end + 1
@@ -745,25 +794,13 @@ async fn command_environment(
 }
 
 ///|
-async fn choose_makefile(cwd : String, requested : String?) -> String {
-  match requested {
-    Some(path) => {
-      let resolved = path_in(cwd, path)
-      if !@fs.exists(resolved) {
-        raise MakeError("Makefile not found: \{path}")
-      }
-      resolved
-    }
-    None => {
-      for candidate in ["GNUmakefile", "makefile", "Makefile"] {
-        let resolved = path_in(cwd, candidate)
-        if @fs.exists(resolved) {
-          return resolved
-        }
-      }
-      raise MakeError("no Makefile found")
+async fn default_makefile(cwd : String) -> String {
+  for candidate in ["GNUmakefile", "makefile", "Makefile"] {
+    if @fs.exists(path_in(cwd, candidate)) {
+      return candidate
     }
   }
+  raise MakeError("no Makefile found")
 }
 
 ///|
@@ -777,7 +814,7 @@ fn positive_job_count(value : String) -> Bool {
 
 ///|
 async fn run(arguments : Array[String]) -> Unit {
-  let mut requested_file : String? = None
+  let requested_files : Array[String] = []
   let mut cwd = @env.current_dir().unwrap_or(".")
   let directories : Array[String] = []
   let mut silent = false
@@ -805,7 +842,7 @@ async fn run(arguments : Array[String]) -> Unit {
     inherited_flags,
     include_assignments=false,
   )
-  let arguments = inherited_arguments + arguments
+  let arguments = inherited_arguments + command_arguments(arguments)
   let touch_targets : Map[String, Bool] = Map([])
   let mut options = true
   let targets : Array[String] = []
@@ -820,9 +857,7 @@ async fn run(arguments : Array[String]) -> Unit {
         raise MakeError("\{argument} requires a file")
       }
       index += 1
-      requested_file = Some(arguments[index])
-    } else if options && argument.has_prefix("--file=") {
-      requested_file = Some(argument[7:].to_owned())
+      requested_files.push(arguments[index])
     } else if options && metadata_option_matches("C", argument) {
       if index + 1 >= arguments.length() {
         raise MakeError("-C requires a directory")
@@ -833,6 +868,12 @@ async fn run(arguments : Array[String]) -> Unit {
       silent = true
     } else if options && metadata_option_matches("just-print", argument) {
       dry_run = true
+    } else if options && metadata_option_matches("no-silent", argument) {
+      silent = false
+    } else if options && metadata_option_matches("stop", argument) {
+      keep_going = false
+    } else if options && metadata_option_matches("compatibility", argument) {
+      ()
     } else if options && metadata_option_matches("always-make", argument) {
       always_make = true
     } else if options && metadata_option_matches("k", argument) {
@@ -843,14 +884,6 @@ async fn run(arguments : Array[String]) -> Unit {
       }
       index += 1
       touch_targets[arguments[index]] = true
-    } else if options && argument.has_prefix("--what-if=") {
-      let value = argument[10:].to_owned()
-      if value == "" {
-        raise MakeError("--what-if requires a file")
-      }
-      touch_targets[value] = true
-    } else if options && argument.has_prefix("-W") && argument.length() > 2 {
-      touch_targets[argument[2:].to_owned()] = true
     } else if options && metadata_option_matches("j", argument) {
       explicit_jobs = index >= inherited_arguments.length()
       jobs = 0
@@ -872,6 +905,9 @@ async fn run(arguments : Array[String]) -> Unit {
         raise MakeError("the '-j' option requires a positive integer")
       }
       jobs = @string.parse_int(argument[2:])
+    } else if options && metadata_option_matches("version", argument) {
+      @stdio.stdout.write("make \{MODULE_VERSION}\n")
+      return
     } else if options && metadata_option_matches("help", argument) {
       @stdio.stdout.write(metadata_help())
       return
@@ -1013,13 +1049,27 @@ async fn run(arguments : Array[String]) -> Unit {
     immediate: true,
   }
   database.exported.add("MAKEFLAGS")
-  let makefile = choose_makefile(cwd, requested_file)
-  parse_makefile(
-    @fs.read_file(makefile).text(),
-    database,
-    @path.Path(makefile).dirname().to_string(),
-    0,
-  )
+  if requested_files.is_empty() {
+    requested_files.push(default_makefile(cwd))
+  }
+  for file in requested_files {
+    if file == "-" {
+      parse_makefile(@stdio.stdin.read_all().text(), database, cwd, 0)
+    } else {
+      let makefile = path_in(cwd, file)
+      let contents = @fs.read_file(makefile) catch {
+        @os_error.OSError(_) as err if err.is_ENOENT() =>
+          raise MakeError("Makefile not found: \{file}")
+        err => raise err
+      }
+      parse_makefile(
+        contents.text(),
+        database,
+        @path.Path(makefile).dirname().to_string(),
+        0,
+      )
+    }
+  }
   database.exported.finish_reading()
   let requested_targets = if targets.is_empty() {
     match database.default_target {
@@ -1073,11 +1123,6 @@ async fn run(arguments : Array[String]) -> Unit {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("make \{MODULE_VERSION}\n")
-    return
-  }
   run(@env.args()[1:].to_owned()) catch {
     ExpansionFailure(message) => {
       @stdio.stderr.write("make: \{message}\n")

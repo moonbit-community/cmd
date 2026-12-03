@@ -79,6 +79,15 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write(metadata_help())
     return
   }
+  if parsed.contains("usage") {
+    @stdio.stderr.text.write(metadata_help())
+    @env.exit(1)
+    return
+  }
+  if parsed.contains("vim-version") {
+    @stdio.stderr.text.write("xxd \{MODULE_VERSION}\n")
+    return
+  }
   if parsed.operands.length() > 2 {
     @stdio.stderr.text.write("xxd: extra operand: '\{parsed.operands[2]}'\n")
     @env.exit(1)

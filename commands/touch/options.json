@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "touch",
-  "help": "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n{{help:help:0}}\n{{help:version:0}}\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n{{help:force:0}}\n{{help:no-dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "access-time",
     "date",
@@ -9,9 +9,16 @@
     "no-create",
     "reference",
     "stamp",
-    "time"
+    "time",
+    "force",
+    "no-dereference"
   ],
-  "readme_options": ["no-create","help","version"],
+  "readme_options": [
+    "no-create",
+    "help",
+    "version",
+    "no-dereference"
+  ],
   "options": [
     {
       "short": "c",
@@ -128,6 +135,36 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "force",
+      "aliases": [
+        "-f"
+      ],
+      "value": "none",
+      "description": "Accept the historical GNU compatibility flag.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f",
+      "help_lines": [
+        "  -f                  Accept this historical switch."
+      ],
+      "parser_long": ""
+    },
+    {
+      "name": "no-dereference",
+      "aliases": [
+        "-h",
+        "--no-dereference"
+      ],
+      "value": "none",
+      "description": "Address the link itself. A missing name stays absent.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "h",
+      "help_lines": [
+        "  -h, --no-dereference  Act on the link itself."
+      ]
     }
   ],
   "tables": [
@@ -139,7 +176,9 @@
         "no-create",
         "access-time",
         "modification-time",
-        "help"
+        "help",
+        "force",
+        "no-dereference"
       ]
     },
     {

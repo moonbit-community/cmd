@@ -2,6 +2,7 @@ import {
   "moonbitlang/core/argparse",
   "cli/core/platform",
   "cli/core/stream",
+  "cli/core/textwidth",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",

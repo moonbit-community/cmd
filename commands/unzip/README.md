@@ -25,6 +25,7 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 | `-d VALUE` | Choose the extraction directory. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-qq` | Suppress the test summary as well as per-entry output. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

@@ -54,13 +54,47 @@ fn quote_style(value : String) -> QuoteStyle? {
 fn invalid_display_option(parsed : @cli.ParsedArgs) -> (String, Int32)? {
   let counts : Map[String, Int32] = Map([])
   for key in parsed.order {
-    if !["width", "tabsize", "quoting-style", "color"].contains(key) {
+    if ![
+        "width", "tabsize", "quoting-style", "color", "sort", "indicator-style",
+        "format",
+      ].contains(key) {
       continue
     }
     let index = counts.get(key).unwrap_or(0)
     counts[key] = index + 1
     let value = parsed.values(key)[index]
-    if key == "width" || key == "tabsize" {
+    if key == "sort" || key == "indicator-style" || key == "format" {
+      let names = match key {
+        "sort" => sort_names
+        "format" => format_names
+        _ => indicator_names
+      }
+      if choice(value, names) is None {
+        let ambiguous = names.filter(name => name.has_prefix(value)).length() >
+          1
+        let quoted = @quoting.locale_quote(@utf8.encode(value)[:])
+        let reason = if ambiguous { "ambiguous" } else { "invalid" }
+        let listing = if key == "format" {
+          "  - 'verbose', 'long'\n  - 'commas'\n  - 'horizontal', 'across'\n  - 'vertical'\n  - 'single-column'"
+        } else {
+          names.map(name => "  - '" + name + "'").join("\n")
+        }
+        return Some(
+          (
+            "ls: " +
+            reason +
+            " argument " +
+            quoted +
+            " for '--" +
+            key +
+            "'\nValid arguments are:\n" +
+            listing +
+            "\nTry 'ls --help' for more information.\n",
+            1,
+          ),
+        )
+      }
+    } else if key == "width" || key == "tabsize" {
       let number = parse_dimension(value)
       let range = key == "tabsize" &&
         (
@@ -517,7 +551,7 @@ async fn write_layout(
   if options.layout == Lines {
     for index = 0; index < names.length(); index = index + 1 {
       write_name(index, 0)
-      out.write_byte(b'\n')
+      out.write_byte(options.terminator)
       if out.length() >= DISPLAY_BLOCK_BYTES {
         flush()
       }
@@ -532,7 +566,7 @@ async fn write_layout(
           out.write_byte(b' ')
           position += 2
         } else {
-          out.write_byte(b'\n')
+          out.write_byte(options.terminator)
           position = 0
         }
       }
@@ -542,7 +576,7 @@ async fn write_layout(
         flush()
       }
     }
-    out.write_byte(b'\n')
+    out.write_byte(options.terminator)
   } else if options.width == 0 {
     let mut position = 0
     for index, name in names {
@@ -556,7 +590,7 @@ async fn write_layout(
         flush()
       }
     }
-    out.write_byte(b'\n')
+    out.write_byte(options.terminator)
   } else {
     let down = options.layout == Columns
     let maximum = options.width / 3L +
@@ -592,7 +626,7 @@ async fn write_layout(
           flush()
         }
       }
-      out.write_byte(b'\n')
+      out.write_byte(options.terminator)
       if out.length() >= DISPLAY_BLOCK_BYTES {
         flush()
       }

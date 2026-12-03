@@ -6,6 +6,7 @@ Join two sorted files on a common field through MoonX.
 
 ```sh
 moonx cli/join first.txt second.txt
+moonx cli/join -j 2 first.txt second.txt
 
 moonx cli/join -t : -1 1 -2 1 first.txt second.txt
 ```
@@ -28,6 +29,7 @@ Join on the first whitespace-delimited field by default. Select fields, output c
 | `-i`, `--ignore-case` | Compare keys ignoring ASCII case. |
 | `-h`, `--help` | Show help. |
 | `--version` | Show the version. |
+| `-j VALUE` | Join both files on the same field. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

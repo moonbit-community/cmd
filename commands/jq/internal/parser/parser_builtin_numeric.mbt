@@ -9,7 +9,45 @@ fn Parser::parse_builtin_numeric(
   name : String,
 ) -> @ast.Expr? raise ParseError {
   match name {
-    "add" => Some(Add)
+    "add" =>
+      match self.parse_arguments() {
+        [] => Some(Add)
+        [source] => {
+          // The binding cannot occur in a user program.
+          let item = ":add"
+          Some(
+            Reduce(
+              source,
+              item,
+              Literal(Null),
+              Operation(Identity, Add, Variable(item)),
+            ),
+          )
+        }
+        _ => None
+      }
+    "nan" => Some(Constant(Json::number(@double.not_a_number)))
+    "infinite" => Some(Constant(Json::number(@double.infinity)))
+    "trunc" => Some(UnaryMath(Trunc))
+    "fabs" => Some(UnaryMath(Absolute))
+    "exp2" => Some(UnaryMath(Exp2))
+    "exp10" => Some(UnaryMath(Exp10))
+    "expm1" => Some(UnaryMath(Expm1))
+    "log1p" => Some(UnaryMath(Log1p))
+    "log2" => Some(UnaryMath(Log2))
+    "log10" => Some(UnaryMath(Log10))
+    "sinh" => Some(UnaryMath(Sinh))
+    "cosh" => Some(UnaryMath(Cosh))
+    "tanh" => Some(UnaryMath(Tanh))
+    "asinh" => Some(UnaryMath(Asinh))
+    "acosh" => Some(UnaryMath(Acosh))
+    "atanh" => Some(UnaryMath(Atanh))
+    "rint" | "nearbyint" => Some(UnaryMath(NearestEven))
+    "modf" => Some(UnaryMath(Modf))
+    "frexp" => Some(UnaryMath(Frexp))
+    "logb" => Some(UnaryMath(Logb))
+    "significand" => Some(UnaryMath(Significand))
+    "cbrt" => Some(UnaryMath(Cbrt))
     "floor" => Some(Floor)
     "sqrt" => Some(Sqrt)
     "min" => Some(Min)
@@ -35,7 +73,7 @@ fn Parser::parse_builtin_numeric(
       if self.consume(TSemicolon) {
         let exponent = self.parse_pipe()
         self.expect(TRightParen)
-        Some(Pipe(base, Pow(exponent)))
+        Some(BinaryMath(Power, base, exponent))
       } else {
         self.expect(TRightParen)
         Some(Pow(base))
@@ -49,6 +87,26 @@ fn Parser::parse_builtin_numeric(
     "asin" => Some(Asin)
     "acos" => Some(Acos)
     "atan" => Some(Atan)
-    _ => None
+    _ => {
+      let op : @ast.BinaryMath = match name {
+        "atan2" => Atan2
+        "hypot" => Hypot
+        "fmin" => Minimum
+        "fmax" => Maximum
+        "fmod" => Fmod
+        "fdim" => PositiveDifference
+        "copysign" => CopySign
+        "ldexp" | "scalbln" => Scale
+        _ => return None
+      }
+      let saved = self.pos
+      match self.parse_arguments() {
+        [left, right] => Some(BinaryMath(op, left, right))
+        _ => {
+          self.pos = saved
+          None
+        }
+      }
+    }
   }
 }

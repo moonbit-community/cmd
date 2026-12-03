@@ -75,10 +75,15 @@ fn display_byte(byte : Byte, ebcdic : Bool) -> Byte {
 }
 
 ///|
-pub fn dump_line(data : ArrayView[Byte], opts : Spec, offset : Int64) -> Bytes {
+pub fn dump_line(
+  data : ArrayView[Byte],
+  opts : Spec,
+  offset : Int64,
+  decimal~ : Bool = false,
+) -> Bytes {
   // Display offsets wrap like the provider's unsigned long; input positions stay checked.
   let address = (offset.reinterpret_as_uint64() + opts.display_offset).to_string(
-    radix=16,
+    radix=if decimal { 10 } else { 16 },
   )
   let prefix = StringBuilder()
   for _ in address.length()..<8 {

@@ -41,7 +41,14 @@ fn checksum(header : BytesView) -> Int32 {
 }
 
 ///|
-pub fn read(bytes : BytesView) -> Array[@archivefs.Member] raise {
+pub struct Entry {
+  name : String
+  content : @archivefs.Content
+  priv header : BytesView
+}
+
+///|
+pub fn read(bytes : BytesView) -> Array[Entry] raise {
   let entries = []
   let mut offset = 0
   while bytes.length() - offset >= BLOCK {
@@ -81,7 +88,7 @@ pub fn read(bytes : BytesView) -> Array[@archivefs.Member] raise {
     guard entries.length() < @archivefs.MAX_ENTRIES else {
       raise @archivefs.ArchiveError("too many archive members")
     }
-    entries.push({ name, content, })
+    entries.push({ name, content, header, })
     offset += length + padding
   }
   raise @archivefs.ArchiveError("missing end of ustar archive")

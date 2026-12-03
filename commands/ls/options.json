@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "ls",
-  "help": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\n{{help:columns:0}}\n{{help:width:0}}\n{{help:escape:0}}\n{{help:quoting-style:0}}\n{{help:show-control-chars:0}}\n{{help:color:0}}\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n{{help:dereference-command-line:0}}\n{{help:access-time:0}}\n{{help:sort-size:0}}\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n{{help:sort-time:0}}\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n{{help:ignore-backups:0}}\n{{help:ignore:0}}\n{{help:hide:0}}\n{{help:unsorted:0}}\n{{help:unsorted-all:0}}\n{{help:sort-extension:0}}\n{{help:version-sort:0}}\n{{help:sort:0}}\n{{help:slash:0}}\n{{help:file-type:0}}\n{{help:indicator-style:0}}\n{{help:dereference-command-line-symlink-to-dir:0}}\n{{help:long:0}}\n{{help:omit-owner:0}}\n{{help:omit-group:0}}\n{{help:numeric-uid-gid:0}}\n{{help:full-time:0}}\n{{help:no-group:0}}\n{{help:author:0}}\n{{help:inode:0}}\n{{help:size:0}}\n{{help:format:0}}\n{{help:zero:0}}\n{{help:group-directories-first:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:columns:0}}\n{{help:width:0}}\n{{help:escape:0}}\n{{help:quoting-style:0}}\n{{help:show-control-chars:0}}\n{{help:color:0}}\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n{{help:dereference-command-line:0}}\n{{help:access-time:0}}\n{{help:sort-size:0}}\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n{{help:sort-time:0}}\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "all",
     "almost-all",
@@ -29,9 +29,48 @@
     "quote",
     "hide-control-chars",
     "show-control-chars",
-    "color"
+    "color",
+    "ignore-backups",
+    "ignore",
+    "hide",
+    "unsorted",
+    "unsorted-all",
+    "sort-extension",
+    "version-sort",
+    "sort",
+    "slash",
+    "file-type",
+    "indicator-style",
+    "dereference-command-line-symlink-to-dir",
+    "long",
+    "omit-owner",
+    "omit-group",
+    "numeric-uid-gid",
+    "full-time",
+    "no-group",
+    "author",
+    "inode",
+    "size",
+    "format",
+    "zero",
+    "group-directories-first"
   ],
-  "readme_options": ["all","almost-all","directory","recursive","one","classify","color","help","version"],
+  "readme_options": [
+    "all",
+    "almost-all",
+    "directory",
+    "recursive",
+    "one",
+    "classify",
+    "color",
+    "help",
+    "version",
+    "ignore",
+    "sort",
+    "slash",
+    "format",
+    "long"
+  ],
   "options": [
     {
       "name": "all",
@@ -202,7 +241,8 @@
       "name": "quote",
       "aliases": [
         "-Q",
-        "--quote"
+        "--quote",
+        "--quote-name"
       ],
       "value": "none",
       "description": "Choose escaping / literal / C / named quoting.",
@@ -404,6 +444,346 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "ignore-backups",
+      "aliases": [
+        "-B",
+        "--ignore-backups"
+      ],
+      "value": "none",
+      "description": "Omit names ending in a tilde.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "B",
+      "help_lines": [
+        "  -B, --ignore-backups  Omit names ending in ~."
+      ]
+    },
+    {
+      "name": "ignore",
+      "aliases": [
+        "-I",
+        "--ignore"
+      ],
+      "value": "required",
+      "description": "Exclude directory entries matching this shell pattern.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "I",
+      "help_lines": [
+        "  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries."
+      ]
+    },
+    {
+      "name": "hide",
+      "aliases": [
+        "--hide"
+      ],
+      "value": "required",
+      "description": "Hide matching directory entries unless -a or -A is active.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --hide=PATTERN  Hide matches in an ordinary listing."
+      ]
+    },
+    {
+      "name": "unsorted",
+      "parser_spellings": true,
+      "aliases": [
+        "-U"
+      ],
+      "value": "none",
+      "description": "Keep directory and operand order.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "U",
+      "help_lines": [
+        "  -U                  Keep directory order."
+      ]
+    },
+    {
+      "name": "unsorted-all",
+      "parser_spellings": true,
+      "aliases": [
+        "-f"
+      ],
+      "value": "none",
+      "description": "Include hidden entries and keep directory order.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f",
+      "help_lines": [
+        "  -f                  Apply -a and -U."
+      ]
+    },
+    {
+      "name": "sort-extension",
+      "parser_spellings": true,
+      "aliases": [
+        "-X"
+      ],
+      "value": "none",
+      "description": "Sort by filename extension.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "X",
+      "help_lines": [
+        "  -X                  Sort by extension."
+      ]
+    },
+    {
+      "name": "version-sort",
+      "parser_spellings": true,
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "Sort by GNU filename version.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "help_lines": [
+        "  -v                  Sort by version."
+      ]
+    },
+    {
+      "name": "sort",
+      "aliases": [
+        "--sort"
+      ],
+      "value": "required",
+      "description": "Sort by name, none, size, time, version, extension or display width.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --sort=WORD     Select name, none, size, time, version, extension or width."
+      ]
+    },
+    {
+      "name": "slash",
+      "parser_spellings": true,
+      "aliases": [
+        "-p"
+      ],
+      "value": "none",
+      "description": "Append a slash to directory names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p",
+      "help_lines": [
+        "  -p                  Append / to directories."
+      ]
+    },
+    {
+      "name": "file-type",
+      "aliases": [
+        "--file-type"
+      ],
+      "value": "none",
+      "description": "Show file types with suffixes, omitting the executable asterisk.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --file-type     Mark directories, links, pipes and sockets."
+      ]
+    },
+    {
+      "name": "indicator-style",
+      "aliases": [
+        "--indicator-style"
+      ],
+      "value": "required",
+      "description": "Select none, slash, file-type or classify indicators.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --indicator-style=WORD  Select none, slash, file-type or classify."
+      ]
+    },
+    {
+      "name": "dereference-command-line-symlink-to-dir",
+      "aliases": [
+        "--dereference-command-line-symlink-to-dir"
+      ],
+      "value": "none",
+      "description": "Follow command-line symbolic links that resolve to directories.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --dereference-command-line-symlink-to-dir  Follow directory operands through links."
+      ]
+    },
+    {
+      "name": "long",
+      "aliases": [
+        "-l"
+      ],
+      "value": "none",
+      "description": "Long listings require file modes, link counts and numeric ownership.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l",
+      "help_lines": [
+        "  -l  Request a long listing (requires additional filesystem metadata)."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "omit-owner",
+      "aliases": [
+        "-g"
+      ],
+      "value": "none",
+      "description": "Request a long listing without owner names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "g",
+      "help_lines": [
+        "  -g  Request long format without owners."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "omit-group",
+      "aliases": [
+        "-o"
+      ],
+      "value": "none",
+      "description": "Request a long listing without group names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "o",
+      "help_lines": [
+        "  -o  Request long format without groups."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "numeric-uid-gid",
+      "aliases": [
+        "-n",
+        "--numeric-uid-gid"
+      ],
+      "value": "none",
+      "description": "Request long format with numeric ownership.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "n",
+      "help_lines": [
+        "  -n, --numeric-uid-gid  Request numeric ownership in a long listing."
+      ]
+    },
+    {
+      "name": "full-time",
+      "aliases": [
+        "--full-time"
+      ],
+      "value": "none",
+      "description": "Request long format with full timestamps.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --full-time     Request full timestamps in a long listing."
+      ]
+    },
+    {
+      "name": "no-group",
+      "aliases": [
+        "-G",
+        "--no-group"
+      ],
+      "value": "none",
+      "description": "Omit group details in long format.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "G",
+      "help_lines": [
+        "  -G, --no-group      Omit the group column in long format."
+      ]
+    },
+    {
+      "name": "author",
+      "aliases": [
+        "--author"
+      ],
+      "value": "none",
+      "description": "Include authors in long format.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --author        Request author details in long format."
+      ]
+    },
+    {
+      "name": "inode",
+      "aliases": [
+        "-i",
+        "--inode"
+      ],
+      "value": "none",
+      "description": "Numeric inode numbers require public filesystem metadata.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i",
+      "help_lines": [
+        "  -i, --inode         Request numeric inode numbers."
+      ]
+    },
+    {
+      "name": "size",
+      "aliases": [
+        "-s",
+        "--size"
+      ],
+      "value": "none",
+      "description": "Allocated block counts require public filesystem metadata.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "s",
+      "help_lines": [
+        "  -s, --size          Request allocated blocks for each entry."
+      ]
+    },
+    {
+      "name": "format",
+      "aliases": [
+        "--format"
+      ],
+      "value": "required",
+      "description": "Select a layout. Verbose and long need additional filesystem metadata.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column."
+      ]
+    },
+    {
+      "name": "zero",
+      "aliases": [
+        "--zero"
+      ],
+      "value": "none",
+      "description": "End output lines with NUL. Select literal, single-column output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --zero          End output lines with NUL."
+      ]
+    },
+    {
+      "name": "group-directories-first",
+      "aliases": [
+        "--group-directories-first"
+      ],
+      "value": "none",
+      "description": "List directories before other entries when sorting.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --group-directories-first  Sort directories ahead of other entries."
+      ]
     }
   ],
   "tables": [
@@ -438,7 +818,31 @@
         "dereference",
         "no-dereference",
         "time",
-        "help"
+        "help",
+        "ignore-backups",
+        "ignore",
+        "hide",
+        "unsorted",
+        "unsorted-all",
+        "sort-extension",
+        "version-sort",
+        "sort",
+        "slash",
+        "file-type",
+        "indicator-style",
+        "dereference-command-line-symlink-to-dir",
+        "long",
+        "omit-owner",
+        "omit-group",
+        "numeric-uid-gid",
+        "full-time",
+        "no-group",
+        "author",
+        "inode",
+        "size",
+        "format",
+        "zero",
+        "group-directories-first"
       ]
     }
   ]

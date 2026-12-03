@@ -37,7 +37,7 @@ Use `--help` for the complete option list.
 
 With `moonx cli/wc@0.2.10`, multiple count columns on redirected stdin use a minimum width of seven. The 0.2.11 source build uses the file size for regular stdin on Linux and macOS. Pipes keep the minimum of seven.
 
-- Set `LC_ALL=C.UTF-8` or `C.utf8` for Unicode counts. Other locale names, including `zh_CN.UTF-8` and `en_US.UTF-8`, select the byte profile. For example, `中文` followed by a newline counts as 3 with the Unicode profile and 7 with the byte profile.
+- `-m` counts Unicode characters when the first nonempty `LC_ALL`, `LC_CTYPE` or `LANG` selects UTF-8. For example, `中文` followed by a newline counts as 3 in `zh_CN.UTF-8` and 7 in `C`.
 - Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.

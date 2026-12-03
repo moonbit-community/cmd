@@ -9,6 +9,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
     @stdio.stdout.text.write("sed \{MODULE_VERSION}\n")
     return 0
   }
+  if parsed.contains("in-place") {
+    @stdio.stderr.text.write(
+      "sed: in-place editing requires preserving file ownership and mode\n",
+    )
+    return 1
+  }
   let scripts : Array[String] = []
   let expressions = parsed.values("expression")
   let script_files = parsed.values("file")
@@ -40,31 +46,61 @@ async fn run(args : ArrayView[String]) -> Int32 {
   if files.is_empty() {
     files.push("-")
   }
+  let delimiter = if parsed.contains("null-data") { b"\x00" } else { b"\n" }
   let runtime : Runtime = {
     previous: None,
     missing_newline: false,
+    quit: false,
+    delimiter: delimiter[0],
     output: @stream.BlockWriter::from_binary(@stdio.stdout),
   }
-  let input : Input = {
-    paths: files,
-    index: 0,
-    path: "",
-    file: None,
-    reader: None,
-    buffer: b"",
-    position: 0,
-    number: 0,
-    status: 0,
-    output: runtime.output,
+  async fn process(paths : Array[String]) -> Int32 {
+    let input : Input = {
+      paths,
+      index: 0,
+      path: "",
+      file: None,
+      reader: None,
+      buffer: b"",
+      delimiter,
+      read_size: if parsed.contains("unbuffered") {
+        1
+      } else {
+        @stream.chunk_size
+      },
+      position: 0,
+      number: 0,
+      status: 0,
+      output: runtime.output,
+    }
+    defer input.close()
+    execute(commands, input, quiet, runtime)
+    input.status
   }
-  defer input.close()
-  execute(commands, input, quiet, runtime)
-  input.status
+  if !parsed.contains("separate") {
+    return process(files)
+  }
+  let mut status = 0
+  for file in files {
+    for command in commands {
+      command.inside = command.first is Some(Number(0))
+      command.closed = false
+    }
+    status = status.max(process([file]))
+    if runtime.quit {
+      break
+    }
+  }
+  status
 }
 
 ///|
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
+    @cli.CliError(option~, message~, ..) => {
+      @stdio.stderr.text.write("sed: \{message}: \{option}\n")
+      1
+    }
     @program.SedLabelError(message) => {
       @stdio.stderr.text.write("sed: \{message}\n")
       4

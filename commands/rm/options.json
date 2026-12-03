@@ -9,9 +9,19 @@
     "preserve-root",
     "no-preserve-root",
     "recursive",
-    "verbose"
+    "verbose",
+    "prompt-each",
+    "prompt-once"
   ],
-  "readme_options": ["recursive","force","dir","interactive","verbose","help","version"],
+  "readme_options": [
+    "recursive",
+    "force",
+    "dir",
+    "interactive",
+    "verbose",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "recursive",
@@ -144,6 +154,26 @@
       "value": "none",
       "description": "Remove directory trees.",
       "short": "R",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "prompt-each",
+      "aliases": [
+        "-i"
+      ],
+      "value": "none",
+      "description": "Prompt before each removal.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "prompt-once",
+      "aliases": [
+        "-I"
+      ],
+      "value": "none",
+      "description": "Prompt once for a recursive removal or more than three operands.",
       "repeatable": true,
       "allow_attached": false
     }

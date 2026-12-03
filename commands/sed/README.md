@@ -8,6 +8,9 @@ Transform a text stream with editing commands through MoonX.
 moonx cli/sed 's/old/new/g' input.txt
 
 moonx cli/sed -n '2,4p' input.txt
+moonx cli/sed -s -n '$p' first.txt second.txt
+moonx cli/sed -z 's/old/new/' records.nul
+moonx cli/sed 'y/abc/ABC/' input.txt
 
 moonx cli/sed -E 's/([0-9]+)/[\1]/g' input.txt
 ```
@@ -27,17 +30,24 @@ Read a script operand, -e expressions or -f files. Print pattern space by defaul
 | `-r`, `--extended` | Use extended regular expressions. |
 | `-e VALUE`, `--expression VALUE` | Append a script; may repeat. |
 | `-f VALUE`, `--file VALUE` | Read a script file; may repeat. |
+| `-i[VALUE]`, `--in-place[=VALUE]` | In-place replacement requires preserving file ownership and mode. |
+| `--follow-symlinks` | Follow symlinks when editing in place. |
+| `-u`, `--unbuffered` | Read as little input as possible and flush output between records. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-s`, `--separate` | Restart line numbers, ranges and hold space for each input file. |
+| `-z`, `--null-data` | Use NUL to delimit records, including multiline pattern and hold spaces. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-u` reads one byte at a time and flushes output before reading more input. With `q`, a second program sharing the same input can read the remaining records. `--follow-symlinks` applies to in-place editing. `-i[SUFFIX]` and `--in-place[=SUFFIX]` report the missing ownership and mode operations before opening a file.
 
 When a write fails after partial output, `sed` reports the error and leaves the delivered prefix intact.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Supports the documented BRE/ERE, hold-space, branch and multiline profile. The `y/source/dest/` transliteration command and in-place editing (`-i`, `--in-place`) are unsupported.
+- `y/source/dest/` replaces corresponding bytes in the C locale and characters in UTF-8 locales. Pattern and hold spaces can include embedded newlines. In-place editing requires preserving the mode of the replaced file.
 - Memory can grow with script-controlled pattern and hold spaces.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %X, %Y, %Z and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n"
+  "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n"
 }
 
 ///|
@@ -12,5 +12,9 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("dereference", short='L'),
     @cli.flag("help"),
     @cli.flag("version"),
+    @cli.option("printf"),
+    @cli.option("cached"),
+    @cli.flag("file-system", short='f'),
+    @cli.flag("terse", short='t'),
   ]
 }

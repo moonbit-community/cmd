@@ -2,13 +2,13 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n  -q, --quiet, --silent  Suppress file headers.\n      --help      display this help and exit\n      --version   display version and exit\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("quiet", short='q'),
+    @cli.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
     @cli.flag("verbose", short='v'),
     @cli.flag("zero-terminated", short='z'),
     @cli.option("lines", short='n'),

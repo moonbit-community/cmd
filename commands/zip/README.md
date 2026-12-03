@@ -17,7 +17,7 @@ moonx cli/zip -q0 bundle.zip image.png
 | Option | Description |
 | --- | --- |
 | `-r` | Include directory contents recursively. |
-| `-q` | Suppress progress messages. |
+| `-q`, `--quiet` | Suppress progress messages. |
 | `-0` | Store entries without compression. |
 | `-1` | Use Deflate compression level 1. |
 | `-2` | Use Deflate compression level 2. |
@@ -30,10 +30,13 @@ moonx cli/zip -q0 bundle.zip image.png
 | `-9` | Use Deflate compression level 9. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
-| `-T` | Verify an existing or newly created archive. |
+| `-T`, `--test` | Verify an existing or newly created archive. |
+| `-TT VALUE`, `--unzip-command VALUE` | Use COMMAND to test the archive with -T before committing it. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-T -TT COMMAND` and `--unzip-command COMMAND` run a supplied verification command on a temporary archive before committing the output. `{}` can designate the archive argument. A failed command leaves the destination untouched.
 
 New archive names acquire a .zip extension when the final component has no extension. Use - for an archive on stdout. Creation accepts portable relative names and rejects existing output archives and links. Stored entries use synthetic ZIP timestamps and omit host ownership. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 

@@ -3,6 +3,8 @@ fn sed_test_runtime(writer : &@io.BinaryWriter) -> Runtime {
   {
     previous: None,
     missing_newline: false,
+    quit: false,
+    delimiter: b'\n',
     output: @stream.BlockWriter::from_binary(writer),
   }
 }

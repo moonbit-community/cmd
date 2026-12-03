@@ -28,11 +28,19 @@ test "contains, inside, has, in fallbacks" {
   json_inspect(coverage_eval("inside(empty)", "\"a\""), content=[])
   json_inspect(coverage_eval("inside(\"abc\")", "\"b\""), content=[true])
   json_inspect(coverage_eval("inside(\"abc\")", "1"), content=[false])
-  json_inspect(coverage_eval("has(\"a\")", "1"), content=[false])
+  json_inspect(coverage_eval("try has(\"a\") catch .", "1"), content=[
+    "Cannot check whether number has a string key",
+  ])
   json_inspect(coverage_eval("in(empty)", "\"a\""), content=[])
-  json_inspect(coverage_eval("in({\"a\":1})", "1"), content=[false])
-  json_inspect(coverage_eval("in([1,2])", "\"a\""), content=[false])
-  json_inspect(coverage_eval("in(1)", "\"a\""), content=[false])
+  json_inspect(coverage_eval("try in({\"a\":1}) catch .", "1"), content=[
+    "Cannot check whether object has a number key",
+  ])
+  json_inspect(coverage_eval("try in([1,2]) catch .", "\"a\""), content=[
+    "Cannot check whether array has a string key",
+  ])
+  json_inspect(coverage_eval("try in(1) catch .", "\"a\""), content=[
+    "Cannot check whether number has a string key",
+  ])
 }
 
 ///|

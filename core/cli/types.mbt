@@ -21,6 +21,8 @@ pub struct OptionSpec {
   takes_value : Bool
   repeatable : Bool
   allow_attached : Bool
+  priv attached_only : Bool
+  priv spellings : Array[String]?
 }
 
 ///|
@@ -29,7 +31,15 @@ pub fn flag(
   short? : Char,
   repeatable~ : Bool = true,
 ) -> OptionSpec {
-  { name, short, takes_value: false, repeatable, allow_attached: false, }
+  {
+    name,
+    short,
+    takes_value: false,
+    repeatable,
+    allow_attached: false,
+    attached_only: false,
+    spellings: None,
+  }
 }
 
 ///|
@@ -39,7 +49,42 @@ pub fn option(
   repeatable~ : Bool = true,
   allow_attached~ : Bool = true,
 ) -> OptionSpec {
-  { name, short, takes_value: true, repeatable, allow_attached, }
+  {
+    name,
+    short,
+    takes_value: true,
+    repeatable,
+    allow_attached,
+    attached_only: false,
+    spellings: None,
+  }
+}
+
+///|
+/// A bare option has no value. Long values use = and short values follow the letter.
+pub fn optional(
+  name : String,
+  short? : Char,
+  repeatable~ : Bool = true,
+) -> OptionSpec {
+  {
+    name,
+    short,
+    takes_value: true,
+    repeatable,
+    allow_attached: true,
+    attached_only: true,
+    spellings: None,
+  }
+}
+
+///|
+/// Set the accepted option spellings while retaining the canonical name in parse results.
+pub fn OptionSpec::with_spellings(
+  self : OptionSpec,
+  spellings : Array[String],
+) -> OptionSpec {
+  { ..self, spellings: Some(spellings), }
 }
 
 ///|

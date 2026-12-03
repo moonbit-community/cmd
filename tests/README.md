@@ -161,6 +161,8 @@ repeat selection and execution on the actual merged commit. macOS and Windows
 remain independent required checks. `ci import` rejects incomplete inventories,
 changed bytes and mismatched source/toolchain; it never rebuilds candidate tools.
 
+An `expected_files` entry can specify `archive_members` for a newly written TAR or ZIP. Each item gives the member path and hexadecimal payload in archive order. The runner lists and reads the members with a system archiver on both sides. Other outputs retain byte-for-byte comparison. Cases that promise specific archive headers can assert the raw `content_hex` separately.
+
 Within a differential run, at most two reusable containers own compatible mount
 and network configurations. Each invocation has a separate working directory,
 environment and temporary directory. The runner observes remaining processes
