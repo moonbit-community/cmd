@@ -27,12 +27,9 @@ test "corner: range with start and end" {
 
 ///|
 test "corner: range with step" {
-  debug_inspect(
-    test_query("[range(0;10;2)]", "null"),
-    content=(
-      #|"Array([Number(0), Number(2), Number(4), Number(6), Number(8)])"
-    ),
-  )
+  json_inspect(coverage_eval("[range(0;10;2)]", "null"), content=[
+    [0, 2, 4, 6, 8],
+  ])
 }
 
 ///|
