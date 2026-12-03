@@ -9,7 +9,7 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
         ""
       } else {
         let offset = self.root.length()
-        if offset < path.length() && path[offset] == '/' {
+        if offset < path.length() && path_separator(path[offset]) {
           path[offset + 1:].to_owned()
         } else {
           path[offset:].to_owned()
@@ -17,7 +17,10 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
       }
     'f' => {
       let base = base_name(path)
-      if path.has_suffix("/") && base != "/" && base != "" {
+      if path.length() > 0 &&
+        path_separator(path[path.length() - 1]) &&
+        base != "/" &&
+        base != "" {
         base + "/"
       } else {
         base
@@ -25,14 +28,16 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
     }
     'h' => {
       let mut end = path.length()
-      while end > 0 && path[end - 1] == '/' {
+      while end > 0 && path_separator(path[end - 1]) {
         end -= 1
       }
-      let view = if end > 1 { path[:end] } else { path[:] }
-      match view.rev_find("/") {
-        Some(index) => view[:index].to_owned()
-        None => "."
+      let limit = if end > 1 { end } else { path.length() }
+      for index = limit - 1; index >= 0; index = index - 1 {
+        if path_separator(path[index]) {
+          return path[:index].to_owned()
+        }
       }
+      "."
     }
     'y' =>
       match self.kind {

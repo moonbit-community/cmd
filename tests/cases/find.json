@@ -11436,6 +11436,40 @@
       "coverage": [
         "printf"
       ]
+    },
+    {
+      "id": "upstream-find-windows-root-spelling",
+      "command": "find",
+      "args": [
+        "Tree\\One",
+        "-iname",
+        "sample",
+        "-printf",
+        "%H|%P|%p|%h|%f\\n"
+      ],
+      "files": [
+        {
+          "path": "Tree/One/SAMPLE",
+          "content_text": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "host_platforms": [
+        "windows"
+      ],
+      "coverage": [
+        "iname",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Tree\\One|SAMPLE|Tree\\One/SAMPLE|Tree\\One|SAMPLE\n",
+      "expected_stderr_text": ""
     }
   ]
 }

@@ -36,7 +36,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Descendants retain the spelling of the starting path, including intermediate `..` components.
+Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

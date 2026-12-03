@@ -1775,7 +1775,8 @@
         "upstream-find-quit-flushes-batches",
         "upstream-find-literal-plus-and-placeholder",
         "upstream-find-unavailable-format",
-        "upstream-find-printf-zero-padding"
+        "upstream-find-printf-zero-padding",
+        "upstream-find-windows-root-spelling"
       ]
     },
     {
@@ -3614,7 +3615,8 @@
         "upstream-sort-files0-extra",
         "upstream-sort-files0-missing",
         "upstream-sort-files0-check",
-        "upstream-sort-files0-merge"
+        "upstream-sort-files0-merge",
+        "upstream-sort-files0-newline"
       ]
     },
     {

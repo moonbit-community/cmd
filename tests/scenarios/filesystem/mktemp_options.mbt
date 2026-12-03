@@ -150,9 +150,9 @@ pub async fn check_mktemp_options(
 
     receipts.push(Json(receipt))
   }
-  let dry = work + "/dry-run"
-  @fs.mkdir(dry)
-  for flag in ["-u", "--dry-run"] {
+  for (flag, name) in [("-u", "dry-run-short"), ("--dry-run", "dry-run-long")] {
+    let dry = work + "/" + name
+    @fs.mkdir(dry)
     let run = launch([flag, "name.XXXX"], dry, { "TMPDIR": dry })
     assert_eq(run.status, 0)
     assert_eq(run.stderr, b"")

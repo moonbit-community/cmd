@@ -44,20 +44,15 @@ fn base_name(path : String) -> String {
   if path == "/" {
     return "/"
   }
-  let chars : Array[Char] = path.iter().collect()
-  let mut end = chars.length()
-  while end > 1 && chars[end - 1] == '/' {
+  let mut end = path.length()
+  while end > 1 && path_separator(path[end - 1]) {
     end -= 1
   }
   let mut start = end
-  while start > 0 && chars[start - 1] != '/' {
+  while start > 0 && !path_separator(path[start - 1]) {
     start -= 1
   }
-  let out = StringBuilder()
-  for index in start..<end {
-    out.write_char(chars[index])
-  }
-  out.to_string()
+  path[start:end].to_owned()
 }
 
 ///|
@@ -259,14 +254,25 @@ async fn Expression::evaluate(
 }
 
 ///|
+fn path_separator(unit : UInt16) -> Bool {
+  unit == '/' || (@async.platform is Windows && unit == '\\')
+}
+
+///|
 fn join_path(parent : String, name : String) -> String {
-  if parent == "." {
-    "./" + name
-  } else if parent == "/" {
-    "/" + name
-  } else {
-    @fsops.path_in(parent, name)
+  if parent.is_empty() {
+    return name
   }
+  if path_separator(parent[parent.length() - 1]) ||
+    (
+      @async.platform is Windows &&
+      parent.length() == 2 &&
+      parent[1] == ':' &&
+      (parent[0] is ('A'..<='Z') || parent[0] is ('a'..<='z'))
+    ) {
+    return parent + name
+  }
+  parent + "/" + name
 }
 
 ///|

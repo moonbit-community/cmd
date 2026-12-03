@@ -57004,6 +57004,32 @@
       "implementation": "stateful-scenario",
       "source": "tests/scenarios/dispatch.mbt::upstream-sed-shared-pipe",
       "case_id": ""
+    },
+    {
+      "behavior_id": "case:upstream-sort-files0-newline",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "upstream-sort-files0-newline",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-find-windows-root-spelling",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "upstream-find-windows-root-spelling",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
     }
   ]
 }

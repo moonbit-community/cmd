@@ -3297,12 +3297,12 @@
           "content_text": "z\na\n"
         },
         {
-          "path": "two\nrows",
+          "path": "two rows",
           "content_text": "y\nb\n"
         },
         {
           "path": "paths",
-          "content_hex": "6f6e650074776f0a726f777300"
+          "content_hex": "6f6e650074776f20726f777300"
         }
       ],
       "environment": {
@@ -3333,12 +3333,12 @@
           "content_text": "z\na\n"
         },
         {
-          "path": "two\nrows",
+          "path": "two rows",
           "content_text": "y\nb\n"
         },
         {
           "path": "paths",
-          "content_hex": "6f6e650074776f0a726f777300"
+          "content_hex": "6f6e650074776f20726f777300"
         }
       ],
       "environment": {
@@ -3351,7 +3351,7 @@
       "coverage": [
         "files0-from"
       ],
-      "stdin_hex": "74776f0a726f7773006f6e65",
+      "stdin_hex": "74776f20726f7773006f6e65",
       "expected_status": 0,
       "expected_stdout_text": "a\nb\ny\nz\n",
       "expected_stderr_text": ""
@@ -3369,12 +3369,12 @@
           "content_text": "z\na\n"
         },
         {
-          "path": "two\nrows",
+          "path": "two rows",
           "content_text": "y\nb\n"
         },
         {
           "path": "paths",
-          "content_hex": "6f6e650074776f0a726f777300"
+          "content_hex": "6f6e650074776f20726f777300"
         }
       ],
       "environment": {
@@ -3405,12 +3405,12 @@
           "content_hex": "7a006100"
         },
         {
-          "path": "two\nrows",
+          "path": "two rows",
           "content_hex": "62006100"
         },
         {
           "path": "paths",
-          "content_hex": "6f6e650074776f0a726f777300"
+          "content_hex": "6f6e650074776f20726f777300"
         }
       ],
       "environment": {
@@ -3585,8 +3585,43 @@
           "content_text": "b\nz\n"
         },
         {
-          "path": "two\nrows",
+          "path": "two rows",
           "content_text": "a\ny\n"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f20726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-newline",
+      "command": "sort",
+      "args": [
+        "--files0-from=paths"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "z\na\n"
+        },
+        {
+          "path": "two\nrows",
+          "content_text": "y\nb\n"
         },
         {
           "path": "paths",
@@ -3606,7 +3641,10 @@
       "stdin_hex": "",
       "expected_status": 0,
       "expected_stdout_text": "a\nb\ny\nz\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
     }
   ]
 }

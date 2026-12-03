@@ -128,7 +128,7 @@ identify the principal refusals and platform differences.
 | [expand](../commands/expand/README.md) | Tab expansion with fixed or custom stops and initial-only mode. | Byte positions in C and display cells in UTF-8 locales. |
 | [expr](../commands/expr/README.md) | Integer/string expressions and BRE matching/captures. | Finite expression grammar and C-byte semantics. |
 | [false](../commands/false/README.md) | Silent status 1. | Standalone metadata options exit 0. |
-| [find](../commands/find/README.md) | Traversal, case-insensitive name and path matching, size, time and access predicates, ordered actions, `-quit` and batched `-exec`. | Owner, inode and permission queries need additional filesystem metadata. |
+| [find](../commands/find/README.md) | Traversal with `/` between descendants on every platform, case-insensitive name and path matching, size, time and access predicates, ordered actions, `-quit` and batched `-exec`. | Owner, inode and permission queries need additional filesystem metadata. |
 | [fmt](../commands/fmt/README.md) | Paragraph reflow, goal/width, indentation, prefixes and spacing modes. | C-locale bytes. |
 | [fold](../commands/fold/README.md) | Byte and display-column wrapping with whitespace breaks. | UTF-8 locales preserve scalar boundaries. |
 | [grep](../commands/grep/README.md) | BRE, ERE and literal search, per-file match limits, context separators, NUL filename delimiters and stdin labels. | Byte matching in C and scalar matching in UTF-8 locales, with original byte offsets. |
