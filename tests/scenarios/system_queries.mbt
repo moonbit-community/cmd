@@ -44,3 +44,61 @@ async fn system_reference(
     assert_eq(candidate.stdout, reference.stdout)
   }
 }
+
+///|
+async fn named_account_reference(
+  work : String,
+  root : String,
+  command : String,
+  args : Array[String],
+) -> Unit {
+  let services : Map[String, Array[String]] = Map([])
+  for line in @fs.read_file("/etc/nsswitch.conf").text().split("\n") {
+    let entry = line.split("#").next().unwrap()
+    if entry.split(":").to_array() is [name, providers] {
+      services[name.trim().to_owned()] = providers
+        .trim()
+        .split(" ")
+        .flat_map(s => s.split("\t"))
+        .filter(s => !s.is_empty())
+        .map(StringView::to_owned)
+        .to_array()
+    }
+  }
+  let groups = services.get("group").unwrap_or([])
+  let providers = services.get("initgroups").unwrap_or(groups)
+  let actual = scenario_run(work, root, command, args, extra_env={
+    "LC_ALL": "C",
+  })
+  let error = if !(services.get("passwd") is Some(["files", ..])) {
+    Some("cannot resolve passwd through the configured name service")
+  } else if !(providers is ["files"]) {
+    Some(
+      "cannot enumerate supplementary groups through the configured name service",
+    )
+  } else if !(groups is ["files", ..]) {
+    Some("cannot resolve group through the configured name service")
+  } else {
+    None
+  }
+  match error {
+    None => {
+      let original = @harness.run(command, args, stdin=b"", extra_env={
+        "LC_ALL": "C",
+      })
+      assert_eq(original.status, 0)
+      assert_eq(actual.status, original.status)
+      assert_eq(actual.stdout, original.stdout)
+      assert_eq(actual.stderr, original.stderr)
+    }
+    Some(error) => {
+      assert_eq(actual.status, 1)
+      assert_eq(actual.stdout, b"")
+      let users = args.filter(arg => arg == "root").length()
+      assert_eq(
+        @harness.scenario_text(actual.stderr),
+        (command + ": " + error + "\n").repeat(users),
+      )
+    }
+  }
+}

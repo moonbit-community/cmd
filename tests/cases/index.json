@@ -3213,7 +3213,10 @@
       "status": "supported",
       "implementation": "json-case",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "",
       "behavior_id": "case:id-extra-operand",
       "command": "id",
@@ -3283,7 +3286,10 @@
       "status": "supported",
       "implementation": "json-case",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "",
       "behavior_id": "case:groups-extra-operand",
       "command": "groups",
@@ -73768,6 +73774,422 @@
       "status": "supported",
       "implementation": "stateful-scenario",
       "source": "tests/scenarios/dispatch.mbt::id-host-compat-abbreviated-user",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-id-account-uid",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-uid",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-user-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-user-name",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-real",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-real",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-uid-forced",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-uid-forced",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-uid-name-forced",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-uid-name-forced",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-gid",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-gid",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-gid-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-gid-name",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-gid-real",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-gid-real",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-repeat-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-repeat-user",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-repeated-nul",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-repeated-nul",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-group-nul",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-group-nul",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-options-after-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-options-after-name",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-end-options",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-end-options",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-empty-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-empty-user",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-missing-between",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-missing-between",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-bad-forced",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-bad-forced",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-uid-overflow",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-uid-overflow",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-uid-reserved",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-uid-reserved",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-empty-first",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-empty-first",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-account-zero-padded-forced",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-account-zero-padded-forced",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-groups-account-empty",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/groups.json",
+      "case_id": "upstream-groups-account-empty",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-groups-account-twice-empty",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/groups.json",
+      "case_id": "upstream-groups-account-twice-empty",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:id-host-named-full",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-named-full",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:id-host-named-group-list",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-named-group-list",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:id-host-named-two-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-named-two-zero",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:groups-host-named-login",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/groups.json",
+      "case_id": "groups-host-named-login",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:groups-host-named-repeated",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/groups.json",
+      "case_id": "groups-host-named-repeated",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-named-full",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-named-full",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-named-group-list",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-named-group-list",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-named-two-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-named-two-zero",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:groups-host-named-login",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::groups-host-named-login",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:groups-host-named-repeated",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::groups-host-named-repeated",
       "case_id": "",
       "aliases": [],
       "platforms": [

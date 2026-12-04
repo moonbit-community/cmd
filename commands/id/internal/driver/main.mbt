@@ -29,31 +29,72 @@ async fn run() -> Unit {
       raise Failure::Failure("option --zero not permitted in default format")
     }
   }
-  guard operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + operands[0])
+  let mode : @report.OutputMode = match modes {
+    ["user"] => User
+    ["group"] => Group
+    ["groups"] => Groups
+    _ => Full
   }
-  guard modes is [mode] else {
-    @stdio.stdout.text.write(@report.current(@procfs.credentials()) + "\n")
+  let zero = flags.contains("zero")
+  let names = flags.contains("name")
+  let separator = if zero { "\u0000" } else { " " }
+  if !operands.is_empty() {
+    let end = if zero {
+      if mode is Groups && operands.length() > 1 {
+        "\u0000\u0000"
+      } else {
+        "\u0000"
+      }
+    } else {
+      "\n"
+    }
+    let accounts = @procfs.LocalAccounts::open()
+    let mut failed = false
+    for operand in operands {
+      let (fields, errors) = try {
+        guard accounts.user(operand, numeric=true) is Some(user) else {
+          raise Failure::Failure(
+            @quoting.locale_word(operand) + ": no such user",
+          )
+        }
+        @report.named(accounts, user, mode, names~)
+      } catch {
+        Failure::Failure(message) => {
+          @stdio.stderr.text.write("id: \{message}\n")
+          failed = true
+          continue
+        }
+        err => raise err
+      }
+      for error in errors {
+        @stdio.stderr.text.write("id: \{error}\n")
+        failed = true
+      }
+      @stdio.stdout.text.write(fields.join(separator) + end)
+    }
+    if failed {
+      @env.exit(1)
+    }
     return
   }
   let cred = @procfs.credentials()
   let real = flags.contains("real")
   let numeric = match mode {
-    "user" => [if real { cred.real_uid } else { cred.effective_uid }]
-    "group" => [if real { cred.real_gid } else { cred.effective_gid }]
-    _ => cred.groups
+    Full => {
+      @stdio.stdout.text.write(@report.current(cred) + "\n")
+      return
+    }
+    User => [if real { cred.real_uid } else { cred.effective_uid }]
+    Group => [if real { cred.real_gid } else { cred.effective_gid }]
+    Groups => cred.groups
   }
-  let result = if flags.contains("name") {
-    @procfs.local_names(if mode == "user" { Passwd } else { Group }, numeric)
+  let result = if names {
+    @procfs.local_names(if mode is User { Passwd } else { Group }, numeric)
   } else {
     numeric
   }
   @stdio.stdout.text.write(
-    if flags.contains("zero") {
-      result.join("\u0000") + "\u0000"
-    } else {
-      result.join(" ") + "\n"
-    },
+    result.join(separator) + (if zero { "\u0000" } else { "\n" }),
   )
 }
 

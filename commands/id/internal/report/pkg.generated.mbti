@@ -8,9 +8,17 @@ import {
 // Values
 pub async fn current(@procfs.Credentials) -> String
 
+pub async fn named(@procfs.LocalAccounts, @procfs.LocalUser, OutputMode, names~ : Bool) -> (Array[String], Array[String])
+
 // Errors
 
 // Types and methods
+pub(all) enum OutputMode {
+  Full
+  User
+  Group
+  Groups
+}
 
 // Type aliases
 

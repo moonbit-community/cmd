@@ -80,6 +80,12 @@ pub async fn execute_scenario(
           system_reference(work, root, fixture.command, fixture.args)
         "uname-fields-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
+        "id-host-named-full"
+        | "id-host-named-group-list"
+        | "id-host-named-two-zero"
+        | "groups-host-named-login"
+        | "groups-host-named-repeated" =>
+          named_account_reference(work, root, fixture.command, fixture.args)
         "id-fields-linux-reference"
         | "id-host-compat-all"
         | "id-host-compat-user"

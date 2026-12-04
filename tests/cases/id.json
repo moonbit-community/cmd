@@ -26,7 +26,12 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "id: unexpected operand: unexpected\n"
+      "expected_stderr_text": "id: named user lookup requires Linux account databases\n",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "source_version": "workspace Linux named account lookup boundary"
     },
     {
       "id": "id-linux-reference",
@@ -772,6 +777,570 @@
       "coverage": [
         "user"
       ]
+    },
+    {
+      "id": "upstream-id-account-uid",
+      "command": "id",
+      "args": [
+        "-u",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-user-name",
+      "command": "id",
+      "args": [
+        "-nu",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "root\n"
+    },
+    {
+      "id": "upstream-id-account-real",
+      "command": "id",
+      "args": [
+        "-ru",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-uid-forced",
+      "command": "id",
+      "args": [
+        "-u",
+        "+0000"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-uid-name-forced",
+      "command": "id",
+      "args": [
+        "-un",
+        "+0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "root\n"
+    },
+    {
+      "id": "upstream-id-account-gid",
+      "command": "id",
+      "args": [
+        "-g",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-gid-name",
+      "command": "id",
+      "args": [
+        "-gn",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "root\n"
+    },
+    {
+      "id": "upstream-id-account-gid-real",
+      "command": "id",
+      "args": [
+        "--real",
+        "-g",
+        "+0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-repeat-user",
+      "command": "id",
+      "args": [
+        "-u",
+        "root",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n0\n"
+    },
+    {
+      "id": "upstream-id-account-repeated-nul",
+      "command": "id",
+      "args": [
+        "-uz",
+        "root",
+        "+0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "30003000"
+    },
+    {
+      "id": "upstream-id-account-group-nul",
+      "command": "id",
+      "args": [
+        "-gnz",
+        "+0",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "726f6f7400726f6f7400"
+    },
+    {
+      "id": "upstream-id-account-options-after-name",
+      "command": "id",
+      "args": [
+        "root",
+        "--user"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-end-options",
+      "command": "id",
+      "args": [
+        "-u",
+        "--",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-empty-user",
+      "command": "id",
+      "args": [
+        "-u",
+        ""
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "id: '': no such user\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-id-account-missing-between",
+      "command": "id",
+      "args": [
+        "-u",
+        "root",
+        "",
+        "+0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "id: '': no such user\n",
+      "expected_stdout_text": "0\n0\n"
+    },
+    {
+      "id": "upstream-id-account-bad-forced",
+      "command": "id",
+      "args": [
+        "-u",
+        "+bad",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "id: '+bad': no such user\n",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-uid-overflow",
+      "command": "id",
+      "args": [
+        "-u",
+        "+4294967296",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "id: '+4294967296': no such user\n",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-uid-reserved",
+      "command": "id",
+      "args": [
+        "-u",
+        "+4294967295"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "id: '+4294967295': no such user\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-id-account-empty-first",
+      "command": "id",
+      "args": [
+        "-u",
+        "",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "id: '': no such user\n",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "upstream-id-account-zero-padded-forced",
+      "command": "id",
+      "args": [
+        "-ru",
+        "+00000000000000000000000000000"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "user"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\n"
+    },
+    {
+      "id": "id-host-named-full",
+      "command": "id",
+      "args": [
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": []
+    },
+    {
+      "id": "id-host-named-group-list",
+      "command": "id",
+      "args": [
+        "-G",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": []
+    },
+    {
+      "id": "id-host-named-two-zero",
+      "command": "id",
+      "args": [
+        "-Gnz",
+        "root",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": []
     }
   ]
 }

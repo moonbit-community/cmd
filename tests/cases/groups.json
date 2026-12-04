@@ -13,7 +13,12 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "groups: unexpected operand: unexpected\n"
+      "expected_stderr_text": "groups: named user lookup requires Linux account databases\n",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "source_version": "workspace Linux named account lookup boundary"
     },
     {
       "id": "groups-linux-reference",
@@ -27,6 +32,86 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "upstream-groups-account-empty",
+      "command": "groups",
+      "args": [
+        ""
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stderr_text": "groups: '': no such user\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-groups-account-twice-empty",
+      "command": "groups",
+      "args": [
+        "",
+        ""
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stderr_text": "groups: '': no such user\ngroups: '': no such user\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "groups-host-named-login",
+      "command": "groups",
+      "args": [
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": []
+    },
+    {
+      "id": "groups-host-named-repeated",
+      "command": "groups",
+      "args": [
+        "root",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": []
     }
   ]
 }

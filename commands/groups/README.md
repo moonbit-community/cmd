@@ -6,6 +6,7 @@ Print the current process group names on Linux.
 
 ```sh
 moonx cli/groups
+moonx cli/groups root daemon
 ```
 
 ## Common options
@@ -21,6 +22,6 @@ moonx cli/groups
 
 ## Notes
 
-Reads process credentials from Linux procfs. Names must resolve from the first configured local files source in /etc/nsswitch.conf. External directory lookups and named operands are unsupported.
+With no operands, group names come from the process credentials. Named operands use login names from the Linux account database. Each line starts with the requested name and ` : `. Supplementary membership must be provided by local files. An account error preserves the output for other operands.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

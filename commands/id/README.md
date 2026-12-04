@@ -7,6 +7,7 @@ Print the current process credentials on Linux.
 ```sh
 moonx cli/id -G
 moonx cli/id -a -un
+moonx cli/id -u root +0
 ```
 
 ## Common options
@@ -30,6 +31,6 @@ moonx cli/id -a -un
 
 ## Notes
 
-Linux reads real and effective IDs and supplementary groups from procfs. The default report resolves local account names. It requires matching real and effective groups. `-a` is accepted for compatibility. `-Z` and `--context` report that SELinux support is unavailable, as in the pinned GNU Coreutils build. Named-user and external directory lookups remain unsupported.
+Linux reads real and effective IDs and supplementary groups from procfs. The default report resolves local account names. It requires matching real and effective groups. `-a` is accepted for compatibility. `-Z` and `--context` report that SELinux support is unavailable, as in the pinned GNU Coreutils build. Named operands select local accounts by login or decimal UID. A leading `+` forces a numeric UID lookup. With `-Gz`, each group is NUL-separated and multiple users have a double-NUL terminator. An unresolved name or a supplementary list that depends on an external NSS provider is reported.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -4,6 +4,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "cli/core/procfs",
+  "cli/core/quoting",
 }
 
 supported_targets = "wasm"

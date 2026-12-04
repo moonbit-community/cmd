@@ -9,12 +9,43 @@ async fn run() -> Unit {
     @stdio.stdout.text.write("groups \{MODULE_VERSION}\n")
     return
   }
-  guard parsed.operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + parsed.operands[0])
+  if parsed.operands.is_empty() {
+    let cred = @procfs.credentials()
+    let names = @procfs.local_names(Group, cred.groups)
+    @stdio.stdout.text.write(names.join(" ") + "\n")
+    return
   }
-  let cred = @procfs.credentials()
-  let names = @procfs.local_names(Group, cred.groups)
-  @stdio.stdout.text.write(names.join(" ") + "\n")
+  let accounts = @procfs.LocalAccounts::open()
+  let mut failed = false
+  for operand in parsed.operands {
+    try {
+      guard accounts.user(operand) is Some(user) else {
+        raise Failure::Failure(@quoting.locale_word(operand) + ": no such user")
+      }
+      let fields = accounts.group_ids(user)
+      for i, gid in fields {
+        match accounts.group_name(gid) {
+          Some(name) => fields[i] = name
+          None => {
+            @stdio.stderr.text.write(
+              "groups: cannot find name for group ID \{gid}\n",
+            )
+            failed = true
+          }
+        }
+      }
+      @stdio.stdout.text.write(operand + " : " + fields.join(" ") + "\n")
+    } catch {
+      Failure::Failure(message) => {
+        @stdio.stderr.text.write("groups: \{message}\n")
+        failed = true
+      }
+      err => raise err
+    }
+  }
+  if failed {
+    @env.exit(1)
+  }
 }
 
 ///|
