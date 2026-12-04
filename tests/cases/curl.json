@@ -807,8 +807,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/curl@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n  -o, --output <file>          write to file instead of stdout\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+      "source_version": "workspace cli/curl@0.2.16 metadata contract",
+      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n  -o, --output <file>          write to file instead of stdout\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-64"
@@ -831,8 +831,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/curl@0.2.5 metadata contract",
-      "expected_stdout_text": "curl 0.2.15\n",
+      "source_version": "workspace cli/curl@0.2.16 metadata contract",
+      "expected_stdout_text": "curl 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -1715,7 +1715,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "curl 0.2.15\n",
+      "expected_stdout_text": "curl 0.2.16\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -3889,6 +3889,925 @@
         "get",
         "data-binary"
       ]
+    },
+    {
+      "id": "upstream-curl-http-version-short-get",
+      "command": "curl",
+      "args": [
+        "-q0sS",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-long-get",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.0",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-explicit-one-one",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.1",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-one-zero-after-url",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "${HTTP_BASE}/fixed",
+        "-0"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-repeated-same-version",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-0",
+        "--http1.0",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-warn-on-switch",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--http1.1",
+        "-0",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "Warning: Overrides previous HTTP version option\n"
+    },
+    {
+      "id": "upstream-curl-http-version-warn-on-each-switch",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-0",
+        "--http1.1",
+        "--http1.0",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "Warning: Overrides previous HTTP version option\nWarning: Overrides previous HTTP version option\n"
+    },
+    {
+      "id": "upstream-curl-http-version-silent-before-switch",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-0",
+        "-s",
+        "--http1.1",
+        "--no-silent",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-silent-after-switch",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-0",
+        "--http1.1",
+        "-s",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "Warning: Overrides previous HTTP version option\n"
+    },
+    {
+      "id": "upstream-curl-http-version-redirect-and-second-url",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-0",
+        "--location",
+        "${HTTP_BASE}/redirect",
+        "${HTTP_BASE}/second"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "location"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "helloworld",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-post-body",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.0",
+        "--data-binary",
+        "hello",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "data-binary"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST:hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-upload-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-0",
+        "-T",
+        "sample",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "filedata"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "upload-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PUT:filedata",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-empty-upload-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.0",
+        "-T",
+        "empty",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "upload-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PUT:",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-stdin-upload-fails",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.0",
+        "-T",
+        "-",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "stdinbody",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "upload-file"
+      ],
+      "expected_status": 25,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (25) Chunky upload is not supported by HTTP 1.0\n"
+    },
+    {
+      "id": "upstream-curl-http-version-stdin-size-header",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-0",
+        "-T",
+        "-",
+        "-H",
+        "Content-Length: 3",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "abc",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "header",
+        "upload-file"
+      ],
+      "expected_status": 25,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (25) Chunky upload is not supported by HTTP 1.0\n"
+    },
+    {
+      "id": "upstream-curl-http-version-stdin-upload-one-one",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.1",
+        "-T",
+        "-",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "stdinbody",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1",
+        "upload-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PUT:stdinbody",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-stdin-upgrade-before-transfer",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-0",
+        "-T",
+        "-",
+        "--http1.1",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "stdinbody",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PUT:stdinbody",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-stdin-read-for-post",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-0",
+        "--data-binary",
+        "@-",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "stdinbody",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "data-binary"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST:stdinbody",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-config-inherits-version",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--http1.1",
+        "-K",
+        "version.conf",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "version.conf",
+          "content_text": "http1.0\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "Warning: Overrides previous HTTP version option\n"
+    },
+    {
+      "id": "upstream-curl-http-version-inline-ignored",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.0=ignored",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-inline-empty",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1.1=",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-combined-flag-and-short-value",
+      "command": "curl",
+      "args": [
+        "-q0sSdx",
+        "${HTTP_BASE}/echo"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "data"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST:x",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-truncated-spelling",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --http1: is unknown\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-truncated-inline",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--http1=x",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --http1=x: is unknown\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-invalid-negation",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--no-http1.1",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --no-http1.1: the given option cannot be reversed with a --no- prefix\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-invalid-negation-inline",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--no-http1.0=x",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --no-http1.0=x: the given option cannot be reversed with a --no- prefix\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-invalid-expansion",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--expand-http1.0",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --expand-http1.0: variable expansion failure\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-invalid-expansion-inline",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--expand-http1.1=",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --expand-http1.1=: variable expansion failure\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-combined-prefix",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--expand-no-silent",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "silent",
+        "expand-parameters"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --expand-no-silent: is unknown\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-invalid-value-negation",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--no-url",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "url"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --no-url: the given option cannot be reversed with a --no- prefix\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-invalid-short-group",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-s@",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option -s@: is unknown\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-option-missing-value",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--url"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "url"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --url: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-http-version-flag-with-assignment",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-A",
+        "fixture-agent",
+        "--get=false",
+        "-d",
+        "x=1",
+        "${HTTP_BASE}/request-target"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "get"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET /request-target?x=1 fixture-agent",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-one-zero-tls",
+      "command": "curl",
+      "args": [
+        "-qsk",
+        "--http1.0",
+        "${HTTPS_BASE}/fixed.txt"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.0",
+        "insecure"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-http-version-one-one-tls",
+      "command": "curl",
+      "args": [
+        "-qsk",
+        "--http1.1",
+        "${HTTPS_BASE}/fixed.txt"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "http1.1",
+        "insecure"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello\n",
+      "expected_stderr_text": ""
     }
   ]
 }

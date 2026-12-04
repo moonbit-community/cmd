@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn options(utf8_hosts? : Bool, request_method? : @netops.HttpMethod, headers? : Array[@netops.HttpHeader], suppressed_headers? : Array[String], body? : @netops.RequestBody, redirects? : RedirectPolicy, preserve_method_on_redirect? : Bool, keep_post? : Array[Int32], referer? : String, auto_referer? : Bool, verify_tls? : Bool, proxy_url? : String, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, max_time_ms? : Int32, fail_on_http_error? : Bool, resume_from? : Int64, cookie_jar? : CookieJar, cookie_data? : String, basic_user? : String, basic_password? : String) -> Options
+pub fn options(utf8_hosts? : Bool, request_method? : @netops.HttpMethod, http_version? : @netops.HttpVersion, headers? : Array[@netops.HttpHeader], suppressed_headers? : Array[String], body? : @netops.RequestBody, redirects? : RedirectPolicy, preserve_method_on_redirect? : Bool, keep_post? : Array[Int32], referer? : String, auto_referer? : Bool, verify_tls? : Bool, proxy_url? : String, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, max_time_ms? : Int32, fail_on_http_error? : Bool, resume_from? : Int64, cookie_jar? : CookieJar, cookie_data? : String, basic_user? : String, basic_password? : String) -> Options
 
 pub fn proxy_bypassed(String, String?, utf8_hosts? : Bool) -> Bool
 
@@ -32,6 +32,7 @@ pub async fn CookieJar::save(Self, String, include_session? : Bool) -> Unit
 pub(all) struct Options {
   utf8_hosts : Bool
   request_method : @netops.HttpMethod
+  http_version : @netops.HttpVersion
   headers : Array[@netops.HttpHeader]
   suppressed_headers : Array[String]
   body : @netops.RequestBody

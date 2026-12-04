@@ -126,6 +126,7 @@ async test "wire unknown length uploads stream independent chunks and a final te
           chunked: true,
         },
         transport,
+        Http11,
       )
       wire.write_exchange_payload(b"0123456789abcde", transport)
       wire.write_exchange_payload(b"", transport)

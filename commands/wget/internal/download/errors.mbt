@@ -18,6 +18,7 @@ pub fn retryable_failure(kind : TransferErrorKind, status : Int32?) -> Bool {
     | ProxyFailure
     | RedirectFailure
     | InputFailure
+    | UploadFailure
     | RewindFailure
     | OutputFailure
     | AuthenticationFailure

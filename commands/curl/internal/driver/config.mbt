@@ -338,6 +338,9 @@ async fn expand_config_into(
     for (spelling, attached) in tokens {
       let expand = spelling.has_prefix("--expand-")
       let name = if expand { "--" + spelling[9:].to_owned() } else { spelling }
+      if expand && name.has_prefix("--no-") {
+        raise ConfigOptionError(arg, "is unknown")
+      }
       let spec = specs
         .iter()
         .find_first(spec => {
@@ -345,15 +348,28 @@ async fn expand_config_into(
           spec.short.map(char => "-" + char.to_string()) == Some(name)
         })
       guard spec is Some(spec) else {
-        raise UsageError("unrecognized option: '" + name + "'")
+        if name.strip_prefix("--no-") is Some(positive) &&
+          specs.any(option => {
+            option.name[:] == positive &&
+            (option.takes_value || option.name is ("http1.0" | "http1.1"))
+          }) {
+          raise ConfigOptionError(
+            arg, "the given option cannot be reversed with a --no- prefix",
+          )
+        }
+        raise ConfigOptionError(arg, "is unknown")
       }
       let takes_value = spec.takes_value
-      if expand && !takes_value {
-        raise UsageError("unrecognized option: '" + spelling + "'")
+      if expand &&
+        !takes_value &&
+        (attached is Some(_) || index < args.length()) {
+        raise ConfigOptionError(arg, "variable expansion failure")
       }
-      let value = if takes_value && attached is None {
+      let value = if !takes_value {
+        None
+      } else if attached is None {
         guard args.get(index) is Some(value) else {
-          raise UsageError(name + " requires an argument")
+          raise ConfigOptionError(arg, "requires parameter")
         }
         index += 1
         Some(value)
@@ -380,16 +396,20 @@ async fn expand_config_into(
         }
         continue
       }
-      let current = if !takes_value && attached is Some(value) {
-        [name + "=" + value]
-      } else if value is Some(value) {
-        [name, value]
-      } else {
-        [name]
-      }
+      let current = if value is Some(value) { [name, value] } else { [name] }
       ignore(@cli.parse(current, specs)) catch {
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
+      }
+      if spec.name is ("http1.0" | "http1.1") {
+        let previous = @cli.parse(output, specs)
+        if previous.last_occurrence(["http1.0", "http1.1"]) is Some(version) &&
+          version != spec.name &&
+          !enabled(previous, "silent") {
+          @stdio.stderr.write(
+            "Warning: Overrides previous HTTP version option\n",
+          )
+        }
       }
       if spec.name is ("fail" | "fail-with-body") {
         let previous = @cli.parse(output, specs)
@@ -499,8 +519,6 @@ async fn expand_config_into(
           ConfigOptionError(_, reason) => raise ConfigOptionError(name, reason)
           error => raise error
         }
-      } else if !takes_value && attached is Some(value) {
-        output.push(name + "=" + value)
       } else {
         output.push(name)
         if value is Some(value) {

@@ -54,7 +54,7 @@ pub fn validate_headers(ArrayView[HttpHeader]) -> Unit raise TransferError
 
 pub fn with_failure_context(TransferError, TransferFailureContext) -> TransferError
 
-pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
+pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
 
 // Errors
 pub(all) suberror HostNameError {
@@ -111,6 +111,11 @@ pub(all) enum HttpMethod {
 pub fn HttpMethod::equal(Self, Self) -> Bool
 pub fn HttpMethod::not_equal(Self, Self) -> Bool
 pub fn HttpMethod::to_repr(Self) -> @debug.Repr
+
+pub(all) enum HttpVersion {
+  Http10
+  Http11
+}
 
 pub(all) struct ParsedUrl {
   scheme : String
@@ -205,6 +210,7 @@ pub(all) enum TransferErrorKind {
   HttpStatusFailure
   AuthenticationFailure
   InputFailure
+  UploadFailure
   RewindFailure
   OutputFailure
   ProtocolFailure

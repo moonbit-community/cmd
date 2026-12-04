@@ -1,4 +1,11 @@
 ///|
+/// HTTP version sent on the request line.
+pub(all) enum HttpVersion {
+  Http10
+  Http11
+}
+
+///|
 /// One wire request. Command adapters resolve credentials, cookies, redirects,
 /// host spelling and entity headers before entering the transport scope.
 pub(all) struct Request {
@@ -183,6 +190,7 @@ pub async fn[T] with_response(
   request : Request,
   transport : Transport,
   consume : async (ResponseScope) -> T,
+  http_version~ : HttpVersion = Http11,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> T {
   guard transport.connect_timeout_ms > 0 && transport.idle_timeout_ms > 0 else {
@@ -199,6 +207,7 @@ pub async fn[T] with_response(
     wire,
     request,
     transport,
+    http_version,
     receive_header?,
   )
   let scope = {

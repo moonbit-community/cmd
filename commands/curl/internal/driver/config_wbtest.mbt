@@ -82,6 +82,22 @@ async test "recursive config loading stops before opening the next file" {
 }
 
 ///|
+async test "an attached value on a flag still allows the following config to be read" {
+  let args = expand_config(
+    ["--silent=ignored", "-K", "request"],
+    file => {
+      assert_eq(file, "request")
+      "http1.0\nurl=https://example.test/"
+    },
+    0,
+  )
+  let options = parse_options(args)
+  assert_true(options.silent)
+  assert_true(options.http_version is Http10)
+  assert_eq(options.urls, ["https://example.test/"])
+}
+
+///|
 async test "invalid options stop before later config input is read" {
   let reads = Ref(0)
   for
@@ -89,7 +105,7 @@ async test "invalid options stop before later config input is read" {
       ["-q", "--missing-option", "-K", "-"],
       ["-q", "--retry", "invalid", "-K", "-"],
       ["-q", "--retry", "invalid", "--retry", "0", "-K", "-"],
-      ["-q", "--silent=bad", "-K", "-"],
+      ["-q", "--no-http1.0", "-K", "-"],
       ["-q", "--max-time", "invalid", "-H", "@-"],
     ] {
     try
@@ -102,7 +118,12 @@ async test "invalid options stop before later config input is read" {
         0,
       )
     catch {
-      UsageError(_) => assert_eq(reads.val, 0)
+      ConfigOptionError("--missing-option", "is unknown")
+      | ConfigOptionError(
+        "--no-http1.0",
+        "the given option cannot be reversed with a --no- prefix",
+      )
+      | UsageError(_) => assert_eq(reads.val, 0)
       error => raise error
     } noraise {
       _ => fail("invalid option accepted")

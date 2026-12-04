@@ -159,7 +159,10 @@ fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
     @netops.HttpStatusFailure => 8
     @netops.AuthenticationFailure => 6
     @netops.TlsFailure => 5
-    @netops.InputFailure | @netops.RewindFailure | @netops.OutputFailure => 3
+    @netops.InputFailure
+    | @netops.UploadFailure
+    | @netops.RewindFailure
+    | @netops.OutputFailure => 3
     @netops.UnsupportedProtocol | @netops.InvalidUrl => 1
     @netops.InvalidMethod | @netops.ProtocolFailure | @netops.RedirectFailure =>
       7

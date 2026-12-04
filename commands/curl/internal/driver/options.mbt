@@ -38,6 +38,7 @@ priv struct Options {
   mut max_redirects : Int32
   mut head : Bool
   mut request_method : @netops.HttpMethod?
+  mut http_version : @netops.HttpVersion
   headers : Array[@netops.HttpHeader]
   suppressed_headers : Array[String]
   mut body : @netops.RequestBody
@@ -190,6 +191,7 @@ fn default_options() -> Options {
     max_redirects: DEFAULT_MAX_REDIRECTS,
     head: DEFAULT_HEAD,
     request_method: None,
+    http_version: Http11,
     headers: [],
     suppressed_headers: [],
     body: @netops.EmptyBody,
@@ -271,6 +273,9 @@ fn parse_options(
   options.version = parsed.contains("version")
   options.user_agent = parsed.last_value("user-agent")
   options.location = enabled(parsed, "location")
+  if parsed.last_occurrence(["http1.0", "http1.1"]) == Some("http1.0") {
+    options.http_version = Http10
+  }
   options.head = enabled(parsed, "head")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.retry_all_errors = enabled(parsed, "retry-all-errors")

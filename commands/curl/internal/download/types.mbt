@@ -45,6 +45,7 @@ pub(all) enum TransferOutput {
 pub(all) struct Options {
   utf8_hosts : Bool
   request_method : HttpMethod
+  http_version : @netops.HttpVersion
   headers : Array[HttpHeader]
   suppressed_headers : Array[String]
   body : RequestBody
@@ -70,6 +71,7 @@ pub(all) struct Options {
 pub fn options(
   utf8_hosts~ : Bool = true,
   request_method~ : HttpMethod = Get,
+  http_version~ : @netops.HttpVersion = Http11,
   headers~ : Array[HttpHeader] = [],
   suppressed_headers~ : Array[String] = [],
   body~ : RequestBody = EmptyBody,
@@ -93,6 +95,7 @@ pub fn options(
   {
     utf8_hosts,
     request_method,
+    http_version,
     headers,
     suppressed_headers,
     body,

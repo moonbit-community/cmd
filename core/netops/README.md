@@ -7,7 +7,7 @@ Perform one scoped HTTP exchange using public MoonBit TCP/TLS APIs.
 Build a `Request` with its target, method, headers and body, then call
 `with_response(request, transport, callback)`. Read the response inside the
 callback with `ResponseScope::read`; the connection closes on return, error
-or cancellation.
+or cancellation. The optional `http_version` argument selects HTTP/1.0 or HTTP/1.1. HTTP/1.1 is the default. An HTTP/1.0 upload needs a known body length.
 
 | API | Purpose |
 | --- | --- |

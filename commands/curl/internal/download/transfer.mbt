@@ -143,6 +143,7 @@ pub async fn transfer(
         chunked: length is None && !(body is EmptyBody),
       },
       transport,
+      http_version=options.http_version,
       receive_header=event => {
         receive_header(
           event,

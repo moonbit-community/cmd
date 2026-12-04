@@ -70,6 +70,7 @@ pub(all) enum TransferErrorKind {
   HttpStatusFailure
   AuthenticationFailure
   InputFailure
+  UploadFailure
   RewindFailure
   OutputFailure
   ProtocolFailure

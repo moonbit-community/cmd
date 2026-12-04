@@ -10,7 +10,10 @@ Use released public TCP/TLS readers and writers with a private connection owner
 for direct and proxy setup. Preserve the parsed canonical host without passing
 it through a second URL parser. HttpWire owns pure MoonBit HTTP/1 serialization,
 framing, request payloads, timeouts and write errors. Core exposes one scoped
-streaming exchange; curl and wget own their policies in `internal/download`.
+streaming exchange. Curl and Wget own their policies in `internal/download`.
+The HTTP/1.1 request line is the default. Curl can select HTTP/1.0 for every
+origin request, including a redirected request. An HTTP/1.0 upload of unknown
+length fails before writing the request headers.
 The former default/profile switch and combined transfer options are retired.
 Do not delegate to host tools or add responsibility-free forwarding layers.
 

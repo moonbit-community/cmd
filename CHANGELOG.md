@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development builds support curl `-0`, `--http1.0` and `--http1.1`. The curl option inventory now uses the pinned release parser table, including dotted versions and compatibility aliases.
+
 - Development builds let `du -x` measure named files and directories whose children are all excluded or absent.
 
 - Development builds support `gzip -c FILE` with the original basename and modification time. The gzip commands accept `-N` and `--name`, read legacy member headers and report GNU trailer diagnostics.

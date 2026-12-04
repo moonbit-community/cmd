@@ -123,6 +123,7 @@ fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
     @netops.PartialBodyFailure => 18
     @netops.HttpStatusFailure | @netops.AuthenticationFailure => 22
     @netops.OutputFailure => 23
+    @netops.UploadFailure => 25
     @netops.InputFailure => 26
     @netops.RewindFailure => 65
     @netops.TimeoutFailure => 28
@@ -491,6 +492,7 @@ async fn transfer_one(
         @download.options(
           utf8_hosts=utf8_hosts(),
           request_method=request_method(options),
+          http_version=options.http_version,
           headers~,
           suppressed_headers=options.suppressed_headers,
           body~,
