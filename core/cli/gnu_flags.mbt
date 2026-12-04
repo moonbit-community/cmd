@@ -1,38 +1,140 @@
 ///|
-fn long_flag(
+fn gnu_long_option(
   arg : String,
-  options : Array[(String, String)],
-) -> String raise Failure {
-  let equals = arg.find("=")
-  let prefix = arg[:equals.unwrap_or(arg.length())]
+  prefix : StringView,
+  options : Array[(String, OptionSpec)],
+) -> (String, OptionSpec) raise CliError {
   let matches = options.filter(pair => pair.0.has_prefix(prefix))
-  let (spelling, name) = if matches
-    .iter()
-    .find_first(pair => pair.0[:] == prefix)
-    is Some(exact) {
-    exact
-  } else {
-    guard matches is [first, ..] else {
-      raise Failure::Failure("unrecognized option '" + arg + "'")
-    }
-    let conflicts = matches.filter(pair => pair.1 != first.1)
-    if !conflicts.is_empty() {
-      let choices = ["'" + first.0 + "'"]
-      for (spelling, _) in conflicts {
-        choices.push("'" + spelling + "'")
-      }
-      raise Failure::Failure(
-        "option '" + arg + "' is ambiguous; possibilities: " + choices.join(" "),
-      )
-    }
-    first
+  if matches.iter().find_first(pair => pair.0[:] == prefix) is Some(exact) {
+    return exact
   }
-  if equals is Some(_) {
-    raise Failure::Failure(
-      "option '" + spelling + "' doesn't allow an argument",
+  guard matches is [first, ..] else {
+    raise CliError(
+      kind=UnknownOption,
+      option=arg,
+      message="unrecognized option '" + arg + "'",
     )
   }
-  name
+  let conflicts = matches.filter(pair => pair.1.name != first.1.name)
+  if !conflicts.is_empty() {
+    let choices = ["'" + first.0 + "'"]
+    for (spelling, _) in conflicts {
+      choices.push("'" + spelling + "'")
+    }
+    raise CliError(
+      kind=InvalidValue,
+      option=arg,
+      message="option '" +
+        arg +
+        "' is ambiguous; possibilities: " +
+        choices.join(" "),
+    )
+  }
+  first
+}
+
+///|
+/// Visit GNU short clusters and long options in order. A true return stops
+/// scanning immediately. A required value can be the next argument even when
+/// it starts with '-'. Optional values must be attached.
+pub fn scan_gnu_options(
+  args : ArrayView[String],
+  specs : ArrayView[OptionSpec],
+  posix~ : Bool,
+  visit : (String, String?) -> Bool,
+) -> Array[String] raise CliError {
+  let longs : Array[(String, OptionSpec)] = []
+  for spec in specs {
+    match spec.spellings {
+      None => longs.push(("--" + spec.name, spec))
+      Some(aliases) =>
+        for spelling in aliases {
+          if spelling.has_prefix("--") {
+            longs.push((spelling, spec))
+          }
+        }
+    }
+  }
+  let operands = []
+  let mut options = true
+  let mut index = 0
+  while index < args.length() {
+    let arg = args[index]
+    index += 1
+    if options && arg == "--" {
+      options = false
+    } else if !options || arg == "-" || !arg.has_prefix("-") {
+      operands.push(arg)
+      if posix {
+        options = false
+      }
+    } else if arg.has_prefix("--") {
+      let equals = arg.find("=")
+      let (spelling, spec) = gnu_long_option(
+        arg,
+        arg[:equals.unwrap_or(arg.length())],
+        longs,
+      )
+      let value = match equals {
+        Some(offset) if spec.takes_value => Some(arg[offset + 1:].to_owned())
+        Some(_) =>
+          raise CliError(
+            kind=UnexpectedOptionValue,
+            option=spelling,
+            message="option '" + spelling + "' doesn't allow an argument",
+          )
+        None if spec.takes_value && !spec.attached_only => {
+          guard index < args.length() else {
+            raise CliError(
+              kind=MissingOptionValue,
+              option=spelling,
+              message="option '" + spelling + "' requires an argument",
+            )
+          }
+          index += 1
+          Some(args[index - 1])
+        }
+        None => None
+      }
+      if visit(spec.name, value) {
+        break
+      }
+    } else {
+      for offset, c in arg[1:] {
+        guard short_spec(specs, c) is Some(spec) else {
+          raise CliError(
+            kind=UnknownOption,
+            option=c.to_string(),
+            message="invalid option -- '" + c.to_string() + "'",
+          )
+        }
+        let value = if !spec.takes_value {
+          None
+        } else if offset + 2 < arg.length() {
+          Some(arg[offset + 2:].to_owned())
+        } else if spec.attached_only {
+          None
+        } else {
+          guard index < args.length() else {
+            raise CliError(
+              kind=MissingOptionValue,
+              option=c.to_string(),
+              message="option requires an argument -- '" + c.to_string() + "'",
+            )
+          }
+          index += 1
+          Some(args[index - 1])
+        }
+        if visit(spec.name, value) {
+          return operands
+        }
+        if spec.takes_value {
+          break
+        }
+      }
+    }
+  }
+  operands
 }
 
 ///|
@@ -44,46 +146,12 @@ pub fn parse_gnu_flags(
   posix~ : Bool,
   stop~ : ArrayView[String],
 ) -> (Set[String], Array[String]) raise Failure {
-  let longs : Array[(String, String)] = []
-  for spec in specs {
-    match spec.spellings {
-      None => longs.push(("--" + spec.name, spec.name))
-      Some(aliases) =>
-        for spelling in aliases {
-          if spelling.has_prefix("--") {
-            longs.push((spelling, spec.name))
-          }
-        }
-    }
-  }
   let flags : Set[String] = Set([])
-  let operands = []
-  let mut options = true
-  for arg in args {
-    if options && arg == "--" {
-      options = false
-    } else if !options || arg == "-" || !arg.has_prefix("-") {
-      operands.push(arg)
-      if posix {
-        options = false
-      }
-    } else if arg.has_prefix("--") {
-      let name = long_flag(arg, longs)
-      flags.insert(name)
-      if stop.contains(name) {
-        break
-      }
-    } else {
-      for c in arg[1:] {
-        guard short_spec(specs, c) is Some(spec) else {
-          raise Failure::Failure("invalid option -- '" + c.to_string() + "'")
-        }
-        flags.insert(spec.name)
-        if stop.contains(spec.name) {
-          return (flags, operands)
-        }
-      }
-    }
+  let operands = scan_gnu_options(args, specs, posix~, (name, _) => {
+    flags.insert(name)
+    stop.contains(name)
+  }) catch {
+    CliError(message~, ..) => raise Failure::Failure(message)
   }
   (flags, operands)
 }

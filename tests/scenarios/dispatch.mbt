@@ -120,7 +120,20 @@ pub async fn execute_scenario(
           )
         "uptime-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
-        "free-linux-reference" =>
+        "free-linux-interval-cancellation" =>
+          free_interval_cancellation(work, root, fixture.args)
+        "free-linux-reference"
+        | "free-linux-report-binary-low-commit"
+        | "free-linux-report-human-high-commit"
+        | "free-linux-report-human-decimal"
+        | "free-linux-report-decimal-unit"
+        | "free-linux-report-decimal-default"
+        | "free-linux-report-large-units"
+        | "free-linux-report-line"
+        | "free-linux-report-line-human"
+        | "free-linux-report-table-repeat"
+        | "free-linux-report-line-repeat"
+        | "free-linux-report-wrapped-count" =>
           system_reference(work, root, fixture.command, fixture.args)
         "ps-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)

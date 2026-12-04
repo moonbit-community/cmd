@@ -1,14 +1,29 @@
 {
   "schema": 1,
   "command": "free",
-  "help": "Usage: free [-bkmgwt]\nPrint Linux system RAM and swap statistics.\n  -b, --bytes  Print bytes.\n  -k, --kibi  Print kibibytes.\n  -m, --mebi  Print mebibytes.\n  -g, --gibi  Print gibibytes.\n  -w, --wide  Show buffers and cache separately.\n  -t, --total  Include RAM and swap totals.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: free [options]\n\nOptions:\n{{help:bytes:0}}\n{{help:kilo:0}}\n{{help:mega:0}}\n{{help:giga:0}}\n{{help:tera:0}}\n{{help:peta:0}}\n{{help:kibi:0}}\n{{help:mebi:0}}\n{{help:gibi:0}}\n{{help:tebi:0}}\n{{help:pebi:0}}\n{{help:human:0}}\n{{help:si:0}}\n{{help:lohi:0}}\n{{help:line:0}}\n{{help:total:0}}\n{{help:committed:0}}\n{{help:seconds:0}}\n{{help:count:0}}\n{{help:wide:0}}\n\n{{help:help:0}}\n{{help:procps-version:0}}\n\nFor more details see free(1).\n",
   "catalog_options": [
     "bytes",
+    "kilo",
+    "mega",
+    "giga",
+    "tera",
+    "peta",
     "kibi",
     "mebi",
     "gibi",
+    "tebi",
+    "pebi",
+    "human",
+    "si",
+    "lohi",
+    "line",
+    "total",
+    "committed",
+    "seconds",
+    "count",
     "wide",
-    "total"
+    "procps-version"
   ],
   "options": [
     {
@@ -21,7 +36,75 @@
       "description": "Print bytes.",
       "short": "b",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        " -b, --bytes         show output in bytes"
+      ]
+    },
+    {
+      "name": "kilo",
+      "aliases": [
+        "--kilo"
+      ],
+      "value": "none",
+      "description": "Print decimal kilobytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --kilo          show output in kilobytes"
+      ]
+    },
+    {
+      "name": "mega",
+      "aliases": [
+        "--mega"
+      ],
+      "value": "none",
+      "description": "Print decimal megabytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --mega          show output in megabytes"
+      ]
+    },
+    {
+      "name": "giga",
+      "aliases": [
+        "--giga"
+      ],
+      "value": "none",
+      "description": "Print decimal gigabytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --giga          show output in gigabytes"
+      ]
+    },
+    {
+      "name": "tera",
+      "aliases": [
+        "--tera"
+      ],
+      "value": "none",
+      "description": "Print decimal terabytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --tera          show output in terabytes"
+      ]
+    },
+    {
+      "name": "peta",
+      "aliases": [
+        "--peta"
+      ],
+      "value": "none",
+      "description": "Print decimal petabytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --peta          show output in petabytes"
+      ]
     },
     {
       "name": "kibi",
@@ -33,7 +116,10 @@
       "description": "Print kibibytes.",
       "short": "k",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        " -k, --kibi          show output in kibibytes"
+      ]
     },
     {
       "name": "mebi",
@@ -45,7 +131,10 @@
       "description": "Print mebibytes.",
       "short": "m",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        " -m, --mebi          show output in mebibytes"
+      ]
     },
     {
       "name": "gibi",
@@ -57,19 +146,94 @@
       "description": "Print gibibytes.",
       "short": "g",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        " -g, --gibi          show output in gibibytes"
+      ]
     },
     {
-      "name": "wide",
+      "name": "tebi",
       "aliases": [
-        "-w",
-        "--wide"
+        "--tebi"
       ],
       "value": "none",
-      "description": "Show buffers and cache separately.",
-      "short": "w",
+      "description": "Print tebibytes.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "     --tebi          show output in tebibytes"
+      ]
+    },
+    {
+      "name": "pebi",
+      "aliases": [
+        "--pebi"
+      ],
+      "value": "none",
+      "description": "Print pebibytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --pebi          show output in pebibytes"
+      ]
+    },
+    {
+      "name": "human",
+      "aliases": [
+        "-h",
+        "--human"
+      ],
+      "value": "none",
+      "description": "Select a readable unit for each field.",
+      "short": "h",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        " -h, --human         show human-readable output"
+      ]
+    },
+    {
+      "name": "si",
+      "aliases": [
+        "--si"
+      ],
+      "value": "none",
+      "description": "Use decimal powers for scaling and human-readable fields.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "     --si            use powers of 1000 not 1024"
+      ]
+    },
+    {
+      "name": "lohi",
+      "aliases": [
+        "-l",
+        "--lohi"
+      ],
+      "value": "none",
+      "description": "Show low and high memory separately.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        " -l, --lohi          show detailed low and high memory statistics"
+      ]
+    },
+    {
+      "name": "line",
+      "aliases": [
+        "-L",
+        "--line"
+      ],
+      "value": "none",
+      "description": "Print swap use, cache use, memory use and free memory on one line.",
+      "short": "L",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        " -L, --line          show output on a single line"
+      ]
     },
     {
       "name": "total",
@@ -81,7 +245,70 @@
       "description": "Include RAM and swap totals.",
       "short": "t",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        " -t, --total         show total for RAM + swap"
+      ]
+    },
+    {
+      "name": "committed",
+      "aliases": [
+        "-v",
+        "--committed"
+      ],
+      "value": "none",
+      "description": "Show the commit limit, committed address space and remaining allowance.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        " -v, --committed     show committed memory and commit limit"
+      ]
+    },
+    {
+      "name": "seconds",
+      "aliases": [
+        "-s",
+        "--seconds"
+      ],
+      "value": "required",
+      "description": "Repeat after the given number of seconds, including fractional seconds.",
+      "short": "s",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        " -s N, --seconds N   repeat printing every N seconds"
+      ]
+    },
+    {
+      "name": "count",
+      "aliases": [
+        "-c",
+        "--count"
+      ],
+      "value": "required",
+      "description": "Print the requested number of samples.",
+      "short": "c",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        " -c N, --count N     repeat printing N times, then exit"
+      ]
+    },
+    {
+      "name": "wide",
+      "aliases": [
+        "-w",
+        "--wide"
+      ],
+      "value": "none",
+      "description": "Show buffers and cache separately.",
+      "short": "w",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        " -w, --wide          wide output"
+      ]
     },
     {
       "name": "help",
@@ -93,7 +320,22 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
+        "     --help     display this help and exit"
+      ]
+    },
+    {
+      "name": "procps-version",
+      "aliases": [
+        "-V"
+      ],
+      "value": "none",
+      "description": "Print the procps-ng reference version.",
+      "short": "V",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        " -V, --version  output version information and exit"
       ]
     },
     {
@@ -102,12 +344,9 @@
         "--version"
       ],
       "value": "none",
-      "description": "Show the version.",
-      "repeatable": false,
-      "allow_attached": false,
-      "help_lines": [
-        "      --version   display version and exit"
-      ]
+      "description": "Show the package version.",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [
@@ -116,12 +355,27 @@
       "import_alias": "cli",
       "options": [
         "bytes",
+        "kilo",
+        "mega",
+        "giga",
+        "tera",
+        "peta",
         "kibi",
         "mebi",
         "gibi",
-        "wide",
+        "tebi",
+        "pebi",
+        "human",
+        "si",
+        "lohi",
+        "line",
         "total",
+        "committed",
+        "seconds",
+        "count",
+        "wide",
         "help",
+        "procps-version",
         "version"
       ]
     }

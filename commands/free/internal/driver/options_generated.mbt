@@ -2,19 +2,34 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: free [-bkmgwt]\nPrint Linux system RAM and swap statistics.\n  -b, --bytes  Print bytes.\n  -k, --kibi  Print kibibytes.\n  -m, --mebi  Print mebibytes.\n  -g, --gibi  Print gibibytes.\n  -w, --wide  Show buffers and cache separately.\n  -t, --total  Include RAM and swap totals.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("bytes", short='b'),
+    @cli.flag("kilo"),
+    @cli.flag("mega"),
+    @cli.flag("giga"),
+    @cli.flag("tera"),
+    @cli.flag("peta"),
     @cli.flag("kibi", short='k'),
     @cli.flag("mebi", short='m'),
     @cli.flag("gibi", short='g'),
-    @cli.flag("wide", short='w'),
+    @cli.flag("tebi"),
+    @cli.flag("pebi"),
+    @cli.flag("human", short='h'),
+    @cli.flag("si"),
+    @cli.flag("lohi", short='l'),
+    @cli.flag("line", short='L'),
     @cli.flag("total", short='t'),
+    @cli.flag("committed", short='v'),
+    @cli.option("seconds", short='s'),
+    @cli.option("count", short='c'),
+    @cli.flag("wide", short='w'),
     @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @cli.flag("procps-version", short='V').with_spellings(["-V"]),
+    @cli.flag("version"),
   ]
 }

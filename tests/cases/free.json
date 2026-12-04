@@ -8,12 +8,16 @@
         "unexpected"
       ],
       "files": [],
-      "environment": {},
+      "environment": {
+        "LC_ALL": "C"
+      },
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "free: unexpected operand: unexpected\n"
+      "expected_stderr_text": "\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04"
     },
     {
       "id": "free-linux-reference",
@@ -28,6 +32,1286 @@
       "comparison": "scenario",
       "host_platforms": [
         "linux"
+      ]
+    },
+    {
+      "id": "upstream-free-version",
+      "command": "free",
+      "args": [
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "procps-version"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "free from procps-ng 4.0.4\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-free-version-before-invalid",
+      "command": "free",
+      "args": [
+        "-V?"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "procps-version"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "free from procps-ng 4.0.4\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-free-operand-before-version",
+      "command": "free",
+      "args": [
+        "operand",
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "procps-version"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "free from procps-ng 4.0.4\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-free-repeated-bytes",
+      "command": "free",
+      "args": [
+        "-bb"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "bytes"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-conflicting-powers",
+      "command": "free",
+      "args": [
+        "--mega",
+        "-g"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "mega",
+        "gibi"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-decimal-repeat",
+      "command": "free",
+      "args": [
+        "--kilo",
+        "--kilo"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "kilo"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-pebi-bytes",
+      "command": "free",
+      "args": [
+        "--pebi",
+        "-b"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "pebi",
+        "bytes"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-tebi-before-version",
+      "command": "free",
+      "args": [
+        "--tebi",
+        "--tera",
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "tebi",
+        "tera",
+        "procps-version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-peta-pebi",
+      "command": "free",
+      "args": [
+        "--peta",
+        "--pebi"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "peta",
+        "pebi"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-giga-gibi",
+      "command": "free",
+      "args": [
+        "--giga",
+        "--gibi"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "giga",
+        "gibi"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-abbreviated-units",
+      "command": "free",
+      "args": [
+        "--pet",
+        "--teb"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: Multiple unit options don't make sense.\n"
+    },
+    {
+      "id": "upstream-free-ambiguous-k",
+      "command": "free",
+      "args": [
+        "--k"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--k' is ambiguous; possibilities: '--kilo' '--kibi'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-ambiguous-t",
+      "command": "free",
+      "args": [
+        "--t"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--t' is ambiguous; possibilities: '--tera' '--tebi' '--total'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-ambiguous-l",
+      "command": "free",
+      "args": [
+        "--l"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--l' is ambiguous; possibilities: '--lohi' '--line'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-ambiguous-c",
+      "command": "free",
+      "args": [
+        "--c"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--c' is ambiguous; possibilities: '--committed' '--count'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-ambiguous-s",
+      "command": "free",
+      "args": [
+        "--s"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--s' is ambiguous; possibilities: '--si' '--seconds'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-ambiguous-p",
+      "command": "free",
+      "args": [
+        "--p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--p' is ambiguous; possibilities: '--peta' '--pebi'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-unknown-first",
+      "command": "free",
+      "args": [
+        "-?",
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "procps-version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: invalid option -- '?'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-unknown-long",
+      "command": "free",
+      "args": [
+        "--unknown"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: unrecognized option '--unknown'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-long-value",
+      "command": "free",
+      "args": [
+        "--line=1"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "line"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--line' doesn't allow an argument\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-human-value",
+      "command": "free",
+      "args": [
+        "--hu=yes"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--human' doesn't allow an argument\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-literal-count",
+      "command": "free",
+      "args": [
+        "--",
+        "-c"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-posix-operand",
+      "command": "free",
+      "args": [
+        "operand",
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "procps-version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-invalid-count-before-help",
+      "command": "free",
+      "args": [
+        "-c0",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count",
+        "help"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '0': Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-free-invalid-interval-before-version",
+      "command": "free",
+      "args": [
+        "-s",
+        ",",
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds",
+        "procps-version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument `,' is not positive number\n"
+    },
+    {
+      "id": "upstream-free-missing-count",
+      "command": "free",
+      "args": [
+        "-c"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option requires an argument -- 'c'\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-missing-interval",
+      "command": "free",
+      "args": [
+        "--sec"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: option '--seconds' requires an argument\n\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+    },
+    {
+      "id": "upstream-free-count-using-dash",
+      "command": "free",
+      "args": [
+        "-c",
+        "--"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '--'\n"
+    },
+    {
+      "id": "upstream-free-empty-count",
+      "command": "free",
+      "args": [
+        "--count="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: ''\n"
+    },
+    {
+      "id": "upstream-free-nondecimal-count",
+      "command": "free",
+      "args": [
+        "--count",
+        "0x01"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '0x01'\n"
+    },
+    {
+      "id": "upstream-free-zero-count",
+      "command": "free",
+      "args": [
+        "--count",
+        "0000"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '0000': Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-free-negative-count",
+      "command": "free",
+      "args": [
+        "-c",
+        "-1"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '-1': Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-free-negative-overflow-count",
+      "command": "free",
+      "args": [
+        "-c-9223372036854775809"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '-9223372036854775809': Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-free-signed-overflow-count",
+      "command": "free",
+      "args": [
+        "-c9223372036854775808"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '9223372036854775808': Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-free-narrow-count",
+      "command": "free",
+      "args": [
+        "-c2147483648"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '2147483648': Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-free-trailing-count",
+      "command": "free",
+      "args": [
+        "-c",
+        "1 "
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '1 '\n"
+    },
+    {
+      "id": "upstream-free-empty-interval",
+      "command": "free",
+      "args": [
+        "--seconds="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument failed: ''\n"
+    },
+    {
+      "id": "upstream-free-negative-interval",
+      "command": "free",
+      "args": [
+        "-s-0.5"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument `-0.5' is not positive number\n"
+    },
+    {
+      "id": "upstream-free-sub-microsecond",
+      "command": "free",
+      "args": [
+        "-s.0000009"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument `.0000009' is not positive number\n"
+    },
+    {
+      "id": "upstream-free-zero-interval",
+      "command": "free",
+      "args": [
+        "-s",
+        "  +.0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument `  +.0' is not positive number\n"
+    },
+    {
+      "id": "upstream-free-interval-whitespace",
+      "command": "free",
+      "args": [
+        "-s",
+        "   "
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument `   ' is not positive number\n"
+    },
+    {
+      "id": "upstream-free-exponent-interval",
+      "command": "free",
+      "args": [
+        "-s1e2"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument failed: '1e2': Invalid argument\n"
+    },
+    {
+      "id": "upstream-free-junk-radix",
+      "command": "free",
+      "args": [
+        "-s1.2x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument failed: '1.2x'\n"
+    },
+    {
+      "id": "upstream-free-second-radix",
+      "command": "free",
+      "args": [
+        "-s1,2.3"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument failed: '1,2.3'\n"
+    },
+    {
+      "id": "upstream-free-invalid-nonnumber",
+      "command": "free",
+      "args": [
+        "-snan"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: seconds argument failed: 'nan': Invalid argument\n"
+    },
+    {
+      "id": "upstream-free-invalid-after-repeat",
+      "command": "free",
+      "args": [
+        "-L",
+        "--si",
+        "--count",
+        "bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "line",
+        "si",
+        "count"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: 'bad'\n"
+    },
+    {
+      "id": "upstream-free-valid-interval-before-version",
+      "command": "free",
+      "args": [
+        "-s1,5",
+        "-c1",
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "seconds",
+        "count",
+        "procps-version"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "free from procps-ng 4.0.4\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-free-posix-first-invalid",
+      "command": "free",
+      "args": [
+        "-c0",
+        "item",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "procps-ng 4.0.4 / Ubuntu 24.04",
+      "normalizations": [],
+      "coverage": [
+        "count",
+        "help"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: failed to parse count argument: '0': Numerical result out of range\n"
+    },
+    {
+      "id": "free-linux-report-binary-low-commit",
+      "command": "free",
+      "args": [
+        "--lohi",
+        "--committed",
+        "--wide",
+        "--total",
+        "--mebi"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-human-high-commit",
+      "command": "free",
+      "args": [
+        "-lhvtw"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-human-decimal",
+      "command": "free",
+      "args": [
+        "-hlv",
+        "--si"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-decimal-unit",
+      "command": "free",
+      "args": [
+        "--mega",
+        "-ltvw"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-decimal-default",
+      "command": "free",
+      "args": [
+        "--si",
+        "-t"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-large-units",
+      "command": "free",
+      "args": [
+        "--pebi",
+        "-vlt"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-line",
+      "command": "free",
+      "args": [
+        "-Lwvtl",
+        "--kilo"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-line-human",
+      "command": "free",
+      "args": [
+        "--line",
+        "-h",
+        "--giga"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-table-repeat",
+      "command": "free",
+      "args": [
+        "--count=2",
+        "--seconds=0,002",
+        "-bwt"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-line-repeat",
+      "command": "free",
+      "args": [
+        "-c3",
+        "-s.002",
+        "--line",
+        "--si",
+        "--human"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-report-wrapped-count",
+      "command": "free",
+      "args": [
+        "-c4294967297",
+        "--peta"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-linux-interval-cancellation",
+      "command": "free",
+      "args": [
+        "--line",
+        "--seconds=.02"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "free-system-memory-unavailable",
+      "command": "free",
+      "args": [
+        "--line",
+        "--seconds=.02"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "free: query requires Linux procfs\n",
+      "coverage": [
+        "line",
+        "seconds"
       ]
     }
   ]

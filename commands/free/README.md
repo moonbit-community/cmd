@@ -5,7 +5,8 @@ Print Linux system RAM and swap statistics.
 ## Usage
 
 ```sh
-moonx cli/free -wt
+moonx cli/free -hwlvt
+moonx cli/free --line --si -s 0.25 -c 3
 ```
 
 ## Common options
@@ -16,17 +17,34 @@ moonx cli/free -wt
 | Option | Description |
 | --- | --- |
 | `-b`, `--bytes` | Print bytes. |
+| `--kilo` | Print decimal kilobytes. |
+| `--mega` | Print decimal megabytes. |
+| `--giga` | Print decimal gigabytes. |
+| `--tera` | Print decimal terabytes. |
+| `--peta` | Print decimal petabytes. |
 | `-k`, `--kibi` | Print kibibytes. |
 | `-m`, `--mebi` | Print mebibytes. |
 | `-g`, `--gibi` | Print gibibytes. |
-| `-w`, `--wide` | Show buffers and cache separately. |
+| `--tebi` | Print tebibytes. |
+| `--pebi` | Print pebibytes. |
+| `-h`, `--human` | Select a readable unit for each field. |
+| `--si` | Use decimal powers for scaling and human-readable fields. |
+| `-l`, `--lohi` | Show low and high memory separately. |
+| `-L`, `--line` | Print swap use, cache use, memory use and free memory on one line. |
 | `-t`, `--total` | Include RAM and swap totals. |
+| `-v`, `--committed` | Show the commit limit, committed address space and remaining allowance. |
+| `-s VALUE`, `--seconds VALUE` | Repeat after the given number of seconds, including fractional seconds. |
+| `-c VALUE`, `--count VALUE` | Print the requested number of samples. |
+| `-w`, `--wide` | Show buffers and cache separately. |
 | `--help` | Show help. |
+| `-V` | Print the procps-ng reference version. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Uses a single /proc/meminfo snapshot with MemAvailable and SReclaimable. Reports kernel-wide RAM, including reclaimable slab, and swap. Values are independent of cgroup memory limits.
+Reports kernel-wide RAM and swap from `/proc/meminfo`. The `Comm:` row can show a negative remaining allowance when commitments exceed the limit. `--line` selects four fields and takes precedence over table options.
+
+`--count` uses a one-second interval by default. `--seconds` alone repeats until interrupted. Decimal points and commas are accepted. The public timer rounds waits up to a millisecond, and the underlying counters refresh at most once per wall-clock second. `-V` prints the procps-ng reference version and `--version` prints the package version.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

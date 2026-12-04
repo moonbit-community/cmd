@@ -1,4 +1,27 @@
 ///|
+async fn free_interval_cancellation(
+  work : String,
+  root : String,
+  args : Array[String],
+) -> Unit {
+  let result = @harness.run_with_deadline(
+    @harness.command_program(),
+    @harness.command_args(root, "free", args),
+    2500,
+    cwd=work,
+    extra_env={ "LC_ALL": "C" },
+  )
+  assert_true(result.timed_out)
+  assert_eq(result.cleanup_error, None)
+  assert_eq(result.output.stderr, b"")
+  let rows = @utf8.decode(result.output.stdout)
+    .split("\n")
+    .filter(s => s.has_prefix("SwapUse "))
+    .count()
+  assert_true(rows >= 2)
+}
+
+///|
 async fn system_reference(
   work : String,
   root : String,
@@ -17,24 +40,30 @@ async fn system_reference(
   assert_eq(reference.stderr, b"")
   assert_eq(candidate.stderr, b"")
   if name == "free" {
-    // RAM counters can change between invocations. Header layout and configured
-    // memory/swap totals must agree; candidate arithmetic uses one snapshot.
+    // RAM counters change while a second process starts. Compare layout and
+    // configured totals here; fixed procps snapshots cover every numeric field.
     let actual = @utf8.decode(candidate.stdout).split("\n").to_array()
     let oracle = @utf8.decode(reference.stdout).split("\n").to_array()
     assert_eq(actual.length(), oracle.length())
-    assert_eq(actual[0], oracle[0])
-    for index = 1; index <= 3; index = index + 1 {
-      let fields = actual[index]
-        .split(" ")
-        .filter(s => !s.is_empty())
-        .to_array()
-      let wanted = oracle[index]
-        .split(" ")
-        .filter(s => !s.is_empty())
-        .to_array()
-      assert_eq(fields.length(), wanted.length())
-      assert_eq(fields[0], wanted[0])
-      assert_eq(fields[1], wanted[1])
+    for i, expected in oracle {
+      let line = actual[i]
+      if expected.is_empty() || expected.has_prefix(" ") {
+        assert_eq(line, expected)
+        continue
+      }
+      let words = line.split(" ").filter(s => !s.is_empty()).to_array()
+      let wanted = expected.split(" ").filter(s => !s.is_empty()).to_array()
+      assert_eq(words.length(), wanted.length())
+      if expected.has_prefix("SwapUse ") {
+        assert_eq(line.length(), expected.length())
+        assert_true(line.has_suffix(" "))
+        for i = 0; i < words.length(); i = i + 2 {
+          assert_eq(words[i], wanted[i])
+        }
+      } else {
+        assert_eq(words[0], wanted[0])
+        assert_eq(words[1], wanted[1])
+      }
     }
   } else if name == "uptime" && candidate.stdout != reference.stdout {
     // Elapsed minutes can roll over while starting the Wasm runtime.

@@ -3399,7 +3399,7 @@
       "implementation": "json-case",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": "",
+      "oracle_profile": "pinned-oracle-v1",
       "behavior_id": "case:free-extra-operand",
       "command": "free",
       "source": "tests/cases/free.json",
@@ -75819,6 +75819,860 @@
       "case_id": "tty-help-before-version",
       "aliases": [],
       "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-free-version",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-version-before-invalid",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-version-before-invalid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-operand-before-version",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-operand-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-repeated-bytes",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-repeated-bytes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-conflicting-powers",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-conflicting-powers",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-decimal-repeat",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-decimal-repeat",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-pebi-bytes",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-pebi-bytes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-tebi-before-version",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-tebi-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-peta-pebi",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-peta-pebi",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-giga-gibi",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-giga-gibi",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-abbreviated-units",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-abbreviated-units",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-ambiguous-k",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-ambiguous-k",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-ambiguous-t",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-ambiguous-t",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-ambiguous-l",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-ambiguous-l",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-ambiguous-c",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-ambiguous-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-ambiguous-s",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-ambiguous-s",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-ambiguous-p",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-ambiguous-p",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-unknown-first",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-unknown-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-unknown-long",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-unknown-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-long-value",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-long-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-human-value",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-human-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-literal-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-literal-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-posix-operand",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-posix-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-invalid-count-before-help",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-invalid-count-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-invalid-interval-before-version",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-invalid-interval-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-missing-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-missing-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-missing-interval",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-missing-interval",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-count-using-dash",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-count-using-dash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-empty-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-empty-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-nondecimal-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-nondecimal-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-zero-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-zero-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-negative-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-negative-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-negative-overflow-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-negative-overflow-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-signed-overflow-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-signed-overflow-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-narrow-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-narrow-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-trailing-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-trailing-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-empty-interval",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-empty-interval",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-negative-interval",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-negative-interval",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-sub-microsecond",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-sub-microsecond",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-zero-interval",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-zero-interval",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-interval-whitespace",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-interval-whitespace",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-exponent-interval",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-exponent-interval",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-junk-radix",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-junk-radix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-second-radix",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-second-radix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-invalid-nonnumber",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-invalid-nonnumber",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-invalid-after-repeat",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-invalid-after-repeat",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-valid-interval-before-version",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-valid-interval-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-free-posix-first-invalid",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "upstream-free-posix-first-invalid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:free-linux-report-binary-low-commit",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-binary-low-commit",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-human-high-commit",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-human-high-commit",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-human-decimal",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-human-decimal",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-decimal-unit",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-decimal-unit",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-decimal-default",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-decimal-default",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-large-units",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-large-units",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-line",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-line",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-line-human",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-line-human",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-table-repeat",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-table-repeat",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-line-repeat",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-line-repeat",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-report-wrapped-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-report-wrapped-count",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-binary-low-commit",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-binary-low-commit",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-human-high-commit",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-human-high-commit",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-human-decimal",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-human-decimal",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-decimal-unit",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-decimal-unit",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-decimal-default",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-decimal-default",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-large-units",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-large-units",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-line",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-line",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-line-human",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-line-human",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-table-repeat",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-table-repeat",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-line-repeat",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-line-repeat",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-report-wrapped-count",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-report-wrapped-count",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-linux-interval-cancellation",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-linux-interval-cancellation",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:free-system-memory-unavailable",
+      "command": "free",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/free.json",
+      "case_id": "free-system-memory-unavailable",
+      "aliases": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:free-linux-interval-cancellation",
+      "command": "free",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::free-linux-interval-cancellation",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": ""
     }
   ]

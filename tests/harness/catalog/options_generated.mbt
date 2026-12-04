@@ -107,7 +107,12 @@ fn command_options(name : String) -> Array[String] {
         "prefix",
       ]
     "fold" => ["bytes", "characters", "spaces", "width", "version"]
-    "free" => ["bytes", "kibi", "mebi", "gibi", "wide", "total"]
+    "free" =>
+      [
+        "bytes", "kilo", "mega", "giga", "tera", "peta", "kibi", "mebi", "gibi",
+        "tebi", "pebi", "human", "si", "lohi", "line", "total", "committed", "seconds",
+        "count", "wide", "procps-version",
+      ]
     "grep" =>
       [
         "after-context", "before-context", "basic-regexp", "binary-files", "byte-offset",

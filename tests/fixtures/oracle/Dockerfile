@@ -423,6 +423,19 @@ RUN test "$(dpkg-query -W -f='${Version}' ncurses-bin)" = "$TPUT_VERSION" \
   && ln -s /usr/bin/tput /oracle/bin/tput \
   && ln -s /usr/bin/clear /oracle/bin/clear
 
+# Pin both the procps front end and the library that derives memory counters.
+ARG PROCPS_VERSION=2:4.0.4-4ubuntu3
+ARG PROCPS_SHA256=113ecc2f06cc4298f169aa68c6c24d1b55175ed2b8f1c83b6f213b8955cd28cf
+RUN if ! dpkg-query -W -f='${Version}' procps 2>/dev/null | grep -Fxq "$PROCPS_VERSION"; then \
+      apt-get update && apt-get install --yes --no-install-recommends \
+        "procps=$PROCPS_VERSION" "libproc2-0=$PROCPS_VERSION" && rm -rf /var/lib/apt/lists/*; \
+    fi \
+  && test "$(dpkg-query -W -f='${Version}' procps)" = "$PROCPS_VERSION" \
+  && test "$(dpkg-query -W -f='${Version}' libproc2-0)" = "$PROCPS_VERSION" \
+  && echo "$PROCPS_SHA256  /usr/bin/free" | sha256sum --check --strict \
+  && echo "20f01d969cd6c2f7958dc551f2375244ac99532711394e9ccc4160e182c6c677  /usr/lib/x86_64-linux-gnu/libproc2.so.0" | sha256sum --check --strict \
+  && ln -s /usr/bin/free /oracle/bin/free
+
 COPY --chmod=0755 entrypoint.sh versions.sh /usr/local/bin/
 COPY Dockerfile /usr/local/share/mooncmd-oracle/Dockerfile
 
