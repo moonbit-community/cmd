@@ -3308,7 +3308,8 @@
         "interactive",
         "version",
         "prompt-each",
-        "prompt-once"
+        "prompt-once",
+        "one-file-system"
       ],
       "policy_sensitive": true,
       "releasable": true,
@@ -3353,7 +3354,25 @@
         "repair-alias-rm-recursive",
         "rm-final-parent-backslash",
         "rm-final-parent-slash",
-        "f17-rm-unknown-option"
+        "f17-rm-unknown-option",
+        "upstream-rm-one-file-system-file",
+        "upstream-rm-one-file-system-recursive-file",
+        "upstream-rm-one-file-system-empty-root",
+        "upstream-rm-one-file-system-flat-root",
+        "upstream-rm-one-file-system-two-origins",
+        "upstream-rm-one-file-system-explicit-child-root",
+        "upstream-rm-one-file-system-directory-nonrecursive",
+        "upstream-rm-one-file-system-empty-directory-mode",
+        "upstream-rm-one-file-system-missing-force",
+        "upstream-rm-one-file-system-multiple-files-verbose",
+        "upstream-rm-one-file-system-decline-operand",
+        "upstream-rm-one-file-system-decline-descent",
+        "upstream-rm-one-file-system-directory-link",
+        "upstream-rm-one-file-system-nested-link",
+        "upstream-rm-one-file-system-literal-spelling",
+        "upstream-rm-one-file-system-no-arguments",
+        "upstream-rm-one-file-system-nested-directory",
+        "upstream-rm-one-file-system-empty-mount-candidate"
       ]
     },
     {

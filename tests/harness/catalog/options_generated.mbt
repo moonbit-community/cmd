@@ -237,7 +237,7 @@ fn command_options(name : String) -> Array[String] {
     "rm" =>
       [
         "dir", "force", "interactive", "preserve-root", "no-preserve-root", "recursive",
-        "verbose", "prompt-each", "prompt-once",
+        "verbose", "prompt-each", "prompt-once", "one-file-system",
       ]
     "rmdir" => ["ignore-fail-on-non-empty", "parents", "verbose"]
     "sed" =>

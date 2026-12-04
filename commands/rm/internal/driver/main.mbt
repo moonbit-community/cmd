@@ -3,6 +3,7 @@ priv struct RmOptions {
   recursive : Bool
   force : Bool
   empty_directories : Bool
+  one_file_system : Bool
   verbose : Bool
   interactive : Bool
 }
@@ -235,6 +236,9 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
       Visit(path, label) | FinishDirectory(path, label) => (path, label)
     }
     if work is FinishDirectory(_, _) {
+      if options.one_file_system && failed {
+        continue
+      }
       if options.interactive && !item_prompt(path, label, Directory, false) {
         continue
       }
@@ -266,6 +270,15 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
           failed = true
         }
       Some(Directory) => {
+        if options.recursive && options.one_file_system && path != operand {
+          @stdio.stderr.write(
+            "rm: --one-file-system requires filesystem device IDs for nested directory " +
+            quote_path(label) +
+            "\n",
+          )
+          failed = true
+          continue
+        }
         if !options.recursive && !options.empty_directories {
           @stdio.stderr.write(
             "rm: cannot remove \{quote_path(label)}: Is a directory\n",
@@ -412,6 +425,7 @@ pub async fn run_main() -> Unit {
     recursive: parsed.contains("recursive"),
     force,
     empty_directories: parsed.contains("dir"),
+    one_file_system: parsed.contains("one-file-system"),
     verbose: parsed.contains("verbose"),
     interactive: always,
   }

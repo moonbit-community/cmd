@@ -2842,11 +2842,10 @@
         "--recursive",
         "--interactive",
         "--preserve-root",
+        "--one-file-system",
         "--no-preserve-root"
       ],
-      "unmapped": [
-        "--one-file-system"
-      ]
+      "unmapped": []
     },
     "rmdir": {
       "reference": "GNU Coreutils 9.11",

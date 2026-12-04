@@ -28,6 +28,7 @@ Process operands without following symbolic links. Recursive removal protects fi
 | `--interactive VALUE` | Select always, once or never; a bare flag selects always. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `--one-file-system` | Restrict recursive removal to the operand filesystem. Nested directories require device IDs. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -36,6 +37,7 @@ Use `--help` for the complete option list.
 
 Recursive removal resolves intermediate symbolic links and `..` in operand order. A final symbolic link is removed as an entry.
 
+- `--one-file-system` supports individual files, links, empty directories and recursive operands containing only files or links. A nested directory needs comparable filesystem device IDs. In that case the command preserves the nested directory, reports the missing device ID and exits 1. Other files and operands are processed normally.
 - Terminal-sensitive write-protection prompts are unavailable. Use an explicit interactive mode when confirmation is needed.
 - Final dot/dot-dot operands and symbolic-link operands ending in a separator are refused. Earlier successful removals are not rolled back.
 

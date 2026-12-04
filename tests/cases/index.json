@@ -60501,6 +60501,208 @@
         "posix"
       ],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-file",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-recursive-file",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-recursive-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-empty-root",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-empty-root",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-flat-root",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-flat-root",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-two-origins",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-two-origins",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-explicit-child-root",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-explicit-child-root",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-directory-nonrecursive",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-directory-nonrecursive",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-empty-directory-mode",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-empty-directory-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-missing-force",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-missing-force",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-multiple-files-verbose",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-multiple-files-verbose",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-decline-operand",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-decline-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-decline-descent",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-decline-descent",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-directory-link",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-directory-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-nested-link",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-nested-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-literal-spelling",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-literal-spelling",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-no-arguments",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-no-arguments",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-nested-directory",
+      "command": "rm",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-nested-directory",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-rm-one-file-system-empty-mount-candidate",
+      "command": "rm",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "upstream-rm-one-file-system-empty-mount-candidate",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }
