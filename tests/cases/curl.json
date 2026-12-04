@@ -807,8 +807,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/curl@0.2.16 metadata contract",
-      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n  -o, --output <file>          write to file instead of stdout\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+      "source_version": "workspace cli/curl@0.2.17 metadata contract",
+      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n  -r, --range RANGE            request byte ranges or select local file bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n  -o, --output <file>          write to file instead of stdout\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-64"
@@ -831,8 +831,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/curl@0.2.16 metadata contract",
-      "expected_stdout_text": "curl 0.2.16\n",
+      "source_version": "workspace cli/curl@0.2.17 metadata contract",
+      "expected_stdout_text": "curl 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -1715,7 +1715,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "curl 0.2.16\n",
+      "expected_stdout_text": "curl 0.2.17\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -4807,6 +4807,1661 @@
       ],
       "expected_status": 0,
       "expected_stdout_text": "hello\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-single",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "0-0",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-inclusive",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "2-5",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2345",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-open",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "4-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-suffix",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "-3",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-eof",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "10-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-beyond",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "11-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 36,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (36) failed to resume file:// transfer\n"
+    },
+    {
+      "id": "upstream-curl-range-file-clamped",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "2-55",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "23456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-whole-suffix",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "-10",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0123456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-suffix-plus-one",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "-11",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0123456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-suffix-too-large",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "-12",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 36,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (36) Could not resume download\n"
+    },
+    {
+      "id": "upstream-curl-range-file-zero-suffix",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "-0",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 33,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (33) Requested range was not delivered by the server\n"
+    },
+    {
+      "id": "upstream-curl-range-file-reversed",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "5-1",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 33,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (33) Requested range was not delivered by the server\n"
+    },
+    {
+      "id": "upstream-curl-range-file-dash-only",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0123456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-first-in-list",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "1-2,6-7",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "12",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-int64-overflow",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "0-9223372036854775807",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 33,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (33) Requested range was not delivered by the server\n"
+    },
+    {
+      "id": "upstream-curl-range-file-end-overflow",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "3-9223372036854775808",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-start-overflow",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "9223372036854775808-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 33,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (33) Requested range was not delivered by the server\n"
+    },
+    {
+      "id": "upstream-curl-range-file-bare-number",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "0004",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "456789",
+      "expected_stderr_text": "Warning: A specified range MUST include at least one dash (-). Appending one \nWarning: for you\n"
+    },
+    {
+      "id": "upstream-curl-range-file-invalid-letter",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "x-4",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 33,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Invalid character is found in given range. A specified range MUST \nWarning: have only digits in 'start'-'stop'. The server's response to this \nWarning: request is uncertain.\ncurl: (33) Requested range was not delivered by the server\n"
+    },
+    {
+      "id": "upstream-curl-range-file-binary",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r1-3",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_hex": "00ff00aabb"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "ff00aa",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-error-preserves-output",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-o",
+        "out",
+        "-r",
+        "40-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        },
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 36,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (36) failed to resume file:// transfer\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-range-file-empty-replaces-output",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-o",
+        "out",
+        "-r",
+        "10-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        },
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-range-file-head-ignores-range",
+      "command": "curl",
+      "args": [
+        "-qsSI",
+        "-r",
+        "9-1",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Content-Length: 10\r\nAccept-ranges: bytes\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-file-upload-ignores-range",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-T",
+        "sample",
+        "-r",
+        "1-2",
+        "file:///${WORK}/dest"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest",
+          "content_text": "0123456789"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-range-dir-start",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "0-2",
+        "file:///${WORK}/sub/"
+      ],
+      "files": [
+        {
+          "path": "sub/visible",
+          "content_text": "one"
+        },
+        {
+          "path": "sub/.hidden",
+          "content_text": "two"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "vis",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-dir-whole",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "0-",
+        "file:///${WORK}/sub/"
+      ],
+      "files": [
+        {
+          "path": "sub/visible",
+          "content_text": "one"
+        },
+        {
+          "path": "sub/.hidden",
+          "content_text": "two"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "visible\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-dir-offset",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "2-",
+        "file:///${WORK}/sub/"
+      ],
+      "files": [
+        {
+          "path": "sub/visible",
+          "content_text": "one"
+        },
+        {
+          "path": "sub/.hidden",
+          "content_text": "two"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 36,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (36) failed to resume file:// transfer\n"
+    },
+    {
+      "id": "upstream-curl-range-file-empty-source",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "0-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-partial",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r3-",
+        "${HTTP_BASE}/range"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "lo",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-ignored",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r2-4",
+        "${HTTP_BASE}/range-ignore"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-multi",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "1-2,8-11",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=1-2,8-11\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-suffix",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--range=-3",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=-3\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-repeat",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "1-2",
+        "--range",
+        "3-",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=3-\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-custom",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "1-2",
+        "-H",
+        "Range: CUSTOM",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nCUSTOM\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-suppress",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "3-",
+        "-H",
+        "Range:",
+        "${HTTP_BASE}/range"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-post",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-d",
+        "value",
+        "-r",
+        "0-4",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST\n<absent>\nbytes 0-4/5\nvalue",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-post-override",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "2-",
+        "-H",
+        "Content-Range: custom",
+        "-d",
+        "abc",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST\n<absent>\ncustom\nabc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-post-suppress",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "1-2",
+        "-H",
+        "Content-Range:",
+        "-d",
+        "abc",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST\n<absent>\n<absent>\nabc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-custom-method",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-X",
+        "PATCH",
+        "-r1-2",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PATCH\nbytes=1-2\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-custom-post",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-X",
+        "PATCH",
+        "-d",
+        "body",
+        "-r1-2",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PATCH\n<absent>\nbytes 1-2/4\nbody",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-redirect",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-L",
+        "-r",
+        "1-5",
+        "${HTTP_BASE}/range-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=1-5\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-redirect-post-rewrite",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-L",
+        "-d",
+        "body",
+        "-r",
+        "1-5",
+        "${HTTP_BASE}/range-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=1-5\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-redirect-post-keep",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-L",
+        "--post302",
+        "-d",
+        "body",
+        "-r",
+        "1-5",
+        "${HTTP_BASE}/range-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "POST\n<absent>\nbytes 1-5/4\nbody",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-expand",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--variable",
+        "p=1-3",
+        "--expand-range",
+        "{{p}}",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range",
+        "expand-parameters"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=1-3\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-http-head",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "-r",
+        "1-2",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 24\r\nX-Range: bytes=1-2\r\nX-Content-Range: <absent>\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-upload",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-T",
+        "sample",
+        "-r",
+        "2-5",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PUT\n<absent>\nbytes 2-5/10\n0123456789",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-stdin-upload",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-T",
+        "-",
+        "-r",
+        "1-4",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "body",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "PUT\n<absent>\nbytes 1-4/-1\nbody",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-missing",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--range"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --range: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-range-blank",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option -r: blank argument where content is expected\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-range-config",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-K",
+        "ranges",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [
+        {
+          "path": "ranges",
+          "content_text": "range = 2-4\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=2-4\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-config-blank",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-K",
+        "ranges",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [
+        {
+          "path": "ranges",
+          "content_text": "range = \"\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: ranges:1 config file option 'range' blank argument where content is \ncurl: expected\ncurl: option -K: blank argument where content is expected\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-range-warning-before-silent",
+      "command": "curl",
+      "args": [
+        "-q",
+        "-r",
+        "01x",
+        "-sS",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=1-\n<absent>\n",
+      "expected_stderr_text": "Warning: A specified range MUST include at least one dash (-). Appending one \nWarning: for you\n"
+    },
+    {
+      "id": "upstream-curl-range-warning-after-silent",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r",
+        "01x",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=1-\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-range-invalid-header-spelling",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-r",
+        "2-4x",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "GET\nbytes=2-4x\n<absent>\n",
+      "expected_stderr_text": "Warning: Invalid character is found in given range. A specified range MUST \nWarning: have only digits in 'start'-'stop'. The server's response to this \nWarning: request is uncertain.\n"
+    },
+    {
+      "id": "upstream-curl-range-multiple-urls",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-r2-3",
+        "file:///${WORK}/sample",
+        "${HTTP_BASE}/range-fields"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "23GET\nbytes=2-3\n<absent>\n",
       "expected_stderr_text": ""
     }
   ]

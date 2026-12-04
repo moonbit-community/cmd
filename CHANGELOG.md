@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `curl` supports HTTP byte ranges, ranged local file reads and `--expand-range`.
+
 - Development `truncate` handles GNU size suffixes, repeated relative sizes, and zero I/O block units. Nonzero block counts report the missing filesystem metadata.
 
 - Development `clear` matches ncurses version output, usage errors and unknown-terminal diagnostics.

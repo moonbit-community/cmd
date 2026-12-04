@@ -60,6 +60,7 @@ pub(all) struct Options {
   idle_timeout_ms : Int32
   max_time_ms : Int32?
   fail_on_http_error : Bool
+  range : ByteRange?
   resume_from : Int64?
   cookie_jar : CookieJar?
   cookie_data : String?
@@ -86,6 +87,7 @@ pub fn options(
   idle_timeout_ms~ : Int32 = 30_000,
   max_time_ms? : Int32,
   fail_on_http_error~ : Bool = false,
+  range? : ByteRange,
   resume_from? : Int64,
   cookie_jar? : CookieJar,
   cookie_data? : String,
@@ -110,6 +112,7 @@ pub fn options(
     idle_timeout_ms,
     max_time_ms,
     fail_on_http_error,
+    range,
     resume_from,
     cookie_jar,
     cookie_data,

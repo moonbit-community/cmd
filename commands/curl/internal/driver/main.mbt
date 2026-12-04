@@ -331,6 +331,7 @@ async fn transfer_one(
           url,
           output,
           head=options.head,
+          range?=options.range,
           upload_file=options.upload_file,
         )
       }
@@ -494,6 +495,7 @@ async fn transfer_one(
           request_method=request_method(options),
           http_version=options.http_version,
           headers~,
+          range?=options.range,
           suppressed_headers=options.suppressed_headers,
           body~,
           redirects=if options.location {

@@ -52,7 +52,7 @@ fn command_options(name : String) -> Array[String] {
         "get", "no-get", "fail-early", "no-fail-early", "variable", "expand-parameters",
         "json", "url-query", "referer", "post301", "no-post301", "post302", "no-post302",
         "post303", "no-post303", "fail-with-body", "no-fail-with-body", "progress-meter",
-        "no-progress-meter", "http1.0", "http1.1",
+        "no-progress-meter", "http1.0", "http1.1", "range",
       ]
     "cut" =>
       [

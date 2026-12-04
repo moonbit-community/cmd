@@ -315,6 +315,38 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         connection..write(response).end_response()
       }
+      "/range-redirect" =>
+        connection
+        ..send_response(302, "Found", extra_headers={
+          "Location": "/range-fields",
+          "Content-Length": "0",
+        })
+        .end_response()
+      "/range-fields" => {
+        let range = request.headers.get("Range").unwrap_or("<absent>")
+        let content_range = request.headers
+          .get("Content-Range")
+          .unwrap_or("<absent>")
+        let response = @utf8.encode(
+            oracle_request_name(request) +
+            "\n" +
+            range +
+            "\n" +
+            content_range +
+            "\n",
+          ) +
+          body.read_all().binary()
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+          "X-Range": range,
+          "X-Content-Range": content_range,
+        })
+        if request.meth == @http.Head {
+          connection.end_response()
+        } else {
+          connection..write(response).end_response()
+        }
+      }
       "/range" => {
         let ranged = request.headers.get("Range") == Some("bytes=3-")
         let content = if ranged { "lo" } else { "hello" }

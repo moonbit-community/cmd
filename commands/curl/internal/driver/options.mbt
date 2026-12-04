@@ -43,6 +43,7 @@ priv struct Options {
   suppressed_headers : Array[String]
   mut body : @netops.RequestBody
   mut query : String?
+  mut range : @download.ByteRange?
   mut json : Bool
   mut upload_file : String?
   mut retry_count : Int32
@@ -196,6 +197,7 @@ fn default_options() -> Options {
     suppressed_headers: [],
     body: @netops.EmptyBody,
     query: None,
+    range: None,
     json: false,
     upload_file: None,
     retry_count: DEFAULT_RETRY_COUNT,
@@ -310,6 +312,7 @@ fn parse_options(
       },
     )
   }
+  options.range = data.range
   options.json = parsed.contains("json")
   // Query values are UTF-8 arguments or percent-encoded file bytes.
   options.query = data.query.map(buffer => try! query_text(buffer.to_bytes()))

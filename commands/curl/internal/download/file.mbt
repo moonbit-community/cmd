@@ -65,6 +65,7 @@ pub async fn transfer_file(
   url : String,
   output : TransferOutput,
   head~ : Bool,
+  range? : ByteRange,
   upload_file~ : String?,
 ) -> Unit {
   let path = local_path(url)
@@ -113,25 +114,82 @@ pub async fn transfer_file(
       sink.start(None, 0L)
       sink.write(@utf8.encode(headers.to_string()))
     } else if kind is Directory {
-      let names = @fs.readdir(path, include_hidden=true) catch {
+      let mut remaining = if range is Some(range) {
+        let size = if range.selection is Suffix(_) {
+          @fs.file_size(path)
+        } else {
+          0L
+        }
+        range.file_span(size, directory=true).1
+      } else {
+        None
+      }
+      let names = @fs.readdir(path, include_hidden=false) catch {
         _ => raise missing
       }
       sink.start(None, 0L)
       for name in names {
-        sink.write(@utf8.encode(name + "\n"))
+        let entry = @utf8.encode(name + "\n")
+        match remaining {
+          Some(n) if n <= entry.length().to_int64() => {
+            sink.write(entry[:n.to_int()].to_owned())
+            break
+          }
+          Some(n) => remaining = Some(n - entry.length().to_int64())
+          None => ()
+        }
+        sink.write(entry)
       }
     } else {
       let input = @fs.open(path, mode=ReadOnly) catch { _ => raise missing }
       defer input.close()
-      // Delay output creation until the first input read has succeeded.
-      let first = input.read_some(max_len=65536) catch { _ => raise missing }
-      sink.start(None, 0L)
-      if first is Some(bytes) {
-        sink.write(bytes)
-        while input.read_some(max_len=65536) is Some(chunk) {
-          sink.write(chunk)
-        }
+      let (start, limit) = if range is Some(range) {
+        let size = input.size()
+        let (start, count) = range.file_span(size, directory=false)
+        // A zero stat size can also describe a readable special file.
+        (
+          start,
+          count.unwrap_or(
+            if size > 0L {
+              size - start
+            } else {
+              @int64.MAX_VALUE
+            },
+          ),
+        )
+      } else {
+        (0L, @int64.MAX_VALUE)
       }
+      let buffer = if start == 0L {
+        None
+      } else {
+        Some(FixedArray::make(65536, b'\x00'))
+      }
+      for position = start, left = limit; left > 0L; {
+        let len = left.min(65536L).to_int()
+        let chunk = try {
+          match buffer {
+            None => input.read_some(max_len=len)
+            Some(buffer) => {
+              let n = input.read_at(buffer, position~, len~)
+              if n == 0 {
+                None
+              } else {
+                Some(buffer.unsafe_reinterpret_as_bytes()[:n].to_owned())
+              }
+            }
+          }
+        } catch {
+          _ => raise missing
+        }
+        guard chunk is Some(bytes) else { break }
+        sink.start(None, 0L)
+        sink.write(bytes)
+        let n = bytes.length().to_int64()
+        continue position + n, left - n
+      }
+      // curl creates the output on a successful empty transfer as well.
+      sink.start(None, 0L)
     }
     sink.flush()
   })

@@ -401,6 +401,19 @@ async fn expand_config_into(
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
       }
+      if spec.name == "range" && value is Some(value) {
+        if value.is_empty() {
+          raise ConfigOptionError(
+            spelling, "blank argument where content is expected",
+          )
+        }
+        let (range, warning) = @download.ByteRange::parse(value)
+        data.range = Some(range)
+        if warning is Some(text) &&
+          !enabled(@cli.parse(output, specs), "silent") {
+          config_diagnostic(text, prefix=b"Warning: ")
+        }
+      }
       if spec.name is ("http1.0" | "http1.1") {
         let previous = @cli.parse(output, specs)
         if previous.last_occurrence(["http1.0", "http1.1"]) is Some(version) &&

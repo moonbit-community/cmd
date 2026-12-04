@@ -42,6 +42,7 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--fail-with-body` | Return status 22 for HTTP errors and keep the response body. |
 | `-0`, `--http1.0` | Use HTTP/1.0 for requests. |
 | `--http1.1` | Use HTTP/1.1 for requests. |
+| `-r VALUE`, `--range VALUE` | Request a byte range over HTTP or read a byte range from a local file. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -49,6 +50,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 `-0` and `--http1.0` use HTTP/1.0 for each request. `--http1.1` selects HTTP/1.1. The last version setting applies to all URLs and redirects. An attached value on a command-line flag is ignored, so `--http1.0=anything` still selects HTTP/1.0. HTTP/1.0 can upload a named file of known size. Uploading from a pipe with `-T -` exits with status 25.
+
+Use `-r 2-5` for bytes 2 through 5, `-r 2-` for an open end or `-r -4` for a suffix. HTTP sends the range to the server and preserves its response, including a full response if the server ignores it. For a `file:` URL curl reads the selected bytes directly. HTTP supports comma-separated ranges.
 
 Uploads with chunked transfer encoding use a hexadecimal byte count for each chunk. Cookie domain checks use the pinned public-suffix list.
 

@@ -2,11 +2,12 @@
 priv struct RequestData {
   mut post : @buffer.Buffer?
   mut query : @buffer.Buffer?
+  mut range : @download.ByteRange?
 }
 
 ///|
 fn RequestData::new() -> RequestData {
-  { post: None, query: None, }
+  { post: None, query: None, range: None, }
 }
 
 ///|

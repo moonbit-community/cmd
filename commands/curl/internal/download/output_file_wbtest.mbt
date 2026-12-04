@@ -15,3 +15,28 @@ async test "temporary cleanup is idempotent and refuses directories" {
     _ => fail("file cleanup must not remove a directory")
   }
 }
+
+///|
+async test "file ranges cross read buffers without skipping or repeating bytes" {
+  let root = @fs.tmpdir(prefix="curl-file-range")
+  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  let input = @fsops.join(root, "input")
+  let path = @fsops.join(root, "output")
+  let original = Bytes::makei(140000, i => (i % 251).to_byte())
+  @fs.write_file(input, original)
+  let url = "file:///" +
+    input.replace_all(old="\\", new="/").trim_start(chars="/").to_owned()
+  transfer_file(
+    url,
+    FileOutput(
+      path~,
+      mode=Truncate,
+      content_disposition=false,
+      remove_on_error=false,
+    ),
+    head=false,
+    upload_file=None,
+    range=ByteRange::parse("1500-133000").0,
+  )
+  assert_eq(@fs.read_file(path).binary(), original[1500:133001].to_owned())
+}

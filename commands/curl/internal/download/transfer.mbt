@@ -78,6 +78,20 @@ pub async fn transfer(
       },
       suppressed=options.suppressed_headers,
     )
+    if options.range is Some(range) {
+      let (name, value) = if body is EmptyBody {
+        ("Range", "bytes=" + range.wire)
+      } else {
+        (
+          "Content-Range",
+          "bytes " + range.wire + "/" + length.unwrap_or(-1L).to_string(),
+        )
+      }
+      if !@netops.has_header(per_request, name) &&
+        !options.suppressed_headers.contains(name.to_lower()) {
+        per_request.push(@netops.http_header(name, value))
+      }
+    }
     if body is BytesBody(_) &&
       !@netops.has_header(per_request, "Content-Type") &&
       !options.suppressed_headers.contains("content-type") {
