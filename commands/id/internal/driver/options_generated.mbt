@@ -8,7 +8,7 @@ fn metadata_help() -> String {
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("compatibility", short='a'),
+    @cli.flag("compatibility", short='a').with_spellings(["-a"]),
     @cli.flag("context", short='Z'),
     @cli.flag("group", short='g'),
     @cli.flag("groups", short='G'),

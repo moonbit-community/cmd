@@ -74,6 +74,7 @@ pub async fn execute_scenario(
         | "sha512sum-windows-checksum-modes" =>
           windows_checksum_scenario(root, fixture.command, work)
         "tty-linux-pty" => tty_pty(work, root)
+        "tty-linux-full-output" => tty_full_output(work, root)
         "kill-linux-reference"
         | "tput-linux-reference"
         | "clear-linux-reference" =>

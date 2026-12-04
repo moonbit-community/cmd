@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `tty` accepts `--quiet`, GNU long abbreviations and option precedence. Usage and stdout failures return statuses 2 and 3.
+
 - Development `grep` supports GNU `--color`, contextual match spans, newline-separated patterns and GNU `-L` exit status.
 
 - Development `id` and `groups` accept Linux login operands and local group memberships. `id` also resolves numeric UIDs and emits GNU multi-user NUL delimiters.

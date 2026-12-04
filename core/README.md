@@ -39,7 +39,7 @@ from the supplied reader or writer.
 
 | Package | Purpose |
 | --- | --- |
-| cli | Option parsing and structured argument errors. |
+| cli | Option parsing and structured argument errors. GNU flag-only commands can resolve aliases and unambiguous abbreviations and stop at an immediate action. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |

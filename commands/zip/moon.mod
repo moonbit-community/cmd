@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "Create ZIP archives containing files and directories."
 
 import {
-  "cli/core@0.11.28",
+  "cli/core@0.11.29",
   "justjavac/crc32@0.1.1",
 }

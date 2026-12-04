@@ -75483,6 +75483,343 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-quiet",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-quiet",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-quiet-abbrev",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-quiet-abbrev",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-silent-long",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-silent-long",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-silent-abbrev",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-silent-abbrev",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-cluster-repeat",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-cluster-repeat",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-terminator",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-terminator",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-quiet-terminator",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-quiet-terminator",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-unknown-short",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-unknown-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-unknown-cluster",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-unknown-cluster",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-unknown-long",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-unknown-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-empty-ambiguous",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-empty-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-attached-quiet",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-attached-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-attached-silent",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-attached-silent",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-attached-help",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-attached-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-attached-version",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-attached-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-single-operand",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-single-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-empty-operand",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-empty-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-quoted-operand",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-quoted-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-literal-dash",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-literal-dash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-literal-quiet",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-literal-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-options-after-operand",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-options-after-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-first-bad-before-help",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-first-bad-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-posix-operand",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-posix-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tty-posix-literal",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "upstream-tty-posix-literal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:tty-linux-full-output",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "tty-linux-full-output",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:tty-linux-full-output",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::tty-linux-full-output",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:tty-help-before-bad",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "tty-help-before-bad",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:tty-version-before-help",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "tty-version-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:tty-help-before-version",
+      "command": "tty",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tty.json",
+      "case_id": "tty-help-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

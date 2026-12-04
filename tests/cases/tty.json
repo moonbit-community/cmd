@@ -64,6 +64,648 @@
       "host_platforms": [
         "windows"
       ]
+    },
+    {
+      "id": "upstream-tty-quiet",
+      "command": "tty",
+      "args": [
+        "--quiet"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-quiet-abbrev",
+      "command": "tty",
+      "args": [
+        "--q"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-silent-long",
+      "command": "tty",
+      "args": [
+        "--silent"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-silent-abbrev",
+      "command": "tty",
+      "args": [
+        "--si"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-cluster-repeat",
+      "command": "tty",
+      "args": [
+        "-sss",
+        "--qui",
+        "--s"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-terminator",
+      "command": "tty",
+      "args": [
+        "--"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "not a tty\n",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-quiet-terminator",
+      "command": "tty",
+      "args": [
+        "--silent",
+        "--"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-tty-unknown-short",
+      "command": "tty",
+      "args": [
+        "-x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: invalid option -- 'x'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-unknown-cluster",
+      "command": "tty",
+      "args": [
+        "-ss?"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: invalid option -- '?'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-unknown-long",
+      "command": "tty",
+      "args": [
+        "--quieter"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: unrecognized option '--quieter'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-empty-ambiguous",
+      "command": "tty",
+      "args": [
+        "--=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: option '--=x' is ambiguous; possibilities: '--silent' '--help' '--version'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-attached-quiet",
+      "command": "tty",
+      "args": [
+        "--q=yes"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: option '--quiet' doesn't allow an argument\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-attached-silent",
+      "command": "tty",
+      "args": [
+        "--s="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: option '--silent' doesn't allow an argument\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-attached-help",
+      "command": "tty",
+      "args": [
+        "--hel=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: option '--help' doesn't allow an argument\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-attached-version",
+      "command": "tty",
+      "args": [
+        "--ve="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: option '--version' doesn't allow an argument\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-single-operand",
+      "command": "tty",
+      "args": [
+        "one",
+        "two"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand 'one'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-empty-operand",
+      "command": "tty",
+      "args": [
+        ""
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand ''\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-quoted-operand",
+      "command": "tty",
+      "args": [
+        "it's\tline\n"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand 'it\\'s\\tline\\n'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-literal-dash",
+      "command": "tty",
+      "args": [
+        "-"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand '-'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-literal-quiet",
+      "command": "tty",
+      "args": [
+        "--",
+        "--quiet"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand '--quiet'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-options-after-operand",
+      "command": "tty",
+      "args": [
+        "item",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: unrecognized option '--bad'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-first-bad-before-help",
+      "command": "tty",
+      "args": [
+        "--bad",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: unrecognized option '--bad'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-posix-operand",
+      "command": "tty",
+      "args": [
+        "item",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand 'item'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-tty-posix-literal",
+      "command": "tty",
+      "args": [
+        "-s",
+        "--",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "silent"
+      ],
+      "stdin_text": "redirected\n",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tty: extra operand '--help'\nTry 'tty --help' for more information.\n",
+      "expected_status": 2
+    },
+    {
+      "id": "tty-linux-full-output",
+      "command": "tty",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 3,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "tty-help-before-bad",
+      "command": "tty",
+      "args": [
+        "--he",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/tty@0.1.1 metadata contract",
+      "normalizations": [],
+      "coverage": [
+        "help"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: tty [-s]\nCheck whether standard input is definitely redirected on POSIX.\n  -s, --silent, --quiet  Report status without writing a name.\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "tty-version-before-help",
+      "command": "tty",
+      "args": [
+        "file",
+        "--v",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/tty@0.1.1 metadata contract",
+      "normalizations": [],
+      "coverage": [
+        "version"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tty 0.1.1\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "tty-help-before-version",
+      "command": "tty",
+      "args": [
+        "-ss",
+        "--h",
+        "--v"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/tty@0.1.1 metadata contract",
+      "normalizations": [],
+      "coverage": [
+        "help"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: tty [-s]\nCheck whether standard input is definitely redirected on POSIX.\n  -s, --silent, --quiet  Report status without writing a name.\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stderr_text": ""
     }
   ]
 }

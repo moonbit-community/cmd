@@ -21,6 +21,7 @@
       "value": "none",
       "description": "Accept the historical compatibility flag.",
       "short": "a",
+      "parser_spellings": true,
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [

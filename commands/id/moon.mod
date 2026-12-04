@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print Linux process or local account credentials."
 
 import {
-  "cli/core@0.11.28",
+  "cli/core@0.11.29",
 }

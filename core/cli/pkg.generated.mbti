@@ -3,6 +3,7 @@ package "cli/core/cli"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/set",
 }
 
 // Values
@@ -13,6 +14,8 @@ pub fn option(String, short? : Char, repeatable? : Bool, allow_attached? : Bool)
 pub fn optional(String, short? : Char, repeatable? : Bool) -> OptionSpec
 
 pub fn parse(ArrayView[String], ArrayView[OptionSpec], nonempty_attached? : ArrayView[String]) -> ParsedArgs raise CliError
+
+pub fn parse_gnu_flags(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, stop~ : ArrayView[String]) -> (@set.Set[String], Array[String]) raise Failure
 
 pub fn parse_idle_timeout(String) -> Int32 raise CliError
 
