@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tput [-T TYPE] CAPABILITY [NUMBER ...]\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: tput [OPTIONS] CAPABILITY [ARG ...] [CAPABILITY ...]\n       tput [OPTIONS] -S\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n  -S  Read capability commands from standard input.\n  -V  Print the emulated ncurses version.\n  -v  Warn about missing or extra capability parameters.\n  -x  Clear the screen while keeping scrollback.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
@@ -11,5 +11,9 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("terminal", short='T'),
     @cli.flag("help"),
     @cli.flag("version", repeatable=false),
+    @cli.flag("batch", short='S'),
+    @cli.flag("curses-version", short='V'),
+    @cli.flag("verbose", short='v'),
+    @cli.flag("keep-scrollback", short='x'),
   ]
 }

@@ -150,9 +150,11 @@ async fn input_root(
 }
 
 ///|
+/// Children follow directory enumeration order unless sorting is requested.
 pub async fn walk(
   paths : ArrayView[String],
   recursive~ : Bool,
+  sort_children~ : Bool = true,
   missing? : async (String) -> Unit,
   visit : async (String, @fs.FileKind) -> Unit,
 ) -> Unit {
@@ -184,7 +186,11 @@ pub async fn walk(
         Directory => {
           visit(name, kind)
           if recursive {
-            let children = @fs.readdir(name, include_hidden=true, sort=true)
+            let children = @fs.readdir(
+              name,
+              include_hidden=true,
+              sort=sort_children,
+            )
             for i = children.length() - 1; i >= 0; i = i - 1 {
               let child = children[i]
               ignore(components(child))

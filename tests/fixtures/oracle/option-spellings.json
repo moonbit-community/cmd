@@ -3561,14 +3561,13 @@
       "reference": "ncurses 6.4 / Ubuntu 24.04",
       "source": "https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz",
       "declared": [
-        "-T"
-      ],
-      "unmapped": [
         "-S",
+        "-T",
         "-V",
         "-v",
         "-x"
-      ]
+      ],
+      "unmapped": []
     },
     "tr": {
       "reference": "GNU Coreutils 9.11",

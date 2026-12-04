@@ -233,7 +233,11 @@
       "comparison": "contract",
       "expected_stdout_text": "",
       "expected_stderr_text": "tput: live terminal dimensions require an explicit -T database query\n",
-      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3"
+      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3",
+      "host_platforms": [
+        "windows"
+      ],
+      "expected_rejection": "live terminal dimensions require an explicit -T database query"
     },
     {
       "id": "tput-linux-reference",
@@ -253,6 +257,1617 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "tput-ncurses-batch-main",
+      "command": "tput",
+      "args": [
+        "-T",
+        "cmdterm",
+        "-S"
+      ],
+      "stdin_text": "am\ncols\ncup 2 3\nlongname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\n\u001b[3;4HCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-empty",
+      "command": "tput",
+      "args": [
+        "-S"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-false",
+      "command": "tput",
+      "args": [
+        "-S"
+      ],
+      "stdin_text": "xenl\nlongname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 5,
+      "expected_stdout_text": "Command fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-absent",
+      "command": "tput",
+      "args": [
+        "-S"
+      ],
+      "stdin_text": "bold\nlongname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 5,
+      "expected_stdout_text": "Command fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-unknown",
+      "command": "tput",
+      "args": [
+        "-S"
+      ],
+      "stdin_text": "longname\ninvalid-cap\ncols\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "Command fixture",
+      "expected_stderr_text": "tput: unknown terminfo capability 'invalid-cap'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-multiple",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-T",
+        "cmdterm"
+      ],
+      "stdin_text": "xenl\nbold\ncols\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 6,
+      "expected_stdout_text": "73\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-argv",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-T",
+        "cmdterm",
+        "cols",
+        "longname"
+      ],
+      "stdin_text": "am\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-argv-unknown",
+      "command": "tput",
+      "args": [
+        "-S",
+        "nonsense"
+      ],
+      "stdin_text": "longname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "Command fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-whitespace",
+      "command": "tput",
+      "args": [
+        "-TS",
+        "-S"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 3,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: unknown terminal \"S\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-comment",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "-S"
+      ],
+      "stdin_text": "  \n # text\nlongname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: unknown terminfo capability '#'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-spaces",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "-S"
+      ],
+      "stdin_text": "  cols  \r\n\tcup\t1  4\nlongname",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\n\u001b[2;5HCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-boolean-verbose",
+      "command": "tput",
+      "args": [
+        "-v",
+        "xenl"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-unknown-verbose",
+      "command": "tput",
+      "args": [
+        "-v",
+        "unknown28"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: unknown terminfo capability 'unknown28'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-bad-param",
+      "command": "tput",
+      "args": [
+        "-v",
+        "cup",
+        "abc",
+        "3"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "\u001b[1;4H",
+      "expected_stderr_text": "tput: missing parameters for \"cup\"\ntput: unknown terminfo capability 'abc'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-clear-x",
+      "command": "tput",
+      "args": [
+        "-x",
+        "clear"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[H\u001b[2J",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-clear-x-batch",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-x"
+      ],
+      "stdin_text": "clear\nlongname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[H\u001b[2JCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-version",
+      "command": "tput",
+      "args": [
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-version-badterm",
+      "command": "tput",
+      "args": [
+        "-Tmissing",
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-version-verbose",
+      "command": "tput",
+      "args": [
+        "-vV"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-large-count",
+      "command": "tput",
+      "args": [
+        "-S"
+      ],
+      "stdin_text": "bold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 14,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-no-cmd",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: tput [options] [command]\n\nOptions:\n  -S <<       read commands from standard input\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -v          verbose, show warnings\n  -x          do not try to clear scrollback\n\nCommands:\n  clear       clear the screen\n  init        initialize the terminal\n  reset       reinitialize the terminal\n  capname     unlike clear/init/reset, print value for capability \"capname\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-v",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-v",
+        "-Tcmdterm"
+      ],
+      "stdin_text": "xenl\nam\nbold\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-multi-line",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-Tcmdterm"
+      ],
+      "stdin_text": "cols longname\ncup 1 2 longname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\nCommand fixture\u001b[2;3HCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-tokens",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-Tcmdterm"
+      ],
+      "stdin_text": "cup 1 2 3 4 5 6 7 8 9 10 11\nlongname\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[2;3HCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-slip",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-Tcmdterm"
+      ],
+      "stdin_text": "cols\n\n\t\ncup 0 0",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\n\u001b[1;1H",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-escaped",
+      "command": "tput",
+      "args": [
+        "-S",
+        "-Tcmdterm"
+      ],
+      "stdin_text": "cup \"2\" '3'\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "\u001b[1;1H",
+      "expected_stderr_text": "tput: unknown terminfo capability '\"2\"'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-verbose-two",
+      "command": "tput",
+      "args": [
+        "-vv",
+        "-Tcmdterm",
+        "cup",
+        "1",
+        "1"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[2;2H",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-version-operand",
+      "command": "tput",
+      "args": [
+        "-V",
+        "nonsense"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-scap",
+      "command": "tput",
+      "args": [
+        "cup",
+        "-1",
+        "2"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: invalid option -- '1'\nUsage: tput [options] [command]\n\nOptions:\n  -S <<       read commands from standard input\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -v          verbose, show warnings\n  -x          do not try to clear scrollback\n\nCommands:\n  clear       clear the screen\n  init        initialize the terminal\n  reset       reinitialize the terminal\n  capname     unlike clear/init/reset, print value for capability \"capname\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-verbose-missing",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "-v",
+        "cup",
+        "4"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[5;1H",
+      "expected_stderr_text": "tput: missing parameters for \"cup\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-verbose-extra",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "-v",
+        "cup",
+        "2",
+        "3",
+        "4",
+        "am"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[3;4H",
+      "expected_stderr_text": "tput: extra parameters for \"cup\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-verbose-no-args",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "-v",
+        "cup"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[%i%p1%d;%p2%dH",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-numeric-base",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "cup",
+        "010",
+        "+3",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[9;4HCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-wide-number",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "cup",
+        "999999999999999999999999",
+        "0"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[0;1H",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-version-before-invalid",
+      "command": "tput",
+      "args": [
+        "-V",
+        "-?"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-version-cluster",
+      "command": "tput",
+      "args": [
+        "-vV?"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-nul",
+      "command": "tput",
+      "args": [
+        "-TS",
+        "-Tcmdterm",
+        "-S"
+      ],
+      "stdin_text": "longname\u0000invalid\nam\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "Command fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-buf-limit",
+      "command": "tput",
+      "args": [
+        "-STcmdterm"
+      ],
+      "stdin_text": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            cup 2 3\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "\u001b[%i%p1%d;%p2%dH",
+      "expected_stderr_text": "tput: unknown terminfo capability '2'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-wrapped-status",
+      "command": "tput",
+      "args": [
+        "-STcmdterm"
+      ],
+      "stdin_text": "bold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\nbold\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-string-key",
+      "command": "tput",
+      "args": [
+        "-Tcmdplus",
+        "-v",
+        "pfkey",
+        "2",
+        "text value",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdplus",
+          "content_hex": "1a012200020001006a013900636d64706c75737c436f6d6d616e6420706172616d6574657220666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff0800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1900ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26001b5b481b5b324a001b5b256925703125643b257032256448004b25703125643a2570322573004c25703125643a25703225733a2570332573000000000000040008002f00000007000c0019000000030006000900432570312573001b5b334a004d25703125733a257032257300452570312573004373004533004d7300586f6e6c7900"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "K2:text valueCommand parameter fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-two-strings",
+      "command": "tput",
+      "args": [
+        "-Tcmdplus",
+        "pfxl",
+        "7",
+        "left",
+        "right",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdplus",
+          "content_hex": "1a012200020001006a013900636d64706c75737c436f6d6d616e6420706172616d6574657220666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff0800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1900ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26001b5b481b5b324a001b5b256925703125643b257032256448004b25703125643a2570322573004c25703125643a25703225733a2570332573000000000000040008002f00000007000c0019000000030006000900432570312573001b5b334a004d25703125733a257032257300452570312573004373004533004d7300586f6e6c7900"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "L7:left:rightCommand parameter fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-extended-strings",
+      "command": "tput",
+      "args": [
+        "-Tcmdplus",
+        "Cs",
+        "red",
+        "Ms",
+        "left",
+        "right",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdplus",
+          "content_hex": "1a012200020001006a013900636d64706c75737c436f6d6d616e6420706172616d6574657220666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff0800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1900ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26001b5b481b5b324a001b5b256925703125643b257032256448004b25703125643a2570322573004c25703125643a25703225733a2570332573000000000000040008002f00000007000c0019000000030006000900432570312573001b5b334a004d25703125733a257032257300452570312573004373004533004d7300586f6e6c7900"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "CredMleft:rightCommand parameter fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-empty-string",
+      "command": "tput",
+      "args": [
+        "-Tcmdplus",
+        "Cs",
+        "",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdplus",
+          "content_hex": "1a012200020001006a013900636d64706c75737c436f6d6d616e6420706172616d6574657220666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff0800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1900ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26001b5b481b5b324a001b5b256925703125643b257032256448004b25703125643a2570322573004c25703125643a25703225733a2570332573000000000000040008002f00000007000c0019000000030006000900432570312573001b5b334a004d25703125733a257032257300452570312573004373004533004d7300586f6e6c7900"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "CCommand parameter fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-extended-numeric",
+      "command": "tput",
+      "args": [
+        "-Tcmdplus",
+        "Xonly",
+        "hello",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdplus",
+          "content_hex": "1a012200020001006a013900636d64706c75737c436f6d6d616e6420706172616d6574657220666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff0800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1900ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff26001b5b481b5b324a001b5b256925703125643b257032256448004b25703125643a2570322573004c25703125643a25703225733a2570332573000000000000040008002f00000007000c0019000000030006000900432570312573001b5b334a004d25703125733a257032257300452570312573004373004533004d7300586f6e6c7900"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: unknown terminfo capability 'hello'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-direct-stops-at-first-missing",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "cols",
+        "bold",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "73\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-direct-commands",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "am",
+        "cols",
+        "longname"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\nCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-retains-bom",
+      "command": "tput",
+      "args": [
+        "-STcmdterm"
+      ],
+      "stdin_text": "﻿am\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: unknown terminfo capability '﻿am'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-batch-option-negative",
+      "command": "tput",
+      "args": [
+        "-STcmdterm"
+      ],
+      "stdin_text": "cup -1 2\n",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "\u001b[0;3H",
+      "expected_stderr_text": "tput: unknown terminfo capability '-1'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-missing-type",
+      "command": "tput",
+      "args": [
+        "-T"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: option requires an argument -- 'T'\nUsage: tput [options] [command]\n\nOptions:\n  -S <<       read commands from standard input\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -v          verbose, show warnings\n  -x          do not try to clear scrollback\n\nCommands:\n  clear       clear the screen\n  init        initialize the terminal\n  reset       reinitialize the terminal\n  capname     unlike clear/init/reset, print value for capability \"capname\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-unknown-short",
+      "command": "tput",
+      "args": [
+        "-k"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: invalid option -- 'k'\nUsage: tput [options] [command]\n\nOptions:\n  -S <<       read commands from standard input\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -v          verbose, show warnings\n  -x          do not try to clear scrollback\n\nCommands:\n  clear       clear the screen\n  init        initialize the terminal\n  reset       reinitialize the terminal\n  capname     unlike clear/init/reset, print value for capability \"capname\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-unknown-after-operand",
+      "command": "tput",
+      "args": [
+        "clear",
+        "-k"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: invalid option -- 'k'\nUsage: tput [options] [command]\n\nOptions:\n  -S <<       read commands from standard input\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -v          verbose, show warnings\n  -x          do not try to clear scrollback\n\nCommands:\n  clear       clear the screen\n  init        initialize the terminal\n  reset       reinitialize the terminal\n  capname     unlike clear/init/reset, print value for capability \"capname\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-ncurses-unknown-long",
+      "command": "tput",
+      "args": [
+        "--nocap"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: invalid option -- '-'\nUsage: tput [options] [command]\n\nOptions:\n  -S <<       read commands from standard input\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -v          verbose, show warnings\n  -x          do not try to clear scrollback\n\nCommands:\n  clear       clear the screen\n  init        initialize the terminal\n  reset       reinitialize the terminal\n  capname     unlike clear/init/reset, print value for capability \"capname\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-init-requires-terminal-modes",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "init"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERMINFO": "db"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: terminal initialization is unsupported\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_rejection": "terminal initialization is unsupported"
+    },
+    {
+      "id": "tput-reset-requires-terminal-modes",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "reset"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERMINFO": "db"
+      },
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tput: terminal initialization is unsupported\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_rejection": "terminal initialization is unsupported"
+    },
+    {
+      "id": "tput-dimensions-redirected-defaults",
+      "command": "tput",
+      "args": [
+        "cols",
+        "lines"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C",
+        "COLUMNS": "",
+        "LINES": ""
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\n24\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "id": "tput-dimensions-chained-absent",
+      "command": "tput",
+      "args": [
+        "am",
+        "cols",
+        "bold"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C",
+        "COLUMNS": "",
+        "LINES": ""
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "73\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "id": "tput-dimensions-column-then-longname",
+      "command": "tput",
+      "args": [
+        "cols",
+        "longname"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C",
+        "COLUMNS": "",
+        "LINES": ""
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\nCommand fixture",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "id": "tput-dimensions-environment",
+      "command": "tput",
+      "args": [
+        "cols",
+        "lines"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C",
+        "COLUMNS": "0x6f",
+        "LINES": "0100"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "111\n64\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "tput-dimensions-bad-environment",
+      "command": "tput",
+      "args": [
+        "cols",
+        "lines"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C",
+        "COLUMNS": "4294967297",
+        "LINES": "111x"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\n24\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "id": "tput-dimensions-explicit-ignores-environment",
+      "command": "tput",
+      "args": [
+        "-Tcmdterm",
+        "cols",
+        "lines"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C",
+        "COLUMNS": "137",
+        "LINES": "142"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "73\n-1\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
     }
   ]
 }

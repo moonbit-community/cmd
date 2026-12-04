@@ -55,9 +55,14 @@ pub fn commands() -> Array[CommandContract] {
     contract("clear", Extended, NoInput, ByteStream, [FileRead], exit_codes=[
       0, 1, 2, 3, 4,
     ]),
-    contract("tput", Extended, NoInput, ByteStream, [FileRead], exit_codes=[
-      0, 1, 2, 3, 4,
-    ]),
+    contract(
+      "tput",
+      Extended,
+      OptionalStdin,
+      ByteStream,
+      [FileRead],
+      exit_codes=Array::makei(256, i => i),
+    ),
     contract("tty", Extended, NoInput, LineStream, [FileRead], exit_codes=[
       0, 1, 2,
     ]),

@@ -1,9 +1,13 @@
 {
   "schema": 1,
   "command": "tput",
-  "help": "Usage: tput [-T TYPE] CAPABILITY [NUMBER ...]\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: tput [OPTIONS] CAPABILITY [ARG ...] [CAPABILITY ...]\n       tput [OPTIONS] -S\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n{{help:batch:0}}\n{{help:curses-version:0}}\n{{help:verbose:0}}\n{{help:keep-scrollback:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
-    "terminal"
+    "terminal",
+    "batch",
+    "curses-version",
+    "verbose",
+    "keep-scrollback"
   ],
   "options": [
     {
@@ -16,6 +20,62 @@
       "short": "T",
       "repeatable": true,
       "allow_attached": true
+    },
+    {
+      "name": "batch",
+      "aliases": [
+        "-S"
+      ],
+      "value": "none",
+      "description": "Read capability commands from standard input.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -S  Read capability commands from standard input."
+      ]
+    },
+    {
+      "name": "curses-version",
+      "aliases": [
+        "-V"
+      ],
+      "value": "none",
+      "description": "Print the emulated ncurses version.",
+      "short": "V",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -V  Print the emulated ncurses version."
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "Warn about missing or extra capability parameters.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -v  Warn about missing or extra capability parameters."
+      ]
+    },
+    {
+      "name": "keep-scrollback",
+      "aliases": [
+        "-x"
+      ],
+      "value": "none",
+      "description": "Clear the screen while keeping scrollback.",
+      "short": "x",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -x  Clear the screen while keeping scrollback."
+      ]
     },
     {
       "name": "help",
@@ -51,7 +111,11 @@
       "options": [
         "terminal",
         "help",
-        "version"
+        "version",
+        "batch",
+        "curses-version",
+        "verbose",
+        "keep-scrollback"
       ]
     }
   ]

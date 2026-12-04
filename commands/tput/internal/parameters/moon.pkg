@@ -1,0 +1,6 @@
+import {
+  "cstoooo/terminfo",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "wasm"

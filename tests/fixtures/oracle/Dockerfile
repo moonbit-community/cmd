@@ -413,6 +413,14 @@ RUN sha256sum /oracle/bin/curl /oracle/bin/wget \
 RUN ln -s /oracle/bin/dash /oracle/bin/sh \
   && ln -sf /oracle/bin/dash /bin/sh
 
+# The Ubuntu base supplies ncurses tput and its terminfo runtime.
+ARG TPUT_VERSION=6.4+20240113-1ubuntu2
+ARG TPUT_SHA256=24c34f2bd1df45475395d9278841369b56741591b67259947881bb55fef7cc88
+RUN test "$(dpkg-query -W -f='${Version}' ncurses-bin)" = "$TPUT_VERSION" \
+  && test "$(dpkg-query -W -f='${Version}' libtinfo6)" = "$TPUT_VERSION" \
+  && echo "$TPUT_SHA256  /usr/bin/tput" | sha256sum --check --strict \
+  && ln -s /usr/bin/tput /oracle/bin/tput
+
 COPY --chmod=0755 entrypoint.sh versions.sh /usr/local/bin/
 COPY Dockerfile /usr/local/share/mooncmd-oracle/Dockerfile
 

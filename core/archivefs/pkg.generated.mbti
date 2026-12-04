@@ -22,7 +22,7 @@ pub async fn read_archive(String) -> Bytes
 
 pub async fn read_bounded(&@io.BinaryReader, Int32) -> Bytes
 
-pub async fn walk(ArrayView[String], recursive~ : Bool, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
+pub async fn walk(ArrayView[String], recursive~ : Bool, sort_children? : Bool, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
 
 pub async fn write_archive(String, BytesView) -> Unit
 

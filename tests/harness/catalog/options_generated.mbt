@@ -315,7 +315,8 @@ fn command_options(name : String) -> Array[String] {
         "access-time", "date", "modification-time", "no-create", "reference", "stamp",
         "time", "force", "no-dereference",
       ]
-    "tput" => ["terminal"]
+    "tput" =>
+      ["terminal", "batch", "curses-version", "verbose", "keep-scrollback"]
     "tr" => ["complement", "delete", "squeeze-repeats", "truncate-set1"]
     "tree" =>
       [

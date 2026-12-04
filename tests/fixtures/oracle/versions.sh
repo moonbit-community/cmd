@@ -17,6 +17,7 @@ column --version | head -n1
 rev --version | head -n1
 strings --version | head -n1
 tree --version | head -n1
+tput -V
 find --version | head -n1
 xargs --version | head -n1
 awk --version | head -n1

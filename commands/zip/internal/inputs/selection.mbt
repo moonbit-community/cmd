@@ -36,6 +36,7 @@ pub async fn select(
   @archivefs.walk(
     paths,
     recursive~,
+    sort_children=false,
     missing=path => {
       warn("name not matched: " + path)
       if required {

@@ -3,6 +3,10 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "cli/core/terminal",
+  "cli/tput/internal/parameters",
+  "cstoooo/terminfo",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/buffer",
 }
 
 supported_targets = "wasm"

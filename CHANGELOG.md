@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `tput` supports ncurses batch input, chained capabilities, standard string parameters, verbose warnings and clear without erasing scrollback.
+
 - Development `zip` reads names from stdin, filters archive members, flattens paths and previews new and existing archives. It records modification times and honors Info-ZIP’s stored suffixes, `-n` and Deflate size selection.
 
 - Development `wget` checks remote resources with `--spider` and supports custom User-Agent and Referer headers.
