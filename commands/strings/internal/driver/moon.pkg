@@ -1,6 +1,7 @@
 import {
   "cli/core/cli",
   "cli/core/stream",
+  "cli/core/platform",
   "cli/strings/internal/extract",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",

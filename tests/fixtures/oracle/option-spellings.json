@@ -3159,6 +3159,7 @@
       "source": "https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.xz",
       "declared": [
         "-H",
+        "-U",
         "-V",
         "-a",
         "-e",
@@ -3174,6 +3175,7 @@
         "--help",
         "--bytes",
         "--radix",
+        "--unicode",
         "--version",
         "--encoding",
         "--print-file-name",
@@ -3182,11 +3184,9 @@
       ],
       "unmapped": [
         "-T",
-        "-U",
         "-d",
         "--data",
-        "--target",
-        "--unicode"
+        "--target"
       ]
     },
     "tac": {

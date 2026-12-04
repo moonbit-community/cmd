@@ -10,6 +10,8 @@ moonx cli/strings input.bin
 moonx cli/strings -n 8 -t x input.bin
 
 moonx cli/strings -e l -t x image.bin
+
+moonx cli/strings -U hex -n 2 image.bin
 ```
 
 Read raw file bytes or stdin and print runs meeting the minimum length, optionally with offsets or filenames.
@@ -25,6 +27,7 @@ Read raw file bytes or stdin and print runs meeting the minimum length, optional
 | `-n VALUE`, `--bytes VALUE` | print sequences of at least N characters Default: `4`. |
 | `-t VALUE`, `--radix VALUE` | display offsets in d, o, or x radix Default: `""`. |
 | `-e VALUE`, `--encoding VALUE` | select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units |
+| `-U VALUE`, `--unicode VALUE` | select the display of UTF-8 sequences: default, locale, invalid, hex, escape or highlight |
 | `-w`, `--include-all-whitespace` | include newlines and other ASCII whitespace in printable runs |
 | `-h`, `-H`, `--help` | Show help. |
 | `-v`, `-V`, `--version` | Show the version. |
@@ -34,7 +37,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Wide encodings extract printable ASCII characters stored in 16- or 32-bit units. Offsets count original input bytes. A standalone `-NUMBER` sets the minimum number of characters in a run. Unicode display modes and object-section selection remain outside the supported profile.
+Wide encodings extract printable ASCII characters stored in 16- or 32-bit units. Offsets count original input bytes. A standalone `-NUMBER` sets the minimum number of characters in a run. `-U hex` prints the encoded bytes of each multibyte sequence. `-U escape` follows Binutils 2.44 escape formatting, and `-U locale` writes its leading byte. Each sequence counts as one character. `-U highlight` uses plain escapes when MoonX cannot identify a terminal. Object-section selection remains unavailable.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

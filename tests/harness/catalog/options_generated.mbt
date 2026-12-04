@@ -290,8 +290,8 @@ fn command_options(name : String) -> Array[String] {
       ]
     "strings" =>
       [
-        "all", "bytes", "encoding", "octal", "print-file-name", "radix", "output-separator",
-        "version", "include-all-whitespace",
+        "all", "bytes", "encoding", "unicode", "octal", "print-file-name", "radix",
+        "output-separator", "version", "include-all-whitespace",
       ]
     "tac" => ["before", "regex", "separator"]
     "tail" =>

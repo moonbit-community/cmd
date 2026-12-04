@@ -1,11 +1,12 @@
 {
   "schema": 1,
   "command": "strings",
-  "help": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n{{help:all:0}}\n{{help:print-file-name:0}}\n{{help:bytes:0}}\n{{help:octal:0}}\n{{help:radix:0}}\n{{help:encoding:0}}\n{{help:include-all-whitespace:0}}\n{{help:output-separator:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+  "help": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n{{help:all:0}}\n{{help:print-file-name:0}}\n{{help:bytes:0}}\n{{help:octal:0}}\n{{help:radix:0}}\n{{help:encoding:0}}\n{{help:unicode:0}}\n{{help:include-all-whitespace:0}}\n{{help:output-separator:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
   "catalog_options": [
     "all",
     "bytes",
     "encoding",
+    "unicode",
     "octal",
     "print-file-name",
     "radix",
@@ -18,6 +19,7 @@
     "radix",
     "print-file-name",
     "encoding",
+    "unicode",
     "include-all-whitespace",
     "help",
     "version"
@@ -120,6 +122,21 @@
       ]
     },
     {
+      "name": "unicode",
+      "aliases": [
+        "-U",
+        "--unicode"
+      ],
+      "value": "required",
+      "description": "select the display of UTF-8 sequences: default, locale, invalid, hex, escape or highlight",
+      "short": "U",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight"
+      ]
+    },
+    {
       "name": "include-all-whitespace",
       "aliases": [
         "-w",
@@ -198,6 +215,7 @@
         "octal",
         "radix",
         "encoding",
+        "unicode",
         "output-separator",
         "help",
         "version",

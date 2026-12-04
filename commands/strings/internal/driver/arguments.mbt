@@ -17,7 +17,11 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
         break
       }
       value = arg
-        is ("--bytes" | "--encoding" | "--radix" | "--output-separator")
+        is ("--bytes"
+        | "--encoding"
+        | "--radix"
+        | "--output-separator"
+        | "--unicode")
     } else if arg.length() > 1 && arg.has_prefix("-") {
       let rest = arg[1:]
       if rest.iter().all(c => c is ('0'..<='9')) {
@@ -33,7 +37,7 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
             result.push(cluster.to_string())
             return (result, numeric)
           }
-          'e' | 'n' | 's' | 't' => {
+          'e' | 'n' | 's' | 't' | 'U' => {
             cluster.write_view(rest[i:])
             value = i + 1 == rest.length()
             break

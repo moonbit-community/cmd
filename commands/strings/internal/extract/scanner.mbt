@@ -6,6 +6,7 @@ pub(all) enum Encoding {
   Little16
   Big32
   Little32
+  Unicode(UnicodeDisplay)
 }
 
 ///|
@@ -32,36 +33,43 @@ fn printable(byte : Byte, eight_bit : Bool, whitespace : Bool) -> Bool {
 ///|
 priv struct Runs {
   writer : &@io.BinaryWriter
-  pending : Array[Byte]
+  pending : @buffer.Buffer
   separator : Bytes
   path : String
   prefix : Bool
   radix : Int32?
   minimum : Int64
-  width : Int32
+  mut pending_chars : Int64
+  mut start : Int64
   mut emitting : Bool
 }
 
 ///|
-async fn Runs::append(self : Runs, bytes : BytesView, offset : Int64) -> Unit {
+async fn Runs::append(
+  self : Runs,
+  bytes : BytesView,
+  characters : Int32,
+  offset : Int64,
+) -> Unit {
   if !self.emitting {
-    if self.minimum - self.pending.length().to_int64() >
-      bytes.length().to_int64() {
-      for byte in bytes {
-        self.pending.push(byte)
-      }
+    if self.pending_chars == 0 {
+      self.start = offset
+    }
+    self.pending_chars += characters.to_int64()
+    if self.pending_chars < self.minimum {
+      self.pending.write_bytesview(bytes)
       return
     }
-    let start = offset -
-      self.pending.length().to_int64() * self.width.to_int64()
     if self.prefix || self.radix is Some(_) {
       self.writer.write(
-        @utf8.encode(record_prefix(self.path, start, self.prefix, self.radix)),
+        @utf8.encode(
+          record_prefix(self.path, self.start, self.prefix, self.radix),
+        ),
       )
     }
     if !self.pending.is_empty() {
-      self.writer.write(Bytes::from_array(self.pending))
-      self.pending.clear()
+      self.writer.write(self.pending.to_bytes())
+      self.pending.reset()
     }
     self.emitting = true
   }
@@ -74,7 +82,8 @@ async fn Runs::finish(self : Runs) -> Unit {
     self.writer.write(self.separator)
     self.emitting = false
   }
-  self.pending.clear()
+  self.pending_chars = 0
+  self.pending.reset()
 }
 
 ///|
@@ -111,23 +120,25 @@ pub async fn write_runs(
   whitespace~ : Bool = false,
   separator~ : String = "\n",
 ) -> Unit {
+  let runs : Runs = {
+    writer,
+    pending: @buffer.Buffer(),
+    separator: @utf8.encode(separator),
+    path,
+    prefix,
+    radix,
+    minimum,
+    pending_chars: 0,
+    start: 0,
+    emitting: false,
+  }
   let (width, low) = match encoding {
     SevenBit | EightBit => (1, 0)
     Big16 => (2, 1)
     Little16 => (2, 0)
     Big32 => (4, 3)
     Little32 => (4, 0)
-  }
-  let runs : Runs = {
-    writer,
-    pending: [],
-    separator: @utf8.encode(separator),
-    path,
-    prefix,
-    radix,
-    minimum,
-    width,
-    emitting: false,
+    Unicode(display) => return write_unicode(reader, runs, display, whitespace)
   }
   let chunks = @stream.ChunkReader::new(reader)
   let mut offset = 0L
@@ -148,7 +159,7 @@ pub async fn write_runs(
           while i < chunk.length() && printable(chunk[i], eight_bit, whitespace) {
             i += 1
           }
-          runs.append(chunk[start:i], offset + start.to_int64())
+          runs.append(chunk[start:i], i - start, offset + start.to_int64())
         } else {
           runs.finish()
           i += 1
@@ -173,7 +184,7 @@ pub async fn write_runs(
               run.write_byte(byte)
               i += width
             }
-            runs.append(run.to_bytes(), offset + start.to_int64())
+            runs.append(run.to_bytes(), run.length(), offset + start.to_int64())
           }
         }
       }

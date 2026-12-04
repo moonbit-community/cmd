@@ -18,8 +18,16 @@ pub(all) enum Encoding {
   Little16
   Big32
   Little32
+  Unicode(UnicodeDisplay)
 }
 pub fn Encoding::parse(String) -> Self?
+
+pub(all) enum UnicodeDisplay {
+  Escape(highlight~ : Bool)
+  Hex
+  Locale
+  Invalid
+}
 
 // Type aliases
 

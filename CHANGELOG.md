@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `strings -U` supports GNU Binutils 2.44 Unicode display modes for files and stdin.
+
 - Development `diff` and `du` report empty list filenames consistently on Windows, Linux and macOS.
 
 - Development `strings` extracts printable text from 16-bit and 32-bit units in both byte orders and supports all ASCII whitespace and numeric minimum lengths.

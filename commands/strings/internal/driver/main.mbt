@@ -21,6 +21,8 @@ pub async fn run_main() -> Unit {
   let lengths = parsed.values("bytes").iter()
   let encodings = parsed.values("encoding").iter()
   let radices = parsed.values("radix").iter()
+  let displays = parsed.values("unicode").iter()
+  let mut unicode : @extract.UnicodeDisplay? = None
   let mut minimum = DEFAULT_BYTES.to_int64()
   let mut encoding = Some(@extract.SevenBit)
   let mut radix : Int32? = None
@@ -51,6 +53,29 @@ pub async fn run_main() -> Unit {
         }
         encoding = @extract.Encoding::parse(value)
       }
+      "unicode" => {
+        let value = displays.next().unwrap()
+        unicode = match value {
+          "default" | "d" => None
+          "locale" | "l" => Some(Locale)
+          "invalid" | "i" => Some(Invalid)
+          "hex" | "x" => Some(Hex)
+          "escape" | "e" => Some(Escape(highlight=false))
+          "highlight" | "h" =>
+            Some(
+              Escape(
+                highlight=@platform.terminal_output_enabled(IfTerminal, Stdout),
+              ),
+            )
+          _ => {
+            @stdio.stderr.text.write(
+              "strings: invalid argument to -U/--unicode: \{value}\n",
+            )
+            @env.exit(1)
+            return
+          }
+        }
+      }
       "radix" => {
         radix = parse_radix(radices.next().unwrap())
         if radix is None {
@@ -71,6 +96,9 @@ pub async fn run_main() -> Unit {
         return
       }
     }
+  }
+  if unicode is Some(display) {
+    encoding = Some(Unicode(display))
   }
   guard encoding is Some(encoding) else {
     @stdio.stderr.text.write("strings: invalid encoding\n")

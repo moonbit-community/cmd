@@ -141,3 +141,44 @@ async test "wide code units span reads and offsets retain the original byte posi
     )
   }
 }
+
+///|
+async test "multibyte Unicode characters span every possible chunk boundary" {
+  for
+    (prefix, address) in [
+      (65535, "  65535 "),
+      (65534, "  65534 "),
+      (65533, "  65533 "),
+    ] {
+    let data = Bytes::make(prefix, 0) + b"\xf0\x9f\x98\x80\xe2\x82\xac\xc3\xa9"
+    assert_eq(
+      scan_strings(data, 3, encoding=Unicode(Hex), radix=Some(10)),
+      @utf8.encode(address + "<0xf09f9880><0xe282ac><0xc3a9>\n"),
+    )
+  }
+}
+
+///|
+async test "truncated Unicode sequences end a run only after its minimum" {
+  assert_eq(
+    scan_strings(
+      b"A\xc3\xa9\xf0\x90\x80",
+      2,
+      encoding=Unicode(Escape(highlight=false)),
+    ),
+    b"A\\u00e9\n",
+  )
+  assert_eq(scan_strings(b"A\xf0\x90\x80", 2, encoding=Unicode(Hex)), b"")
+}
+
+///|
+async test "highlight styles each multibyte sequence independently" {
+  assert_eq(
+    scan_strings(
+      b"A\xc3\xa9B\xe2\x82\xac",
+      3,
+      encoding=Unicode(Escape(highlight=true)),
+    ),
+    b"A\x1b[31;47m\\u00e9\x1b[0mB\x1b[31;47m\\u20ac\x1b[0m\n",
+  )
+}

@@ -76,14 +76,14 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.9\n",
+      "expected_stdout_text": "strings 0.1.10\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "aliases": [
         "release-metadata-strings-version"
       ]
@@ -507,8 +507,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2764,13 +2764,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2785,13 +2785,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2806,13 +2806,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.9\n",
+      "expected_stdout_text": "strings 0.1.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -2827,13 +2827,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.9\n",
+      "expected_stdout_text": "strings 0.1.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -2849,13 +2849,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.9\n",
+      "expected_stdout_text": "strings 0.1.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -2871,13 +2871,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.9\n",
+      "expected_stdout_text": "strings 0.1.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -2892,13 +2892,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.9\n",
+      "expected_stdout_text": "strings 0.1.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -2913,13 +2913,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2935,13 +2935,891 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.9 metadata contract",
+      "source_version": "workspace cli/strings@0.1.10 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-escape-runs",
+      "command": "strings",
+      "args": [
+        "--unicode=escape",
+        "-t",
+        "d",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      1 \\u00e9A\\u20ac\\u07c600Z\n     14 BE\n     17 CD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-escape-short",
+      "command": "strings",
+      "args": [
+        "-fUe",
+        "-n2",
+        "-w",
+        "-s",
+        "!"
+      ],
+      "files": [],
+      "stdin_hex": "780ac3a9790000e282ac0af09f98807a00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{standard input}: x\n\\u00e9y!{standard input}: \\u20ac\n\\u07c600z!",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-hex-runs",
+      "command": "strings",
+      "args": [
+        "--unicode=hex",
+        "-t",
+        "d",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      1 <0xc3a9>A<0xe282ac><0xf09f9880>Z\n     14 BE\n     17 CD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-hex-short",
+      "command": "strings",
+      "args": [
+        "-fUx",
+        "-n2",
+        "-w",
+        "-s",
+        "!"
+      ],
+      "files": [],
+      "stdin_hex": "780ac3a9790000e282ac0af09f98807a00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{standard input}: x\n<0xc3a9>y!{standard input}: <0xe282ac>\n<0xf09f9880>z!",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-locale-runs",
+      "command": "strings",
+      "args": [
+        "--unicode=locale",
+        "-t",
+        "d",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203120c341e2f05a0a202020202031342042450a202020202031372043440a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-locale-short",
+      "command": "strings",
+      "args": [
+        "-fUl",
+        "-n2",
+        "-w",
+        "-s",
+        "!"
+      ],
+      "files": [],
+      "stdin_hex": "780ac3a9790000e282ac0af09f98807a00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7b7374616e6461726420696e7075747d3a20780ac379217b7374616e6461726420696e7075747d3a20e20af07a21",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-invalid-runs",
+      "command": "strings",
+      "args": [
+        "--unicode=invalid",
+        "-t",
+        "d",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      3 A\n     11 Z\n     14 BE\n     17 CD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-invalid-short",
+      "command": "strings",
+      "args": [
+        "-fUi",
+        "-n2",
+        "-w",
+        "-s",
+        "!"
+      ],
+      "files": [],
+      "stdin_hex": "780ac3a9790000e282ac0af09f98807a00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{standard input}: x\n!",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-highlight-runs",
+      "command": "strings",
+      "args": [
+        "--unicode=highlight",
+        "-t",
+        "d",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      1 \\u00e9A\\u20ac\\u07c600Z\n     14 BE\n     17 CD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-highlight-short",
+      "command": "strings",
+      "args": [
+        "-fUh",
+        "-n2",
+        "-w",
+        "-s",
+        "!"
+      ],
+      "files": [],
+      "stdin_hex": "780ac3a9790000e282ac0af09f98807a00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{standard input}: x\n\\u00e9y!{standard input}: \\u20ac\n\\u07c600z!",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-default-runs",
+      "command": "strings",
+      "args": [
+        "--unicode=default",
+        "-t",
+        "d",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      3 A\n     11 Z\n     14 BE\n     17 CD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-default-short",
+      "command": "strings",
+      "args": [
+        "-fUd",
+        "-n2",
+        "-w",
+        "-s",
+        "!"
+      ],
+      "files": [],
+      "stdin_hex": "780ac3a9790000e282ac0af09f98807a00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{standard input}: x\n!",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-bad-after-output",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "00414243e080444546",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      1 ABC\n4294967302 DEF\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-bad-under-minimum",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "0058f0808041424300",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      5 ABC\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-replayed-multibyte",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "414243c2e282ac414243",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      0 ABC\n4294967300 \\u20acABC\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-lone-continuations",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "8081ad414243444546807a7a7a",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      3 ABCDEF\n     10 zzz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-truncated-below-minimum",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "41f09080",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-truncated-after-output",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "414243e280",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      0 ABC\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-permissive-leads",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "c080eda080f5808080ffbfbfbf00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      0 \\u0000\\ud800\\u1400000\\u1cfcfff\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-separate-lengths",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-td",
+        "-n3"
+      ],
+      "files": [],
+      "stdin_hex": "c3a9e282ac00f09f9880585900e282ac0041424300",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      6 \\u07c600XY\n     17 ABC\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-eight-bit-default-last",
+      "command": "strings",
+      "args": [
+        "-eS",
+        "-Ux",
+        "--unicode=default",
+        "-n1",
+        "-tx"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203120c3a941e282acf09f98805a0a20202020202064208042450a202020202031312043440a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-wide-after-mode",
+      "command": "strings",
+      "args": [
+        "-Uhex",
+        "-el",
+        "-n1",
+        "-tx"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      1 <0xc3a9>A<0xe282ac><0xf09f9880>Z\n      e BE\n     11 CD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-default-preserves-wide",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "-e",
+        "l",
+        "--unicode",
+        "d",
+        "-n2",
+        "-td"
+      ],
+      "files": [],
+      "stdin_hex": "4100420043000000",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      0 ABC\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-single-encoding-override",
+      "command": "strings",
+      "args": [
+        "-e?",
+        "-Ux",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<0xc3a9>A<0xe282ac><0xf09f9880>Z\nBE\nCD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "strings-multichar-encoding-error-before-unicode",
+      "command": "strings",
+      "args": [
+        "-e",
+        "sss",
+        "--unicode=hex"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/strings concise encoding diagnostic",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: invalid encoding\n"
+    },
+    {
+      "id": "upstream-strings-unicode-last-mode",
+      "command": "strings",
+      "args": [
+        "-Ue",
+        "--unicode",
+        "invalid",
+        "-U",
+        "x",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<0xc3a9>A<0xe282ac><0xf09f9880>Z\nBE\nCD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-empty-argument",
+      "command": "strings",
+      "args": [
+        "--unicode="
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: invalid argument to -U/--unicode: \n"
+    },
+    {
+      "id": "upstream-strings-unicode-invalid-argument",
+      "command": "strings",
+      "args": [
+        "--unicode",
+        "foo"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: invalid argument to -U/--unicode: foo\n"
+    },
+    {
+      "id": "upstream-strings-unicode-invalid-case",
+      "command": "strings",
+      "args": [
+        "-U",
+        "Escape"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: invalid argument to -U/--unicode: Escape\n"
+    },
+    {
+      "id": "upstream-strings-unicode-invalid-before-version",
+      "command": "strings",
+      "args": [
+        "-Ubad",
+        "-v"
+      ],
+      "files": [],
+      "stdin_hex": "00c3a941e282acf09f98805a00804245004344",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: invalid argument to -U/--unicode: bad\n"
+    },
+    {
+      "id": "upstream-strings-unicode-file-and-stdin",
+      "command": "strings",
+      "args": [
+        "-a",
+        "-f",
+        "-n1",
+        "-tx",
+        "-Ue",
+        "one.bin",
+        "two.bin"
+      ],
+      "files": [
+        {
+          "path": "one.bin",
+          "content_hex": "0080c3a94100"
+        },
+        {
+          "path": "two.bin",
+          "content_hex": "e282acf09f9880"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "one.bin:       2 \\u00e9A\ntwo.bin:       0 \\u20ac\\u07c600\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-locale-leading-octets",
+      "command": "strings",
+      "args": [
+        "--unicode=locale",
+        "-n3",
+        "--output-separator=!!"
+      ],
+      "files": [],
+      "stdin_hex": "c2a9e28880f090808000",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "c2e2f02121",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-retained-separators",
+      "command": "strings",
+      "args": [
+        "--unicode=escape",
+        "-n2",
+        "--output-separator="
+      ],
+      "files": [],
+      "stdin_hex": "4142c3a900e282ac4400",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "AB\\u00e9\\u20acD",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-whitespace-and-offsets",
+      "command": "strings",
+      "args": [
+        "-w",
+        "--unicode=escape",
+        "-n2",
+        "-to",
+        "-f"
+      ],
+      "files": [],
+      "stdin_hex": "ff410ac3a9000b0cf09f98800d00",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{standard input}:       1 A\n\\u00e9\n{standard input}:       6 \u000b\f\\u07c600\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-unicode-invalid-in-active-run",
+      "command": "strings",
+      "args": [
+        "-Ui",
+        "-n1",
+        "-td"
+      ],
+      "files": [],
+      "stdin_hex": "41e282ac4243f09f988044458046",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "unicode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      0 A\n      4 BC\n     10 DE\n     13 F\n",
       "expected_stderr_text": ""
     }
   ]
