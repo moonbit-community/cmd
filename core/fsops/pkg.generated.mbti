@@ -2,6 +2,7 @@
 package "cli/core/fsops"
 
 import {
+  "cli/core/cli",
   "moonbitlang/async/fs",
   "moonbitlang/core/debug",
 }
@@ -31,6 +32,8 @@ pub fn overwrite_decision(UpdateMode, FileTimestamp, FileTimestamp?) -> Overwrit
 
 pub fn parse_backup_control(String) -> BackupControl raise FsOpError
 
+pub fn parse_transfer_options(String, ArrayView[String], ArrayView[@cli.OptionSpec], observe? : (String, String?) -> Unit raise @cli.CliError) -> (@cli.ParsedArgs, UpdateMode) raise FsOpError
+
 pub fn parse_update_mode(String) -> UpdateMode raise FsOpError
 
 pub fn path_in(String, String) -> String
@@ -42,6 +45,8 @@ pub async fn remove_path(String, Bool) -> Unit
 pub async fn restore_backup(String, String) -> Unit
 
 pub fn strip_source_slashes(String) -> String
+
+pub fn transfer_backup(String, @cli.ParsedArgs, UpdateMode, no_clobber~ : Bool) -> BackupControl raise FsOpError
 
 pub async fn transfer_operands(String, Array[String], Array[String], no_target_directory~ : Bool) -> (ArrayView[String], String) raise FsOpError
 

@@ -9,6 +9,8 @@ import {
 // Values
 pub fn flag(String, short? : Char, repeatable? : Bool) -> OptionSpec
 
+pub fn gnu_choice(String, String, ArrayView[Array[String]]) -> String raise CliError
+
 pub fn option(String, short? : Char, repeatable? : Bool, allow_attached? : Bool) -> OptionSpec
 
 pub fn optional(String, short? : Char, repeatable? : Bool) -> OptionSpec
@@ -19,7 +21,7 @@ pub fn parse_gnu_flags(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, 
 
 pub fn parse_idle_timeout(String) -> Int32 raise CliError
 
-pub fn scan_gnu_options(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, (String, String?) -> Bool) -> Array[String] raise CliError
+pub fn scan_gnu_options(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, (String, String?) -> Bool raise CliError) -> Array[String] raise CliError
 
 // Errors
 #derive(Eq, @debug.Debug)

@@ -41,7 +41,7 @@ pub fn scan_gnu_options(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
   posix~ : Bool,
-  visit : (String, String?) -> Bool,
+  visit : (String, String?) -> Bool raise CliError,
 ) -> Array[String] raise CliError {
   let longs : Array[(String, OptionSpec)] = []
   for spec in specs {

@@ -34,7 +34,8 @@ fn command_options(name : String) -> Array[String] {
         "archive", "force", "no-clobber", "no-target-directory", "no-preserve", "preserve",
         "recursive", "verbose", "interactive", "update", "update-mode", "backup",
         "backup-control", "suffix", "dereference-command-line", "dereference", "no-dereference",
-        "remove-destination", "target-directory", "strip-trailing-slashes",
+        "remove-destination", "target-directory", "strip-trailing-slashes", "preserve-attributes",
+        "default-context", "context",
       ]
     "csplit" =>
       [
@@ -202,7 +203,7 @@ fn command_options(name : String) -> Array[String] {
       [
         "no-copy", "force", "no-clobber", "no-target-directory", "verbose", "interactive",
         "update", "update-mode", "backup", "backup-control", "suffix", "target-directory",
-        "strip-trailing-slashes",
+        "strip-trailing-slashes", "context", "debug",
       ]
     "nl" =>
       [

@@ -2,26 +2,29 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\n"
+  "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("no-copy"),
+    @cli.flag("backup", short='b').with_spellings(["-b"]),
+    @cli.optional("backup-control").with_spellings(["--backup"]),
+    @cli.flag("context", short='Z').with_spellings(["-Z", "--context"]),
+    @cli.flag("debug").with_spellings(["--debug"]),
     @cli.flag("force", short='f'),
-    @cli.flag("no-clobber", short='n'),
     @cli.flag("interactive", short='i'),
-    @cli.flag("update", short='u'),
-    @cli.option("update-mode"),
-    @cli.flag("backup", short='b'),
-    @cli.option("backup-control"),
-    @cli.option("suffix", short='S'),
+    @cli.flag("no-clobber", short='n'),
+    @cli.flag("no-copy"),
     @cli.flag("no-target-directory", short='T'),
+    @cli.flag("strip-trailing-slashes"),
+    @cli.option("suffix", short='S'),
+    @cli.option("target-directory", short='t'),
+    @cli.flag("update", short='u').with_spellings(["-u"]),
+    @cli.optional("update-mode").with_spellings(["--update"]),
     @cli.flag("verbose", short='v'),
     @cli.flag("help"),
-    @cli.option("target-directory", short='t'),
-    @cli.flag("strip-trailing-slashes"),
+    @cli.flag("version", repeatable=false),
   ]
 }
 

@@ -396,8 +396,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/cp@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-56"
@@ -420,8 +420,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/cp@0.2.5 metadata contract",
-      "expected_stdout_text": "cp 0.2.11\n",
+      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "expected_stdout_text": "cp 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -1330,18 +1330,16 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cp: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "cp: unrecognized option '--issue22-unknown'\nTry 'cp --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "sentinel",
           "content_text": "retained\n",
           "unchanged": true
         }
-      ],
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+      ]
     },
     {
       "id": "f17-cp-missing-option-value",
@@ -1356,11 +1354,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cp: option requires a value: 'suffix'\n",
+      "expected_stderr_text": "cp: option '--suffix' requires an argument\nTry 'cp --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Both implementations identify an option error; local text, empty stdout and status are exact, while upstream help trailers differ."
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "f17-cp-reject-update-mode-bare",
@@ -1386,9 +1382,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cp: unknown option: '--update-mode'\n",
-      "oracle": false,
-      "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
+      "expected_stderr_text": "cp: unrecognized option '--update-mode'\nTry 'cp --help' for more information.\n",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "source",
@@ -1430,9 +1426,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cp: unknown option: '--update-mode=always'\n",
-      "oracle": false,
-      "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
+      "expected_stderr_text": "cp: unrecognized option '--update-mode=always'\nTry 'cp --help' for more information.\n",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "source",
@@ -1474,9 +1470,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cp: unknown option: '--backup-control'\n",
-      "oracle": false,
-      "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
+      "expected_stderr_text": "cp: unrecognized option '--backup-control'\nTry 'cp --help' for more information.\n",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "source",
@@ -1518,9 +1514,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cp: unknown option: '--backup-control=always'\n",
-      "oracle": false,
-      "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
+      "expected_stderr_text": "cp: unrecognized option '--backup-control=always'\nTry 'cp --help' for more information.\n",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "source",
@@ -2990,6 +2986,2587 @@
           "unchanged": true
         }
       ]
+    },
+    {
+      "id": "cp-help-before-label",
+      "command": "cp",
+      "args": [
+        "--he",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cp-label-before-help",
+      "command": "cp",
+      "args": [
+        "--context=x",
+        "--hel",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "cp-preserve-context-before-version",
+      "command": "cp",
+      "args": [
+        "--preserve=c",
+        "--vers",
+        "--unknown"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "cp 0.2.12\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cp-preserve-default-before-help",
+      "command": "cp",
+      "args": [
+        "-p",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "preserve"
+      ],
+      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cp-no-preserve-context-keeps-mode-requirement",
+      "command": "cp",
+      "args": [
+        "--no-preserve=c",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "no-preserve"
+      ],
+      "source_version": "workspace cli/cp@0.2.12 filesystem capability contract",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot copy 'source' to 'out': preserving source permissions requires a public mode reader; use --no-preserve=mode for a new destination\n",
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-cp-label-default-short",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-Z",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-label-default-long",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--context",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-label-default-abbreviation",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--cont",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-label-short-cluster",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-Zv",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'source' -> 'out'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-label-long-interspersed",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "source",
+        "--context",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-context-no-files",
+      "command": "cp",
+      "args": [
+        "--context"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: missing file operand\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-short-one-operand",
+      "command": "cp",
+      "args": [
+        "-Z",
+        "a b"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: missing destination file operand after 'a b'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-single-quote-operand",
+      "command": "cp",
+      "args": [
+        "-Z",
+        "a'b"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: missing destination file operand after \"a'b\"\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-option-valued-flag",
+      "command": "cp",
+      "args": [
+        "--verbose=y"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: option '--verbose' doesn't allow an argument\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-unknown-after-context",
+      "command": "cp",
+      "args": [
+        "--context",
+        "--undefined"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: unrecognized option '--undefined'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-short-unknown-cluster",
+      "command": "cp",
+      "args": [
+        "-ZQ"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid option -- 'Q'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-short-required-target",
+      "command": "cp",
+      "args": [
+        "-Zt"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: option requires an argument -- 't'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-long-required-target",
+      "command": "cp",
+      "args": [
+        "--tar"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: option '--target-directory' requires an argument\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-ambiguous-version",
+      "command": "cp",
+      "args": [
+        "--ver"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: option '--ver' is ambiguous; possibilities: '--verbose' '--version'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-target-repeat-before-help",
+      "command": "cp",
+      "args": [
+        "-t",
+        "source",
+        "-t",
+        "target",
+        "--help"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: multiple target directories specified\n"
+    },
+    {
+      "id": "upstream-cp-extra-operand",
+      "command": "cp",
+      "args": [
+        "-T",
+        "source",
+        "target",
+        "c d"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: extra operand 'c d'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-target-conflict-missing",
+      "command": "cp",
+      "args": [
+        "--no-target-directory",
+        "-t",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: missing file operand\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-update-invalid-before-help",
+      "command": "cp",
+      "args": [
+        "--update=bad",
+        "--help"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "update-mode"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'bad' for '--update'\nValid arguments are:\n  - 'all'\n  - 'none'\n  - 'none-fail'\n  - 'older'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-update-ambiguous-before-context",
+      "command": "cp",
+      "args": [
+        "--update=n",
+        "--context=x"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "update-mode"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument 'n' for '--update'\nValid arguments are:\n  - 'all'\n  - 'none'\n  - 'none-fail'\n  - 'older'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-update-empty",
+      "command": "cp",
+      "args": [
+        "--update=",
+        "--version"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "update-mode"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument '' for '--update'\nValid arguments are:\n  - 'all'\n  - 'none'\n  - 'none-fail'\n  - 'older'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-backup-conflict-existing",
+      "command": "cp",
+      "args": [
+        "-n",
+        "-b",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-clobber",
+        "backup"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: --backup is mutually exclusive with -n or --update=none-fail\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-backup-conflict-update",
+      "command": "cp",
+      "args": [
+        "--backup=none",
+        "--update=none-fail",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup-control",
+        "update-mode"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: --backup is mutually exclusive with -n or --update=none-fail\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-backup-invalid-existing",
+      "command": "cp",
+      "args": [
+        "--backup=bad",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup-control"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'bad' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-backup-ambiguous-existing",
+      "command": "cp",
+      "args": [
+        "--backup=n",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup-control"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument 'n' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-backup-invalid-before-operands",
+      "command": "cp",
+      "args": [
+        "--backup=bad"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup-control"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'bad' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-backup-env-invalid",
+      "command": "cp",
+      "args": [
+        "-b",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "VERSION_CONTROL": "mystery"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'mystery' for '$VERSION_CONTROL'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-suffix-required-value-literal",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--suff",
+        "--context",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "suffix",
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-update-abbrev-all",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--upd=a",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "update-mode"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-backup-unambiguous-value",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--back=e",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup-control"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-posix-stop-at-source",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "source",
+        "--context"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "--context",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-label-after-dash-dash",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--",
+        "--context",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "--context",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "--context",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-explicit-label",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--context=user_u",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-empty-label",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--context=",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-repeat-label",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--context=one",
+        "--context=two",
+        "-Z",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\ncp: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-attribute-list",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--no-preserve=m,c,t,o,l,x",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-attribute-all",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--no-preserve=all",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-attribute-order",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--preserve=mode,ownership",
+        "--no-preserve=o,m",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-context-request-reset",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--preserve=c",
+        "--no-preserve=c,m",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-xattr-request-reset",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--preserve=x",
+        "--no-preserve=x,m",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-preserve-default-reset",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--preserve",
+        "--no-preserve=all",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-preserve-short-reset",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-p",
+        "--no-preserve=all",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-archive-reset",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-a",
+        "--no-preserve=all",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "archive"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "new\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-preserve-context",
+      "command": "cp",
+      "args": [
+        "--preserve=context",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot preserve security context without an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-preserve-context-no-files",
+      "command": "cp",
+      "args": [
+        "--preserve=c"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot preserve security context without an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-preserve-context-before-label",
+      "command": "cp",
+      "args": [
+        "--preserve=c",
+        "--context=x"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\ncp: cannot preserve security context without an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-preserve-context-after-all",
+      "command": "cp",
+      "args": [
+        "--preserve=c",
+        "--no-preserve=all"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot preserve security context without an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-preserve-xattr",
+      "command": "cp",
+      "args": [
+        "--preserve=xattr"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot preserve extended attributes, cp is built without xattr support\n"
+    },
+    {
+      "id": "upstream-cp-preserve-context-xattr",
+      "command": "cp",
+      "args": [
+        "--preserve=x,c"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot preserve security context without an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-cp-warn-before-bad-option",
+      "command": "cp",
+      "args": [
+        "--context=x",
+        "--bogus",
+        "--context=y"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\ncp: unrecognized option '--bogus'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-warn-before-invalid-attr",
+      "command": "cp",
+      "args": [
+        "--context=x",
+        "--no-preserve=wrong"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\ncp: invalid argument 'wrong' for '--no-preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-bad-before-warning",
+      "command": "cp",
+      "args": [
+        "--preserve=wrong",
+        "--context=x"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'wrong' for '--preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-empty-attribute",
+      "command": "cp",
+      "args": [
+        "--preserve="
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument '' for '--preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-trailing-attribute",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode,"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument '' for '--no-preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-leading-attribute",
+      "command": "cp",
+      "args": [
+        "--no-preserve=,mode"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument '' for '--no-preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-quoted-attribute",
+      "command": "cp",
+      "args": [
+        "--preserve=a'b"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'a\\'b' for '--preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-invalid-before-help",
+      "command": "cp",
+      "args": [
+        "--preserve=bogus",
+        "--help"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-attributes"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid argument 'bogus' for '--preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-short-label-does-not-consume",
+      "command": "cp",
+      "args": [
+        "-Z=label"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "new\n"
+        },
+        {
+          "path": "target",
+          "content_text": "old\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "target",
+          "unchanged": true
+        },
+        {
+          "path": "target~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: invalid option -- '='\nTry 'cp --help' for more information.\n"
     }
   ]
 }

@@ -207,7 +207,7 @@ async fn check_link_move(directory : Bool, force_symlink : Bool) -> Unit {
     assert_eq(@fs.realpath(source), referent_path)
     assert_windows_link_type(source, expected_link_type)
   } else {
-    assert_true(move_one(source, moved, link_move_options()) is Moved)
+    assert_true(move_one(source, moved, link_move_options()) is Moved(_))
     assert_true(@fsops.kind_if_exists(source) is None)
     assert_true(@fs.kind(moved, follow_symlink=false) is SymLink)
     assert_eq(@fs.realpath(moved), referent_path)
@@ -265,7 +265,7 @@ async test "mv backup preserves a destination link referent or rejects before mu
     assert_eq(@fs.realpath(destination), referent_path)
     assert_true(@fsops.kind_if_exists(destination + "~") is None)
   } else {
-    assert_true(move_one(source, destination, options) is Moved)
+    assert_true(move_one(source, destination, options) is Moved(_))
     assert_true(@fsops.kind_if_exists(source) is None)
     assert_eq(@fs.read_file(destination).binary(), b"new\n")
     assert_true(@fs.kind(destination + "~", follow_symlink=false) is SymLink)
@@ -332,7 +332,7 @@ async test "mv replacing an existing target reads the dangling source link times
       assert_eq(@fs.read_file(destination).binary(), b"old target\n")
       assert_true(@fsops.kind_if_exists(destination + "~") is None)
     } else {
-      assert_true(move_one(source, destination, options) is Moved)
+      assert_true(move_one(source, destination, options) is Moved(_))
       assert_true(@fsops.kind_if_exists(source) is None)
       assert_true(@fs.kind(destination, follow_symlink=false) is SymLink)
       if backup == @fsops.SimpleBackup {

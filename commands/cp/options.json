@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "cp",
-  "help": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
   "catalog_options": [
     "archive",
     "force",
@@ -22,7 +22,10 @@
     "no-dereference",
     "remove-destination",
     "target-directory",
-    "strip-trailing-slashes"
+    "strip-trailing-slashes",
+    "preserve-attributes",
+    "default-context",
+    "context"
   ],
   "readme_options": [
     "no-preserve",
@@ -35,7 +38,9 @@
     "verbose",
     "help",
     "version",
-    "target-directory"
+    "target-directory",
+    "default-context",
+    "context"
   ],
   "options": [
     {
@@ -89,46 +94,48 @@
     {
       "name": "update",
       "aliases": [
-        "-u",
-        "--update"
+        "-u"
       ],
       "value": "none",
       "description": "Update selection: all, older, none or none-fail.",
       "short": "u",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "update-mode",
       "aliases": [
-        "--update=MODE"
+        "--update"
       ],
-      "value": "required",
-      "description": "Select the documented destination update policy.",
+      "value": "optional",
+      "description": "Copy or move older sources by default. An attached MODE selects all, none, none-fail or older.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "parser_spellings": true
     },
     {
       "name": "backup",
       "aliases": [
-        "-b",
-        "--backup"
+        "-b"
       ],
       "value": "none",
       "description": "Create backups of replaced destinations.",
       "short": "b",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "backup-control",
       "aliases": [
-        "--backup=CONTROL"
+        "--backup"
       ],
-      "value": "required",
-      "description": "Select the documented backup naming policy.",
+      "value": "optional",
+      "description": "Select a backup method. A bare option uses VERSION_CONTROL or existing.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "parser_spellings": true
     },
     {
       "name": "suffix",
@@ -193,14 +200,14 @@
     {
       "name": "preserve",
       "aliases": [
-        "-p",
-        "--preserve"
+        "-p"
       ],
       "value": "none",
       "description": "Preserve the supported file attributes.",
       "short": "p",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "no-preserve",
@@ -235,6 +242,43 @@
       "short": "v",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "preserve-attributes",
+      "aliases": [
+        "--preserve"
+      ],
+      "value": "optional",
+      "description": "Request a comma-separated list of attributes. The portable profile reports unavailable metadata.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "default-context",
+      "aliases": [
+        "-Z"
+      ],
+      "value": "none",
+      "description": "Use default destination labeling.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "--context"
+      ],
+      "value": "optional",
+      "description": "Use default labeling. An attached context emits the GNU warning on a host without label support.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -Z, --context[=CTX]  Use the default label or request an explicit context."
+      ]
     },
     {
       "name": "help",
@@ -272,7 +316,8 @@
       "description": "Copy directory trees.",
       "short": "r",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "remove-destination",
@@ -318,28 +363,32 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "recursive",
-        "recursive-short-r",
-        "force",
-        "no-clobber",
-        "interactive",
-        "update",
-        "update-mode",
+        "archive",
         "backup",
         "backup-control",
-        "suffix",
-        "dereference-command-line",
         "dereference",
+        "dereference-command-line",
+        "force",
+        "interactive",
+        "no-clobber",
         "no-dereference",
+        "no-preserve",
         "no-target-directory",
         "preserve",
-        "no-preserve",
-        "archive",
-        "verbose",
-        "help",
+        "preserve-attributes",
+        "recursive",
+        "recursive-short-r",
         "remove-destination",
+        "strip-trailing-slashes",
+        "suffix",
         "target-directory",
-        "strip-trailing-slashes"
+        "update",
+        "update-mode",
+        "verbose",
+        "default-context",
+        "context",
+        "help",
+        "version"
       ]
     }
   ]

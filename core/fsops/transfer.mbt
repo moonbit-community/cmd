@@ -6,18 +6,17 @@ pub async fn transfer_operands(
   directories : Array[String],
   no_target_directory~ : Bool,
 ) -> (ArrayView[String], String) raise FsOpError {
+  let hint = "\nTry '" + command + " --help' for more information."
   guard directories.length() <= 1 else {
     raise FsOpError("multiple target directories specified")
+  }
+  if operands.is_empty() {
+    raise FsOpError("missing file operand" + hint)
   }
   if directories.get(0) is Some(path) {
     guard !no_target_directory else {
       raise FsOpError(
         "cannot combine --target-directory (-t) and --no-target-directory (-T)",
-      )
-    }
-    guard !operands.is_empty() else {
-      raise FsOpError(
-        "missing file operand\nTry '\{command} --help' for more information.",
       )
     }
     let kind = @fs.kind(@platform.normalize_input_separators(path)) catch {
@@ -38,7 +37,16 @@ pub async fn transfer_operands(
     (operands[:], path)
   } else {
     guard operands.length() >= 2 else {
-      raise FsOpError("missing source or destination operand")
+      raise FsOpError(
+        "missing destination file operand after " +
+        @quoting.shell_name(operands[0], force=true) +
+        hint,
+      )
+    }
+    if no_target_directory && operands.length() > 2 {
+      raise FsOpError(
+        "extra operand " + @quoting.shell_name(operands[2], force=true) + hint,
+      )
     }
     (operands[:operands.length() - 1], operands[operands.length() - 1])
   }

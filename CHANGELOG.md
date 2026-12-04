@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `cp` and `mv` match GNU labeling options, ordered attribute and update arguments, backup controls and operand diagnostics. `mv --debug` reports renamed and skipped targets.
+
 - Development `install` supports default, explicit and preserved context requests under the pinned GNU build’s labeling rules.
 
 - Development `mkdir` accepts GNU security-context options, long abbreviations and ordered diagnostics.

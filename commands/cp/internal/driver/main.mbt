@@ -11,62 +11,6 @@ priv struct CpOptions {
 }
 
 ///|
-fn normalized_args(
-  args : ArrayView[String],
-) -> Array[String] raise @cli.CliError {
-  let result : Array[String] = []
-  let mut options = true
-  let mut value_next = false
-  for arg in args {
-    if value_next {
-      result.push(arg)
-      value_next = false
-      continue
-    }
-    if options &&
-      ["--update-mode", "--backup-control"].any(name => {
-        arg == name || arg.has_prefix(name + "=")
-      }) {
-      raise @cli.CliError(
-        kind=UnknownOption,
-        option=arg,
-        message="unknown option",
-      )
-    }
-    if options && arg == "--" {
-      options = false
-      result.push(arg)
-    } else if options && arg == "--update" {
-      result.push("--update-mode=older")
-    } else if options && arg.has_prefix("--update=") {
-      result.push("--update-mode=" + arg[9:].to_owned())
-    } else if options && arg == "--backup" {
-      result.push("--backup-control=existing")
-    } else if options && arg.has_prefix("--backup=") {
-      result.push("--backup-control=" + arg[9:].to_owned())
-    } else if options && arg.has_prefix("--preserve=") {
-      result.push("--preserve")
-    } else {
-      result.push(arg)
-    }
-    if options {
-      value_next = ["--suffix", "--no-preserve", "--target-directory"].contains(
-        arg,
-      )
-      if arg.has_prefix("-") && !arg.has_prefix("--") {
-        for offset in 1..<arg.length() {
-          if arg[offset] is ('S' | 't') {
-            value_next = offset + 1 == arg.length()
-            break
-          }
-        }
-      }
-    }
-  }
-  result
-}
-
-///|
 async fn replacement_decision(
   source : String,
   target : String,
@@ -138,14 +82,42 @@ async fn copy_one(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("cp \{MODULE_VERSION}\n")
-    return
+  let preservation : Preservation = {
+    metadata: Set([]),
+    source_mode: true,
+    require_context: false,
+    require_xattr: false,
   }
-  let parsed = @cli.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("cp: \{message}: '\{option}'\n")
+  let mut context_warnings = 0
+  let result = Ok(
+    @fsops.parse_transfer_options("cp", @env.args()[1:], option_specs(), observe=(
+      name,
+      value,
+    ) => {
+      match name {
+        "archive" => preservation.apply("all", preserve=true)
+        "preserve" | "preserve-attributes" =>
+          preservation.apply(
+            value.unwrap_or("mode,ownership,timestamps"),
+            preserve=true,
+          )
+        "no-preserve" => preservation.apply(value.unwrap(), preserve=false)
+        "context" if value is Some(_) => context_warnings += 1
+        _ => ()
+      }
+    }),
+  ) catch {
+    @fsops.FsOpError(message) => Err(message)
+  }
+  for _ in 0..<context_warnings {
+    @stdio.stderr.write(
+      "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n",
+    )
+  }
+  let (parsed, update) = match result {
+    Ok(options) => options
+    Err(message) => {
+      @stdio.stderr.write("cp: " + message + "\n")
       @env.exit(1)
       return
     }
@@ -154,15 +126,27 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write(metadata_help())
     return
   }
-  if parsed.contains("preserve") || parsed.contains("archive") {
-    @stdio.stderr.write(
-      "cp: metadata and symbolic-link preservation are unavailable in the portable filesystem profile\n",
-    )
-    @env.exit(1)
+  if parsed.contains("version") {
+    @stdio.stdout.write("cp \{MODULE_VERSION}\n")
     return
   }
-  if parsed.last_value("no-preserve") is Some(value) && value != "mode" {
-    @stdio.stderr.write("cp: only --no-preserve=mode is currently supported\n")
+  let no_clobber = parsed.last_occurrence(["interactive", "no-clobber"]) ==
+    Some("no-clobber")
+  let backup = @fsops.transfer_backup("cp", parsed, update, no_clobber~) catch {
+    @fsops.FsOpError(message) => {
+      @stdio.stderr.write("cp: " + message + "\n")
+      @env.exit(1)
+      return
+    }
+  }
+  if preservation.require_context || preservation.require_xattr {
+    @stdio.stderr.write(
+      if preservation.require_context {
+        "cp: cannot preserve security context without an SELinux-enabled kernel\n"
+      } else {
+        "cp: cannot preserve extended attributes, cp is built without xattr support\n"
+      },
+    )
     @env.exit(1)
     return
   }
@@ -178,32 +162,15 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let update_text = match parsed.last_occurrence(["update", "update-mode"]) {
-    Some("update") => "older"
-    Some("update-mode") => parsed.last_value("update-mode").unwrap()
-    _ => "all"
-  }
-  let update = @fsops.parse_update_mode(update_text) catch {
-    @fsops.FsOpError(message) => {
-      @stdio.stderr.write("cp: \{message}\n")
-      @env.exit(1)
-      return
-    }
-  }
-  let backup_text = match parsed.last_occurrence(["backup", "backup-control"]) {
-    Some("backup") => "existing"
-    Some("backup-control") => parsed.last_value("backup-control").unwrap()
-    _ => "none"
-  }
-  let backup = @fsops.parse_backup_control(backup_text) catch {
-    @fsops.FsOpError(message) => {
-      @stdio.stderr.write("cp: \{message}\n")
-      @env.exit(1)
-      return
-    }
+  if !preservation.metadata.is_empty() {
+    @stdio.stderr.write(
+      "cp: metadata and symbolic-link preservation are unavailable in the portable filesystem profile\n",
+    )
+    @env.exit(1)
+    return
   }
   let remove_destination = parsed.contains("remove-destination")
-  let recursive = parsed.contains("recursive")
+  let recursive = parsed.contains("recursive") || parsed.contains("archive")
   if remove_destination &&
     (
       sources.length() != 1 ||
@@ -219,28 +186,22 @@ pub async fn run_main() -> Unit {
   }
   let traversal = match
     parsed.last_occurrence([
-      "dereference-command-line", "dereference", "no-dereference",
+      "dereference-command-line", "dereference", "no-dereference", "archive",
     ]) {
     Some("dereference-command-line") => LinkTraversal::FollowCommandLineLinks
     Some("dereference") => LinkTraversal::FollowAllLinks
-    Some("no-dereference") => LinkTraversal::NeverFollowLinks
+    Some("no-dereference") | Some("archive") => LinkTraversal::NeverFollowLinks
     _ => if recursive { NeverFollowLinks } else { FollowCommandLineLinks }
   }
   let options : CpOptions = {
     remove_destination,
     recursive,
-    no_clobber: parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
-    Some("no-clobber"),
+    no_clobber,
     no_target_directory: parsed.contains("no-target-directory"),
     verbose: parsed.contains("verbose"),
     traversal,
     update,
-    preserve_permissions: !parsed.contains("no-preserve"),
-  }
-  if options.no_target_directory && sources.length() > 1 {
-    @stdio.stderr.write("cp: -T cannot be used with multiple sources\n")
-    @env.exit(1)
-    return
+    preserve_permissions: preservation.source_mode,
   }
   let destination_kind : @fs.FileKind? = if parsed.contains("target-directory") {
     Some(Directory)

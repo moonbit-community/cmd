@@ -12,9 +12,10 @@ priv struct MvOptions {
 
 ///|
 priv enum MoveResult {
-  Moved
+  Moved(String?)
   Skipped
   Declined
+  NotReplaced
 }
 
 ///|
@@ -30,60 +31,10 @@ fn unverified_windows_link_rename() -> Bool {
 }
 
 ///|
-fn normalized_args(
-  args : ArrayView[String],
-) -> Array[String] raise @cli.CliError {
-  let result : Array[String] = []
-  let mut options = true
-  let mut value_next = false
-  for arg in args {
-    if value_next {
-      result.push(arg)
-      value_next = false
-      continue
-    }
-    if options &&
-      ["--update-mode", "--backup-control"].any(name => {
-        arg == name || arg.has_prefix(name + "=")
-      }) {
-      raise @cli.CliError(
-        kind=UnknownOption,
-        option=arg,
-        message="unknown option",
-      )
-    }
-    if options && arg == "--" {
-      options = false
-      result.push(arg)
-    } else if options && arg == "--update" {
-      result.push("--update-mode=older")
-    } else if options && arg.has_prefix("--update=") {
-      result.push("--update-mode=" + arg[9:].to_owned())
-    } else if options && arg == "--backup" {
-      result.push("--backup-control=existing")
-    } else if options && arg.has_prefix("--backup=") {
-      result.push("--backup-control=" + arg[9:].to_owned())
-    } else {
-      result.push(arg)
-    }
-    if options {
-      value_next = ["--suffix", "--target-directory"].contains(arg)
-      if arg.has_prefix("-") && !arg.has_prefix("--") {
-        for offset in 1..<arg.length() {
-          if arg[offset] is ('S' | 't') {
-            value_next = offset + 1 == arg.length()
-            break
-          }
-        }
-      }
-    }
-  }
-  result
-}
-
-///|
 async fn confirm_overwrite(target : String) -> Bool {
-  @stdio.stderr.write("mv: overwrite '\{target}'? ")
+  @stdio.stderr.write(
+    "mv: overwrite " + @quoting.shell_name(target, force=true) + "? ",
+  )
   match @stdio.stdin.read_until("\n") {
     Some(answer) => answer.has_prefix("y") || answer.has_prefix("Y")
     None => false
@@ -131,7 +82,7 @@ async fn move_one(
         return Skipped
       }
       if options.update == @fsops.UpdateNoneFail {
-        raise @fsops.FsOpError("destination exists under update=none-fail")
+        return NotReplaced
       }
     }
     // Wasm imports rename from moonrun; upgrading the Native C implementation
@@ -192,8 +143,7 @@ async fn move_one(
     match
       @fsops.overwrite_decision(options.update, source_time, Some(target_time)) {
       SkipDestination => return Skipped
-      RejectDestination =>
-        raise @fsops.FsOpError("destination exists under update=none-fail")
+      RejectDestination => return NotReplaced
       ReplaceDestination => ()
     }
     if options.interactive {
@@ -253,19 +203,18 @@ async fn move_one(
       raise primary
     }
   }
-  Moved
+  Moved(backup)
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("mv \{MODULE_VERSION}\n")
-    return
-  }
-  let parsed = @cli.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("mv: \{message}: '\{option}'\n")
+  let (parsed, update) = @fsops.parse_transfer_options(
+    "mv",
+    @env.args()[1:],
+    option_specs(),
+  ) catch {
+    @fsops.FsOpError(message) => {
+      @stdio.stderr.write("mv: " + message + "\n")
       @env.exit(1)
       return
     }
@@ -274,6 +223,12 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write(metadata_help())
     return
   }
+  if parsed.contains("version") {
+    @stdio.stdout.write("mv \{MODULE_VERSION}\n")
+    return
+  }
+  let no_clobber = parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
+    Some("no-clobber")
   let (sources, destination) = @fsops.transfer_operands(
     "mv",
     parsed.operands,
@@ -286,46 +241,34 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let update_text = match parsed.last_occurrence(["update", "update-mode"]) {
-    Some("update") => "older"
-    Some("update-mode") => parsed.last_value("update-mode").unwrap()
-    _ => "all"
-  }
-  let update = @fsops.parse_update_mode(update_text) catch {
+  let backup = @fsops.transfer_backup("mv", parsed, update, no_clobber~) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("mv: \{message}\n")
+      @stdio.stderr.write("mv: " + message + "\n")
       @env.exit(1)
       return
     }
   }
-  let backup_text = match parsed.last_occurrence(["backup", "backup-control"]) {
-    Some("backup") => "existing"
-    Some("backup-control") => parsed.last_value("backup-control").unwrap()
-    _ => "none"
-  }
-  let backup = @fsops.parse_backup_control(backup_text) catch {
-    @fsops.FsOpError(message) => {
-      @stdio.stderr.write("mv: \{message}\n")
-      @env.exit(1)
-      return
-    }
-  }
+  let suffix = parsed
+    .last_value("suffix")
+    .unwrap_or_else(() => {
+      @env.get_env_var("SIMPLE_BACKUP_SUFFIX").unwrap_or(DEFAULT_SUFFIX)
+    })
   let options : MvOptions = {
     no_copy: parsed.contains("no-copy"),
-    no_clobber: parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
-    Some("no-clobber"),
+    no_clobber,
     interactive: parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
     Some("interactive"),
     no_target_directory: parsed.contains("no-target-directory"),
-    verbose: parsed.contains("verbose"),
+    verbose: parsed.contains("verbose") || parsed.contains("debug"),
     update,
     backup,
-    suffix: parsed.last_value("suffix").unwrap_or(DEFAULT_SUFFIX),
-  }
-  if options.no_target_directory && sources.length() > 1 {
-    @stdio.stderr.write("mv: -T cannot be used with multiple sources\n")
-    @env.exit(1)
-    return
+    suffix: if suffix == "" ||
+      suffix.contains("/") ||
+      (@async.platform is Windows && suffix.contains("\\")) {
+      DEFAULT_SUFFIX
+    } else {
+      suffix
+    },
   }
   let destination_kind : @fs.FileKind? = if parsed.contains("target-directory") {
     Some(Directory)
@@ -380,11 +323,39 @@ pub async fn run_main() -> Unit {
         continue
       }
     }
-    if moved is Declined {
-      failed = true
-    }
-    if moved is Moved && options.verbose {
-      @stdio.stdout.write("renamed '\{source}' -> '\{target}'\n")
+    match moved {
+      Moved(backup) if options.verbose => {
+        let detail = match backup {
+          Some(path) =>
+            " (backup: " + @quoting.shell_name(path, force=true) + ")"
+          None => ""
+        }
+        @stdio.stdout.write(
+          "renamed " +
+          @quoting.shell_name(source, force=true) +
+          " -> " +
+          @quoting.shell_name(target, force=true) +
+          detail +
+          "\n",
+        )
+      }
+      Skipped | Declined as decision => {
+        if decision is Declined {
+          failed = true
+        }
+        if parsed.contains("debug") {
+          @stdio.stdout.write(
+            "skipped " + @quoting.shell_name(target, force=true) + "\n",
+          )
+        }
+      }
+      NotReplaced => {
+        @stdio.stderr.write(
+          "mv: not replacing " + @quoting.shell_name(target, force=true) + "\n",
+        )
+        failed = true
+      }
+      _ => ()
     }
   }
   if failed {

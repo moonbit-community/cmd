@@ -80,6 +80,21 @@ test "parse rejects missing, unknown, and duplicate options" {
 }
 
 ///|
+test "GNU choices prefer exact names and group aliases before reporting ambiguity" {
+  let groups = [["no", "none"], ["numbered", "num"]]
+  assert_eq(gnu_choice("--backup", "no", groups), "no")
+  assert_eq(gnu_choice("--backup", "non", groups), "no")
+  assert_eq(gnu_choice("--backup", "num", groups), "numbered")
+  try gnu_choice("--backup", "n", groups) catch {
+    CliError(kind=InvalidValue, message~, ..) =>
+      assert_true(message.has_prefix("ambiguous argument"))
+    err => raise err
+  } noraise {
+    _ => fail("n matches two different methods")
+  }
+}
+
+///|
 test "idle timeout accepts fractional seconds" {
   assert_eq(parse_idle_timeout("0.00001"), 1)
   assert_eq(parse_idle_timeout("0.001"), 1)

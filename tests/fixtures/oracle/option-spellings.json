@@ -314,6 +314,7 @@
         "-R",
         "-S",
         "-T",
+        "-Z",
         "-a",
         "-b",
         "-f",
@@ -330,6 +331,7 @@
         "--suffix",
         "--update",
         "--archive",
+        "--context",
         "--verbose",
         "--version",
         "--preserve",
@@ -345,7 +347,6 @@
         "--strip-trailing-slashes"
       ],
       "unmapped": [
-        "-Z",
         "-d",
         "-l",
         "-s",
@@ -353,7 +354,6 @@
         "--link",
         "--debug",
         "--sparse",
-        "--context",
         "--parents",
         "--reflink",
         "--copy-contents",
@@ -2253,6 +2253,7 @@
       "declared": [
         "-S",
         "-T",
+        "-Z",
         "-b",
         "-f",
         "-i",
@@ -2261,10 +2262,12 @@
         "-u",
         "-v",
         "--help",
+        "--debug",
         "--force",
         "--backup",
         "--suffix",
         "--update",
+        "--context",
         "--no-copy",
         "--verbose",
         "--version",
@@ -2275,9 +2278,6 @@
         "--strip-trailing-slashes"
       ],
       "unmapped": [
-        "-Z",
-        "--debug",
-        "--context",
         "--exchange"
       ]
     },
