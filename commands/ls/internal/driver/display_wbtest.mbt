@@ -105,20 +105,19 @@ test "display values reject earlier invalid occurrences and preserve unlimited w
     ls_options(parse_arguments(["-C", "-w18446744073709551616000"])).width,
     0L,
   )
+  let error_for = (argv : Array[String]) => {
+    try {
+      ignore(parse_arguments(argv))
+      None
+    } catch {
+      ArgumentError(message, status) => Some((message, status))
+    }
+  }
+  assert_true(error_for(["-w-1", "-w20"]) is Some((_, 2)))
+  assert_true(error_for(["--quoting-style=bogus", "-Q"]) is Some((_, 1)))
+  assert_true(error_for(["--color=bogus", "--color=never"]) is Some((_, 1)))
   assert_true(
-    invalid_display_option(parse_arguments(["-w-1", "-w20"])) is Some((_, 2)),
-  )
-  assert_true(
-    invalid_display_option(parse_arguments(["--quoting-style=bogus", "-Q"]))
-    is Some((_, 1)),
-  )
-  assert_true(
-    invalid_display_option(parse_arguments(["--color=bogus", "--color=never"]))
-    is Some((_, 1)),
-  )
-  assert_true(
-    invalid_display_option(parse_arguments(["--quoting-style=sh"]))
-    is Some((message, 1)) &&
+    error_for(["--quoting-style=sh"]) is Some((message, 1)) &&
     message.has_prefix("ls: ambiguous argument 'sh'"),
   )
   assert_true(ls_options(parse_arguments(["-Cxm1"])).layout == Lines)

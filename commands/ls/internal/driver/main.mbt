@@ -40,6 +40,7 @@ priv struct Options {
   quoting : QuoteStyle
   hide_controls : Bool
   color : Bool
+  context : Bool
 }
 
 ///|
@@ -334,7 +335,7 @@ async fn print_entries(
     }
     names.push({
       text,
-      width: width + suffix.length(),
+      width: width + suffix.length() + (if options.context { 2 } else { 0 }),
       color,
       suffix,
       pad: false,
@@ -407,55 +408,6 @@ fn parse_time(value : String) -> @fsops.TimestampKind raise @cli.CliError {
         message="invalid time selector",
       )
   }
-}
-
-///|
-fn parse_arguments(
-  args : ArrayView[String],
-) -> @cli.ParsedArgs raise @cli.CliError {
-  let normalized : Array[String] = []
-  let mut options = true
-  let mut value_next = false
-  for arg in args {
-    if value_next {
-      normalized.push(arg)
-      value_next = false
-      continue
-    }
-    if options && arg == "--zero" {
-      normalized.append([
-        "--literal", "--show-control-chars", "--color=never", "-1", arg,
-      ])
-      continue
-    }
-    if arg == "--" {
-      options = false
-    }
-    normalized.push(
-      if options && arg == "--color" {
-        "--color=always"
-      } else if options && arg == "--quote-name" {
-        "--quote"
-      } else {
-        arg
-      },
-    )
-    if options {
-      value_next = [
-        "--width", "--tabsize", "--quoting-style", "--time", "--sort", "--ignore",
-        "--hide", "--indicator-style", "--format",
-      ].contains(arg)
-      if arg.has_prefix("-") && !arg.has_prefix("--") {
-        for offset in 1..<arg.length() {
-          if arg[offset] is ('w' | 'T' | 'I') {
-            value_next = offset + 1 == arg.length()
-            break
-          }
-        }
-      }
-    }
-  }
-  @cli.parse(normalized[:], option_specs())
 }
 
 ///|
@@ -584,20 +536,16 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
     ]) ==
     Some("hide-control-chars"),
     color,
+    context: parsed.contains("context"),
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("ls \{MODULE_VERSION}\n")
-    return
-  }
   let parsed = parse_arguments(@env.args()[1:]) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("ls: \{message}: '\{option}'\n")
-      @env.exit(2)
+    ArgumentError(message, status) => {
+      @stdio.stderr.write(message)
+      @env.exit(status)
       return
     }
   }
@@ -605,10 +553,26 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write(metadata_help())
     return
   }
-  if invalid_display_option(parsed) is Some((message, status)) {
-    @stdio.stderr.write(message)
-    @env.exit(status)
+  if parsed.contains("version") {
+    @stdio.stdout.write("ls \{MODULE_VERSION}\n")
     return
+  }
+  if selected_layout(parsed) is None {
+    if parsed.contains("dired") && parsed.contains("zero") {
+      @stdio.stderr.write("ls: --dired and --zero are incompatible\n")
+      @env.exit(2)
+      return
+    }
+    let style = match parsed.last_occurrence(["time-style", "full-time"]) {
+      Some("full-time") => None
+      Some(_) => parsed.last_value("time-style")
+      None => @env.get_env_var("TIME_STYLE")
+    }
+    if style is Some(value) && invalid_time_style(value) is Some(message) {
+      @stdio.stderr.write(message)
+      @env.exit(2)
+      return
+    }
   }
   let mut options = ls_options(parsed) catch {
     @cli.CliError(option~, message~, ..) => {

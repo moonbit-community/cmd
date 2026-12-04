@@ -3,11 +3,14 @@ fn gnu_long_option(
   arg : String,
   prefix : StringView,
   options : Array[(String, OptionSpec)],
+  exact_only : ArrayView[String],
 ) -> (String, OptionSpec) raise CliError {
-  let matches = options.filter(pair => pair.0.has_prefix(prefix))
-  if matches.iter().find_first(pair => pair.0[:] == prefix) is Some(exact) {
+  if options.iter().find_first(pair => pair.0[:] == prefix) is Some(exact) {
     return exact
   }
+  let matches = options.filter(pair => {
+    pair.0.has_prefix(prefix) && !exact_only.contains(pair.0)
+  })
   guard matches is [first, ..] else {
     raise CliError(
       kind=UnknownOption,
@@ -36,11 +39,13 @@ fn gnu_long_option(
 ///|
 /// Visit GNU short clusters and long options in order. A true return stops
 /// scanning immediately. A required value can be the next argument even when
-/// it starts with '-'. Optional values must be attached.
+/// it starts with '-'. Optional values must be attached. Project aliases in
+/// `exact_only` keep their full spellings without changing GNU abbreviations.
 pub fn scan_gnu_options(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
   posix~ : Bool,
+  exact_only~ : ArrayView[String] = [],
   visit : (String, String?) -> Bool raise CliError,
 ) -> Array[String] raise CliError {
   let longs : Array[(String, OptionSpec)] = []
@@ -74,6 +79,7 @@ pub fn scan_gnu_options(
         arg,
         arg[:equals.unwrap_or(arg.length())],
         longs,
+        exact_only,
       )
       let value = match equals {
         Some(offset) if spec.takes_value => Some(arg[offset + 1:].to_owned())

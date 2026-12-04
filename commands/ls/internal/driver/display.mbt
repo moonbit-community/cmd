@@ -51,104 +51,91 @@ fn quote_style(value : String) -> QuoteStyle? {
 }
 
 ///|
-fn invalid_display_option(parsed : @cli.ParsedArgs) -> (String, Int32)? {
-  let counts : Map[String, Int32] = Map([])
-  for key in parsed.order {
-    if ![
-        "width", "tabsize", "quoting-style", "color", "sort", "indicator-style",
-        "format",
-      ].contains(key) {
-      continue
+fn invalid_display_value(key : String, value : String) -> (String, Int32)? {
+  if key == "sort" || key == "indicator-style" || key == "format" {
+    let names = match key {
+      "sort" => sort_names
+      "format" => format_names
+      _ => indicator_names
     }
-    let index = counts.get(key).unwrap_or(0)
-    counts[key] = index + 1
-    let value = parsed.values(key)[index]
-    if key == "sort" || key == "indicator-style" || key == "format" {
-      let names = match key {
-        "sort" => sort_names
-        "format" => format_names
-        _ => indicator_names
-      }
-      if choice(value, names) is None {
-        let ambiguous = names.filter(name => name.has_prefix(value)).length() >
-          1
-        let quoted = @quoting.locale_quote(@utf8.encode(value)[:])
-        let reason = if ambiguous { "ambiguous" } else { "invalid" }
-        let listing = if key == "format" {
-          "  - 'verbose', 'long'\n  - 'commas'\n  - 'horizontal', 'across'\n  - 'vertical'\n  - 'single-column'"
-        } else {
-          names.map(name => "  - '" + name + "'").join("\n")
-        }
-        return Some(
-          (
-            "ls: " +
-            reason +
-            " argument " +
-            quoted +
-            " for '--" +
-            key +
-            "'\nValid arguments are:\n" +
-            listing +
-            "\nTry 'ls --help' for more information.\n",
-            1,
-          ),
-        )
-      }
-    } else if key == "width" || key == "tabsize" {
-      let number = parse_dimension(value)
-      let range = key == "tabsize" &&
-        (
-          number is Some((_, true)) ||
-          (number is Some((n, _)) && n > 9223372036854775807UL)
-        )
-      if number is None || range {
-        let what = if key == "width" { "line width" } else { "tab size" }
-        return Some(
-          (
-            "ls: invalid " +
-            what +
-            ": " +
-            @quoting.locale_quote(@utf8.encode(value)[:]) +
-            (if range { ": Value too large for defined data type" } else { "" }) +
-            "\n",
-            2,
-          ),
-        )
-      }
-    } else if (key == "quoting-style" && quote_style(value) is None) ||
-      (
-        key == "color" &&
-        ![
-          "always", "yes", "force", "never", "no", "none", "auto", "tty", "if-tty",
-        ].contains(value)
-      ) {
-      let valid = if key == "quoting-style" {
-        "  - 'literal'\n  - 'shell'\n  - 'shell-always'\n  - 'shell-escape'\n  - 'shell-escape-always'\n  - 'c'\n  - 'c-maybe'\n  - 'escape'\n  - 'locale'\n  - 'clocale'\n"
+    if choice(value, names) is None {
+      let ambiguous = names.filter(name => name.has_prefix(value)).length() > 1
+      let quoted = @quoting.locale_quote(@utf8.encode(value)[:])
+      let reason = if ambiguous { "ambiguous" } else { "invalid" }
+      let listing = if key == "format" {
+        "  - 'verbose', 'long'\n  - 'commas'\n  - 'horizontal', 'across'\n  - 'vertical'\n  - 'single-column'"
       } else {
-        "  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\n"
+        names.map(name => "  - '" + name + "'").join("\n")
       }
-      let ambiguous = key == "quoting-style" &&
-        [
-          "literal", "shell", "shell-always", "shell-escape", "shell-escape-always",
-          "c", "c-maybe", "escape", "locale", "clocale",
-        ].any(name => name.has_prefix(value))
       return Some(
         (
-          (if ambiguous {
-            "ls: ambiguous argument "
-          } else {
-            "ls: invalid argument "
-          }) +
-          @quoting.locale_quote(@utf8.encode(value)[:]) +
+          "ls: " +
+          reason +
+          " argument " +
+          quoted +
           " for '--" +
           key +
           "'\nValid arguments are:\n" +
-          valid +
-          "Try 'ls --help' for more information.\n",
+          listing +
+          "\nTry 'ls --help' for more information.\n",
           1,
         ),
       )
     }
+  } else if key == "width" || key == "tabsize" {
+    let number = parse_dimension(value)
+    let range = key == "tabsize" &&
+      (
+        number is Some((_, true)) ||
+        (number is Some((n, _)) && n > 9223372036854775807UL)
+      )
+    if number is None || range {
+      let what = if key == "width" { "line width" } else { "tab size" }
+      return Some(
+        (
+          "ls: invalid " +
+          what +
+          ": " +
+          @quoting.locale_quote(@utf8.encode(value)[:]) +
+          (if range { ": Value too large for defined data type" } else { "" }) +
+          "\n",
+          2,
+        ),
+      )
+    }
+  } else if (key == "quoting-style" && quote_style(value) is None) ||
+    (
+      key == "color" &&
+      ![
+        "always", "yes", "force", "never", "no", "none", "auto", "tty", "if-tty",
+      ].contains(value)
+    ) {
+    let valid = if key == "quoting-style" {
+      "  - 'literal'\n  - 'shell'\n  - 'shell-always'\n  - 'shell-escape'\n  - 'shell-escape-always'\n  - 'c'\n  - 'c-maybe'\n  - 'escape'\n  - 'locale'\n  - 'clocale'\n"
+    } else {
+      "  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\n"
+    }
+    let ambiguous = key == "quoting-style" &&
+      [
+        "literal", "shell", "shell-always", "shell-escape", "shell-escape-always",
+        "c", "c-maybe", "escape", "locale", "clocale",
+      ].any(name => name.has_prefix(value))
+    return Some(
+      (
+        (if ambiguous {
+          "ls: ambiguous argument "
+        } else {
+          "ls: invalid argument "
+        }) +
+        @quoting.locale_quote(@utf8.encode(value)[:]) +
+        " for '--" +
+        key +
+        "'\nValid arguments are:\n" +
+        valid +
+        "Try 'ls --help' for more information.\n",
+        1,
+      ),
+    )
   }
   None
 }
@@ -521,6 +508,9 @@ async fn write_layout(
       if active(palette, "no") {
         put_color(palette, color_sequence(palette, palette.codes["no"]))
       }
+    }
+    if options.context {
+      out.write_bytesview(b"? ")
     }
     if name.pad {
       out.write_byte(b' ')

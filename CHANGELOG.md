@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `ls` displays GNU security-context columns, accepts size units and Dired layout selection, and validates long-listing time styles and GNU option ordering.
+
 - Development `cp` and `mv` match GNU labeling options, ordered attribute and update arguments, backup controls and operand diagnostics. `mv --debug` reports renamed and skipped targets.
 
 - Development `install` supports default, explicit and preserved context requests under the pinned GNU build’s labeling rules.

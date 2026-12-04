@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "ls",
-  "help": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n{{help:ignore-backups:0}}\n{{help:ignore:0}}\n{{help:hide:0}}\n{{help:unsorted:0}}\n{{help:unsorted-all:0}}\n{{help:sort-extension:0}}\n{{help:version-sort:0}}\n{{help:sort:0}}\n{{help:slash:0}}\n{{help:file-type:0}}\n{{help:indicator-style:0}}\n{{help:dereference-command-line-symlink-to-dir:0}}\n{{help:long:0}}\n{{help:omit-owner:0}}\n{{help:omit-group:0}}\n{{help:numeric-uid-gid:0}}\n{{help:full-time:0}}\n{{help:no-group:0}}\n{{help:author:0}}\n{{help:inode:0}}\n{{help:size:0}}\n{{help:format:0}}\n{{help:zero:0}}\n{{help:group-directories-first:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:columns:0}}\n{{help:width:0}}\n{{help:escape:0}}\n{{help:quoting-style:0}}\n{{help:show-control-chars:0}}\n{{help:color:0}}\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n{{help:dereference-command-line:0}}\n{{help:access-time:0}}\n{{help:sort-size:0}}\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n{{help:sort-time:0}}\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n{{help:ignore-backups:0}}\n{{help:ignore:0}}\n{{help:hide:0}}\n{{help:unsorted:0}}\n{{help:unsorted-all:0}}\n{{help:sort-extension:0}}\n{{help:version-sort:0}}\n{{help:sort:0}}\n{{help:slash:0}}\n{{help:file-type:0}}\n{{help:indicator-style:0}}\n{{help:dereference-command-line-symlink-to-dir:0}}\n{{help:context:0}}\n{{help:human-readable:0}}\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n{{help:dired:0}}\n{{help:time-style:0}}\n{{help:long:0}}\n{{help:omit-owner:0}}\n{{help:omit-group:0}}\n{{help:numeric-uid-gid:0}}\n{{help:full-time:0}}\n{{help:no-group:0}}\n{{help:author:0}}\n{{help:inode:0}}\n{{help:size:0}}\n{{help:format:0}}\n{{help:zero:0}}\n{{help:group-directories-first:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:columns:0}}\n{{help:width:0}}\n{{help:escape:0}}\n{{help:quoting-style:0}}\n{{help:show-control-chars:0}}\n{{help:color:0}}\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n{{help:dereference-command-line:0}}\n{{help:access-time:0}}\n{{help:sort-size:0}}\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n{{help:sort-time:0}}\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
   "catalog_options": [
     "all",
     "almost-all",
@@ -53,7 +53,13 @@
     "size",
     "format",
     "zero",
-    "group-directories-first"
+    "group-directories-first",
+    "context",
+    "human-readable",
+    "si",
+    "kibibytes",
+    "dired",
+    "time-style"
   ],
   "readme_options": [
     "all",
@@ -69,7 +75,10 @@
     "sort",
     "slash",
     "format",
-    "long"
+    "long",
+    "context",
+    "human-readable",
+    "time-style"
   ],
   "options": [
     {
@@ -142,7 +151,8 @@
       "description": "Print one entry per line.",
       "short": "1",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "columns",
@@ -157,7 +167,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -C lists down columns; -x across rows; -m uses commas; -1 uses lines."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "across",
@@ -169,7 +180,8 @@
       "description": "Line / column / row / comma layout.",
       "short": "x",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "commas",
@@ -181,7 +193,8 @@
       "description": "Separate entries with commas.",
       "short": "m",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "width",
@@ -248,7 +261,8 @@
       "description": "Choose escaping / literal / C / named quoting.",
       "short": "Q",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "hide-control-chars",
@@ -293,7 +307,7 @@
       "aliases": [
         "--color"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "Explicit always or never color; bare flag means always.",
       "repeatable": true,
       "allow_attached": true,
@@ -314,7 +328,8 @@
       "allow_attached": false,
       "help_lines": [
         "--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "access-time",
@@ -329,7 +344,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -u, -c and --time select and imply time sorting unless -S or -t selects a sort."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "change-time",
@@ -341,7 +357,8 @@
       "description": "Choose access / status-change / selected timestamp.",
       "short": "c",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "reverse",
@@ -368,7 +385,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -S requires regular files; metadata-rich long listing is not supported."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "dereference-command-line",
@@ -407,7 +425,8 @@
       "description": "Inspect symbolic links without following their targets.",
       "short": "P",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "time",
@@ -418,6 +437,86 @@
       "description": "Choose access / status-change / selected timestamp.",
       "repeatable": true,
       "allow_attached": true
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "-Z",
+        "--context"
+      ],
+      "value": "none",
+      "description": "Show the security context. The pinned build displays ? for each entry.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Z, --context       Print the security context before each name."
+      ]
+    },
+    {
+      "name": "human-readable",
+      "aliases": [
+        "-h",
+        "--human-readable"
+      ],
+      "value": "none",
+      "description": "Select base-1024 units for size columns.",
+      "short": "h",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, --human-readable  Select base-1024 units for size columns."
+      ]
+    },
+    {
+      "name": "si",
+      "aliases": [
+        "--si"
+      ],
+      "value": "none",
+      "description": "Select base-1000 units for size columns.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "kibibytes",
+      "aliases": [
+        "-k",
+        "--kibibytes"
+      ],
+      "value": "none",
+      "description": "Select 1024-byte units for allocated sizes.",
+      "short": "k",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "dired",
+      "aliases": [
+        "-D",
+        "--dired"
+      ],
+      "value": "none",
+      "description": "Request the long listing used by Emacs Dired. A later short layout overrides it.",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -D, --dired         Request a Dired long listing."
+      ]
+    },
+    {
+      "name": "time-style",
+      "aliases": [
+        "--time-style"
+      ],
+      "value": "required",
+      "description": "Set the timestamp style used by long listings.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --time-style=STYLE  Select the timestamp style for long listings."
+      ]
     },
     {
       "name": "help",
@@ -792,57 +891,64 @@
       "import_alias": "cli",
       "options": [
         "all",
-        "almost-all",
+        "escape",
         "directory",
+        "dired",
+        "full-time",
+        "group-directories-first",
+        "human-readable",
+        "inode",
+        "kibibytes",
+        "numeric-uid-gid",
+        "no-group",
+        "hide-control-chars",
+        "reverse",
+        "size",
+        "width",
+        "almost-all",
+        "ignore-backups",
         "classify",
+        "file-type",
+        "si",
+        "dereference-command-line",
+        "dereference-command-line-symlink-to-dir",
+        "hide",
+        "ignore",
+        "indicator-style",
+        "dereference",
+        "literal",
+        "quote",
+        "quoting-style",
         "recursive",
+        "format",
+        "show-control-chars",
+        "sort",
+        "tabsize",
+        "time",
+        "time-style",
+        "zero",
+        "color",
+        "context",
+        "author",
+        "help",
+        "version",
         "one",
         "columns",
         "across",
         "commas",
-        "width",
-        "tabsize",
-        "escape",
-        "literal",
-        "quote",
-        "hide-control-chars",
-        "show-control-chars",
-        "quoting-style",
-        "color",
         "sort-time",
         "access-time",
         "change-time",
-        "reverse",
         "sort-size",
-        "dereference-command-line",
-        "dereference",
         "no-dereference",
-        "time",
-        "help",
-        "ignore-backups",
-        "ignore",
-        "hide",
         "unsorted",
         "unsorted-all",
         "sort-extension",
         "version-sort",
-        "sort",
         "slash",
-        "file-type",
-        "indicator-style",
-        "dereference-command-line-symlink-to-dir",
         "long",
         "omit-owner",
-        "omit-group",
-        "numeric-uid-gid",
-        "full-time",
-        "no-group",
-        "author",
-        "inode",
-        "size",
-        "format",
-        "zero",
-        "group-directories-first"
+        "omit-group"
       ]
     }
   ]

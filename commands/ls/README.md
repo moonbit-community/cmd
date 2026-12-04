@@ -27,7 +27,10 @@ Select hidden entries, layout, quoting and sorting explicitly. Paths are listed 
 | `-F`, `--classify` | Append file-type indicators. |
 | `-R`, `--recursive` | List subdirectories recursively. |
 | `-1`, `--one` | Print one entry per line. |
-| `--color VALUE` | Explicit always or never color; bare flag means always. |
+| `--color[=VALUE]` | Explicit always or never color; bare flag means always. |
+| `-Z`, `--context` | Show the security context. The pinned build displays ? for each entry. |
+| `-h`, `--human-readable` | Select base-1024 units for size columns. |
+| `--time-style VALUE` | Set the timestamp style used by long listings. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-I VALUE`, `--ignore VALUE` | Exclude directory entries matching this shell pattern. |
@@ -43,9 +46,12 @@ Use `--help` for the complete option list.
 
 `-I PATTERN` filters directory entries, including during recursion. `--hide=PATTERN` is overridden by `-a` or `-A`. An explicit operand is always listed. `-B` removes backup names ending in `~`.
 
+The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Column, comma and NUL-terminated layouts include the context field. `-h`, `-k` and `--si` select units for size columns. Name-only layouts retain their normal output.
+
 `-v` orders filenames by version, `-X` groups extensions and `-U` preserves directory order. `--group-directories-first` groups directories and links to directories before sorting. `--zero` writes NUL-terminated names for scripts, including names containing newlines. `-p` marks directories with `/`. `--file-type` also marks links, pipes and sockets.
 
 - `-l`, `-g`, `-o`, `-n` and `--format=long` need file modes, link counts and numeric ownership. `-i` needs a numeric inode and `-s` needs allocated blocks. Each request reports the missing metadata. `--format` also accepts single-column, vertical, horizontal and comma-separated listings.
+- `--dired` requests a long listing. A later column or comma layout overrides it. An active Dired listing rejects `--zero`. `--time-style` validates the chosen style when timestamps would be shown.
 - Automatic terminal color is unavailable; select --color=always or never. -P is a project extension.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.

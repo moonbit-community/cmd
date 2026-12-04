@@ -185,7 +185,8 @@ fn command_options(name : String) -> Array[String] {
         "unsorted-all", "sort-extension", "version-sort", "sort", "slash", "file-type",
         "indicator-style", "dereference-command-line-symlink-to-dir", "long", "omit-owner",
         "omit-group", "numeric-uid-gid", "full-time", "no-group", "author", "inode",
-        "size", "format", "zero", "group-directories-first",
+        "size", "format", "zero", "group-directories-first", "context", "human-readable",
+        "si", "kibibytes", "dired", "time-style",
       ]
     "make" =>
       [

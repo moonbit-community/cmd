@@ -50,8 +50,12 @@ fn selected_layout(parsed : @cli.ParsedArgs) -> Layout? {
       "columns" => layout = Some(Columns)
       "across" => layout = Some(Across)
       "commas" => layout = Some(Commas)
-      "long" | "omit-owner" | "omit-group" | "numeric-uid-gid" | "full-time" =>
-        layout = None
+      "long"
+      | "dired"
+      | "omit-owner"
+      | "omit-group"
+      | "numeric-uid-gid"
+      | "full-time" => layout = None
       "format" => {
         layout = match choice(formats[index], format_names) {
           Some("long" | "verbose") => None

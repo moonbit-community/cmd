@@ -1643,8 +1643,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/ls@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/ls@0.2.11 metadata contract",
+      "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -Z, --context       Print the security context before each name.\n  -h, --human-readable  Select base-1024 units for size columns.\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n  -D, --dired         Request a Dired long listing.\n      --time-style=STYLE  Select the timestamp style for long listings.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-142"
@@ -1667,8 +1667,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/ls@0.2.5 metadata contract",
-      "expected_stdout_text": "ls 0.2.10\n",
+      "source_version": "workspace cli/ls@0.2.11 metadata contract",
+      "expected_stdout_text": "ls 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -11305,6 +11305,4326 @@
       "host_platforms": [
         "posix"
       ]
+    },
+    {
+      "id": "upstream-ls-security-default",
+      "command": "ls",
+      "args": [
+        "-Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-long-option",
+      "command": "ls",
+      "args": [
+        "--context",
+        "a",
+        "cccc"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? cccc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-abbrev",
+      "command": "ls",
+      "args": [
+        "--cont",
+        "-d",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? dir\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-short-bundle",
+      "command": "ls",
+      "args": [
+        "-Zd",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? dir\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-zero",
+      "command": "ls",
+      "args": [
+        "--zero",
+        "-Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\u0000? b b\u0000? cccc\u0000? dir\u0000? temp~\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-zero-before-layout",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--zero",
+        "-m",
+        "-w14"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a, ? b b,\u0000? cccc, ? dir,\u0000? temp~\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-horizontal",
+      "command": "ls",
+      "args": [
+        "-Zxw20",
+        "-T0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a      ? b b\n? cccc   ? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-vertical",
+      "command": "ls",
+      "args": [
+        "-ZCw20",
+        "-T0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a     ? dir\n? b b   ? temp~\n? cccc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-one-column",
+      "command": "ls",
+      "args": [
+        "-ZCw6"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-no-width",
+      "command": "ls",
+      "args": [
+        "-ZCw0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a  ? b b  ? cccc  ? dir  ? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-commas-wide",
+      "command": "ls",
+      "args": [
+        "-Zm",
+        "-w80"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a, ? b b, ? cccc, ? dir, ? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-commas-wrap",
+      "command": "ls",
+      "args": [
+        "-Zm",
+        "-w12"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a, ? b b,\n? cccc,\n? dir,\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-tabs",
+      "command": "ls",
+      "args": [
+        "-ZCw31",
+        "-T4"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a    ? cccc  ? temp~\n? b b  ? dir\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-quote",
+      "command": "ls",
+      "args": [
+        "-ZQCw35"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? \"a\"\t ? \"cccc\"  ? \"temp~\"\n? \"b b\"  ? \"dir\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-quote-padding",
+      "command": "ls",
+      "args": [
+        "-ZCw35",
+        "--quoting-style=shell"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "?  a\t ?  cccc  ?  temp~\n? 'b b'  ?  dir\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-sort-width",
+      "command": "ls",
+      "args": [
+        "-ZCw24",
+        "--sort=width"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a    ? dir   ? temp~\n? b b  ? cccc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-sort-reverse",
+      "command": "ls",
+      "args": [
+        "-Zr"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? temp~\n? dir\n? cccc\n? b b\n? a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-hidden-backup",
+      "command": "ls",
+      "args": [
+        "-ZAB"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? .hidden\n? a\n? b b\n? cccc\n? dir\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-recurse",
+      "command": "ls",
+      "args": [
+        "-ZR",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "dir:\n? x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-two-sections",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "a",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n\ndir:\n? x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-slash",
+      "command": "ls",
+      "args": [
+        "-Zp"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir/\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-ignore",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--ignore=c*"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-format-override",
+      "command": "ls",
+      "args": [
+        "-lZ",
+        "--format=single-column"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-never-color",
+      "command": "ls",
+      "args": [
+        "--colo=never",
+        "-Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-invalid-attached",
+      "command": "ls",
+      "args": [
+        "--context=label"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--context' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-security-empty-attached",
+      "command": "ls",
+      "args": [
+        "--cont="
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--context' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-security-short-equals",
+      "command": "ls",
+      "args": [
+        "-Z=x"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid option -- '='\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-security-earlier-invalid-width",
+      "command": "ls",
+      "args": [
+        "-wbad",
+        "--context=x"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid line width: 'bad'\n"
+    },
+    {
+      "id": "upstream-ls-security-width-before-help",
+      "command": "ls",
+      "args": [
+        "-wbad",
+        "--help"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid line width: 'bad'\n"
+    },
+    {
+      "id": "upstream-ls-security-unknown-after-show",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--not-available"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: unrecognized option '--not-available'\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-security-same-option-twice",
+      "command": "ls",
+      "args": [
+        "--context",
+        "-Z",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-color-line",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--color=always",
+        "-1",
+        "-w3"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "lc=<:rc=>:rs=R:no=N:fi=F:di=D:cl=E:ex=0:su=0:sg=0:ca=0:mh=0:tw=0:ow=0:st=0",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<R><N>? <><F>a<R>\n<N>? <><F>b b<R>\n<N>? <><F>cccc<R>E\n<N>? <><D>dir<R>\n<N>? <><F>temp~<R>E\n<>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-color-column",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--color=always",
+        "-C",
+        "-w16",
+        "-T0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "lc=<:rc=>:rs=R:no=N:fi=F:di=D:cl=E:ex=0:su=0:sg=0:ca=0:mh=0:tw=0:ow=0:st=0",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<R><N>? <><F>a<R>     <N>? <><D>dir<R>\n<N>? <><F>b b<R>   <N>? <><F>temp~<R>\n<N>? <><F>cccc<R>\n<>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-color-comma",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--color=always",
+        "-m",
+        "-w14"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "lc=<:rc=>:rs=R:no=N:fi=F:di=D:cl=E:ex=0:su=0:sg=0:ca=0:mh=0:tw=0:ow=0:st=0",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<R><N>? <><F>a<R>, <N>? <><F>b b<R>,\n<N>? <><F>cccc<R>, <N>? <><D>dir<R>,\n<N>? <><F>temp~<R>\n<>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-color-quotes",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--color=always",
+        "-C",
+        "-Q",
+        "-w23"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "lc=<:rc=>:rs=R:no=N:fi=F:di=D:cl=E:ex=0:su=0:sg=0:ca=0:mh=0:tw=0:ow=0:st=0",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<R><N>? <><F>\"a\"<R>     <N>? <><D>\"dir\"<R>\n<N>? <><F>\"b b\"<R>   <N>? <><F>\"temp~\"<R>\n<N>? <><F>\"cccc\"<R>\n<>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-color-wrap-clear",
+      "command": "ls",
+      "args": [
+        "-Z",
+        "--color=always",
+        "-1",
+        "-w2"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "lc=<:rc=>:rs=R:no=N:fi=F:di=D:cl=E:ex=0:su=0:sg=0:ca=0:mh=0:tw=0:ow=0:st=0",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<R><N>? <><F>a<R>\n<N>? <><F>b b<R>E\n<N>? <><F>cccc<R>E\n<N>? <><D>dir<R>E\n<N>? <><F>temp~<R>E\n<>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-link",
+      "command": "ls",
+      "args": [
+        "-Zd",
+        "link",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? dir\n? link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-security-follow-link",
+      "command": "ls",
+      "args": [
+        "-ZL",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "dereference"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-human",
+      "command": "ls",
+      "args": [
+        "-h"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "human-readable"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb b\ncccc\ndir\ntemp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-human-long",
+      "command": "ls",
+      "args": [
+        "--human-readable",
+        "-Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "human-readable"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-human-abbreviated",
+      "command": "ls",
+      "args": [
+        "--hum",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "human-readable"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-kibi",
+      "command": "ls",
+      "args": [
+        "-k"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "kibibytes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb b\ncccc\ndir\ntemp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-kibi-long",
+      "command": "ls",
+      "args": [
+        "--kibibytes",
+        "-C"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "kibibytes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a  b b\tcccc  dir  temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-kibi-abbreviated",
+      "command": "ls",
+      "args": [
+        "--ki",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "kibibytes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-si",
+      "command": "ls",
+      "args": [
+        "--si",
+        "-Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "si"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\n? b b\n? cccc\n? dir\n? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-order",
+      "command": "ls",
+      "args": [
+        "-hkZ",
+        "--si",
+        "-Cw18"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "human-readable",
+        "kibibytes",
+        "si"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a\t? dir\n? b b\t? temp~\n? cccc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-units-human-values",
+      "command": "ls",
+      "args": [
+        "--human-readable=yes"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "human-readable"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--human-readable' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-units-kibi-values",
+      "command": "ls",
+      "args": [
+        "--kibibytes="
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "kibibytes"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--kibibytes' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-units-si-values",
+      "command": "ls",
+      "args": [
+        "--si=1"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "si"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--si' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-dired-zero",
+      "command": "ls",
+      "args": [
+        "--dired",
+        "--zero"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: --dired and --zero are incompatible\n"
+    },
+    {
+      "id": "upstream-ls-dired-repeated-zero",
+      "command": "ls",
+      "args": [
+        "--zero",
+        "-D"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: --dired and --zero are incompatible\n"
+    },
+    {
+      "id": "upstream-ls-dired-zero-one",
+      "command": "ls",
+      "args": [
+        "-D",
+        "--zero",
+        "-1"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: --dired and --zero are incompatible\n"
+    },
+    {
+      "id": "upstream-ls-dired-columns",
+      "command": "ls",
+      "args": [
+        "-DCw15"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a     dir\nb b   temp~\ncccc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-dired-comma",
+      "command": "ls",
+      "args": [
+        "--dired",
+        "-m",
+        "-Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "? a, ? b b, ? cccc, ? dir, ? temp~\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-dired-format",
+      "command": "ls",
+      "args": [
+        "-D",
+        "--format=single-column",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-dired-zero-short-layout",
+      "command": "ls",
+      "args": [
+        "-D",
+        "--zero",
+        "-m",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-dired-no-values",
+      "command": "ls",
+      "args": [
+        "--dired=value"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--dired' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-short-ignores-invalid",
+      "command": "ls",
+      "args": [
+        "--time-style=bogus",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-style-override-long",
+      "command": "ls",
+      "args": [
+        "-l",
+        "--time-style=bogus",
+        "-C",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-style-invalid-long",
+      "command": "ls",
+      "args": [
+        "-l",
+        "--time-style=bogus"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument 'bogus' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-ambig-long",
+      "command": "ls",
+      "args": [
+        "--time-style=l",
+        "-l"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: ambiguous argument 'l' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-empty",
+      "command": "ls",
+      "args": [
+        "-l",
+        "--time-style="
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: ambiguous argument '' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-too-many-formats",
+      "command": "ls",
+      "args": [
+        "-l",
+        "--time-style=+A\nB\nC"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid time style format 'A\\nB\\nC'\n"
+    },
+    {
+      "id": "upstream-ls-style-env-invalid-long",
+      "command": "ls",
+      "args": [
+        "-l"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb",
+        "TIME_STYLE": "unknown"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument 'unknown' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-full-overridden",
+      "command": "ls",
+      "args": [
+        "--full-time",
+        "--time-style=bad"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument 'bad' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-invalid-then-good-short",
+      "command": "ls",
+      "args": [
+        "--time-style=invalid",
+        "--time-style=iso",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-style-missing-value",
+      "command": "ls",
+      "args": [
+        "--time-style"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: option '--time-style' requires an argument\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-posix-utf8",
+      "command": "ls",
+      "args": [
+        "-l",
+        "--time-style=posix-bad"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument ‘bad’ for ‘time style’\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-posix-env-utf8",
+      "command": "ls",
+      "args": [
+        "-l"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb",
+        "TIME_STYLE": "posix-posix-bad"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: invalid argument ‘bad’ for ‘time style’\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+    },
+    {
+      "id": "upstream-ls-style-dired-before-style-error",
+      "command": "ls",
+      "args": [
+        "-D",
+        "--time-style=bad",
+        "--zero"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: --dired and --zero are incompatible\n"
+    },
+    {
+      "id": "upstream-ls-security-long-literal",
+      "command": "ls",
+      "args": [
+        "--",
+        "--context"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b b",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "cccc",
+          "content_text": "cccc\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/x",
+          "content_text": "x\n"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "hidden\n"
+        },
+        {
+          "path": "temp~",
+          "content_text": "backup\n"
+        },
+        {
+          "path": "--context",
+          "content_text": "context\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--context\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-posix-operand-context",
+      "command": "ls",
+      "args": [
+        "a",
+        "--context"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "--context",
+          "content_text": "context\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "QUOTING_STYLE": "literal",
+        "COLUMNS": "80",
+        "TABSIZE": "8",
+        "LS_COLORS": "",
+        "TERM": "dumb",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--context\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "ls-label-before-help",
+      "command": "ls",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 metadata contract",
+      "args": [
+        "-Z",
+        "--he",
+        "--bad"
+      ],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -Z, --context       Print the security context before each name.\n  -h, --human-readable  Select base-1024 units for size columns.\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n  -D, --dired         Request a Dired long listing.\n      --time-style=STYLE  Select the timestamp style for long listings.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "ls-help-before-invalid-style",
+      "command": "ls",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 metadata contract",
+      "args": [
+        "--hel",
+        "-l",
+        "--time-style=bad"
+      ],
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -Z, --context       Print the security context before each name.\n  -h, --human-readable  Select base-1024 units for size columns.\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n  -D, --dired         Request a Dired long listing.\n      --time-style=STYLE  Select the timestamp style for long listings.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color=always,never controls explicit type/extension colors.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "ls-invalid-unused-style-before-version",
+      "command": "ls",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 metadata contract",
+      "args": [
+        "--time-style=bad",
+        "--vers",
+        "--bad"
+      ],
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ls 0.2.11\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "ls-dired-long-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "--dired",
+        "a"
+      ],
+      "coverage": [
+        "dired"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs"
+    },
+    {
+      "id": "ls-context-long-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "-lZ",
+        "a"
+      ],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs"
+    },
+    {
+      "id": "ls-human-long-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "-lh",
+        "a"
+      ],
+      "coverage": [
+        "human-readable"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs"
+    },
+    {
+      "id": "ls-decimal-blocks-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "-s",
+        "--si",
+        "a"
+      ],
+      "coverage": [
+        "si"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: allocated block counts are unavailable: '--size'\n",
+      "expected_rejection": "allocated block counts are unavailable"
+    },
+    {
+      "id": "ls-kibibyte-blocks-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "-sk",
+        "a"
+      ],
+      "coverage": [
+        "kibibytes"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: allocated block counts are unavailable: '--size'\n",
+      "expected_rejection": "allocated block counts are unavailable"
+    },
+    {
+      "id": "ls-time-style-long-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "-l",
+        "--time-style=long-iso",
+        "a"
+      ],
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs"
+    },
+    {
+      "id": "ls-time-style-posix-c-metadata-boundary",
+      "command": "ls",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/ls@0.2.11 filesystem capability contract",
+      "args": [
+        "-l",
+        "--time-style=posix-unknown",
+        "a"
+      ],
+      "coverage": [
+        "time-style"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ls: long format requires file modes, link counts and numeric owner and group IDs: '-l'\n",
+      "expected_rejection": "long format requires file modes, link counts and numeric owner and group IDs"
     }
   ]
 }
