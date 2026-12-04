@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development builds let `du -x` measure named files and directories whose children are all excluded or absent.
+
 - Development builds support `gzip -c FILE` with the original basename and modification time. The gzip commands accept `-N` and `--name`, read legacy member headers and report GNU trailer diagnostics.
 
 - Development: `rm --one-file-system` handles file and flat directory operands and reports the device-ID requirement for nested directories.

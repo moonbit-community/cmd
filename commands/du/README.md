@@ -44,7 +44,7 @@ moonx cli/du --inodes -s src
 | `--files0-from VALUE` | Read NUL-delimited starting paths from FILE or standard input (-). |
 | `--time[=VALUE]` | Print the newest modification, access or status-change time. |
 | `--time-style VALUE` | Choose full-iso, long-iso, iso or a custom +FORMAT. |
-| `-x`, `--one-file-system` | Comparing filesystem device IDs needs additional host metadata. |
+| `-x`, `--one-file-system` | Count operands on one filesystem. Comparing an included child with its parent requires device IDs. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
@@ -53,6 +53,8 @@ The depth example runs the development version from the repository root. Publish
 
 `-t SIZE` filters displayed totals. `--exclude` and `-X` omit matching subtrees from the counts. `--files0-from` reads NUL-separated roots, including names with spaces or newlines. `--time` reports the latest selected timestamp among entries contributing to each total.
 
-An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or a directory tree, and use physical traversal for directory trees.
+An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or recursive traversal, and use physical traversal for directory trees.
+
+With `-x`, a command-line operand supplies its own starting filesystem. Files, physical links, empty directories and directories whose children are all excluded can be measured. If a directory has an included child, MoonX cannot compare their device IDs. It reports that directory, omits its total and continues with other operands.
 
 See the [compatibility guide](../../docs/compatibility.md).

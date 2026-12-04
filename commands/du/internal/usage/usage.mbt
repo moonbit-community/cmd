@@ -232,6 +232,7 @@ pub(all) enum Links {
 ///|
 pub(all) suberror WalkError {
   UnreadableDirectory
+  DeviceIdUnavailable
 }
 
 ///|
@@ -241,6 +242,7 @@ pub async fn measure(
   max_depth~ : Int64 = @int64.MAX_VALUE,
   links~ : Links,
   separate_dirs~ : Bool = false,
+  one_file_system~ : Bool = false,
   exclude~ : Array[@fswalk.Glob] = [],
   count_links~ : Bool,
   inodes~ : Bool,
@@ -264,14 +266,19 @@ pub async fn measure(
     let follow = links is Logical || (is_operand && links is Arguments)
     let (kind, own, identity) = try {
       let kind = @fs.kind(path, follow_symlink=follow)
-      if windows && kind is Directory && (!count_links || follow) {
+      if windows &&
+        !one_file_system &&
+        kind is Directory &&
+        (!count_links || follow) {
         raise Failure("Windows directory traversal requires -l without -L")
       }
-      let identity = if (
-          !count_links &&
-          (kind is Directory || !is_operand || operands.length() > 1)
-        ) ||
-        (follow && kind is Directory) {
+      let track_names = !count_links &&
+        (
+          operands.length() > 1 ||
+          (!one_file_system && (kind is Directory || !is_operand))
+        )
+      let track_ancestors = !one_file_system && follow && kind is Directory
+      let identity = if track_names || track_ancestors {
         guard @xfs.identity(path, follow_symlink=follow) is Some(id) else {
           raise Failure("file identity unavailable")
         }
@@ -303,16 +310,8 @@ pub async fn measure(
         return (empty, false)
       }
     }
-    if !count_links && identity is Some(id) {
-      seen.push(id)
-    }
-    let mut size = own
-    grand_total = grand_total.plus(own)
-    if kind is Directory {
-      if follow && identity is Some(id) {
-        ancestors.push(id)
-      }
-      let children = @fs.readdir(path, include_hidden=true) catch {
+    let children = if kind is Directory {
+      let names = @fs.readdir(path, include_hidden=true) catch {
         @os_error.OsError(AccessDenied, ..) => {
           report(path, UnreadableDirectory)
           []
@@ -322,10 +321,35 @@ pub async fn measure(
           []
         }
       }
-      for name in children {
-        let child = (if path.has_suffix("/") { path } else { path + "/" }) +
-          name
-        let (subtotal, directory) = visit(child, depth + 1L)
+      let prefix = if path.has_suffix("/") { path } else { path + "/" }
+      if one_file_system {
+        // GNU compares the device of every included child, even a mounted file.
+        if !names.is_empty() &&
+          (
+            exclude.is_empty() ||
+            names.any(name => !excluded(exclude, prefix + name))
+          ) {
+          report(path, DeviceIdUnavailable)
+          return (empty, true)
+        }
+        None
+      } else {
+        Some((prefix, names))
+      }
+    } else {
+      None
+    }
+    if !count_links && identity is Some(id) {
+      seen.push(id)
+    }
+    let mut size = own
+    grand_total = grand_total.plus(own)
+    if children is Some((prefix, names)) {
+      if follow && identity is Some(id) {
+        ancestors.push(id)
+      }
+      for name in names {
+        let (subtotal, directory) = visit(prefix + name, depth + 1L)
         if !(separate_dirs && directory) {
           size = size.plus(subtotal)
         }

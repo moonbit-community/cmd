@@ -13,6 +13,8 @@ async fn report(path : String, error : Error) -> Unit {
     return
   }
   let message = match error {
+    @usage.DeviceIdUnavailable =>
+      "--one-file-system requires filesystem device IDs for non-excluded children"
     Failure(reason) => reason
     @cli.CliError(option~, message~, ..) => message + ": " + option
     other => other.to_string()
@@ -67,11 +69,6 @@ async fn run(args : ArrayView[String]) -> Int32 {
     .last()
     .unwrap_or(0L)
   let block_size = parsed.values("block-size").map(@usage.output_unit).last()
-  if parsed.contains("one-file-system") {
-    raise Failure(
-      "--one-file-system requires the filesystem device ID of each entry",
-    )
-  }
   let time = match parsed.occurrences.get("time") {
     Some(values) => {
       let mut kind : @fsops.TimestampKind = ModificationTime
@@ -184,6 +181,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       _ => Physical
     },
     separate_dirs=parsed.contains("separate-dirs"),
+    one_file_system=parsed.contains("one-file-system"),
     exclude=patterns,
     count_links=parsed.contains("count-links"),
     inodes~,

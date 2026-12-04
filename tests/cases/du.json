@@ -255,7 +255,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read exclude patterns from FILE.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Requires filesystem device IDs, unavailable on MoonX.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read exclude patterns from FILE.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -275,7 +275,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.1\n",
+      "expected_stdout_text": "du 0.1.2\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -1701,13 +1701,956 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "du: --one-file-system requires the filesystem device ID of each entry\n",
+      "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n",
       "comparison": "contract",
       "coverage": [
         "one-file-system"
       ],
       "oracle": false,
       "expected_rejection": "filesystem device ID"
+    },
+    {
+      "id": "upstream-du-one-fs-file",
+      "command": "du",
+      "args": [
+        "-bx",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "-x"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\ta\n"
+    },
+    {
+      "id": "upstream-du-one-fs-inode",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "--one-file-system",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "--one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\ta\n"
+    },
+    {
+      "id": "upstream-du-one-fs-empty-directory",
+      "command": "du",
+      "args": [
+        "-xb",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\tempty\n"
+    },
+    {
+      "id": "upstream-du-one-fs-empty-directory-inode",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-x",
+        "-d0",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\tempty\n"
+    },
+    {
+      "id": "upstream-du-one-fs-files-total",
+      "command": "du",
+      "args": [
+        "-blcx",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\ta\n5\tb\n8\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-files-and-directory",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-xc",
+        "-l",
+        "a",
+        "empty",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "empty",
+          "kind": "directory"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\ta\n1\tempty\n1\tb\n3\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-exclude-children",
+      "command": "du",
+      "args": [
+        "-blx",
+        "--exclude=skip*",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skip.a",
+          "content_text": "abcdef"
+        },
+        {
+          "path": "root/skipdir",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skipdir/deep",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\troot\n"
+    },
+    {
+      "id": "upstream-du-one-fs-exclude-children-inode",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-x",
+        "--exclude=skip*",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skip.a",
+          "content_text": "abcdef"
+        },
+        {
+          "path": "root/skipdir",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skipdir/deep",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\troot\n"
+    },
+    {
+      "id": "upstream-du-one-fs-exclude-whole-root",
+      "command": "du",
+      "args": [
+        "-blxc",
+        "--exclude=root",
+        "root",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skip.a",
+          "content_text": "abcdef"
+        },
+        {
+          "path": "root/skipdir",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skipdir/deep",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\ta\n3\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-matching-child-path",
+      "command": "du",
+      "args": [
+        "-blx",
+        "--exclude=root/skip*",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skip.a",
+          "content_text": "abcdef"
+        },
+        {
+          "path": "root/skipdir",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skipdir/deep",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\troot\n"
+    },
+    {
+      "id": "upstream-du-one-fs-count-repeated-file",
+      "command": "du",
+      "args": [
+        "-blxc",
+        "a",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\ta\n3\ta\n6\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-suppress-repeated-file",
+      "command": "du",
+      "args": [
+        "-bxc",
+        "a",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\ta\n3\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-physical-symlink",
+      "command": "du",
+      "args": [
+        "-bx",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\talias\n"
+    },
+    {
+      "id": "upstream-du-one-fs-dereference-argument",
+      "command": "du",
+      "args": [
+        "-bxH",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\talias\n"
+    },
+    {
+      "id": "upstream-du-one-fs-dangling-symlink",
+      "command": "du",
+      "args": [
+        "-bPx",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "unavailable"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "11\tbroken\n"
+    },
+    {
+      "id": "upstream-du-one-fs-logical-empty-directory",
+      "command": "du",
+      "args": [
+        "-bLx",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "empty"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\talias\n"
+    },
+    {
+      "id": "upstream-du-one-fs-excluded-logical-directory",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-xL",
+        "--exclude=skip*",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skip.a",
+          "content_text": "abcdef"
+        },
+        {
+          "path": "root/skipdir",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skipdir/deep",
+          "content_text": "x"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "root"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\talias\n"
+    },
+    {
+      "id": "upstream-du-one-fs-missing-between-files",
+      "command": "du",
+      "args": [
+        "-blxc",
+        "a",
+        "missing",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stderr_text": "du: cannot access 'missing': No such file or directory\n",
+      "expected_stdout_text": "3\ta\n5\tb\n8\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-nul-output",
+      "command": "du",
+      "args": [
+        "-0blxc",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "33096100350962003809746f74616c00"
+    },
+    {
+      "id": "upstream-du-one-fs-files-from-stdin",
+      "command": "du",
+      "args": [
+        "-blxc",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "stdin_hex": "61006200",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3\ta\n5\tb\n8\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-attached-depth",
+      "command": "du",
+      "args": [
+        "-bxld2",
+        "empty",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "kind": "directory"
+        },
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\tempty\n3\ta\n"
+    },
+    {
+      "id": "upstream-du-one-fs-threshold",
+      "command": "du",
+      "args": [
+        "-blxc",
+        "--threshold=4",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5\tb\n8\ttotal\n"
+    },
+    {
+      "id": "upstream-du-one-fs-option-terminator",
+      "command": "du",
+      "args": [
+        "-bx",
+        "--",
+        "-x"
+      ],
+      "files": [
+        {
+          "path": "-x",
+          "content_text": "flag"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "4\t-x\n"
+    },
+    {
+      "id": "upstream-du-one-fs-from-directory",
+      "command": "du",
+      "args": [
+        "-bx",
+        "."
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0\t.\n"
+    },
+    {
+      "id": "upstream-du-one-fs-included-regular-child",
+      "command": "du",
+      "args": [
+        "-blx",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/inside",
+          "content_text": "xx"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonX filesystem device ID boundary.",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n",
+      "expected_rejection": "filesystem device ID"
+    },
+    {
+      "id": "upstream-du-one-fs-depth-zero-still-measures",
+      "command": "du",
+      "args": [
+        "-blx",
+        "-d0",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/inside",
+          "content_text": "xx"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonX filesystem device ID boundary.",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n",
+      "expected_rejection": "filesystem device ID"
+    },
+    {
+      "id": "upstream-du-one-fs-still-process-other-operands",
+      "command": "du",
+      "args": [
+        "-blxc",
+        "a",
+        "tree",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "12345"
+        },
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/inside",
+          "content_text": "xx"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonX filesystem device ID boundary.",
+      "expected_status": 1,
+      "expected_stdout_text": "3\ta\n5\tb\n8\ttotal\n",
+      "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n"
+    },
+    {
+      "id": "upstream-du-one-fs-excluded-sibling-does-not-hide-child",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-lxc",
+        "--exclude=skip*",
+        "root",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skip.a",
+          "content_text": "abcdef"
+        },
+        {
+          "path": "root/skipdir",
+          "kind": "directory"
+        },
+        {
+          "path": "root/skipdir/deep",
+          "content_text": "x"
+        },
+        {
+          "path": "root/kept",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonX filesystem device ID boundary.",
+      "expected_status": 1,
+      "expected_stdout_text": "1\ta\n1\ttotal\n",
+      "expected_stderr_text": "du: root: --one-file-system requires filesystem device IDs for non-excluded children\n"
     }
   ]
 }

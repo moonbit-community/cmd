@@ -61576,6 +61576,332 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-inode",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-inode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-empty-directory",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-empty-directory",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-empty-directory-inode",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-empty-directory-inode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-files-total",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-files-total",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-files-and-directory",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-files-and-directory",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-exclude-children",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-exclude-children",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-exclude-children-inode",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-exclude-children-inode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-exclude-whole-root",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-exclude-whole-root",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-matching-child-path",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-matching-child-path",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-count-repeated-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-count-repeated-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-suppress-repeated-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-suppress-repeated-file",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-physical-symlink",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-physical-symlink",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-dereference-argument",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-dereference-argument",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-dangling-symlink",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-dangling-symlink",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-logical-empty-directory",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-logical-empty-directory",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-excluded-logical-directory",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-excluded-logical-directory",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-missing-between-files",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-missing-between-files",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-nul-output",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-nul-output",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-files-from-stdin",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-files-from-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-attached-depth",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-attached-depth",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-threshold",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-threshold",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-option-terminator",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-option-terminator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-from-directory",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-from-directory",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-included-regular-child",
+      "command": "du",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-included-regular-child",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-depth-zero-still-measures",
+      "command": "du",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-depth-zero-still-measures",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-still-process-other-operands",
+      "command": "du",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-still-process-other-operands",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-du-one-fs-excluded-sibling-does-not-hide-child",
+      "command": "du",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-one-fs-excluded-sibling-does-not-hide-child",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

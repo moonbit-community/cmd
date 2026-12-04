@@ -425,12 +425,12 @@
         "--one-file-system"
       ],
       "value": "none",
-      "description": "Comparing filesystem device IDs needs additional host metadata.",
+      "description": "Count operands on one filesystem. Comparing an included child with its parent requires device IDs.",
       "repeatable": true,
       "allow_attached": false,
       "short": "x",
       "help_lines": [
-        "  -x, --one-file-system  Requires filesystem device IDs, unavailable on MoonX."
+        "  -x, --one-file-system  Count operands on one filesystem; included children require device IDs."
       ]
     }
   ],
