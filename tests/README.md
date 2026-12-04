@@ -119,7 +119,7 @@ Each run retains the selection, structured result stream, stage durations and a
 short summary of counts and nonpassing results. Successful temporary fixtures
 are removed. Network success observations are compacted into one JSONL stream
 per scenario, preserving relative paths, file kinds and exact hexadecimal bytes.
-Failures retain raw directories and diagnostics. Compaction reads, writes and
+The ls hyperlink comparison gives its reference container a fixed hostname and checks the complete file URL. Failures retain raw directories and diagnostics. Compaction reads, writes and
 cleanup must complete before the scenario passes.
 
 Results are `pass`, `fail`, `skip` or `infra`. Availability, local contract,

@@ -81352,9 +81352,7 @@
       "source": "tests/cases/ls.json",
       "case_id": "ls-hyperlink-output-special-path",
       "aliases": [],
-      "platforms": [
-        "posix"
-      ],
+      "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -81547,9 +81545,7 @@
       "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-special-path",
       "case_id": "",
       "aliases": [],
-      "platforms": [
-        "posix"
-      ],
+      "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
     },
     {

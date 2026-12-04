@@ -1,4 +1,9 @@
 ///|
+test "file URL encoding escapes reserved bytes and preserves path separators" {
+  assert_eq(uri_component("a#%?=é/z", path=true), "a%23%25%3f%3d%c3%a9/z")
+}
+
+///|
 test "C byte quoting keeps shell and C maybe decisions distinct" {
   for style in [Shell, ShellAlways] {
     assert_eq(quote_name("a'$'b", style, false), ("'a'\\''$'\\''b'", 13, true))

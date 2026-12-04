@@ -18741,7 +18741,7 @@
       "args": [
         "--hyperlink",
         "-N",
-        "a#%?",
+        "a#%=",
         "é"
       ],
       "files": [
@@ -18762,7 +18762,7 @@
           "content_text": "x\n"
         },
         {
-          "path": "a#%?",
+          "path": "a#%=",
           "content_text": "1"
         },
         {
@@ -18784,11 +18784,8 @@
         "hyperlink"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "\u001b]8;;file://{ROOT}/a%23%25%3f\u001b\\a#%?\u001b]8;;\u001b\\\n\u001b]8;;file://{ROOT}/%c3%a9\u001b\\é\u001b]8;;\u001b\\\n",
+      "expected_stdout_text": "\u001b]8;;file://{ROOT}/a%23%25%3d\u001b\\a#%=\u001b]8;;\u001b\\\n\u001b]8;;file://{ROOT}/%c3%a9\u001b\\é\u001b]8;;\u001b\\\n",
       "expected_stderr_text": "",
-      "host_platforms": [
-        "posix"
-      ],
       "timeout_ms": 45000
     },
     {
