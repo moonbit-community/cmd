@@ -321,7 +321,9 @@ fn command_options(name : String) -> Array[String] {
       [
         "all", "dirs-only", "full-path", "level", "noreport", "json", "html", "title",
         "pattern", "ignore", "matchdirs", "ignore-case", "prune", "filelimit", "size",
-        "human-readable", "si", "du", "color", "no-color",
+        "human-readable", "si", "du", "color", "no-color", "sort", "mtime-sort",
+        "ctime-sort", "version-sort", "unsorted", "reverse", "dirsfirst", "filesfirst",
+        "no-indent", "literal", "quote-name", "question-marks",
       ]
     "true" => ["help", "version"]
     "truncate" => ["size", "no-create", "help", "version", "reference"]

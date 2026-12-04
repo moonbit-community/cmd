@@ -22,6 +22,8 @@ assert_eq(args.last_value("output"), Some("result.txt"))
 assert_eq(args.operands, ["input.txt"])
 ```
 
+Commands that distinguish `--option=` from `--option ''` can pass the relevant option names in `nonempty_attached` to `cli.parse`. Separate empty arguments stay available to the command.
+
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.
 Record views retain their bytes across subsequent reads. The checksum and

@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/tree/internal/ordering"
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Group {
+  Mixed
+  DirectoriesFirst
+  FilesFirst
+}
+
+pub(all) struct Key {
+  name : Bytes
+  directory : Bool
+  number : Int64
+}
+
+#derive(Eq)
+pub(all) enum Sort {
+  Name
+  Version
+  Size
+  Modified
+  Changed
+  Unsorted
+}
+pub fn Sort::compare(Self, Key, Key, group~ : Group, reverse~ : Bool) -> Int32
+
+// Type aliases
+
+// Traits

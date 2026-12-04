@@ -28536,7 +28536,7 @@
     {
       "behavior_id": "case:o12-boundary-readlink",
       "command": "tree",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/tree.json",
       "case_id": "o12-boundary-readlink",
@@ -28544,7 +28544,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:o12-existing-missing-json",
@@ -33923,7 +33923,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-full-path",
@@ -33962,7 +33962,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-root-json",
@@ -33975,7 +33975,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-json",
@@ -34001,7 +34001,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-html",
@@ -34019,7 +34019,7 @@
     {
       "behavior_id": "case:tree-links-size--s",
       "command": "tree",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/tree.json",
       "case_id": "tree-links-size--s",
@@ -34027,12 +34027,12 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-size--h",
       "command": "tree",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/tree.json",
       "case_id": "tree-links-size--h",
@@ -34040,12 +34040,12 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-size---si",
       "command": "tree",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/tree.json",
       "case_id": "tree-links-size---si",
@@ -34053,12 +34053,12 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-size---du",
       "command": "tree",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/tree.json",
       "case_id": "tree-links-size---du",
@@ -34066,7 +34066,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-target-color-boundary",
@@ -34105,7 +34105,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-explicit-dirs-json",
@@ -34118,7 +34118,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:tree-links-size-ignore-filter",
@@ -59782,6 +59782,725 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-default-byte-order",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-default-byte-order",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-version",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-version-short",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-version-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-version-reverse",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-version-reverse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-key-case",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-key-case",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-name-after-version",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-name-after-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-version-after-size",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-version-after-size",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-size-and-name-ties",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-size-and-name-ties",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-size-reverse",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-size-reverse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-mtime-oldest",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-mtime-oldest",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-mtime-long",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-mtime-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-mtime-newest",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-mtime-newest",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-mtime-overrides-ctime",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-mtime-overrides-ctime",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-ctime",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-ctime",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-ctime-reverse",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-ctime-reverse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-dirs-first",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-dirs-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-files-first",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-files-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-dirs-first-reverse",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-dirs-first-reverse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-files-first-reverse",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-files-first-reverse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-last-group",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-last-group",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-none",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-none",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-unsorted-with-flags",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-unsorted-with-flags",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-resumes-after-unsorted",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-resumes-after-unsorted",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-no-indent",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-no-indent",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-no-indent-full-paths",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-no-indent-full-paths",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-compact-json-report",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-compact-json-report",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-compact-json-reverse",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-compact-json-reverse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-compact-json-version-and-filter",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-compact-json-version-and-filter",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-compact-json-multiple-roots",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-compact-json-multiple-roots",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-quote-spaces-and-unicode",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-quote-spaces-and-unicode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-literal-spaces-and-unicode",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-literal-spaces-and-unicode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-question-marks-c-locale",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-question-marks-c-locale",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-quoted-question-marks",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-quoted-question-marks",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-quoted-literal",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-quoted-literal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-literal-overrides-question-marks",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-literal-overrides-question-marks",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-quote-nonportable-names",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-quote-nonportable-names",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-literal-nonportable-names",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-literal-nonportable-names",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-question-marks-controls",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-question-marks-controls",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-quoted-literal-controls",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-quoted-literal-controls",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-utf8-labels",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-utf8-labels",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-utf8-quoted-controls",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-utf8-quoted-controls",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-json-ignores-name-quoting",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-json-ignores-name-quoting",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-invalid",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-invalid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-invalid-before-valid",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-invalid-before-valid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-missing",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-empty-standalone",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-empty-standalone",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-empty-attached",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-empty-attached",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-utf8-branches",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-utf8-branches",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-filelimit-empty-attached",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-filelimit-empty-attached",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-filelimit-empty-separate",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-filelimit-empty-separate",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-sort-looking-pattern-is-literal",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-sort-looking-pattern-is-literal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-size-dangling",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-size-dangling",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-size-valid",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-size-valid",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-size-cycle",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-size-cycle",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-directory-root",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-directory-root",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-directory-root-json",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-directory-root-json",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-directory-root-sized",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-directory-root-sized",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-directory-usage",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-directory-usage",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-directory-depth",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-directory-depth",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-directory-only",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-directory-only",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-dangling-json",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-dangling-json",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-symlink-size-two-roots",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-symlink-size-two-roots",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

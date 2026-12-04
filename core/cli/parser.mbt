@@ -70,9 +70,12 @@ fn missing_value(spec : OptionSpec) -> CliError {
 }
 
 ///|
+/// For the selected required long options, an empty attached value is a missing
+/// argument. The diagnostic preserves the trailing equals sign.
 pub fn parse(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
+  nonempty_attached~ : ArrayView[String] = [],
 ) -> ParsedArgs raise CliError {
   let occurrences : Map[String, Array[String?]] = Map([])
   let operands : Array[String] = []
@@ -104,6 +107,12 @@ pub fn parse(
         add_occurrence(occurrences, order, spec, attached)
       } else if spec.takes_value {
         let value = match attached {
+          Some("") if nonempty_attached.contains(spec.name) =>
+            raise CliError(
+              kind=MissingOptionValue,
+              option=name + "=",
+              message="option requires a value",
+            )
           Some(value) => value
           None => {
             index += 1

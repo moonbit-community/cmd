@@ -40,6 +40,23 @@ test "parse option forms and operands" {
 }
 
 ///|
+test "empty attached and separate long-option values retain command-specific semantics" {
+  let specs = [option("sort"), option("pattern")]
+  assert_eq(parse(["--sort="], specs).last_value("sort"), Some(""))
+  let parsed = parse(["--pattern=", "--sort", ""], specs, nonempty_attached=[
+    "sort",
+  ])
+  assert_eq(parsed.last_value("pattern"), Some(""))
+  assert_eq(parsed.last_value("sort"), Some(""))
+  try parse(["--sort="], specs, nonempty_attached=["sort"]) catch {
+    CliError(kind=MissingOptionValue, option="sort=", ..) => ()
+    other => raise other
+  } noraise {
+    _ => fail("empty attached value must retain its spelling")
+  }
+}
+
+///|
 test "parse rejects missing, unknown, and duplicate options" {
   let specs = [option("output", short='o', repeatable=false)]
   try parse(["--missing"], specs) catch {

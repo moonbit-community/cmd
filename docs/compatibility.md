@@ -176,7 +176,7 @@ identify the principal refusals and platform differences.
 | [timeout](../commands/timeout/README.md) | Local-only child deadline and exit-status mapping. | Unpublished; no process-group or signal-option profile. |
 | [touch](../commands/touch/README.md) | Create missing files, skip with `-c`, accept historical `-f` and select the link itself with `-h`. A missing `-h` operand stays absent. | Existing files and links require a public timestamp setter. |
 | [tr](../commands/tr/README.md) | Byte translation, deletion, squeezing, complement and truncation. | C/C.UTF-8 byte classes. |
-| [tree](../commands/tree/README.md) | Text/JSON/HTML trees, filtering, pruning, limits and supported sizes. | Link leaves; no target display/mode colors; platform size boundaries. |
+| [tree](../commands/tree/README.md) | Text/JSON/HTML trees, filtering, pruning, name/version/size/time sorting, directory and file grouping, quoted names and compact JSON. | C-locale sort order, whole-second times and host enumeration order with `-U`. Explicit directory-link operands list their contents, and size uses no-follow metadata even for dangling links. Link-target text and mode-based colors require additional public APIs. |
 | [true](../commands/true/README.md) | Silent status 0. | Standalone metadata options are handled separately. |
 | [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates. | Local packages, one thread, lexical paths; no network/self-update/HTML server. |
 | [unexpand](../commands/unexpand/README.md) | Leading or all-blank tab conversion with custom stops. | Byte positions in C and display cells in UTF-8 locales. |

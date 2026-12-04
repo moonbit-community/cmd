@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development: `tree` supports name, version, time, size and enumeration order, directory grouping, filename quoting and compact JSON. Explicit directory links list their contents. Link sizes use no-follow metadata.
+
 - Development: `xxd -R` supports ANSI byte coloring for addressed hexadecimal, little-endian, binary and EBCDIC dumps.
 
 - Development `tar` strips leading path components on extraction, writes separate listings and reads concatenated archives with `-i`. New archives use 10 KiB records by default and accept explicit record sizes.

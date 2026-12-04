@@ -12,7 +12,7 @@ pub fn option(String, short? : Char, repeatable? : Bool, allow_attached? : Bool)
 
 pub fn optional(String, short? : Char, repeatable? : Bool) -> OptionSpec
 
-pub fn parse(ArrayView[String], ArrayView[OptionSpec]) -> ParsedArgs raise CliError
+pub fn parse(ArrayView[String], ArrayView[OptionSpec], nonempty_attached? : ArrayView[String]) -> ParsedArgs raise CliError
 
 pub fn parse_idle_timeout(String) -> Int32 raise CliError
 

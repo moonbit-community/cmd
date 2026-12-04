@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tree",
-  "help": "Usage: tree [-adfJCnsh] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n{{help:help:0}}\n{{help:version:0}}\n{{help:json:0}}\n{{help:pattern:0}}\n{{help:matchdirs:0}}\n{{help:filelimit:0}}\n{{help:size:0}}\n{{help:color:0}}\n  Symlinks are named leaves; -d selects real child directories, retaining explicit operands.\n  Symlink target text/sizes and mode-based colors require unavailable public metadata APIs.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n{{help:json:1}}\n{{help:size:1}}\n",
+  "help": "Usage: tree [-adfJCnsh] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n{{help:sort:0}}\n{{help:mtime-sort:0}}\n{{help:ctime-sort:0}}\n{{help:version-sort:0}}\n{{help:unsorted:0}}\n{{help:reverse:0}}\n{{help:dirsfirst:0}}\n{{help:filesfirst:0}}\n{{help:no-indent:0}}\n{{help:literal:0}}\n{{help:quote-name:0}}\n{{help:question-marks:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:json:0}}\n{{help:pattern:0}}\n{{help:matchdirs:0}}\n{{help:filelimit:0}}\n{{help:size:0}}\n{{help:color:0}}\n  Nested links are named leaves; -d includes directory links and explicit directory-link operands list their contents.\n  Sizes measure each link itself. Link-target text and mode-based colors require additional filesystem metadata.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n{{help:json:1}}\n{{help:size:1}}\n",
   "catalog_options": [
     "all",
     "dirs-only",
@@ -22,9 +22,34 @@
     "si",
     "du",
     "color",
-    "no-color"
+    "no-color",
+    "sort",
+    "mtime-sort",
+    "ctime-sort",
+    "version-sort",
+    "unsorted",
+    "reverse",
+    "dirsfirst",
+    "filesfirst",
+    "no-indent",
+    "literal",
+    "quote-name",
+    "question-marks"
   ],
-  "readme_options": ["all","dirs-only","level","json","pattern","ignore","prune","help","version"],
+  "readme_options": [
+    "all",
+    "dirs-only",
+    "level",
+    "json",
+    "pattern",
+    "ignore",
+    "prune",
+    "help",
+    "version",
+    "sort",
+    "dirsfirst",
+    "no-indent"
+  ],
   "options": [
     {
       "name": "all",
@@ -302,6 +327,183 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "sort",
+      "aliases": [
+        "--sort"
+      ],
+      "value": "required",
+      "description": "Sort by name, version, size, mtime, ctime or none.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --sort=KEY        select a directory entry sort order"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "mtime-sort",
+      "aliases": [
+        "-t"
+      ],
+      "value": "none",
+      "description": "Sort by modification time, oldest first.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "t",
+      "help_lines": [
+        "  -t                   sort by modification time"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "ctime-sort",
+      "aliases": [
+        "-c"
+      ],
+      "value": "none",
+      "description": "Sort by status-change time, oldest first.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "c",
+      "help_lines": [
+        "  -c                   sort by status-change time"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "version-sort",
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "Sort names by version.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "help_lines": [
+        "  -v                   sort by version"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "unsorted",
+      "aliases": [
+        "-U"
+      ],
+      "value": "none",
+      "description": "Keep directory enumeration order.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "U",
+      "help_lines": [
+        "  -U                   keep directory enumeration order"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "reverse",
+      "aliases": [
+        "-r"
+      ],
+      "value": "none",
+      "description": "Reverse the sort within each directory or file group.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "r",
+      "help_lines": [
+        "  -r                   reverse the selected sort order"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "dirsfirst",
+      "aliases": [
+        "--dirsfirst"
+      ],
+      "value": "none",
+      "description": "Group directories before files when sorting.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --dirsfirst      list directories first"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "filesfirst",
+      "aliases": [
+        "--filesfirst"
+      ],
+      "value": "none",
+      "description": "Group files before directories when sorting.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --filesfirst     list files first"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "no-indent",
+      "aliases": [
+        "-i"
+      ],
+      "value": "none",
+      "description": "Omit branch indentation and compact JSON output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i",
+      "help_lines": [
+        "  -i                   omit indentation"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "literal",
+      "aliases": [
+        "-N"
+      ],
+      "value": "none",
+      "description": "Print file names literally.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "N",
+      "help_lines": [
+        "  -N                   print file names literally"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "quote-name",
+      "aliases": [
+        "-Q"
+      ],
+      "value": "none",
+      "description": "Enclose displayed names in double quotes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "Q",
+      "help_lines": [
+        "  -Q                   quote displayed names"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "question-marks",
+      "aliases": [
+        "-q"
+      ],
+      "value": "none",
+      "description": "Replace unprintable filename characters with question marks.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "q",
+      "help_lines": [
+        "  -q                   replace unprintable characters with ?"
+      ],
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -330,7 +532,19 @@
         "color",
         "no-color",
         "help",
-        "version"
+        "version",
+        "sort",
+        "mtime-sort",
+        "ctime-sort",
+        "version-sort",
+        "unsorted",
+        "reverse",
+        "dirsfirst",
+        "filesfirst",
+        "no-indent",
+        "literal",
+        "quote-name",
+        "question-marks"
       ]
     }
   ]
