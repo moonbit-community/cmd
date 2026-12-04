@@ -56,8 +56,8 @@ fn validate_manifest(manifest : Manifest) -> Array[String] {
     failures.append(@harness.contract_errors(fixture))
     for dimension in fixture.observe.unwrap_or([]) {
       if ![
-          "content", "type", "mode", "identity", "symlink-target", "atime", "mtime",
-          "ctime",
+          "content", "type", "size", "mode", "identity", "symlink-target", "atime",
+          "mtime", "ctime",
         ].contains(dimension) {
         failures.push("unknown observation: " + dimension)
       }

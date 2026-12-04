@@ -1,0 +1,90 @@
+///|
+priv suberror TarUsage {
+  TarUsage(String)
+}
+
+///|
+fn number(value : StringView) -> UInt64? {
+  let text = value.trim_start(chars=" \t\r\n\u000b\u000c")
+  let digits = text.strip_prefix("+").unwrap_or(text)
+  guard !digits.is_empty() && digits.iter().all(c => c is ('0'..<='9')) else {
+    return None
+  }
+  Some(@string.parse_uint64(digits, radix=10)) catch {
+    _ => None
+  }
+}
+
+///|
+fn record_bytes(value : String) -> UInt64? {
+  if number(value[:]) is Some(size) {
+    return Some(size)
+  }
+  guard !value.is_empty() else { return None }
+  let multiplier : UInt64 = match value.get_char(value.length() - 1) {
+    Some('c') => 1UL
+    Some('w') => 2UL
+    Some('b') => 512UL
+    Some('B' | 'k' | 'K') => 1024UL
+    Some('m' | 'M') => 1UL << 20
+    Some('g' | 'G') => 1UL << 30
+    Some('t' | 'T') => 1UL << 40
+    Some('P') => 1UL << 50
+    _ => return None
+  }
+  let stem = value[:value.length() - 1]
+  let units = if stem.is_empty() { Some(1UL) } else { number(stem) }
+  guard units is Some(n) && n <= 0xffffffffffffffffUL / multiplier else {
+    return None
+  }
+  Some(n * multiplier)
+}
+
+///|
+fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32) raise {
+  let factors = parsed.values("blocking-factor").iter()
+  let sizes = parsed.values("record-size").iter()
+  let counts = parsed.values("strip-components").iter()
+  let mut record_size = 10240UL
+  let mut strip = 0
+  for option in parsed.order {
+    match option {
+      "strip-components" => {
+        let arg = counts.next().unwrap()
+        guard number(arg[:]) is Some(n) else {
+          raise TarUsage(arg + ": Invalid number of elements")
+        }
+        strip = n.min(2147483647UL).to_int()
+      }
+      "blocking-factor" => {
+        let arg = factors.next().unwrap()
+        guard number(arg[:]) is Some(n) && n > 0UL && n <= 2147483647UL else {
+          raise TarUsage(arg + ": Invalid blocking factor")
+        }
+        record_size = n * 512UL
+      }
+      "record-size" => {
+        let arg = sizes.next().unwrap()
+        guard record_bytes(arg) is Some(n) else {
+          raise TarUsage(arg + ": Invalid record size")
+        }
+        guard n % 512UL == 0UL else {
+          raise TarUsage("Record size must be a multiple of 512.")
+        }
+        record_size = n
+      }
+      _ => ()
+    }
+  }
+  guard record_size != 0UL else {
+    raise @archivefs.ArchiveError(
+      "Invalid value for record_size\ntar: Error is not recoverable: exiting now",
+    )
+  }
+  guard record_size <= @archivefs.MAX_BYTES.to_uint64() else {
+    raise @archivefs.ArchiveError(
+      "record size exceeds the 64 MiB archive limit",
+    )
+  }
+  (record_size.to_int(), strip)
+}

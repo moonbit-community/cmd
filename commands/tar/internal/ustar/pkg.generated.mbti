@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn read(BytesView) -> Array[Entry] raise
+pub fn read(BytesView, ignore_zeros? : Bool) -> Array[Entry] raise
 
-pub fn write(ArrayView[@archivefs.Member]) -> Bytes raise
+pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Bytes raise
 
 // Errors
 
@@ -19,7 +19,8 @@ pub struct Entry {
   content : @archivefs.Content
   // private fields
 }
-pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool) -> String raise
+pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name? : String) -> String raise
+pub fn Entry::strip_name(Self, Int32) -> String
 
 // Type aliases
 

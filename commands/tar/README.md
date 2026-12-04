@@ -8,6 +8,7 @@ Create, list and extract uncompressed or gzip-compressed ustar archives.
 moonx cli/tar -czf files.tar.gz documents
 moonx cli/tar -tf files.tar
 moonx cli/tar -xOf files.tar notes.txt
+moonx cli/tar -xf source.tar --strip-components=1 -C output
 ```
 
 ## Common options
@@ -34,11 +35,21 @@ moonx cli/tar -xOf files.tar notes.txt
 | `--numeric-owner` | Print numeric user and group IDs. |
 | `-k`, `--keep-old-files` | Report an error if an extracted file already exists. |
 | `--skip-old-files` | Leave existing files in place during extraction. |
+| `--strip-components VALUE` | Remove NUMBER leading path components when extracting members. |
+| `--show-transformed-names`, `--show-stored-names` | List member names after applying path transformations. |
+| `--index-file VALUE` | Write listings and verbose output to FILE. |
+| `-i`, `--ignore-zeros` | Read past zero blocks to process concatenated archives. |
+| `-b VALUE`, `--blocking-factor VALUE` | Set the archive record size in 512-byte blocks. The default is 20 blocks. |
+| `--record-size VALUE` | Set the archive record size in bytes, a multiple of 512. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 `tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
+
+Member operands match the original archive names. `--strip-components=N` removes leading components on extraction and skips members with no name left. Use `--show-transformed-names` to preview the resulting names or `--index-file=FILE` to write a listing separately from member data.
+
+The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 
 Archives contain regular files and directories with UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 

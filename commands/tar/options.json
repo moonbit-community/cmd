@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
   "catalog_options": [
     "create",
     "list",
@@ -19,7 +19,13 @@
     "utc",
     "numeric-owner",
     "keep-old-files",
-    "skip-old-files"
+    "skip-old-files",
+    "strip-components",
+    "show-transformed-names",
+    "index-file",
+    "ignore-zeros",
+    "blocking-factor",
+    "record-size"
   ],
   "options": [
     {
@@ -267,6 +273,90 @@
       "help_lines": [
         "  --skip-old-files  Leave existing files in place during extraction."
       ]
+    },
+    {
+      "name": "strip-components",
+      "aliases": [
+        "--strip-components"
+      ],
+      "value": "required",
+      "description": "Remove NUMBER leading path components when extracting members.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --strip-components=NUMBER  remove leading components on extraction"
+      ]
+    },
+    {
+      "name": "show-transformed-names",
+      "aliases": [
+        "--show-transformed-names",
+        "--show-stored-names"
+      ],
+      "value": "none",
+      "description": "List member names after applying path transformations.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --show-transformed-names, --show-stored-names  list the resulting names"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "index-file",
+      "aliases": [
+        "--index-file"
+      ],
+      "value": "required",
+      "description": "Write listings and verbose output to FILE.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --index-file=FILE        write listings and verbose output to FILE"
+      ]
+    },
+    {
+      "name": "ignore-zeros",
+      "aliases": [
+        "-i",
+        "--ignore-zeros"
+      ],
+      "value": "none",
+      "description": "Read past zero blocks to process concatenated archives.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i",
+      "help_lines": [
+        "  -i, --ignore-zeros           read past zero blocks"
+      ]
+    },
+    {
+      "name": "blocking-factor",
+      "aliases": [
+        "-b",
+        "--blocking-factor"
+      ],
+      "value": "required",
+      "description": "Set the archive record size in 512-byte blocks. The default is 20 blocks.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "b",
+      "help_lines": [
+        "  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record"
+      ]
+    },
+    {
+      "name": "record-size",
+      "aliases": [
+        "--record-size"
+      ],
+      "value": "required",
+      "description": "Set the archive record size in bytes, a multiple of 512.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --record-size=BYTES      set the archive record size"
+      ]
     }
   ],
   "tables": [
@@ -290,7 +380,13 @@
         "utc",
         "numeric-owner",
         "keep-old-files",
-        "skip-old-files"
+        "skip-old-files",
+        "strip-components",
+        "show-transformed-names",
+        "index-file",
+        "ignore-zeros",
+        "blocking-factor",
+        "record-size"
       ]
     }
   ]

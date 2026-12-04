@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.1\n",
+      "expected_stdout_text": "tar 0.1.2\n",
       "expected_stderr_text": ""
     },
     {
@@ -151,7 +151,7 @@
       "expected_files": [
         {
           "path": "packed.tgz",
-          "content_hex": "1f8b08000000000000ffedcdb10984501444d129654bb88b0fade709660ae2d7fa158cc4dc8fe09ce44e3625a7791cf4288036e22c702f10978da0fb47a31faa602b6b2ea2cad70ba5fa5d6666f63907c976980f00080000"
+          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
         }
       ]
     },
@@ -179,7 +179,7 @@
         "file"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "1f8b08000000000000ffedcdb10984501444d129654bb88b0fade709660ae2d7fa158cc4dc8fe09ce44e3625a7791cf4288036e22c702f10978da0fb47a31faa602b6b2ea2cad70ba5fa5d6666f63907c976980f00080000"
+      "expected_stdout_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
     },
     {
       "id": "archive-tar-stdin",
@@ -311,7 +311,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Use UTC in verbose listings.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Use UTC in verbose listings.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
       "expected_stderr_text": ""
     },
     {
@@ -597,6 +597,1296 @@
             }
           ]
         }
+      ]
+    },
+    {
+      "id": "upstream-tar-strip-keeps-original-list",
+      "command": "tar",
+      "args": [
+        "--strip-components=2",
+        "-tf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components"
+      ],
+      "expected_stdout_text": "tree/top\ntree/a/\ntree/a/one\ntree/a/sub/\ntree/a/sub/two\ntree/b/\ntree/b/three\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-transformed-list",
+      "command": "tar",
+      "args": [
+        "--show-transformed-names",
+        "--strip-components=2",
+        "-tf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "show-transformed-names"
+      ],
+      "expected_stdout_text": "\n/\none\nsub/\nsub/two\n/\nthree\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-transformed-verbose",
+      "command": "tar",
+      "args": [
+        "--utc",
+        "--show-stored-names",
+        "--strip-components=1",
+        "-tvf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "show-transformed-names",
+        "verbose"
+      ],
+      "expected_stdout_text": "-rw-r--r-- 0/0               1 1970-01-01 00:00 top\ndrwxr-xr-x 0/0               0 1970-01-01 00:00 a/\n-rw-r--r-- 0/0               6 1970-01-01 00:00 a/one\ndrwxr-xr-x 0/0               0 1970-01-01 00:00 a/sub/\n-rw-r--r-- 0/0               5 1970-01-01 00:00 a/sub/two\ndrwxr-xr-x 0/0               0 1970-01-01 00:00 b/\n-rw-r--r-- 0/0               6 1970-01-01 00:00 b/three\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-matches-original-name",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "ref.tgz",
+        "--strip-components=1",
+        "--show-stored-names",
+        "tree/a"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "show-transformed-names"
+      ],
+      "expected_stdout_text": "a/\na/one\na/sub/\na/sub/two\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-too-deep-list",
+      "command": "tar",
+      "args": [
+        "--show-stored-names",
+        "--strip-components=18446744073709551615",
+        "-tf",
+        "ref.tgz",
+        "tree/a/one"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components"
+      ],
+      "expected_stdout_text": "\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-short-members-on-stdout",
+      "command": "tar",
+      "args": [
+        "--strip-components",
+        "2",
+        "-xOf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "to-stdout"
+      ],
+      "expected_stdout_text": "alpha\nbeta\ngamma\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-too-deep-on-stdout",
+      "command": "tar",
+      "args": [
+        "--strip-components=99",
+        "-xvOf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "verbose"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-extracts-relative-to-destination",
+      "command": "tar",
+      "args": [
+        "-C",
+        "dest",
+        "--strip-components=2",
+        "-xf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "directory"
+      ],
+      "expected_files": [
+        {
+          "path": "dest/one",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dest/sub/two",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "dest/three",
+          "content_text": "gamma\n"
+        },
+        {
+          "path": "dest/tree",
+          "exists": false
+        },
+        {
+          "path": "dest/top",
+          "exists": false
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-strip-verbose-keeps-stored-names",
+      "command": "tar",
+      "args": [
+        "--strip-components=2",
+        "-xvOf",
+        "ref.tgz",
+        "tree/a"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components",
+        "verbose"
+      ],
+      "expected_stdout_text": "alpha\nbeta\n",
+      "expected_status": 0,
+      "expected_stderr_text": "tree/a/one\ntree/a/sub/\ntree/a/sub/two\n"
+    },
+    {
+      "id": "upstream-tar-strip-verbose-shows-result",
+      "command": "tar",
+      "args": [
+        "--show-transformed-names",
+        "--strip-components=2",
+        "-xvOf",
+        "ref.tgz",
+        "tree/a"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-transformed-names"
+      ],
+      "expected_stdout_text": "alpha\nbeta\n",
+      "expected_status": 0,
+      "expected_stderr_text": "one\nsub/\nsub/two\n"
+    },
+    {
+      "id": "upstream-tar-strip-missing-after-valid-member",
+      "command": "tar",
+      "args": [
+        "-xOf",
+        "ref.tgz",
+        "tree/top",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "extract",
+        "to-stdout"
+      ],
+      "expected_stdout_text": "x",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: absent: Not found in archive\ntar: Exiting with failure status due to previous errors\n"
+    },
+    {
+      "id": "upstream-tar-strip-negative-operand",
+      "command": "tar",
+      "args": [
+        "--strip-components=-1",
+        "-tf",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: -1: Invalid number of elements\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-strip-overflow-operand",
+      "command": "tar",
+      "args": [
+        "--strip-components=18446744073709551616",
+        "-tf",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "strip-components"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: 18446744073709551616: Invalid number of elements\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-index-file-list",
+      "command": "tar",
+      "args": [
+        "--index-file=listing",
+        "-tf",
+        "ref.tgz",
+        "tree/a/one"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        },
+        {
+          "path": "listing",
+          "content_text": "prior listing\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "index-file"
+      ],
+      "expected_files": [
+        {
+          "path": "listing",
+          "content_text": "tree/a/one\n"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-index-file-extract-verbose",
+      "command": "tar",
+      "args": [
+        "--strip-components=1",
+        "--show-transformed-names",
+        "--index-file",
+        "log",
+        "-xvOf",
+        "ref.tgz",
+        "tree/a/one"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "index-file",
+        "show-transformed-names"
+      ],
+      "expected_files": [
+        {
+          "path": "log",
+          "content_text": "a/one\n"
+        }
+      ],
+      "expected_stdout_text": "alpha\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-index-file-dash-literal",
+      "command": "tar",
+      "args": [
+        "--index-file=-",
+        "-tf",
+        "ref.tgz",
+        "tree/top"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "index-file"
+      ],
+      "expected_files": [
+        {
+          "path": "-",
+          "content_text": "tree/top\n"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-index-file-failure",
+      "command": "tar",
+      "args": [
+        "--index-file",
+        "no-dir/log",
+        "-tf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "index-file"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: no-dir/log: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n"
+    },
+    {
+      "id": "upstream-tar-default-stops-first-archive",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "both.tgz"
+      ],
+      "files": [
+        {
+          "path": "both.tgz",
+          "content_hex": "1f8b0800000000000003edda518ac23010c6f13eef29bc818926cd792204fb608dc4881e7f53e982db078bc2a4cbfaffbda494c20486f95a42730a619de3a911a48ad698fb5a4cd7423f5c0ff79dd9a866a52437f5e372ce3e9592356afd41b7a5378045e561fefd5ab4c630d4ceda27f33fbd767a639a9515ddd5e8c3e77fec7f3c06b91af3f9df4efbdf0efd27ffe5f9c3a9f35f4bef024b19e7ff7cd9c9bd03dec87fa72df95fc343fff335cad498cf7ffbbbff5a1943fe57b10b99f8ff60f7f917ccfec15bdfffe47f1563ff735756a91a2f7fff6ba5ed96fcaf61effb9e1700000000000000f03f855b4e5eb8c6fcf9af999effba6d5bf9fc37c5989f3d77ed4238d4d8505d7d4c827ffe0000000000000000000000000000a47c03679f1f3c00500000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_stdout_text": "tree/top\ntree/a/\ntree/a/one\ntree/a/sub/\ntree/a/sub/two\ntree/b/\ntree/b/three\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignore-zeros-concatenated-list",
+      "command": "tar",
+      "args": [
+        "-itf",
+        "both.tgz"
+      ],
+      "files": [
+        {
+          "path": "both.tgz",
+          "content_hex": "1f8b0800000000000003edda518ac23010c6f13eef29bc818926cd792204fb608dc4881e7f53e982db078bc2a4cbfaffbda494c20486f95a42730a619de3a911a48ad698fb5a4cd7423f5c0ff79dd9a866a52437f5e372ce3e9592356afd41b7a5378045e561fefd5ab4c630d4ceda27f33fbd767a639a9515ddd5e8c3e77fec7f3c06b91af3f9df4efbdf0efd27ffe5f9c3a9f35f4bef024b19e7ff7cd9c9bd03dec87fa72df95fc343fff335cad498cf7ffbbbff5a1943fe57b10b99f8ff60f7f917ccfec15bdfffe47f1563ff735756a91a2f7fff6ba5ed96fcaf61effb9e1700000000000000f03f855b4e5eb8c6fcf9af999effba6d5bf9fc37c5989f3d77ed4238d4d8505d7d4c827ffe0000000000000000000000000000a47c03679f1f3c00500000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-zeros"
+      ],
+      "expected_stdout_text": "tree/top\ntree/a/\ntree/a/one\ntree/a/sub/\ntree/a/sub/two\ntree/b/\ntree/b/three\nextra\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignore-zeros-extract-second",
+      "command": "tar",
+      "args": [
+        "--ignore-zeros",
+        "-xOf",
+        "both.tgz",
+        "extra"
+      ],
+      "files": [
+        {
+          "path": "both.tgz",
+          "content_hex": "1f8b0800000000000003edda518ac23010c6f13eef29bc818926cd792204fb608dc4881e7f53e982db078bc2a4cbfaffbda494c20486f95a42730a619de3a911a48ad698fb5a4cd7423f5c0ff79dd9a866a52437f5e372ce3e9592356afd41b7a5378045e561fefd5ab4c630d4ceda27f33fbd767a639a9515ddd5e8c3e77fec7f3c06b91af3f9df4efbdf0efd27ffe5f9c3a9f35f4bef024b19e7ff7cd9c9bd03dec87fa72df95fc343fff335cad498cf7ffbbbff5a1943fe57b10b99f8ff60f7f917ccfec15bdfffe47f1563ff735756a91a2f7fff6ba5ed96fcaf61effb9e1700000000000000f03f855b4e5eb8c6fcf9af999effba6d5bf9fc37c5989f3d77ed4238d4d8505d7d4c827ffe0000000000000000000000000000a47c03679f1f3c00500000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-zeros"
+      ],
+      "expected_stdout_text": "more",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignore-zeros-missing-second-by-default",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "both.tgz",
+        "extra"
+      ],
+      "files": [
+        {
+          "path": "both.tgz",
+          "content_hex": "1f8b0800000000000003edda518ac23010c6f13eef29bc818926cd792204fb608dc4881e7f53e982db078bc2a4cbfaffbda494c20486f95a42730a619de3a911a48ad698fb5a4cd7423f5c0ff79dd9a866a52437f5e372ce3e9592356afd41b7a5378045e561fefd5ab4c630d4ceda27f33fbd767a639a9515ddd5e8c3e77fec7f3c06b91af3f9df4efbdf0efd27ffe5f9c3a9f35f4bef024b19e7ff7cd9c9bd03dec87fa72df95fc343fff335cad498cf7ffbbbff5a1943fe57b10b99f8ff60f7f917ccfec15bdfffe47f1563ff735756a91a2f7fff6ba5ed96fcaf61effb9e1700000000000000f03f855b4e5eb8c6fcf9af999effba6d5bf9fc37c5989f3d77ed4238d4d8505d7d4c827ffe0000000000000000000000000000a47c03679f1f3c00500000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: extra: Not found in archive\ntar: Exiting with failure status due to previous errors\n"
+    },
+    {
+      "id": "upstream-tar-ignore-zeros-with-index-file",
+      "command": "tar",
+      "args": [
+        "-i",
+        "--index-file",
+        "names",
+        "-tf",
+        "both.tgz",
+        "extra"
+      ],
+      "files": [
+        {
+          "path": "both.tgz",
+          "content_hex": "1f8b0800000000000003edda518ac23010c6f13eef29bc818926cd792204fb608dc4881e7f53e982db078bc2a4cbfaffbda494c20486f95a42730a619de3a911a48ad698fb5a4cd7423f5c0ff79dd9a866a52437f5e372ce3e9592356afd41b7a5378045e561fefd5ab4c630d4ceda27f33fbd767a639a9515ddd5e8c3e77fec7f3c06b91af3f9df4efbdf0efd27ffe5f9c3a9f35f4bef024b19e7ff7cd9c9bd03dec87fa72df95fc343fff335cad498cf7ffbbbff5a1943fe57b10b99f8ff60f7f917ccfec15bdfffe47f1563ff735756a91a2f7fff6ba5ed96fcaf61effb9e1700000000000000f03f855b4e5eb8c6fcf9af999effba6d5bf9fc37c5989f3d77ed4238d4d8505d7d4c827ffe0000000000000000000000000000a47c03679f1f3c00500000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-zeros",
+        "index-file"
+      ],
+      "expected_files": [
+        {
+          "path": "names",
+          "content_text": "extra\n"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-default-full-record",
+      "command": "tar",
+      "args": [
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "create"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "10240",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-blocking-factor-small",
+      "command": "tar",
+      "args": [
+        "-b",
+        "1",
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "blocking-factor"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "2048",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-classic-option-argument-order",
+      "command": "tar",
+      "args": [
+        "cfb",
+        "new.tar",
+        "6",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "blocking-factor",
+        "file"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "3072",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-classic-verbose-after-file-option",
+      "command": "tar",
+      "args": [
+        "cfvb",
+        "new.tar",
+        "8",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "blocking-factor",
+        "verbose"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "4096",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "a\n",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-record-size-kib",
+      "command": "tar",
+      "args": [
+        "--record-size=8K",
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "record-size"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "8192",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-record-size-block-suffix",
+      "command": "tar",
+      "args": [
+        "--record-size=5b",
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "record-size"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "2560",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-record-size-factor-wins",
+      "command": "tar",
+      "args": [
+        "--record-size=8K",
+        "--blocking-factor=5",
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "record-size",
+        "blocking-factor"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "2560",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-record-size-bytes-win",
+      "command": "tar",
+      "args": [
+        "-b6",
+        "--record-size=4096c",
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "blocking-factor",
+        "record-size"
+      ],
+      "observe": [
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "size_bytes": "4096",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-invalid-earlier-block-factor",
+      "command": "tar",
+      "args": [
+        "-b0",
+        "-b20",
+        "-tf",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "blocking-factor"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: 0: Invalid blocking factor\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-invalid-record-alignment",
+      "command": "tar",
+      "args": [
+        "--record-size=513",
+        "-tf",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "record-size"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: Record size must be a multiple of 512.\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-invalid-record-suffix",
+      "command": "tar",
+      "args": [
+        "--record-size=1MiB",
+        "-tf",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "record-size"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: 1MiB: Invalid record size\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-zero-record-size",
+      "command": "tar",
+      "args": [
+        "--record-size=0",
+        "-tf",
+        "ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "record-size"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: Invalid value for record_size\ntar: Error is not recoverable: exiting now\n"
+    },
+    {
+      "id": "upstream-tar-classic-missing-option-argument",
+      "command": "tar",
+      "args": [
+        "cbf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "blocking-factor"
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 2,
+      "expected_stderr_text": "tar: Old option 'b' requires an argument.\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-index-file-create-with-archive",
+      "command": "tar",
+      "args": [
+        "--index-file",
+        "names",
+        "-cvf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "create",
+        "index-file"
+      ],
+      "expected_files": [
+        {
+          "path": "names",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new.tar",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "78"
+            }
+          ]
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_status": 0,
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "tar-record-larger-than-archive-limit",
+      "command": "tar",
+      "args": [
+        "--record-size=67109376",
+        "-cf",
+        "new.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "boundary",
+      "oracle": false,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: record size exceeds the 64 MiB archive limit\n",
+      "expected_rejection": "record size exceeds the 64 MiB archive limit",
+      "source_version": "Workspace 64 MiB archive profile",
+      "expected_files": [
+        {
+          "path": "new.tar",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "record-size"
       ]
     }
   ]

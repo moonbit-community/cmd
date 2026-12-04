@@ -128,7 +128,12 @@ async test "file contracts detect changed content absent paths and wrong types" 
     "expected_status": 0,
     "normalizations": [],
     "expected_files": [
-      { "path": "file", "kind": "file", "content_hex": "00ff" },
+      {
+        "path": "file",
+        "kind": "file",
+        "content_hex": "00ff",
+        "size_bytes": "2",
+      },
       { "path": "missing", "exists": false },
     ],
   })
@@ -137,6 +142,9 @@ async test "file contracts detect changed content absent paths and wrong types" 
   @fs.write_file(root + "/file", b"changed")
   assert_true(
     check_expected_files(fixture, root).contains("file: content differs"),
+  )
+  assert_true(
+    check_expected_files(fixture, root).contains("file: size differs"),
   )
   @fs.write_file(root + "/missing", b"")
   assert_true(
@@ -350,6 +358,7 @@ test "absent file expectations cannot silently discard content or metadata asser
       { ..absent, content_text: Some("unobserved"), },
       { ..absent, kind: Some("file"), },
       { ..absent, mode: Some(384), },
+      { ..absent, size_bytes: Some(0L), },
       { ..absent, target: Some("target"), },
       { ..absent, same_identity_as: Some("other"), },
     ] {

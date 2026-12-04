@@ -1,12 +1,30 @@
 ///|
-async fn tar(args : ArrayView[String]) -> Unit {
-  let normalized = args.to_owned()
-  if normalized.get(0) is Some(first) &&
-    !first.has_prefix("-") &&
-    !first.is_empty() {
-    normalized[0] = "-" + first
+fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise {
+  let specs = option_specs()
+  guard args is [first, ..] && !first.is_empty() && !first.has_prefix("-") else {
+    return @cli.parse(args, specs)
   }
-  let parsed = @cli.parse(normalized, option_specs())
+  let expanded : Array[String] = []
+  let mut next = 1
+  for letter in first {
+    expanded.push("-" + letter.to_string())
+    if specs.any(spec => spec.short == Some(letter) && spec.takes_value) {
+      guard args.get(next) is Some(arg) else {
+        raise TarUsage(
+          "Old option '" + letter.to_string() + "' requires an argument.",
+        )
+      }
+      expanded.push(arg)
+      next += 1
+    }
+  }
+  expanded.append(args[next:])
+  @cli.parse(expanded, specs)
+}
+
+///|
+async fn tar(args : ArrayView[String]) -> Unit {
+  let parsed = parse_args(args)
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -44,12 +62,49 @@ async fn tar(args : ArrayView[String]) -> Unit {
       "--skip-old-files and --keep-old-files cannot be used together",
     )
   }
+  let (record_size, strip) = record_options(parsed)
+  let index = match parsed.last_value("index-file") {
+    Some(path) =>
+      Some(
+        @fs.open(
+          path,
+          mode=WriteOnly,
+          create_mode=CreateOrTruncate,
+          permission=0o666,
+        ),
+      ) catch {
+        @os_error.OsError(kind, ..) as error => {
+          let reason = match kind {
+            NotFound => "No such file or directory"
+            NotDirectory => "Not a directory"
+            AccessDenied => "Permission denied"
+            _ => error.to_string()
+          }
+          raise @archivefs.ArchiveError(
+            path +
+            ": Cannot open: " +
+            reason +
+            "\ntar: Error is not recoverable: exiting now",
+          )
+        }
+        error => raise error
+      }
+    None => None
+  }
+  defer (if index is Some(file) { file.close() })
+  let listing : &@io.BinaryWriter = match index {
+    Some(file) => (file : &@io.BinaryWriter)
+    None if (mode == "create" && path == "-") ||
+      (mode == "extract" && parsed.contains("to-stdout")) =>
+      (@stdio.stderr : &@io.BinaryWriter)
+    None => (@stdio.stdout : &@io.BinaryWriter)
+  }
   if mode == "create" {
     guard !parsed.operands.is_empty() else {
       raise @archivefs.ArchiveError("no files specified")
     }
     let collected = @archivefs.collect(parsed.operands, recursive~)
-    let bytes = @ustar.write(collected)
+    let bytes = @ustar.write(collected, record_size~)
     let archive = if parsed.contains("gzip") {
       @gzip.compress(bytes)
     } else {
@@ -60,16 +115,17 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     @archivefs.write_archive(path, archive)
     if verbosity > 0 {
-      let writer = if path == "-" { @stdio.stderr } else { @stdio.stdout }
       if zone is Some(zone) {
         for entry in @ustar.read(bytes) {
-          writer.text.write(
-            entry.describe(zone, numeric_owner~, full_time~) + "\n",
+          listing.write(
+            @utf8.encode(
+              entry.describe(zone, numeric_owner~, full_time~) + "\n",
+            ),
           )
         }
       } else {
         for entry in collected {
-          writer.text.write(entry.name + "\n")
+          listing.write(@utf8.encode(entry.name + "\n"))
         }
       }
     }
@@ -81,7 +137,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
   } else {
     input
   }
-  let entries = @ustar.read(bytes)
+  let entries = @ustar.read(bytes, ignore_zeros=parsed.contains("ignore-zeros"))
   let wanted = parsed.operands
   let seen : Set[String] = Set([])
   let selected = entries.filter(entry => {
@@ -102,48 +158,61 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     match_entry
   })
-  for name in wanted {
-    guard seen.contains(name) else {
-      raise @archivefs.ArchiveError("member not found: " + name)
+  let show_transformed = parsed.contains("show-transformed-names")
+  let extraction : Array[@archivefs.Member] = []
+  for entry in selected {
+    let stripped = entry.strip_name(strip)
+    if mode == "extract" && stripped.is_empty() {
+      continue
     }
-  }
-  if mode == "list" || verbosity > 0 {
-    let writer = if mode == "extract" && parsed.contains("to-stdout") {
-      @stdio.stderr
-    } else {
-      @stdio.stdout
-    }
-    for entry in selected {
+    if mode == "list" || verbosity > 0 {
+      let display = if !show_transformed {
+        entry.name
+      } else if stripped.is_empty() && entry.name.has_suffix("/") {
+        "/"
+      } else {
+        stripped
+      }
       let line = match zone {
-        Some(zone) => entry.describe(zone, numeric_owner~, full_time~)
-        None => entry.name
+        Some(zone) =>
+          entry.describe(zone, numeric_owner~, full_time~, display_name=display)
+        None => display
       }
-      writer.text.write(line + "\n")
+      listing.write(@utf8.encode(line + "\n"))
+    }
+    if mode == "extract" {
+      if parsed.contains("to-stdout") {
+        match entry.content {
+          Regular(payload) => @stdio.stdout.write(payload)
+          Directory => ()
+          Special =>
+            raise @archivefs.ArchiveError(
+              "unsupported archive member: " + entry.name,
+            )
+        }
+      } else {
+        extraction.push({ name: stripped, content: entry.content, })
+      }
     }
   }
-  if mode == "list" {
-    return
-  }
-  if parsed.contains("to-stdout") {
-    for entry in selected {
-      match entry.content {
-        Regular(payload) => @stdio.stdout.write(payload)
-        Directory => ()
-        Special =>
-          raise @archivefs.ArchiveError(
-            "unsupported archive member: " + entry.name,
-          )
-      }
-    }
-  } else {
+  if mode == "extract" && !parsed.contains("to-stdout") {
     @archivefs.extract(
-      selected.map(entry => @archivefs.Member::{
-        name: entry.name,
-        content: entry.content,
-      }),
+      extraction,
       parsed.last_value("directory").unwrap_or("."),
       create_root=false,
       skip_existing=parsed.contains("skip-old-files"),
+    )
+  }
+  let mut missing = false
+  for name in wanted {
+    if !seen.contains(name) {
+      @stdio.stderr.text.write("tar: " + name + ": Not found in archive\n")
+      missing = true
+    }
+  }
+  if missing {
+    raise @archivefs.ArchiveError(
+      "Exiting with failure status due to previous errors",
     )
   }
 }
@@ -151,6 +220,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   let err = try tar(@env.args()[1:]) catch {
+    TarUsage(msg) =>
+      msg + "\nTry 'tar --help' or 'tar --usage' for more information."
     @archivefs.ArchiveError(msg) => msg
     @cli.CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()

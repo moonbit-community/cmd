@@ -299,7 +299,9 @@ fn command_options(name : String) -> Array[String] {
       [
         "create", "list", "extract", "file", "gzip", "to-stdout", "help", "version",
         "directory", "verbose", "recursion", "no-recursion", "full-time", "utc",
-        "numeric-owner", "keep-old-files", "skip-old-files",
+        "numeric-owner", "keep-old-files", "skip-old-files", "strip-components",
+        "show-transformed-names", "index-file", "ignore-zeros", "blocking-factor",
+        "record-size",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

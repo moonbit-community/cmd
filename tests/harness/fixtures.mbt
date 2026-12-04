@@ -411,6 +411,12 @@ async fn snapshot_into(
           let (s, n) = @fs.ctime(child, follow_symlink=false)
           metadata[dimension] = "\{s}:\{n}"
         }
+        "size" =>
+          if kind == Regular {
+            let file = @fs.open(child, mode=ReadOnly)
+            defer file.close()
+            metadata[dimension] = file.size().to_string()
+          }
         "content" | "type" => ()
         _ => fail("unknown observation dimension: \{dimension}")
       }

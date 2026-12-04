@@ -48,15 +48,21 @@ pub struct Entry {
 }
 
 ///|
-pub fn read(bytes : BytesView) -> Array[Entry] raise {
+pub fn read(
+  bytes : BytesView,
+  ignore_zeros~ : Bool = false,
+) -> Array[Entry] raise {
   let entries = []
   let mut offset = 0
   while bytes.length() - offset >= BLOCK {
     let header = bytes[offset:offset + BLOCK]
     offset += BLOCK
     if header.iter().all(b => b == 0) {
+      if ignore_zeros {
+        continue
+      }
       guard bytes.length() - offset >= BLOCK &&
-        bytes[offset:].iter().all(b => b == 0) else {
+        bytes[offset:offset + BLOCK].iter().all(b => b == 0) else {
         raise @archivefs.ArchiveError("invalid end of ustar archive")
       }
       return entries
@@ -90,6 +96,9 @@ pub fn read(bytes : BytesView) -> Array[Entry] raise {
     }
     entries.push({ name, content, header, })
     offset += length + padding
+  }
+  if ignore_zeros && offset > 0 && offset == bytes.length() {
+    return entries
   }
   raise @archivefs.ArchiveError("missing end of ustar archive")
 }
@@ -134,7 +143,15 @@ fn put_name(header : FixedArray[Byte], name : String) -> Unit raise {
 }
 
 ///|
-pub fn write(entries : ArrayView[@archivefs.Member]) -> Bytes raise {
+pub fn write(
+  entries : ArrayView[@archivefs.Member],
+  record_size~ : Int32 = 10240,
+) -> Bytes raise {
+  guard record_size > 0 &&
+    record_size % BLOCK == 0 &&
+    record_size <= @archivefs.MAX_BYTES else {
+    raise @archivefs.ArchiveError("invalid ustar record size")
+  }
   let output = @buffer.Buffer()
   let zeros = Bytes::make(BLOCK, 0)
   for entry in entries {
@@ -175,7 +192,11 @@ pub fn write(entries : ArrayView[@archivefs.Member]) -> Bytes raise {
     output.write_bytesview(payload)
     output.write_bytesview(zeros[:padding])
   }
-  output.write_bytesview(zeros)
-  output.write_bytesview(zeros)
+  let after_end = output.length() + 2 * BLOCK
+  let padding = (record_size - after_end % record_size) % record_size
+  guard after_end + padding <= @archivefs.MAX_BYTES else {
+    raise @archivefs.ArchiveError("archive size limit exceeded")
+  }
+  output.write_bytesview(Bytes::make(2 * BLOCK + padding, 0))
   output.to_bytes()
 }
