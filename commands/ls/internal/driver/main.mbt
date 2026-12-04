@@ -41,6 +41,7 @@ priv struct Options {
   hide_controls : Bool
   color : Bool
   context : Bool
+  hyperlink_host : String?
 }
 
 ///|
@@ -335,6 +336,11 @@ async fn print_entries(
     }
     names.push({
       text,
+      link: match options.hyperlink_host {
+        Some(host) => Some(hyperlink(entry.path, host))
+        None => None
+      },
+      outer_quotes: false,
       width: width + suffix.length() + (if options.context { 2 } else { 0 }),
       color,
       suffix,
@@ -350,6 +356,8 @@ async fn print_entries(
     for index, name in names {
       if !quoted_flags[index] {
         names[index] = { ..name, width: name.width + 1, pad: true, }
+      } else if name.link is Some(_) {
+        names[index] = { ..name, outer_quotes: true, }
       }
     }
   }
@@ -378,7 +386,11 @@ async fn print_directory(
       options.hide_controls,
       extra=":",
     )
-    @stdio.stdout.write(header + ":\n")
+    let label = match options.hyperlink_host {
+      Some(host) => linked_text(header, hyperlink(path, host))
+      None => header
+    }
+    @stdio.stdout.write(label + ":\n")
   }
   printed_section.val = true
   let entries = sorted_entries(path, options, status)
@@ -454,16 +466,7 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
         Literal,
       )
   }
-  let color = match parsed.last_value("color") {
-    None | Some("never") | Some("no") | Some("none") => false
-    Some("always") | Some("yes") | Some("force") => true
-    Some(value) =>
-      raise @cli.CliError(
-        kind=InvalidValue,
-        option=value,
-        message="color must be always or never; automatic terminal detection is unavailable",
-      )
-  }
+  let color = parsed.last_value("color") == Some("always")
   let (width, _) = dimension(
     parsed,
     "width",
@@ -537,6 +540,7 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
     Some("hide-control-chars"),
     color,
     context: parsed.contains("context"),
+    hyperlink_host: None,
   }
 }
 
@@ -557,8 +561,11 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("ls \{MODULE_VERSION}\n")
     return
   }
+  let links_enabled = parsed.last_occurrence(["dired", "hyperlink"]) ==
+    Some("hyperlink") &&
+    parsed.last_value("hyperlink") == Some("always")
   if selected_layout(parsed) is None {
-    if parsed.contains("dired") && parsed.contains("zero") {
+    if parsed.contains("dired") && !links_enabled && parsed.contains("zero") {
       @stdio.stderr.write("ls: --dired and --zero are incompatible\n")
       @env.exit(2)
       return
@@ -579,6 +586,14 @@ pub async fn run_main() -> Unit {
       @stdio.stderr.write("ls: \{message}: '\{option}'\n")
       @env.exit(2)
       return
+    }
+  }
+  if links_enabled {
+    // The GNU file URL has an empty authority when hostname lookup fails.
+    let host = @procfs.kernel_field(Node) catch { _ => "" }
+    options = {
+      ..options,
+      hyperlink_host: Some(uri_component(host, path=false)),
     }
   }
   for

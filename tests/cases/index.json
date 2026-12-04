@@ -80859,6 +80859,757 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-never",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-never",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-never-prefix",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-never-prefix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-never-none",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-never-none",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-never-no",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-never-no",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-auto",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-auto",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-auto-tty",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-auto-tty",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-auto-if",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-auto-if",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-first-always",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-first-always",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-bad",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-bad",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-empty",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-empty",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-ambiguous",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-earlier-bad",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-earlier-bad",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-bad-after-option",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-bad-after-option",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-zero-auto",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-zero-auto",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-dired-no",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-dired-no",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-dired-auto",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-dired-auto",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-never",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-never",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-auto",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-auto",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-forced",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-forced",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-yes",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-yes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-after-slash",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-after-slash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-no-reset",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-no-reset",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-before-clear",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-before-clear",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-bad-classify",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-bad-classify",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-invalid-classify",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-invalid-classify",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-classify-short-equals",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-classify-short-equals",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-color-auto",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-color-auto",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-color-tty",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-color-tty",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-color-if",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-color-if",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-color-ambiguous",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-color-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-color-abbrev-yes",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-color-abbrev-yes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-ls-link-color-reset",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "upstream-ls-link-color-reset",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-bare",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-bare",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-space",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-space",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-enabled-abbreviation",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-enabled-abbreviation",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-force",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-force",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-zero",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-zero",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-indicator",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-indicator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-quoted",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-quoted",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-quote-padding",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-quote-padding",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-columns",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-columns",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-commas",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-commas",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-recursive",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-recursive",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-multiple-sections",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-multiple-sections",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-special-path",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-special-path",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-color",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-color",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-link-to-file",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-link-to-file",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-output-directory-alias",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-output-directory-alias",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-unresolved-target-boundary",
+      "command": "ls",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-unresolved-target-boundary",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-bare",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-bare",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-space",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-space",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-enabled-abbreviation",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-enabled-abbreviation",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-force",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-force",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-zero",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-zero",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-indicator",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-indicator",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-quoted",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-quoted",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-quote-padding",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-quote-padding",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-columns",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-columns",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-commas",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-commas",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-recursive",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-recursive",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-multiple-sections",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-multiple-sections",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-special-path",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-special-path",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-color",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-color",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-link-to-file",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-link-to-file",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:ls-hyperlink-output-directory-alias",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::ls-hyperlink-output-directory-alias",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ls-hyperlink-help-before-invalid",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-hyperlink-help-before-invalid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:ls-version-before-invalid-hyperlink",
+      "command": "ls",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ls.json",
+      "case_id": "ls-version-before-invalid-hyperlink",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

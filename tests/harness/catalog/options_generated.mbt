@@ -187,7 +187,8 @@ fn command_options(name : String) -> Array[String] {
         "indicator-style", "dereference-command-line-symlink-to-dir", "long", "omit-owner",
         "omit-group", "numeric-uid-gid", "full-time", "no-group", "author", "inode",
         "size", "format", "zero", "group-directories-first", "context", "human-readable",
-        "si", "kibibytes", "dired", "time-style", "block-size",
+        "si", "kibibytes", "dired", "time-style", "block-size", "classify-when",
+        "hyperlink",
       ]
     "make" =>
       [

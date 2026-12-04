@@ -36,6 +36,8 @@ async test "column and comma layouts use strict per column width and GNU tab sto
     color: None,
     suffix: "",
     pad: false,
+    link: None,
+    outer_quotes: false,
   })
   let options = ls_options(parse_arguments(["-C", "-w20", "-T0"]))
   let render = async fn(options : Options) {
@@ -76,6 +78,8 @@ async test "unlimited layout emits bounded output batches without retaining the 
     color: None,
     suffix: "",
     pad: false,
+    link: None,
+    outer_quotes: false,
   })
   let mut calls = 0
   let mut total = 0

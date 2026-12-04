@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "ls",
-  "help": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n{{help:ignore-backups:0}}\n{{help:ignore:0}}\n{{help:hide:0}}\n{{help:unsorted:0}}\n{{help:unsorted-all:0}}\n{{help:sort-extension:0}}\n{{help:version-sort:0}}\n{{help:sort:0}}\n{{help:slash:0}}\n{{help:file-type:0}}\n{{help:indicator-style:0}}\n{{help:dereference-command-line-symlink-to-dir:0}}\n{{help:context:0}}\n{{help:human-readable:0}}\n{{help:block-size:0}}\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n{{help:dired:0}}\n{{help:time-style:0}}\n{{help:long:0}}\n{{help:omit-owner:0}}\n{{help:omit-group:0}}\n{{help:numeric-uid-gid:0}}\n{{help:full-time:0}}\n{{help:no-group:0}}\n{{help:author:0}}\n{{help:inode:0}}\n{{help:size:0}}\n{{help:format:0}}\n{{help:zero:0}}\n{{help:group-directories-first:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:columns:0}}\n{{help:width:0}}\n{{help:escape:0}}\n{{help:quoting-style:0}}\n{{help:show-control-chars:0}}\n{{help:color:0}}\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n{{help:dereference-command-line:0}}\n{{help:access-time:0}}\n{{help:sort-size:0}}\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n{{help:sort-time:0}}\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
+  "help": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n{{help:ignore-backups:0}}\n{{help:ignore:0}}\n{{help:hide:0}}\n{{help:unsorted:0}}\n{{help:unsorted-all:0}}\n{{help:sort-extension:0}}\n{{help:version-sort:0}}\n{{help:sort:0}}\n{{help:slash:0}}\n{{help:file-type:0}}\n{{help:indicator-style:0}}\n{{help:dereference-command-line-symlink-to-dir:0}}\n{{help:context:0}}\n{{help:human-readable:0}}\n{{help:block-size:0}}\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n{{help:dired:0}}\n{{help:time-style:0}}\n{{help:long:0}}\n{{help:omit-owner:0}}\n{{help:omit-group:0}}\n{{help:numeric-uid-gid:0}}\n{{help:full-time:0}}\n{{help:no-group:0}}\n{{help:author:0}}\n{{help:inode:0}}\n{{help:size:0}}\n{{help:format:0}}\n{{help:zero:0}}\n{{help:group-directories-first:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:columns:0}}\n{{help:width:0}}\n{{help:escape:0}}\n{{help:quoting-style:0}}\n{{help:show-control-chars:0}}\n{{help:color:0}}\n{{help:hyperlink:0}}\n{{help:classify-when:0}}\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n{{help:dereference-command-line:0}}\n{{help:access-time:0}}\n{{help:sort-size:0}}\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n{{help:sort-time:0}}\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
   "catalog_options": [
     "all",
     "almost-all",
@@ -60,7 +60,9 @@
     "kibibytes",
     "dired",
     "time-style",
-    "block-size"
+    "block-size",
+    "classify-when",
+    "hyperlink"
   ],
   "readme_options": [
     "all",
@@ -69,6 +71,8 @@
     "recursive",
     "one",
     "classify",
+    "classify-when",
+    "hyperlink",
     "color",
     "help",
     "version",
@@ -121,14 +125,41 @@
     {
       "name": "classify",
       "aliases": [
-        "-F",
-        "--classify"
+        "-F"
       ],
       "value": "none",
       "description": "Append file-type indicators.",
       "short": "F",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "classify-when",
+      "aliases": [
+        "--classify"
+      ],
+      "value": "optional",
+      "description": "Append file-type indicators according to WHEN.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true,
+      "help_lines": [
+        "      --classify[=WHEN]  Append file-type indicators when enabled."
+      ]
+    },
+    {
+      "name": "hyperlink",
+      "aliases": [
+        "--hyperlink"
+      ],
+      "value": "optional",
+      "description": "Wrap names in file hyperlinks. WHEN accepts always, never or auto and their GNU aliases.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --hyperlink[=WHEN]  Link filenames to canonical file URLs."
+      ]
     },
     {
       "name": "recursive",
@@ -309,11 +340,11 @@
         "--color"
       ],
       "value": "optional",
-      "description": "Explicit always or never color; bare flag means always.",
+      "description": "Enable color always, never or on a verified terminal. The bare option selects always.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "      --color=always,never controls explicit type/extension colors."
+        "      --color[=WHEN]  Use always, never or automatic color."
       ]
     },
     {
@@ -922,6 +953,7 @@
         "almost-all",
         "ignore-backups",
         "classify",
+        "classify-when",
         "file-type",
         "si",
         "dereference-command-line",
@@ -942,6 +974,7 @@
         "time-style",
         "zero",
         "color",
+        "hyperlink",
         "block-size",
         "context",
         "author",

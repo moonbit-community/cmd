@@ -432,6 +432,8 @@ pub async fn execute_scenario(
         "upstream-sed-shared-pipe" => sed_shared_pipe(root, work)
         "rg-implicit-regular-and-device" => rg_implicit_inputs(root, work)
         "stream-failure-prefixes" => failure_prefix_scenario(root, work)
+        id if id.has_prefix("ls-hyperlink-output-") =>
+          ls_hyperlink_output(fixture, work, root, oracle_image?)
         "ls-link-facets" => link_dereference_scenario(root, work)
         "network-auth-cookie" => network_cli_scenario(root, work, oracle_image?)
         "network-curl-http-cookie" =>

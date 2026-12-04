@@ -24,10 +24,12 @@ Select hidden entries, layout, quoting and sorting explicitly. Paths are listed 
 | `-a`, `--all` | Include hidden entries, including dot and dot-dot. |
 | `-A`, `--almost-all` | Include hidden entries except dot and dot-dot. |
 | `-d`, `--directory` | List directory operands themselves. |
-| `-F`, `--classify` | Append file-type indicators. |
+| `-F` | Append file-type indicators. |
+| `--classify[=VALUE]` | Append file-type indicators according to WHEN. |
+| `--hyperlink[=VALUE]` | Wrap names in file hyperlinks. WHEN accepts always, never or auto and their GNU aliases. |
 | `-R`, `--recursive` | List subdirectories recursively. |
 | `-1`, `--one` | Print one entry per line. |
-| `--color[=VALUE]` | Explicit always or never color; bare flag means always. |
+| `--color[=VALUE]` | Enable color always, never or on a verified terminal. The bare option selects always. |
 | `-Z`, `--context` | Show the security context. The pinned build displays ? for each entry. |
 | `-h`, `--human-readable` | Select base-1024 units for size columns. |
 | `--time-style VALUE` | Set the timestamp style used by long listings. |
@@ -52,7 +54,8 @@ The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Colu
 
 - `-l`, `-g`, `-o`, `-n` and `--format=long` need file modes, link counts and numeric ownership. `-i` needs a numeric inode and `-s` needs allocated blocks. Each request reports the missing metadata. `--format` also accepts single-column, vertical, horizontal and comma-separated listings.
 - `--dired` requests a long listing. A later column or comma layout overrides it. An active Dired listing rejects `--zero`. `--time-style` validates the chosen style when timestamps would be shown.
-- Automatic terminal color is unavailable; select --color=always or never. -P is a project extension.
+- `--hyperlink` and `--hyperlink=always` link filenames and directory headers to canonical file URLs. Linux supplies the node name through procfs. Other hosts use an empty URL authority. A link whose target cannot be resolved requires a public readlink operation.
+- `--color`, `--hyperlink` and `--classify` accept GNU WHEN values and unambiguous abbreviations. Automatic decoration requires verified terminal output. Use `always` to request it explicitly. `-P` is a project extension.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 

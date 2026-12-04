@@ -32,10 +32,40 @@ fn parse_arguments(
         record("color", Some("never"))
         record("one", None)
       }
-      let value = if name == "color" {
-        Some(value.unwrap_or("always"))
-      } else {
-        value
+      if name is ("color" | "hyperlink" | "classify-when") {
+        let option = if name == "classify-when" {
+          "--classify"
+        } else {
+          "--" + name
+        }
+        let when = @cli.gnu_choice(option, value.unwrap_or("always"), [
+          ["always", "yes", "force"],
+          ["never", "no", "none"],
+          ["auto", "tty", "if-tty"],
+        ]) catch {
+          @cli.CliError(message~, ..) => {
+            invalid = Some(
+              (
+                "ls: " + message + "\nTry 'ls --help' for more information.\n",
+                1,
+              ),
+            )
+            return true
+          }
+        }
+        let enabled = when == "always" ||
+          (
+            when == "auto" &&
+            @platform.terminal_output_enabled(IfTerminal, Stdout)
+          )
+        if name == "classify-when" {
+          if enabled {
+            record("classify", None)
+          }
+        } else {
+          record(name, Some(if enabled { "always" } else { "never" }))
+        }
+        return false
       }
       if value is Some(text) &&
         invalid_display_value(name, text) is Some(problem) {

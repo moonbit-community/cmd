@@ -107,23 +107,12 @@ fn invalid_display_value(key : String, value : String) -> (String, Int32)? {
         ),
       )
     }
-  } else if (key == "quoting-style" && quote_style(value) is None) ||
-    (
-      key == "color" &&
-      ![
-        "always", "yes", "force", "never", "no", "none", "auto", "tty", "if-tty",
-      ].contains(value)
-    ) {
-    let valid = if key == "quoting-style" {
-      "  - 'literal'\n  - 'shell'\n  - 'shell-always'\n  - 'shell-escape'\n  - 'shell-escape-always'\n  - 'c'\n  - 'c-maybe'\n  - 'escape'\n  - 'locale'\n  - 'clocale'\n"
-    } else {
-      "  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\n"
-    }
-    let ambiguous = key == "quoting-style" &&
-      [
-        "literal", "shell", "shell-always", "shell-escape", "shell-escape-always",
-        "c", "c-maybe", "escape", "locale", "clocale",
-      ].any(name => name.has_prefix(value))
+  } else if key == "quoting-style" && quote_style(value) is None {
+    let choices = [
+      "literal", "shell", "shell-always", "shell-escape", "shell-escape-always",
+      "c", "c-maybe", "escape", "locale", "clocale",
+    ]
+    let ambiguous = choices.any(name => name.has_prefix(value))
     return Some(
       (
         (if ambiguous {
@@ -132,10 +121,8 @@ fn invalid_display_value(key : String, value : String) -> (String, Int32)? {
           "ls: invalid argument "
         }) +
         @quoting.locale_quote(@utf8.encode(value)[:]) +
-        " for '--" +
-        key +
-        "'\nValid arguments are:\n" +
-        valid +
+        " for '--quoting-style'\nValid arguments are:\n" +
+        choices.map(s => "  - '" + s + "'\n").join("") +
         "Try 'ls --help' for more information.\n",
         1,
       ),
@@ -438,6 +425,8 @@ fn dimension(
 ///|
 priv struct DisplayName {
   text : String
+  link : String?
+  outer_quotes : Bool
   width : Int32
   color : Bytes?
   suffix : String
@@ -528,7 +517,13 @@ async fn write_layout(
         colored = true
       }
     }
-    out.write_string_utf8(name.text)
+    match name.link {
+      Some(open) =>
+        out.write_string_utf8(
+          linked_text(name.text, open, outer_quotes=name.outer_quotes),
+        )
+      None => out.write_string_utf8(name.text)
+    }
     if palette is Some(palette) && (colored || active(palette, "no")) {
       put_color(palette, color_reset(palette))
       let length = @utf8.encode(name.text).length() +
