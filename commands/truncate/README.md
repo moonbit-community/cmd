@@ -22,7 +22,7 @@ moonx cli/truncate -o -s 0 data.bin
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-r VALUE`, `--reference VALUE` | Use the length of a regular reference file. |
-| `-o`, `--io-blocks` | Interpret SIZE in the target file’s preferred I/O blocks. |
+| `-o`, `--io-blocks` | Use the target’s preferred I/O block size. Zero units and skipped files are supported. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

@@ -89,12 +89,12 @@
         "--io-blocks"
       ],
       "value": "none",
-      "description": "Interpret SIZE in the target file’s preferred I/O blocks.",
+      "description": "Use the target’s preferred I/O block size. Zero units and skipped files are supported.",
       "short": "o",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -o, --io-blocks  Interpret SIZE as the target file's preferred I/O blocks."
+        "  -o, --io-blocks  Use the target's I/O block size. Zero units and skipped files are supported."
       ]
     }
   ],
