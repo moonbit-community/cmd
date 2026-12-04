@@ -197,6 +197,7 @@ fn command_prefix(args : ArrayView[String]) -> String {
     } else if options && arg != "-" && arg.has_prefix("-") {
       out.write_string(" " + quoted(arg))
       value = arg == "--label" ||
+        arg == "--tabsize" ||
         arg == "--unified-lines" ||
         arg == "--context-lines" ||
         (!arg.has_prefix("--") && (arg.has_suffix("U") || arg.has_suffix("C")))
@@ -563,7 +564,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       normalized.push(arg)
     }
     if options {
-      value_next = arg == "--label"
+      value_next = arg == "--label" || arg == "--tabsize"
       if arg.has_prefix("-") && !arg.has_prefix("--") {
         for offset in 1..<arg.length() {
           if arg[offset] is ('U' | 'C') {
@@ -574,7 +575,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
       }
     }
   }
-  let parsed = @cli.parse(normalized, option_specs())
+  let parsed = @cli.parse(normalized, option_specs()) catch {
+    @cli.CliError(kind=MissingOptionValue, option="tabsize", ..) =>
+      raise DiffError(
+        "option '--tabsize' requires an argument\ndiff: Try 'diff --help' for more information.",
+      )
+    err => raise err
+  }
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0
@@ -582,6 +589,30 @@ async fn run(args : ArrayView[String]) -> Int32 {
   if parsed.contains("version") {
     @stdio.stdout.text.write("diff \{MODULE_VERSION}\n")
     return 0
+  }
+  let mut tabsize : Int64? = None
+  for raw in parsed.values("tabsize") {
+    let value = raw.trim_start(chars=" \t\r\n\u000b\u000c")
+    let digits = value.strip_prefix("+").unwrap_or(value)
+    let size = if !digits.is_empty() &&
+      digits.iter().all(c => c is ('0'..<='9')) {
+      @string.parse_int64(digits, radix=10) catch {
+        _ => 0L
+      }
+    } else {
+      0L
+    }
+    if size <= 0 || size > 9223372036854775804L {
+      raise DiffError(
+        "invalid tabsize " +
+        @quoting.locale_quote(@utf8.encode(raw)) +
+        "\ndiff: Try 'diff --help' for more information.",
+      )
+    }
+    if tabsize is Some(previous) && previous != size {
+      raise DiffError("conflicting tabsize options")
+    }
+    tabsize = Some(size)
   }
   guard parsed.operands.length() == 2 else {
     fail("expected two file operands")
@@ -591,8 +622,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
     parsed.contains("unified-lines")
   let context_mode = parsed.contains("context") ||
     parsed.contains("context-lines")
-  if unified_mode && context_mode {
-    fail("conflicting output style options")
+  if (unified_mode && context_mode) ||
+    ((unified_mode || context_mode) && parsed.contains("normal")) {
+    raise DiffError(
+      "conflicting output style options\ndiff: Try 'diff --help' for more information.",
+    )
   }
   let labels = parsed.values("label")
   if labels.length() > 2 {
@@ -614,6 +648,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       ignore_trailing_space=parsed.contains("ignore-trailing-space"),
       strip_trailing_cr=parsed.contains("strip-trailing-cr"),
       ignore_blank_lines=parsed.contains("ignore-blank-lines"),
+      ignore_tab_expansion=parsed.contains("ignore-tab-expansion"),
+      expand_tabs=parsed.contains("expand-tabs"),
+      initial_tab=parsed.contains("initial-tab"),
+      suppress_blank_empty=parsed.contains("suppress-blank-empty"),
+      tabsize=tabsize.unwrap_or(8L),
     ),
     brief: parsed.contains("brief"),
     report_identical: parsed.contains("report-identical-files"),

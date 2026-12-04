@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `diff` supports tab-aware comparison, configurable tab expansion, aligned change markers and empty-line formatting.
+
 - Development `gzip`, `gunzip` and `zcat` support custom input suffixes, GNU suffix lookup and recursive directory processing for stdout and integrity checks.
 
 - Development `sed` supports `l` with configurable wrapping, exit codes for `q` and `Q`, filename output with `F`, clearing pattern space with `z`, and scripts from standard input.

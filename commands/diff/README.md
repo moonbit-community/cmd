@@ -28,12 +28,20 @@ Produce normal, unified or context differences. Exit 0 for equal input, 1 for di
 | `-w`, `--ignore-all-space` | Ignore whitespace differences. |
 | `-r`, `--recursive` | Compare directories recursively. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-v` | Show the version. |
+| `-E`, `--ignore-tab-expansion` | Compare tabs and the spaces up to the same stop as equal. |
+| `-t`, `--expand-tabs` | Expand input tabs to spaces in displayed differences. |
+| `-T`, `--initial-tab` | Align line markers and content with a tab. |
+| `--suppress-blank-empty` | Omit the layout space or tab on empty output lines. |
+| `--tabsize VALUE` | Set the distance between tab stops. The default is eight columns. |
+| `--normal` | Select normal output. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-E` compares a tab with the spaces up to its next stop. `-t` expands tabs in displayed lines. `--tabsize=N` sets the interval for both operations, with a default of eight columns. `-T` places a tab after the change marker, and `--suppress-blank-empty` omits that spacing on an empty line.
 
 - Inputs are retained in memory. Whitespace and case handling use the supported byte-oriented profile.
 - Directory comparisons requiring unavailable device metadata are rejected; complete GNU directory semantics are not claimed.

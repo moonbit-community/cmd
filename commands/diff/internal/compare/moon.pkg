@@ -3,5 +3,6 @@ supported_targets = "wasm"
 import {
   "moonbitlang/core/debug",
   "cli/core/bytere",
+  "cli/core/textwidth",
   "moonbitlang/core/buffer",
 }

@@ -334,6 +334,19 @@ test "large unmatched bodies and common edges need no edit trace" {
 }
 
 ///|
+test "tab comparison keys stay small at very wide tab stops" {
+  let options = compare_options(
+    ignore_tab_expansion=true,
+    tabsize=9223372036854775804L,
+  )
+  let short = comparison_key(lines(b"x\t\tz\n")[0], options)
+  let padded = comparison_key(lines(b"x  \t \tz\n")[0], options)
+  assert_eq(short, padded)
+  assert_true(short.value.length() <= 8)
+  assert_true(short != comparison_key(lines(b"x\tz\n")[0], options))
+}
+
+///|
 test "output context bounds equivalent changes at identical file edges" {
   let left = lines(b"a\nb\na\na\n")
   let right = lines(b"b\na\na\na\n")

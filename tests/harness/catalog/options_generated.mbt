@@ -73,7 +73,8 @@ fn command_options(name : String) -> Array[String] {
         "brief", "report-identical-files", "text", "unified", "context", "unified-lines",
         "context-lines", "label", "ignore-case", "ignore-all-space", "ignore-space-change",
         "ignore-blank-lines", "ignore-trailing-space", "strip-trailing-cr", "recursive",
-        "new-file", "unidirectional-new-file",
+        "new-file", "unidirectional-new-file", "ignore-tab-expansion", "expand-tabs",
+        "initial-tab", "suppress-blank-empty", "tabsize", "normal",
       ]
     "dirname" => ["zero"]
     "du" =>

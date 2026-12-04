@@ -6,6 +6,8 @@ import {
   "cli/core/cli",
   "cli/core/bytere",
   "cli/core/time_zone",
+  "cli/core/quoting",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",

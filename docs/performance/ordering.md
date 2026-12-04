@@ -50,6 +50,8 @@ Identical outer records can leave the active search domain while retaining
 context and absolute hunk positions. Sparse repeated-anchor
 [discard rules](../../commands/diff/internal/compare/discard.mbt) precede the Myers search.
 
+With `-E`, each horizontal run contributes one tab per crossed stop and the remaining spaces to the comparison key. Key size therefore grows with input length even when `--tabsize` is large. Rendering with `-t` expands only the lines selected for output. [Tab handling](../../commands/diff/internal/compare/tabs.mbt) · [Process tests](../../tests/cases/diff.json)
+
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain
 additional allocations, and difficult edit structure still affects work.

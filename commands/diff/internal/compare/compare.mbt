@@ -44,6 +44,12 @@ pub struct CompareOptions {
   ignore_trailing_space : Bool
   strip_trailing_cr : Bool
   ignore_blank_lines : Bool
+  ignore_tab_expansion : Bool
+  expand_tabs : Bool
+  initial_tab : Bool
+  suppress_blank_empty : Bool
+  tabsize : Int64
+  profile : @textwidth.Profile
 }
 
 ///|
@@ -54,6 +60,11 @@ pub fn compare_options(
   ignore_trailing_space~ : Bool = false,
   strip_trailing_cr~ : Bool = false,
   ignore_blank_lines~ : Bool = false,
+  ignore_tab_expansion~ : Bool = false,
+  expand_tabs~ : Bool = false,
+  initial_tab~ : Bool = false,
+  suppress_blank_empty~ : Bool = false,
+  tabsize~ : Int64 = 8L,
 ) -> CompareOptions {
   {
     ignore_case,
@@ -62,6 +73,16 @@ pub fn compare_options(
     ignore_trailing_space,
     strip_trailing_cr,
     ignore_blank_lines,
+    ignore_tab_expansion,
+    expand_tabs,
+    initial_tab,
+    suppress_blank_empty,
+    tabsize,
+    profile: if expand_tabs || ignore_tab_expansion {
+      @textwidth.current()
+    } else {
+      CBytes
+    },
   }
 }
 
@@ -92,6 +113,15 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
     }
   }
   let value = line.value[:end]
+  if options.ignore_tab_expansion &&
+    !options.ignore_all_space &&
+    !options.ignore_space_change &&
+    value.iter().any(b => b is (b' ' | b'\t')) {
+    return {
+      value: tab_comparison_key(value, options)[:],
+      terminated: line.terminated || ignore_space,
+    }
+  }
   let transformed = (
       options.ignore_case ||
       options.ignore_all_space ||
@@ -494,8 +524,34 @@ fn record(
   } else {
     line.value
   }
-  out.write_string(prefix)
-  out.bytes.write_bytesview(value)
+  let mark = if options.initial_tab ||
+    (options.suppress_blank_empty && value.is_empty()) {
+    let suppress = options.suppress_blank_empty && value.is_empty()
+    if prefix == " " || prefix == "  " {
+      if suppress {
+        ""
+      } else if prefix == " " {
+        "\t"
+      } else {
+        " \t"
+      }
+    } else {
+      let flag = prefix[:1].to_owned()
+      if suppress {
+        flag
+      } else {
+        flag + "\t"
+      }
+    }
+  } else {
+    prefix
+  }
+  out.write_string(mark)
+  if options.expand_tabs {
+    out.expanded(value, if prefix.length() == 2 { mark } else { "" }, options)
+  } else {
+    out.bytes.write_bytesview(value)
+  }
   out.bytes.write_byte(b'\n')
   if !line.terminated {
     out.write_string("\\ No newline at end of file\n")

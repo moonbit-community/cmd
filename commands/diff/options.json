@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "diff",
-  "help": "Usage: diff [-qsauciwbBZrN] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified and context output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:recursive:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: diff [-qsauciwbBZrNEtT] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified and context output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:recursive:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "brief",
     "report-identical-files",
@@ -19,9 +19,30 @@
     "strip-trailing-cr",
     "recursive",
     "new-file",
-    "unidirectional-new-file"
+    "unidirectional-new-file",
+    "ignore-tab-expansion",
+    "expand-tabs",
+    "initial-tab",
+    "suppress-blank-empty",
+    "tabsize",
+    "normal"
   ],
-  "readme_options": ["unified","context","recursive","brief","ignore-all-space","ignore-case","help","version"],
+  "readme_options": [
+    "unified",
+    "context",
+    "recursive",
+    "brief",
+    "ignore-all-space",
+    "ignore-case",
+    "help",
+    "version",
+    "ignore-tab-expansion",
+    "expand-tabs",
+    "initial-tab",
+    "suppress-blank-empty",
+    "tabsize",
+    "normal"
+  ],
   "options": [
     {
       "name": "brief",
@@ -252,14 +273,100 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-v"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "  -v, --version   display version and exit"
+      ],
+      "short": "v"
+    },
+    {
+      "name": "ignore-tab-expansion",
+      "aliases": [
+        "-E",
+        "--ignore-tab-expansion"
+      ],
+      "value": "none",
+      "description": "Compare tabs and the spaces up to the same stop as equal.",
+      "short": "E",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -E, --ignore-tab-expansion  Ignore differences in tab expansion."
+      ]
+    },
+    {
+      "name": "expand-tabs",
+      "aliases": [
+        "-t",
+        "--expand-tabs"
+      ],
+      "value": "none",
+      "description": "Expand input tabs to spaces in displayed differences.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -t, --expand-tabs     Expand tabs in displayed lines."
+      ]
+    },
+    {
+      "name": "initial-tab",
+      "aliases": [
+        "-T",
+        "--initial-tab"
+      ],
+      "value": "none",
+      "description": "Align line markers and content with a tab.",
+      "short": "T",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -T, --initial-tab     Align displayed lines with a tab after their markers."
+      ]
+    },
+    {
+      "name": "suppress-blank-empty",
+      "aliases": [
+        "--suppress-blank-empty"
+      ],
+      "value": "none",
+      "description": "Omit the layout space or tab on empty output lines.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --suppress-blank-empty  Omit layout whitespace on empty output lines."
+      ]
+    },
+    {
+      "name": "tabsize",
+      "aliases": [
+        "--tabsize"
+      ],
+      "value": "required",
+      "description": "Set the distance between tab stops. The default is eight columns.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --tabsize=N      Set tab stops every N columns (default 8)."
+      ]
+    },
+    {
+      "name": "normal",
+      "aliases": [
+        "--normal"
+      ],
+      "value": "none",
+      "description": "Select normal output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --normal         Select normal output."
       ]
     }
   ],
@@ -285,6 +392,12 @@
         "recursive",
         "new-file",
         "unidirectional-new-file",
+        "normal",
+        "ignore-tab-expansion",
+        "expand-tabs",
+        "initial-tab",
+        "suppress-blank-empty",
+        "tabsize",
         "help",
         "version"
       ]
