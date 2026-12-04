@@ -2144,7 +2144,7 @@
       "case_id": "clear-scrollback",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:clear-preserve-scrollback",
@@ -2155,7 +2155,7 @@
       "case_id": "clear-preserve-scrollback",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:clear-reject-operand",
@@ -2166,7 +2166,7 @@
       "case_id": "clear-reject-operand",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:clear-linux-reference",
@@ -54785,7 +54785,7 @@
       "case_id": "upstream-clear-version-alias",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:upstream-jq-version-alias",
@@ -64351,6 +64351,204 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-version-after-unknown",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-version-after-unknown",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-version-before-unknown",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-version-before-unknown",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-version-ignores-operand",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-version-ignores-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-version-skips-lookup",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-version-skips-lookup",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-many-extra",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-many-extra",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-unknown-short",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-unknown-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-unknown-long",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-unknown-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-missing-type",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-missing-type",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-unknown-terminal",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-unknown-terminal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-no-term",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-no-term",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-cluster",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-cluster",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-silent-extra",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-silent-extra",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-missing-capability",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-missing-capability",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-term-option-after-operand",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-term-option-after-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-version-dup",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-version-dup",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-no-type-value",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-no-type-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-ncurses-version-argument-type",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-ncurses-version-argument-type",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:clear-package-version",
+      "command": "clear",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/clear.json",
+      "case_id": "clear-package-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

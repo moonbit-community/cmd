@@ -1,10 +1,11 @@
 {
   "schema": 1,
   "command": "clear",
-  "help": "Usage: clear [-x] [-T TYPE]\nEmit the clear sequence from a compiled terminal description.\n  -T  Use the specified terminal description.\n  -x  Preserve scrollback.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: clear [-x] [-T TYPE]\nEmit the clear sequence from a compiled terminal description.\n  -T  Use the specified terminal description.\n  -x  Preserve scrollback.\n{{help:help:0}}\n{{help:curses-version:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "terminal",
-    "keep-scrollback"
+    "keep-scrollback",
+    "curses-version"
   ],
   "options": [
     {
@@ -43,17 +44,31 @@
       ]
     },
     {
-      "name": "version",
+      "name": "curses-version",
       "aliases": [
-        "--version",
         "-V"
       ],
       "value": "none",
-      "description": "Show the version.",
+      "description": "Print the emulated ncurses version.",
+      "short": "V",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -V  Print the emulated ncurses version."
+      ]
+    },
+    {
+      "name": "version",
+      "aliases": [
+        "--version"
+      ],
+      "value": "none",
+      "description": "Show the command package version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "  -V, --version  Display version and exit."
+        "      --version   display package version and exit"
       ],
       "parser_spellings": true
     }
@@ -66,7 +81,8 @@
         "terminal",
         "keep-scrollback",
         "help",
-        "version"
+        "version",
+        "curses-version"
       ]
     }
   ]

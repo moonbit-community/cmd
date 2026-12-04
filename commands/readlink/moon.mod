@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Resolve paths using GNU readlink canonicalization modes."
 
 import {
-  "cli/core@0.11.21",
+  "cli/core@0.11.22",
 }

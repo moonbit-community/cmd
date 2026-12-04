@@ -125,7 +125,7 @@ async fn Query::batch(self : Query) -> Int32 {
 
 ///|
 async fn run() -> Unit {
-  let parsed = arguments(@env.args()[1:])
+  let parsed = @terminal.arguments(@env.args()[1:], option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -135,7 +135,7 @@ async fn run() -> Unit {
     return
   }
   if parsed.contains("curses-version") {
-    @stdio.stdout.text.write("ncurses 6.4.20240113\n")
+    @stdio.stdout.text.write(@terminal.CURSES_VERSION + "\n")
     return
   }
   let selected = parsed.last_value("terminal")
@@ -185,13 +185,7 @@ pub async fn run_main() -> Unit {
       @env.exit(code)
     }
     @cli.CliError(kind~, option~, ..) => {
-      let diagnostic = match kind {
-        MissingOptionValue => "option requires an argument -- 'T'"
-        _ =>
-          "invalid option -- '" +
-          (if option.length() == 1 { option } else { "-" }) +
-          "'"
-      }
+      let diagnostic = @terminal.option_diagnostic(kind, option)
       @stdio.stderr.text.write("tput: " + diagnostic + "\n" + usage_error())
       @env.exit(2)
     }

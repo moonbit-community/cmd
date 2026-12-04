@@ -18,7 +18,7 @@ fn command_options(name : String) -> Array[String] {
         "algorithm", "length", "base64", "raw", "untagged", "tag", "binary", "text",
         "zero", "check", "ignore-missing", "quiet", "status", "strict", "warn",
       ]
-    "clear" => ["terminal", "keep-scrollback"]
+    "clear" => ["terminal", "keep-scrollback", "curses-version"]
     "cmp" => ["bytes", "ignore-initial", "silent", "verbose", "print-bytes"]
     "column" =>
       [

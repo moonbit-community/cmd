@@ -419,7 +419,9 @@ ARG TPUT_SHA256=24c34f2bd1df45475395d9278841369b56741591b67259947881bb55fef7cc88
 RUN test "$(dpkg-query -W -f='${Version}' ncurses-bin)" = "$TPUT_VERSION" \
   && test "$(dpkg-query -W -f='${Version}' libtinfo6)" = "$TPUT_VERSION" \
   && echo "$TPUT_SHA256  /usr/bin/tput" | sha256sum --check --strict \
-  && ln -s /usr/bin/tput /oracle/bin/tput
+  && echo "2df10fddb66b29963f36c931b70e6ee9a666c3cb69e764e5633ce501767328d0  /usr/bin/clear" | sha256sum --check --strict \
+  && ln -s /usr/bin/tput /oracle/bin/tput \
+  && ln -s /usr/bin/clear /oracle/bin/clear
 
 COPY --chmod=0755 entrypoint.sh versions.sh /usr/local/bin/
 COPY Dockerfile /usr/local/share/mooncmd-oracle/Dockerfile

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: clear [-x] [-T TYPE]\nEmit the clear sequence from a compiled terminal description.\n  -T  Use the specified terminal description.\n  -x  Preserve scrollback.\n      --help      display this help and exit\n  -V, --version  Display version and exit.\n"
+  "Usage: clear [-x] [-T TYPE]\nEmit the clear sequence from a compiled terminal description.\n  -T  Use the specified terminal description.\n  -x  Preserve scrollback.\n      --help      display this help and exit\n  -V  Print the emulated ncurses version.\n      --version   display package version and exit\n"
 }
 
 ///|
@@ -11,6 +11,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("terminal", short='T'),
     @cli.flag("keep-scrollback", short='x'),
     @cli.flag("help"),
-    @cli.flag("version", repeatable=false).with_spellings(["--version", "-V"]),
+    @cli.flag("version", repeatable=false).with_spellings(["--version"]),
+    @cli.flag("curses-version", short='V').with_spellings(["-V"]),
   ]
 }
