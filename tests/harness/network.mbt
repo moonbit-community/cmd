@@ -228,6 +228,48 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         connection..write(response).end_response()
       }
+      path if path == "/request-data" || path.has_prefix("/request-data?") => {
+        let content = body.read_all().binary()
+        let accept = request.headers.get("Accept").unwrap_or("<absent>")
+        let content_type = request.headers
+          .get("Content-Type")
+          .unwrap_or("<absent>")
+        let response = @utf8.encode(
+            "\{oracle_request_name(request)} \{path}\n\{accept}\n\{content_type}\n",
+          ) +
+          content
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
+      path if path.has_prefix("/referer-start") || path == "/referer-next" =>
+        connection
+        ..send_response(302, "Found", extra_headers={
+          "Location": if path == "/referer-next" {
+            "/referer"
+          } else if path == "/referer-start-chain" {
+            "/referer-next"
+          } else {
+            "/referer"
+          },
+          "Content-Length": "0",
+        })
+        .end_response()
+      "/referer" => {
+        let value = request.headers.get("Referer").unwrap_or("<absent>")
+        let base = "http://" + request.headers.get("Host").unwrap_or("")
+        let response = @utf8.encode(
+          match value.strip_prefix(base + "/") {
+            Some(path) => "<origin>/" + path.to_owned()
+            None => value
+          },
+        )
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
       "/inspect" => {
         let content = body.read_all().binary()
         let marker = request.headers.get("X-Marker").unwrap_or("")

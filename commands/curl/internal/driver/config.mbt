@@ -124,7 +124,7 @@ fn config_arguments(text : String) -> Array[String] raise {
       .map(value => value.has_prefix("@"))
       .unwrap_or(false) {
       ignore(parse_options(args[offset:])) catch {
-        UsageError(_) =>
+        _ =>
           raise ConfigLineError(
             name,
             if parsed.order.any(name => {
@@ -162,6 +162,7 @@ async fn config_file_into(
   depth : Int32,
   file_headers~ : Set[Int32],
   variables~ : Map[String, Bytes],
+  data~ : RequestData,
 ) -> Unit {
   for index, line in text.split("\n").to_array() {
     let args = config_arguments(line.to_owned()) catch {
@@ -197,7 +198,15 @@ async fn config_file_into(
       }
       error => raise error
     }
-    expand_config_into(output, args, read, depth, file_headers~, variables~) catch {
+    expand_config_into(
+      output,
+      args,
+      read,
+      depth,
+      file_headers~,
+      variables~,
+      data~,
+    ) catch {
       ConfigOptionError(option, reason) as error => {
         config_report(
           output,
@@ -233,10 +242,13 @@ async fn config_report(output : Array[String], message : String) -> Unit {
 }
 
 ///|
-async fn config_diagnostic(message : String) -> Unit {
+async fn config_diagnostic(
+  message : String,
+  prefix~ : Bytes = b"curl: ",
+) -> Unit {
   // Curl's non-terminal diagnostic width is 79 bytes including its prefix.
   let bytes = @utf8.encode(message)
-  let width = 73
+  let width = 79 - prefix.length()
   let mut offset = 0
   while offset < bytes.length() {
     let mut count = (bytes.length() - offset).min(width)
@@ -252,10 +264,22 @@ async fn config_diagnostic(message : String) -> Unit {
       }
     }
     @stdio.stderr.write(
-      b"curl: " + bytes[offset:offset + count].to_owned() + b"\n",
+      prefix + bytes[offset:offset + count].to_owned() + b"\n",
     )
     offset += count
   }
+}
+
+///|
+async fn warn_method_conflict(requested : String, earlier : String) -> Unit {
+  config_diagnostic(
+    "You can only select one HTTP request method! You asked for both " +
+    requested +
+    " and " +
+    earlier +
+    ".",
+    prefix=b"Warning: ",
+  )
 }
 
 ///|
@@ -266,6 +290,7 @@ async fn expand_config_into(
   depth : Int32,
   file_headers~ : Set[Int32] = Set([]),
   variables~ : Map[String, Bytes] = Map([]),
+  data~ : RequestData = RequestData::new(),
 ) -> Unit {
   let specs = option_specs()
   let mut index = 0
@@ -366,10 +391,34 @@ async fn expand_config_into(
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
       }
+      if spec.name is ("fail" | "fail-with-body") {
+        let previous = @cli.parse(output, specs)
+        if !enabled(previous, "silent") {
+          match (spec.name, http_failure(previous)) {
+            ("fail", KeepBody) =>
+              @stdio.stderr.write(
+                "Warning: --fail deselects --fail-with-body here\n",
+              )
+            ("fail-with-body", DropBody) =>
+              @stdio.stderr.write(
+                "Warning: --fail-with-body deselects --fail here\n",
+              )
+            _ => ()
+          }
+        }
+      }
       if spec.name == "head" || spec.name == "no-head" {
         let previous = @cli.parse(output, specs)
         let opposite = if spec.name == "head" { "no-head" } else { "head" }
         if previous.contains(opposite) {
+          if !enabled(previous, "silent") {
+            let (requested, earlier) = if spec.name == "head" {
+              (HEAD_OPTION, GET_OPTION)
+            } else {
+              (GET_OPTION, HEAD_OPTION)
+            }
+            warn_method_conflict(requested, earlier)
+          }
           raise OptionConflict("--" + spec.name)
         }
       }
@@ -379,6 +428,18 @@ async fn expand_config_into(
         spec.name != "config" &&
         !(spec.name == "header" && value.unwrap().has_prefix("@")) {
         ignore(parse_options(current))
+      }
+      if (is_post_option(spec.name) || spec.name == "url-query") &&
+        value is Some(value) {
+        data.append(spec.name, value) catch {
+          DataReadError(path) => {
+            config_report(output, "Failed to open " + path)
+            raise ConfigOptionError(
+              spelling, "error encountered when reading a file",
+            )
+          }
+          error => raise error
+        }
       }
       if (name == "--header" || name == "-H") &&
         value is Some(value) &&
@@ -433,6 +494,7 @@ async fn expand_config_into(
           depth + 1,
           file_headers~,
           variables~,
+          data~,
         ) catch {
           ConfigOptionError(_, reason) => raise ConfigOptionError(name, reason)
           error => raise error
@@ -453,6 +515,7 @@ async fn expand_config_into(
 async fn configured_arguments(
   args : ArrayView[String],
   file_headers~ : Set[Int32],
+  data~ : RequestData,
 ) -> Array[String] {
   let output : Array[String] = []
   let variables : Map[String, Bytes] = Map([])
@@ -486,6 +549,7 @@ async fn configured_arguments(
         0,
         file_headers~,
         variables~,
+        data~,
       ) catch {
         ConfigOptionError(_, _) => ()
         error => raise error
@@ -493,6 +557,14 @@ async fn configured_arguments(
       break
     }
   }
-  expand_config_into(output, args, config_text, 0, file_headers~, variables~)
+  expand_config_into(
+    output,
+    args,
+    config_text,
+    0,
+    file_headers~,
+    variables~,
+    data~,
+  )
   output
 }

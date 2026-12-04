@@ -167,9 +167,9 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     ])
     record_result(
       curl_show_error.status == 22 &&
-      @harness.contains_bytes(
+      @harness.bytes_equal(
         curl_show_error.stderr,
-        "HTTP status 404 Not Found",
+        b"curl: (22) The requested URL returned error: 404\n",
       ),
       "curl: -sS did not restore the HTTP error",
       failures,
@@ -390,7 +390,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_encoded.status == 0 &&
       @harness.bytes_equal(curl_encoded.stdout, b"field=a%0D%0Ab%00c") &&
       curl_empty_data.status == 0 &&
-      @harness.bytes_equal(curl_empty_data.stdout, b"&a+b"),
+      @harness.bytes_equal(curl_empty_data.stdout, b"a+b"),
       "curl: data file/raw/binary/urlencode behavior mismatch",
       failures,
     )

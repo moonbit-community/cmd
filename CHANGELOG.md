@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `curl` adds JSON request bodies, encoded URL queries, automatic Referer, per-status POST redirects, HTTP error body retention and progress control. It reads `@-` request data in argument order and reuses it across transfers.
+
 - Development builds add logical and physical symlink traversal to `realpath`, custom record separators and output announcements to `split`, and positional arguments and file bindings to `jq`.
 - `grep` adds directory and device actions, exclusion lists, logical link traversal, numeric context, tab-aligned prefixes and line-buffered output.
 - `xargs` accepts argument files, strict batch size limits, logical EOF markers and per-child slot variables. Children receive EOF when xargs reads items from stdin. Optional `-i` and `-l` values, continuations and grouping precedence follow findutils. `-o` gives each child the controlling terminal.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "curl",
-  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nCompatibility limits: HTTP/HTTPS only; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:json:0}}\n{{help:url-query:0}}\n{{help:referer:0}}\n{{help:post301:0}}\n{{help:post302:0}}\n{{help:post303:0}}\n{{help:fail-with-body:0}}\n{{help:no-progress-meter:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
   "catalog_options": [
     "connect-timeout",
     "data",
@@ -44,7 +44,20 @@
     "fail-early",
     "no-fail-early",
     "variable",
-    "expand-parameters"
+    "expand-parameters",
+    "json",
+    "url-query",
+    "referer",
+    "post301",
+    "no-post301",
+    "post302",
+    "no-post302",
+    "post303",
+    "no-post303",
+    "fail-with-body",
+    "no-fail-with-body",
+    "progress-meter",
+    "no-progress-meter"
   ],
   "readme_options": [
     "location",
@@ -59,7 +72,11 @@
     "version",
     "variable",
     "get",
-    "user-agent"
+    "user-agent",
+    "json",
+    "url-query",
+    "referer",
+    "fail-with-body"
   ],
   "options": [
     {
@@ -898,7 +915,10 @@
         "--expand-noproxy",
         "--expand-variable",
         "--expand-data-ascii",
-        "--expand-user-agent"
+        "--expand-user-agent",
+        "--expand-json",
+        "--expand-url-query",
+        "--expand-referer"
       ],
       "value": "required",
       "description": "Expand variables in the arguments of these options.",
@@ -908,6 +928,162 @@
         "      --expand-OPTION VALUE  Expand variables in a supported option argument."
       ],
       "parser_spellings": true
+    },
+    {
+      "name": "json",
+      "aliases": [
+        "--json"
+      ],
+      "value": "required",
+      "description": "Send JSON bytes from text or @FILE and default the Accept and Content-Type headers to application/json.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --json DATA              send JSON data, using @FILE or @- to read bytes"
+      ]
+    },
+    {
+      "name": "url-query",
+      "aliases": [
+        "--url-query"
+      ],
+      "value": "required",
+      "description": "Append a URL query field. Encode its value or prefix it with + to send it unchanged.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --url-query FIELD        append an encoded field to the URL query"
+      ]
+    },
+    {
+      "name": "referer",
+      "aliases": [
+        "-e",
+        "--referer"
+      ],
+      "value": "required",
+      "description": "Set the Referer header. Append ;auto to use the previous URL after each redirect.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "e",
+      "help_lines": [
+        "  -e, --referer URL[;auto]     set the Referer for HTTP requests"
+      ]
+    },
+    {
+      "name": "post301",
+      "aliases": [
+        "--post301"
+      ],
+      "value": "none",
+      "description": "Keep the POST method and body when following HTTP 301.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --post301                keep POST when following HTTP 301"
+      ]
+    },
+    {
+      "name": "no-post301",
+      "aliases": [
+        "--no-post301"
+      ],
+      "value": "none",
+      "description": "Restore the default POST rewrite on HTTP 301.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "post302",
+      "aliases": [
+        "--post302"
+      ],
+      "value": "none",
+      "description": "Keep the POST method and body when following HTTP 302.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --post302                keep POST when following HTTP 302"
+      ]
+    },
+    {
+      "name": "no-post302",
+      "aliases": [
+        "--no-post302"
+      ],
+      "value": "none",
+      "description": "Restore the default POST rewrite on HTTP 302.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "post303",
+      "aliases": [
+        "--post303"
+      ],
+      "value": "none",
+      "description": "Keep the POST method and body when following HTTP 303.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --post303                keep POST when following HTTP 303"
+      ]
+    },
+    {
+      "name": "no-post303",
+      "aliases": [
+        "--no-post303"
+      ],
+      "value": "none",
+      "description": "Restore the default POST rewrite on HTTP 303.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "fail-with-body",
+      "aliases": [
+        "--fail-with-body"
+      ],
+      "value": "none",
+      "description": "Return status 22 for HTTP errors and keep the response body.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --fail-with-body         keep HTTP error bodies and return status 22"
+      ]
+    },
+    {
+      "name": "no-fail-with-body",
+      "aliases": [
+        "--no-fail-with-body"
+      ],
+      "value": "none",
+      "description": "Return normal status on completed HTTP error responses.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "progress-meter",
+      "aliases": [
+        "--progress-meter"
+      ],
+      "value": "none",
+      "description": "Enable the transfer progress meter.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-progress-meter",
+      "aliases": [
+        "--no-progress-meter"
+      ],
+      "value": "none",
+      "description": "Hide the transfer progress meter while retaining warnings and errors.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]progress-meter    enable or suppress transfer progress"
+      ]
     }
   ],
   "tables": [
@@ -959,7 +1135,20 @@
         "no-fail-early",
         "variable",
         "expand-parameters",
-        "version"
+        "version",
+        "json",
+        "url-query",
+        "referer",
+        "post301",
+        "no-post301",
+        "post302",
+        "no-post302",
+        "post303",
+        "no-post303",
+        "fail-with-body",
+        "no-fail-with-body",
+        "progress-meter",
+        "no-progress-meter"
       ]
     },
     {

@@ -10,101 +10,12 @@ fn has_header(headers : ArrayView[@netops.HttpHeader], name : String) -> Bool {
 }
 
 ///|
-fn without_line_endings(data : Bytes) -> Bytes {
-  let output = @buffer.Buffer(capacity=data.length())
-  for byte in data {
-    if byte != b'\r' && byte != b'\n' && byte != b'\x00' {
-      output.write_byte(byte)
-    }
-  }
-  output.to_bytes()
-}
-
-///|
-fn url_encode(data : Bytes, form~ : Bool = false) -> Bytes {
-  let output = @buffer.Buffer(capacity=data.length())
-  let digits = b"0123456789ABCDEF"
-  for byte in data {
-    let value = byte.to_int()
-    if (value >= 0x41 && value <= 0x5A) ||
-      (value >= 0x61 && value <= 0x7A) ||
-      (value >= 0x30 && value <= 0x39) ||
-      byte == b'-' ||
-      byte == b'.' ||
-      byte == b'_' ||
-      byte == b'~' {
-      output.write_byte(byte)
-    } else if form && byte == b' ' {
-      output.write_byte(b'+')
-    } else {
-      output.write_byte(b'%')
-      output.write_byte(digits[value >> 4])
-      output.write_byte(digits[value & 0x0F])
-    }
-  }
-  output.to_bytes()
-}
-
-///|
-async fn read_data(spec : DataSpec) -> Bytes {
-  match spec.kind {
-    RawData => @utf8.encode(spec.value)
-    FormData =>
-      if spec.value.has_prefix("@") {
-        without_line_endings(@fs.read_file(spec.value[1:]).binary())
-      } else {
-        @utf8.encode(spec.value)
-      }
-    BinaryData =>
-      if spec.value.has_prefix("@") {
-        @fs.read_file(spec.value[1:]).binary()
-      } else {
-        @utf8.encode(spec.value)
-      }
-    UrlEncodedData => {
-      let value = spec.value
-      if value.has_prefix("@") {
-        url_encode(@fs.read_file(value[1:]).binary(), form=true)
-      } else if value.find("@") is Some(index) && index > 0 {
-        let name = value[:index].to_owned()
-        @utf8.encode(name + "=") +
-        url_encode(@fs.read_file(value[index + 1:]).binary(), form=true)
-      } else if value.find("=") is Some(index) {
-        @utf8.encode(value[:index + 1].to_owned()) +
-        url_encode(@utf8.encode(value[index + 1:].to_owned()), form=true)
-      } else {
-        url_encode(@utf8.encode(value), form=true)
-      }
-    }
-  }
-}
-
-///|
-async fn request_body(options : Options) -> @netops.RequestBody {
-  if options.data_specs.length() > 0 {
-    let output = @buffer.Buffer()
-    for index, spec in options.data_specs {
-      if index > 0 {
-        output.write_byte(b'&')
-      }
-      output.write_bytesview(read_data(spec))
-    }
-    return @netops.BytesBody(output.to_bytes())
-  }
-  match options.upload_file {
-    Some("-") => @netops.StdinBody
-    Some(path) => @netops.FileBody(path)
-    None => @netops.EmptyBody
-  }
-}
-
-///|
 fn request_method(options : Options) -> @netops.HttpMethod {
   match options.request_method {
     Some(request) => request
     None if options.head => @netops.Head
     None if options.upload_file is Some(_) => @netops.Put
-    None if !options.get && options.data_specs.length() > 0 => @netops.Post
+    None if !options.get && options.body is @netops.BytesBody(_) => @netops.Post
     None => @netops.Get
   }
 }
@@ -309,7 +220,7 @@ fn reports_retry_error(
   (!options.silent || options.show_error) &&
   (
     ![@netops.HttpStatusFailure, @netops.AuthenticationFailure].contains(kind) ||
-    options.fail
+    !(options.fail is Allow)
   )
 }
 
@@ -444,17 +355,10 @@ async fn transfer_one(
     }
     return 0
   }
-  let body = request_body(options) catch {
-    err => {
-      if !options.silent || options.show_error {
-        @stdio.stderr.write("curl: (26) \{err}\n")
-      }
-      return 26
-    }
-  }
-  let (url, body) = match body {
+  let (url, body) = match options.body {
     @netops.BytesBody(data) if options.get => {
-      let query = @utf8.decode(data, ignore_bom=false) catch {
+      let end = data.find(b"\x00").unwrap_or(data.length())
+      let query = query_text(data[:end]) catch {
         _ => {
           if !options.silent || options.show_error {
             @stdio.stderr.write(
@@ -464,29 +368,16 @@ async fn transfer_one(
           return 3
         }
       }
-      let (base, fragment) = match url.find("#") {
-        Some(index) => (url[:index], url[index:])
-        None => (url[:], url[url.length():])
-      }
-      (
-        if query == "" {
-          url
-        } else {
-          base.to_owned() +
-          (if !base.contains("?") {
-            "?"
-          } else if base.has_suffix("?") {
-            ""
-          } else {
-            "&"
-          }) +
-          query +
-          fragment.to_owned()
-        },
-        @netops.EmptyBody,
-      )
+      (append_query(url, query), @netops.EmptyBody)
     }
-    _ => (url, body)
+    body =>
+      (
+        match options.query {
+          Some(query) => append_query(url, query)
+          None => url
+        },
+        body,
+      )
   }
   let headers : Array[@netops.HttpHeader] = []
   if options.user_agent != Some("") &&
@@ -508,15 +399,21 @@ async fn transfer_one(
   }
   if !has_header(headers, "accept") &&
     !options.suppressed_headers.contains("accept") {
-    headers.push(@netops.http_header("Accept", "*/*"))
+    headers.push(
+      @netops.http_header(
+        "Accept",
+        if options.json {
+          "application/json"
+        } else {
+          "*/*"
+        },
+      ),
+    )
   }
-  if !options.get &&
-    options.data_specs.length() > 0 &&
+  if options.json &&
     !has_header(headers, "content-type") &&
     !options.suppressed_headers.contains("content-type") {
-    headers.push(
-      @netops.http_header("Content-Type", "application/x-www-form-urlencoded"),
-    )
+    headers.push(@netops.http_header("Content-Type", "application/json"))
   }
   let output = try {
     if options.head {
@@ -549,7 +446,9 @@ async fn transfer_one(
     @download.StandardOutput => true
     _ => false
   }
-  let show_progress = !options.silent && !(writes_stdout && stdout_terminal)
+  let show_progress = options.progress_meter &&
+    !options.silent &&
+    !(writes_stdout && stdout_terminal)
   let mut attempt = 0
   let retry_started = @async.now()
   let (basic_user, basic_password) = match options.user {
@@ -607,12 +506,15 @@ async fn transfer_one(
             @download.NoRedirects
           },
           preserve_method_on_redirect=options.request_method is Some(_),
+          keep_post=options.keep_post,
+          referer?=options.referer,
+          auto_referer=options.auto_referer,
           verify_tls=!options.insecure,
           proxy_url?,
           connect_timeout_ms=options.connect_timeout_ms,
           idle_timeout_ms=options.idle_timeout_ms,
           max_time_ms?=options.max_time_ms,
-          fail_on_http_error=options.fail,
+          fail_on_http_error=options.fail is DropBody,
           cookie_jar?=jar,
           cookie_data?,
           basic_user?,
@@ -625,7 +527,14 @@ async fn transfer_one(
       )
     catch {
       @netops.TransferError(kind~, message~, status~, context~) => {
-        let diagnostic = error_message(kind, message, context)
+        let diagnostic = match (kind, status) {
+          (
+            @netops.HttpStatusFailure
+            | @netops.AuthenticationFailure,
+            Some(status),
+          ) => "The requested URL returned error: \{status}"
+          _ => error_message(kind, message, context)
+        }
         if attempt < options.retry_count && can_retry(options, kind, status) {
           let next_attempt = attempt + 1
           let retry_delay = retry_delay(options, next_attempt)
@@ -675,6 +584,12 @@ async fn transfer_one(
     } noraise {
       value => value
     }
+    let failed_with_body = options.fail is KeepBody && result.status >= 400
+    if failed_with_body && (!options.silent || options.show_error) {
+      @stdio.stderr.write(
+        "curl: (22) The requested URL returned error: \{result.status}\n",
+      )
+    }
     if attempt < options.retry_count && retryable_http_status(result.status) {
       let next_attempt = attempt + 1
       let delay = retry_delay(options, next_attempt)
@@ -702,6 +617,10 @@ async fn transfer_one(
         @async.sleep(delay)
         continue
       }
+    }
+    if failed_with_body {
+      transfer_output.cleanup_after_failure()
+      return 22
     }
     return 0
   }
@@ -754,9 +673,11 @@ pub async fn run_main() -> Unit {
     return
   }
   let file_headers : Set[Int32] = Set([])
+  let data = RequestData::new()
   let options = parse_options(
-    configured_arguments(@env.args()[1:], file_headers~),
+    configured_arguments(@env.args()[1:], file_headers~, data~),
     file_headers~,
+    data~,
   ) catch {
     ConfigOptionError(option, reason) => {
       @stdio.stderr.write(
@@ -781,6 +702,13 @@ pub async fn run_main() -> Unit {
         option +
         ": is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
       )
+      @env.exit(2)
+      return
+    }
+    MethodConflict(requested, earlier, quiet~) => {
+      if !quiet {
+        warn_method_conflict(requested, earlier)
+      }
       @env.exit(2)
       return
     }

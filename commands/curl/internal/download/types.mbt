@@ -50,6 +50,9 @@ pub(all) struct Options {
   body : RequestBody
   redirects : RedirectPolicy
   preserve_method_on_redirect : Bool
+  keep_post : Array[Int32]
+  referer : String?
+  auto_referer : Bool
   verify_tls : Bool
   proxy_url : String?
   connect_timeout_ms : Int32
@@ -72,6 +75,9 @@ pub fn options(
   body~ : RequestBody = EmptyBody,
   redirects~ : RedirectPolicy = NoRedirects,
   preserve_method_on_redirect~ : Bool = false,
+  keep_post~ : Array[Int32] = [],
+  referer? : String,
+  auto_referer~ : Bool = false,
   verify_tls~ : Bool = true,
   proxy_url? : String,
   connect_timeout_ms~ : Int32 = 30_000,
@@ -92,6 +98,9 @@ pub fn options(
     body,
     redirects,
     preserve_method_on_redirect,
+    keep_post,
+    referer,
+    auto_referer,
     verify_tls,
     proxy_url,
     connect_timeout_ms,

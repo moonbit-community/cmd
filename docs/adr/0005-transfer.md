@@ -89,7 +89,8 @@ three-platform development CI and exact-coordinate publication acceptance.
 | Explicit cookies | Initial-origin scope; jar and explicit fields stay separate | Replace outgoing jar cookies and follow origins; response storage remains active |
 | Body failure | Empty reply 52, partial body 18, receive 56, write 23 | Fixed truncation/malformed framing fail; exhausted network retries return 4 |
 | Chunk EOF | Incomplete framing/payload fails | Payload/trailer EOF accepted; next-size-line or post-payload-CRLF EOF fails |
-| Consumed stdin | --retry-all-errors may retry an empty body; replay-required redirect fails with 65 | StdinBody is not retried |
+| Consumed stdin | `-T -` streams once. A redirect requiring rewind fails with 65. Form and JSON data from `@-` are buffered during option parsing and replay across transfers. | StdinBody is not retried |
+| Query arguments | Encoded fields accept arbitrary input bytes. Raw `-G` data uses the UTF-8 request-target interface. | URL arguments use the existing IRI profile. |
 
 Cookie domain/path/Secure/expiry, update order and malformed/overflow Max-Age
 policies remain profile-specific. Exact wire tests own the detailed cases;

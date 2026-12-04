@@ -9,7 +9,9 @@ moonx cli/curl https://example.com/
 
 moonx cli/curl -L -o page.html https://example.com/
 
-moonx cli/curl -H 'Content-Type: application/json' --data-binary '{"ok":true}' https://example.com/
+moonx cli/curl --json '{"ok":true}' https://example.com/
+
+moonx cli/curl --url-query 'q=two words' https://example.com/search
 ```
 
 Write response bodies to stdout by default. Supports configured headers, Basic authentication, cookies, redirects, retries, uploads and resume in the documented HTTP profile.
@@ -34,6 +36,10 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `-A VALUE`, `--user-agent VALUE` | Set the HTTP User-Agent header. |
 | `-G`, `--get` | Append the data fields to the URL query string. |
 | `--variable VALUE` | Define a byte string from text, a file, stdin or an environment variable. |
+| `--json VALUE` | Send JSON bytes from text or @FILE and default the Accept and Content-Type headers to application/json. |
+| `--url-query VALUE` | Append a URL query field. Encode its value or prefix it with + to send it unchanged. |
+| `-e VALUE`, `--referer VALUE` | Set the Referer header. Append ;auto to use the previous URL after each redirect. |
+| `--fail-with-body` | Return status 22 for HTTP errors and keep the response body. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -46,6 +52,8 @@ Source builds from 0.2.11 request mode `0666` for new POSIX response files. The 
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
+- `--json @-` reads standard input once and reuses those bytes for every URL. Repeated `--json` arguments concatenate. Use `--url-query` to add a field independently of the HTTP method. With `-G`, POST data takes precedence over `--url-query`. Use `--data-urlencode` for arbitrary bytes in a query.
+- With `-L`, `--post301`, `--post302` and `--post303` preserve POST on the corresponding redirect. `-e ';auto'` sends the previous URL without credentials or its fragment. `--fail-with-body` retains HTTP error bodies and exits with status 22.
 - Absolute `file:` URLs support reading, directory listings, `-I` metadata and `-T` uploads. The file adapter accepts local paths and loopback authorities. HTTP transfers support Basic authentication.
 - Use `--variable key=value` or `key@filename` with `--expand-url`, `--expand-header` and other value options. Expansions support byte ranges, environment imports and the `trim`, `url`, `json`, `b64` and `64dec` functions. Final option values must be UTF-8.
 - TLS, proxy and network access depend on the launcher and runtime. Full upstream URL/IRI, config and Cookie grammar is not claimed.

@@ -50,6 +50,9 @@ fn command_options(name : String) -> Array[String] {
         "retry-max-time", "show-error", "silent", "upload-file", "user", "basic",
         "cookie", "cookie-jar", "config", "disable", "url", "data-ascii", "user-agent",
         "get", "no-get", "fail-early", "no-fail-early", "variable", "expand-parameters",
+        "json", "url-query", "referer", "post301", "no-post301", "post302", "no-post302",
+        "post303", "no-post303", "fail-with-body", "no-fail-with-body", "progress-meter",
+        "no-progress-meter",
       ]
     "cut" =>
       [

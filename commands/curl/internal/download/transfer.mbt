@@ -51,6 +51,7 @@ pub async fn transfer(
   let mut request_method = options.request_method
   let mut body = options.body
   let mut headers = options.headers.copy()
+  let mut referer = options.referer
   let cookie_data = options.cookie_data
   let seen : Map[(String, String?, String), Bool] = Map([])
   let mut redirect_count = 0
@@ -77,6 +78,18 @@ pub async fn transfer(
       },
       suppressed=options.suppressed_headers,
     )
+    if body is BytesBody(_) &&
+      !@netops.has_header(per_request, "Content-Type") &&
+      !options.suppressed_headers.contains("content-type") {
+      per_request.push(
+        @netops.http_header("Content-Type", "application/x-www-form-urlencoded"),
+      )
+    }
+    if referer is Some(value) &&
+      !@netops.has_header(per_request, "Referer") &&
+      !options.suppressed_headers.contains("referer") {
+      per_request.push(@netops.http_header("Referer", value))
+    }
     let stored = if options.suppressed_headers.contains("cookie") {
       None
     } else {
@@ -193,6 +206,7 @@ pub async fn transfer(
             request_method,
             body,
             options.preserve_method_on_redirect,
+            keep_post=options.keep_post.contains(head.code),
           )
           require_replayable_redirect(next_body, client.sent_bytes())
           headers = filtered_headers(
@@ -203,6 +217,9 @@ pub async fn transfer(
           )
           request_method = next_method
           body = next_body
+          if options.auto_referer {
+            referer = Some(parsed.origin() + parsed.request_target())
+          }
           parsed = next
           redirect_count += 1
           client.close()

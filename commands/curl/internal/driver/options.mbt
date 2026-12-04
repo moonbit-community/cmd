@@ -1,15 +1,20 @@
 ///|
-priv enum DataKind {
-  FormData
-  RawData
-  BinaryData
-  UrlEncodedData
+priv enum HttpFailure {
+  Allow
+  DropBody
+  KeepBody
 }
 
 ///|
-priv struct DataSpec {
-  kind : DataKind
-  value : String
+fn http_failure(parsed : @cli.ParsedArgs) -> HttpFailure {
+  match
+    parsed.last_occurrence([
+      "fail", "no-fail", "fail-with-body", "no-fail-with-body",
+    ]) {
+    Some("fail") => DropBody
+    Some("fail-with-body") => KeepBody
+    _ => Allow
+  }
 }
 
 ///|
@@ -20,7 +25,11 @@ priv struct Options {
   mut remote_header_name : Bool
   mut silent : Bool
   mut show_error : Bool
-  mut fail : Bool
+  mut fail : HttpFailure
+  mut progress_meter : Bool
+  keep_post : Array[Int32]
+  mut referer : String?
+  mut auto_referer : Bool
   mut fail_early : Bool
   mut get : Bool
   mut version : Bool
@@ -31,7 +40,9 @@ priv struct Options {
   mut request_method : @netops.HttpMethod?
   headers : Array[@netops.HttpHeader]
   suppressed_headers : Array[String]
-  data_specs : Array[DataSpec]
+  mut body : @netops.RequestBody
+  mut query : String?
+  mut json : Bool
   mut upload_file : String?
   mut retry_count : Int32
   mut retry_delay_ms : Int32
@@ -54,7 +65,20 @@ priv struct Options {
 ///|
 priv suberror UsageError {
   UsageError(String)
+  MethodConflict(String, String, quiet~ : Bool)
 }
+
+///|
+const GET_OPTION = "GET (-G, --get)"
+
+///|
+const HEAD_OPTION = "HEAD (-I, --head)"
+
+///|
+const POST_OPTION = "POST (-d, --data)"
+
+///|
+const PUT_OPTION = "PUT (-T, --upload-file)"
 
 ///|
 fn parse_nonnegative(value : String, option : String) -> Int32 raise UsageError {
@@ -149,7 +173,15 @@ fn default_options() -> Options {
     remote_header_name: DEFAULT_REMOTE_HEADER_NAME,
     silent: DEFAULT_SILENT,
     show_error: DEFAULT_SHOW_ERROR,
-    fail: DEFAULT_FAIL,
+    fail: if DEFAULT_FAIL {
+      DropBody
+    } else {
+      Allow
+    },
+    progress_meter: true,
+    keep_post: [],
+    referer: None,
+    auto_referer: false,
     fail_early: false,
     get: false,
     version: false,
@@ -160,7 +192,9 @@ fn default_options() -> Options {
     request_method: None,
     headers: [],
     suppressed_headers: [],
-    data_specs: [],
+    body: @netops.EmptyBody,
+    query: None,
+    json: false,
     upload_file: None,
     retry_count: DEFAULT_RETRY_COUNT,
     retry_delay_ms: DEFAULT_RETRY_DELAY_MS,
@@ -197,6 +231,7 @@ fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
 fn parse_options(
   args : ArrayView[String],
   file_headers~ : Set[Int32] = Set([]),
+  data~ : RequestData = RequestData::new(),
 ) -> Options raise UsageError {
   let parsed = @cli.parse(args, option_specs()) catch {
     @cli.CliError(option~, message~, ..) =>
@@ -210,7 +245,27 @@ fn parse_options(
   options.remote_header_name = enabled(parsed, "remote-header-name")
   options.silent = enabled(parsed, "silent")
   options.show_error = enabled(parsed, "show-error")
-  options.fail = enabled(parsed, "fail")
+  options.fail = http_failure(parsed)
+  options.progress_meter = parsed.last_occurrence([
+      "progress-meter", "no-progress-meter",
+    ]) !=
+    Some("no-progress-meter")
+  for code in [301, 302, 303] {
+    if enabled(parsed, "post" + code.to_string()) {
+      options.keep_post.push(code)
+    }
+  }
+  if parsed.last_value("referer") is Some(value) {
+    let initial = if value.strip_suffix(";auto") is Some(prefix) {
+      options.auto_referer = true
+      prefix
+    } else {
+      value[:]
+    }
+    if !initial.is_empty() {
+      options.referer = Some(initial.to_owned())
+    }
+  }
   options.fail_early = enabled(parsed, "fail-early")
   options.get = enabled(parsed, "get")
   options.version = parsed.contains("version")
@@ -250,28 +305,16 @@ fn parse_options(
       },
     )
   }
-  let data_positions : Map[String, Int32] = Map([])
-  for name in parsed.order {
-    if name == "data" ||
-      name == "data-ascii" ||
-      name == "data-raw" ||
-      name == "data-binary" ||
-      name == "data-urlencode" {
-      let position = data_positions.get(name).unwrap_or(0)
-      let value = parsed.values(name)[position]
-      data_positions[name] = position + 1
-      options.data_specs.push({
-        kind: match name {
-          "data" | "data-ascii" => FormData
-          "data-raw" => RawData
-          "data-binary" => BinaryData
-          _ => UrlEncodedData
-        },
-        value,
-      })
-    }
-  }
+  options.json = parsed.contains("json")
+  // Query values are UTF-8 arguments or percent-encoded file bytes.
+  options.query = data.query.map(buffer => try! query_text(buffer.to_bytes()))
   options.upload_file = parsed.last_value("upload-file")
+  options.body = match (data.post, options.upload_file) {
+    (Some(buffer), _) => @netops.BytesBody(buffer.to_bytes())
+    (_, Some("-")) => @netops.StdinBody
+    (_, Some(path)) => @netops.FileBody(path)
+    _ => @netops.EmptyBody
+  }
   if parsed.last_value("retry") is Some(value) {
     options.retry_count = parse_nonnegative(value, "--retry")
   }
@@ -299,8 +342,28 @@ fn parse_options(
   }
   options.proxy_url = parsed.last_value("proxy")
   options.no_proxy = parsed.last_value("noproxy")
-  if options.data_specs.length() > 0 && options.upload_file is Some(_) {
-    raise UsageError("--data and --upload-file are mutually exclusive")
+  if !options.version && !options.help {
+    let mut selected = match parsed.last_occurrence(["head", "no-head"]) {
+      Some("head") => Some(HEAD_OPTION)
+      Some(_) => Some(GET_OPTION)
+      None => None
+    }
+    if parsed.order.any(is_post_option) {
+      let requested = if !options.get {
+        POST_OPTION
+      } else if options.head {
+        HEAD_OPTION
+      } else {
+        GET_OPTION
+      }
+      if selected is Some(previous) && previous != requested {
+        raise MethodConflict(requested, previous, quiet=options.silent)
+      }
+      selected = Some(requested)
+    }
+    if options.upload_file is Some(_) && selected is Some(previous) {
+      raise MethodConflict(PUT_OPTION, previous, quiet=options.silent)
+    }
   }
   if options.remote_header_name && !options.remote_name {
     raise UsageError("--remote-header-name requires --remote-name")
