@@ -7,6 +7,7 @@ Set the length of regular files using supported filesystem operations.
 ```sh
 moonx cli/truncate -s 0 notes.txt
 moonx cli/truncate -c -s 1M data.bin
+moonx cli/truncate -o -s 0 data.bin
 ```
 
 ## Common options
@@ -21,9 +22,14 @@ moonx cli/truncate -c -s 1M data.bin
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-r VALUE`, `--reference VALUE` | Use the length of a regular reference file. |
+| `-o`, `--io-blocks` | Interpret SIZE in the target file’s preferred I/O blocks. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Size operands accept GNU decimal, binary and single-letter suffixes, signed adjustments, upper and lower bounds, and rounding. A relative size with `-r` starts at the reference file’s length.
+
+`-o` and `--io-blocks` select the target file’s preferred I/O block size. Zero units work for exact sizes, bounds and signed adjustments. `-c` skips missing targets. Nonzero block counts on other targets require a public file metadata API and are rejected before modifying the target.
 
 Zeroing and creation use filesystem open modes. Positive sizes can create or extend a regular file by writing its last byte. Shrinking an existing file to a nonzero size requires handle truncation. Growth requires exclusive access to the file while adjusting its length.
 

@@ -3674,18 +3674,17 @@
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
       "declared": [
         "-c",
+        "-o",
         "-r",
         "-s",
         "--help",
         "--size",
         "--version",
+        "--io-blocks",
         "--no-create",
         "--reference"
       ],
-      "unmapped": [
-        "-o",
-        "--io-blocks"
-      ]
+      "unmapped": []
     },
     "tty": {
       "reference": "GNU Coreutils 9.11",

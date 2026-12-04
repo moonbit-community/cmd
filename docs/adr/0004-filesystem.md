@@ -304,7 +304,7 @@ Implementation and regressions: [fsops](../../core/fsops/),
 
 ## Filesystem command profiles
 
-GNU coreutils is the reference for stat, du, df, readlink, install and truncate.
+GNU coreutils is the reference for stat, du, df, readlink, install and truncate. `truncate -o` scales the requested size by the destination’s preferred I/O block size (`st_blksize`). Zero units and skipped missing files have defined results with the public APIs. Other nonzero block requests are rejected before opening the output for writing. Revisit when file metadata exposes the preferred I/O block size.
 Stat reads entry kind, size and timestamps. The no-follow size of a POSIX
 symbolic link includes the bytes of its stored target. Linux can also return
 directory sizes. MoonRun on macOS reports that operation as unsupported.

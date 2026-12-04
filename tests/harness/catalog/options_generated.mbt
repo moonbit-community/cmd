@@ -327,7 +327,8 @@ fn command_options(name : String) -> Array[String] {
         "no-indent", "literal", "quote-name", "question-marks",
       ]
     "true" => ["help", "version"]
-    "truncate" => ["size", "no-create", "help", "version", "reference"]
+    "truncate" =>
+      ["size", "no-create", "help", "version", "reference", "io-blocks"]
     "tty" => ["silent"]
     "typst" =>
       [

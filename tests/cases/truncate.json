@@ -220,7 +220,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: truncate -s SIZE|-r REFERENCE [-c] FILE...\n  -s, --size VALUE  Set a size or apply a signed adjustment.\n  -c, --no-create  Skip a missing file.\n  -r, --reference FILE  Use the length of a regular reference file.\n  --help  Show command help.\n  --version  Show the package version.\n\nZeroing and creation use filesystem open modes. Positive sizes can create or extend a regular file by writing its last byte. Shrinking an existing file to a nonzero size requires handle truncation. Growth requires exclusive access to the file while adjusting its length.\n",
+      "expected_stdout_text": "Usage: truncate -s SIZE|-r REFERENCE [-co] FILE...\n  -s, --size VALUE  Set a size or apply a signed adjustment.\n  -c, --no-create  Skip a missing file.\n  -o, --io-blocks  Interpret SIZE as the target file's preferred I/O blocks.\n  -r, --reference FILE  Use the length of a regular reference file.\n  --help  Show command help.\n  --version  Show the package version.\n\nZeroing and creation use filesystem open modes. Positive sizes can create or extend a regular file by writing its last byte. Shrinking an existing file to a nonzero size requires handle truncation. Growth requires exclusive access to the file while adjusting its length.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -240,7 +240,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "truncate 0.1.0\n",
+      "expected_stdout_text": "truncate 0.1.1\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -341,7 +341,7 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "truncate: --reference requires a relative --size\n",
+      "expected_stderr_text": "truncate: you must specify a relative '--size' with '--reference'\nTry 'truncate --help' for more information.\n",
       "comparison": "contract",
       "coverage": [
         "reference",
@@ -353,6 +353,1259 @@
           "exists": false
         }
       ]
+    },
+    {
+      "id": "truncate-blocks-zero",
+      "command": "truncate",
+      "args": [
+        "-os",
+        "0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "size_bytes": "0"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-create-zero",
+      "command": "truncate",
+      "args": [
+        "--io-blocks",
+        "--size=0",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "0"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-signed-zero-keeps-bytes",
+      "command": "truncate",
+      "args": [
+        "-os+0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-negative-zero-keeps-bytes",
+      "command": "truncate",
+      "args": [
+        "-os-0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-at-most-zero",
+      "command": "truncate",
+      "args": [
+        "-os<0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "size_bytes": "0"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-at-least-zero",
+      "command": "truncate",
+      "args": [
+        "-os>0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-zero-reference",
+      "command": "truncate",
+      "args": [
+        "-o",
+        "-r",
+        "ref",
+        "-s",
+        "+0",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "abcdef"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "6"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-zero-round-invalid",
+      "command": "truncate",
+      "args": [
+        "-os/0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: division by zero\n"
+    },
+    {
+      "id": "truncate-blocks-no-create",
+      "command": "truncate",
+      "args": [
+        "-cos9",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-blocks-missing-size",
+      "command": "truncate",
+      "args": [
+        "-or",
+        "absent",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: '--io-blocks' was specified but '--size' was not\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-blocks-missing-reference",
+      "command": "truncate",
+      "args": [
+        "-or",
+        "absent",
+        "-s",
+        "+0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: cannot stat 'absent': No such file or directory\n"
+    },
+    {
+      "id": "truncate-reference-absolute-before-stat",
+      "command": "truncate",
+      "args": [
+        "-or",
+        "absent",
+        "-s2",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: you must specify a relative '--size' with '--reference'\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-no-options",
+      "command": "truncate",
+      "args": [],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: you must specify either '--size' or '--reference'\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-missing-files",
+      "command": "truncate",
+      "args": [
+        "-os0"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: missing file operand\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-no-size-with-file",
+      "command": "truncate",
+      "args": [
+        "-o",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: you must specify either '--size' or '--reference'\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-size-implicit-binary",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "K",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "1024"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-implicit-decimal",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "kB",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "1000"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-lower-binary",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "1kiB",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "1024"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-decimal-obsolete",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "1kD",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "1000"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-leading-space",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "\t <  0",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "0"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-leading-zero",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "010",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "size_bytes": "10"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-high-unit",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "E",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-zero-high-unit",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "0Q",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-signed-minimum",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "-9223372036854775808",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-zero-negative-high",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "-0R",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-lower-mib",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "1miB",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-size-peta",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "1PiB",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-reject-empty",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: ''\n"
+    },
+    {
+      "id": "truncate-reject-double-plus",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "++0",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '++0'\n"
+    },
+    {
+      "id": "truncate-reject-invalid-unit",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "1B",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '1B'\n"
+    },
+    {
+      "id": "truncate-reject-missing-signed-magnitude",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "+K",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '+K'\n"
+    },
+    {
+      "id": "truncate-reject-trailing-space",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "  1 ",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '1 '\n"
+    },
+    {
+      "id": "truncate-reject-overflow",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "1Y",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '1Y': Value too large for defined data type\n"
+    },
+    {
+      "id": "truncate-reject-overflow-min",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "-9223372036854775809",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '-9223372036854775809': Value too large for defined data type\n"
+    },
+    {
+      "id": "truncate-reject-multiple-relative",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        " <  -1",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: multiple relative modifiers specified\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-reject-division-zero",
+      "command": "truncate",
+      "args": [
+        "-cs",
+        "%0",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: division by zero\n"
+    },
+    {
+      "id": "truncate-invalid-earlier-size",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "1B",
+        "-s0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: Invalid number: '1B'\n"
+    },
+    {
+      "id": "truncate-relative-mode-persists",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "+1",
+        "-s",
+        "2",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "size_bytes": "5"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-later-bound-replaces-adjustment",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "+1",
+        "-s",
+        "<0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "size_bytes": "0"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-repeated-signs-are-invalid",
+      "command": "truncate",
+      "args": [
+        "-s",
+        "+1",
+        "-s",
+        "+2",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: multiple relative modifiers specified\nTry 'truncate --help' for more information.\n"
+    },
+    {
+      "id": "truncate-reference-zero-base",
+      "command": "truncate",
+      "args": [
+        "-r",
+        "ref",
+        "-s",
+        "<0",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        },
+        {
+          "path": "ref",
+          "content_text": "abcdef"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "size_bytes": "0"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "truncate-reference-invalid-overflow-per-file",
+      "command": "truncate",
+      "args": [
+        "-r",
+        "ref",
+        "-s",
+        "+9223372036854775807",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        },
+        {
+          "path": "ref",
+          "content_text": "abcdef"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: overflow extending size of file 'in'\n"
+    },
+    {
+      "id": "truncate-blocks-unavailable-leaves-existing-and-new",
+      "command": "truncate",
+      "args": [
+        "-os2",
+        "in",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        },
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: in: preferred I/O block size is unavailable\ntruncate: new: preferred I/O block size is unavailable\n",
+      "expected_rejection": "preferred I/O block size is unavailable"
+    },
+    {
+      "id": "truncate-blocks-unavailable-after-reference",
+      "command": "truncate",
+      "args": [
+        "-or",
+        "ref",
+        "-s",
+        "+2",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "in",
+          "content_text": "abc"
+        },
+        {
+          "path": "ref",
+          "content_text": "abcdef"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "in",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "truncate: in: preferred I/O block size is unavailable\n",
+      "expected_rejection": "preferred I/O block size is unavailable"
     }
   ]
 }
