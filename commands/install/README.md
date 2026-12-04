@@ -19,11 +19,16 @@ moonx cli/install -d -m 700 private
 | `-d`, `--directory` | Create directories. |
 | `-D` | Create missing leading directories for the destination. |
 | `-m VALUE`, `--mode VALUE` | Set the destination permission bits in octal. |
+| `-Z` | Install with the default security label. |
+| `--context[=VALUE]` | Request a security label. An explicit label warns and installation proceeds in the pinned build. |
+| `--preserve-context` | Request source security labels. The pinned build warns and proceeds. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-Z` and bare `--context` keep default labeling. The pinned GNU build emits a warning for each explicit `--context=CTX` and `--preserve-context` request and then installs the files.
 
 Directory destinations may contain symbolic links followed by `..`. New files are installed in the directory reached by the supplied path.
 

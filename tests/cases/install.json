@@ -272,12 +272,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "help"
-      ]
+      ],
+      "source_version": "workspace cli/install@0.1.2 metadata contract"
     },
     {
       "id": "fs-install-version",
@@ -292,12 +293,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.1\n",
+      "expected_stdout_text": "install 0.1.2\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
-      ]
+      ],
+      "source_version": "workspace cli/install@0.1.2 metadata contract"
     },
     {
       "id": "fs-install-same-identity",
@@ -331,6 +333,984 @@
           "content_hex": "610062ff"
         }
       ]
+    },
+    {
+      "id": "upstream-install-context-short",
+      "command": "install",
+      "args": [
+        "-Z",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-context-long",
+      "command": "install",
+      "args": [
+        "--context",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-context-explicit",
+      "command": "install",
+      "args": [
+        "--context=a",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-empty",
+      "command": "install",
+      "args": [
+        "--context=",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-preserve",
+      "command": "install",
+      "args": [
+        "--preserve-context",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
+    },
+    {
+      "id": "upstream-install-context-short-and-preserve",
+      "command": "install",
+      "args": [
+        "-Z",
+        "--preserve-context",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "preserve-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
+    },
+    {
+      "id": "upstream-install-context-preserve-before-label",
+      "command": "install",
+      "args": [
+        "--preserve-context",
+        "--context=x",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "preserve-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\ninstall: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-label-before-preserve",
+      "command": "install",
+      "args": [
+        "--context=x",
+        "--preserve-context",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "preserve-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
+    },
+    {
+      "id": "upstream-install-context-label-repeated",
+      "command": "install",
+      "args": [
+        "--context=a",
+        "--con=",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-after-operands",
+      "command": "install",
+      "args": [
+        "source",
+        "out",
+        "--context=x"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-leading-parents",
+      "command": "install",
+      "args": [
+        "-ZD",
+        "--context=x",
+        "source",
+        "sub/out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "sub/out",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-directory-cluster",
+      "command": "install",
+      "args": [
+        "-Zd",
+        "--preserve-context",
+        "dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "preserve-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
+    },
+    {
+      "id": "upstream-install-context-directory-mode",
+      "command": "install",
+      "args": [
+        "-d",
+        "--context=x",
+        "-m700",
+        "dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-install-context-filename-label",
+      "command": "install",
+      "args": [
+        "-Z",
+        "--",
+        "source",
+        "--context=x"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "--context=x",
+          "content_text": "sample data\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-context-missing-file",
+      "command": "install",
+      "args": [
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: missing file operand\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-missing-before-mode",
+      "command": "install",
+      "args": [
+        "-mxyz",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: missing file operand\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-missing-destination",
+      "command": "install",
+      "args": [
+        "--context=x",
+        "some file"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: missing destination file operand after 'some file'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-missing-preserve",
+      "command": "install",
+      "args": [
+        "--preserve-context"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\ninstall: missing file operand\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-multiple-warnings",
+      "command": "install",
+      "args": [
+        "--preserve-context",
+        "--context=x",
+        "--preserve-context"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "preserve-context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\ninstall: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\ninstall: missing file operand\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-unknown-after",
+      "command": "install",
+      "args": [
+        "--context=x",
+        "--unknown"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: unrecognized option '--unknown'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-unknown-before",
+      "command": "install",
+      "args": [
+        "--unknown",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: unrecognized option '--unknown'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-short-glued",
+      "command": "install",
+      "args": [
+        "-Zx"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid option -- 'x'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-preserve-attached",
+      "command": "install",
+      "args": [
+        "--preserve-context=bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--preserve-context' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-attached-before-warning",
+      "command": "install",
+      "args": [
+        "--preserve-context=x",
+        "--context=y"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context",
+        "preserve-context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--preserve-context' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-bad-mode",
+      "command": "install",
+      "args": [
+        "--context=x",
+        "-mxyz",
+        "source",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "sample data\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "source",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: invalid mode 'xyz'\n"
+    },
+    {
+      "id": "upstream-install-context-missing-mode",
+      "command": "install",
+      "args": [
+        "--context=x",
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: option requires an argument -- 'm'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-separate-value",
+      "command": "install",
+      "args": [
+        "--context",
+        "word"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: missing destination file operand after 'word'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-context-literal-option",
+      "command": "install",
+      "args": [
+        "--",
+        "--context=label"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: missing destination file operand after '--context=label'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "install-help-before-label",
+      "command": "install",
+      "args": [
+        "--help",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/install@0.1.2 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "install-label-before-help",
+      "command": "install",
+      "args": [
+        "--context=x",
+        "--help",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/install@0.1.2 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "install-preserve-before-version",
+      "command": "install",
+      "args": [
+        "--preserve-context",
+        "--version",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/install@0.1.2 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "install 0.1.2\n",
+      "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
     }
   ]
 }

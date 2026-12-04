@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `install` supports default, explicit and preserved context requests under the pinned GNU build’s labeling rules.
+
 - Development `mkdir` accepts GNU security-context options, long abbreviations and ordered diagnostics.
 
 - Development `free` adds procps-ng units, human-readable, one-line, low/high and commitment reports, interval sampling and the reference version flag.

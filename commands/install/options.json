@@ -1,11 +1,14 @@
 {
   "schema": 1,
   "command": "install",
-  "help": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n{{help:directory:0}}\n{{help:leading:0}}\n{{help:mode:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+  "help": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n{{help:directory:0}}\n{{help:leading:0}}\n{{help:mode:0}}\n{{help:context:0}}\n{{help:preserve-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
   "catalog_options": [
     "directory",
     "leading",
     "mode",
+    "default-context",
+    "context",
+    "preserve-context",
     "help",
     "version"
   ],
@@ -37,7 +40,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -D  Create missing leading directories for the destination."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "mode",
@@ -52,6 +56,45 @@
       "allow_attached": true,
       "help_lines": [
         "  -m, --mode VALUE  Set the destination permission bits in octal."
+      ]
+    },
+    {
+      "name": "default-context",
+      "aliases": [
+        "-Z"
+      ],
+      "value": "none",
+      "description": "Install with the default security label.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "--context"
+      ],
+      "value": "optional",
+      "description": "Request a security label. An explicit label warns and installation proceeds in the pinned build.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -Z, --context[=CTX]  Install with the default or requested security label."
+      ]
+    },
+    {
+      "name": "preserve-context",
+      "aliases": [
+        "--preserve-context"
+      ],
+      "value": "none",
+      "description": "Request source security labels. The pinned build warns and proceeds.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --preserve-context  Request source security labels."
       ]
     },
     {
@@ -86,9 +129,12 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "directory",
+        "default-context",
+        "context",
         "leading",
+        "directory",
         "mode",
+        "preserve-context",
         "help",
         "version"
       ]
