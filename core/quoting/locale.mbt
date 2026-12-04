@@ -38,3 +38,25 @@ pub fn locale_quote(bytes : BytesView) -> String {
   output.write_char('\'')
   output.to_string()
 }
+
+///|
+pub fn locale_word(raw : String) -> String {
+  if @textwidth.current() is CBytes {
+    return locale_quote(@utf8.encode(raw))
+  }
+  let out = StringBuilder()
+  out.write_char('‘')
+  for c in raw {
+    if c == '’' || c == '\\' {
+      out.write_char('\\')
+    }
+    if c.is_control() {
+      let quoted = locale_quote(@utf8.encode(c.to_string()))
+      out.write_view(quoted[1:quoted.length() - 1])
+    } else {
+      out.write_char(c)
+    }
+  }
+  out.write_char('’')
+  out.to_string()
+}

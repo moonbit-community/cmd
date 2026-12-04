@@ -1,0 +1,109 @@
+///|
+pub struct Exclusions {
+  priv literals : Set[String]
+  priv patterns : Array[Glob]
+}
+
+///|
+pub fn Exclusions::new() -> Exclusions {
+  { literals: Set([]), patterns: [], }
+}
+
+///|
+pub fn Exclusions::is_empty(self : Exclusions) -> Bool {
+  self.literals.is_empty() && self.patterns.is_empty()
+}
+
+///|
+pub fn Exclusions::matches(self : Exclusions, path : String) -> Bool {
+  self.literals.contains(path) || self.patterns.any(p => p.matches(path))
+}
+
+///|
+pub fn Exclusions::add(self : Exclusions, pattern : BytesView) -> Unit {
+  let mut i = 0
+  let mut escaped = false
+  while i < pattern.length() {
+    match pattern[i] {
+      b'*' | b'?' | b'[' => {
+        self.patterns.push(Glob::from_bytes(pattern))
+        return
+      }
+      b'\\' if i + 1 < pattern.length() => {
+        escaped = true
+        i += 2
+      }
+      _ => i += 1
+    }
+  }
+  let literal = if escaped {
+    let out = @buffer.Buffer(capacity=pattern.length())
+    let mut i = 0
+    while i < pattern.length() {
+      if pattern[i] == b'\\' && i + 1 < pattern.length() {
+        i += 1
+      }
+      out.write_byte(pattern[i])
+      i += 1
+    }
+    out.to_bytes()
+  } else {
+    pattern.to_owned()
+  }
+  // Public filesystem names are strings. A malformed literal cannot name an entry.
+  try @utf8.decode(literal, ignore_bom=false) catch {
+    _ => ()
+  } noraise {
+    name => self.literals.insert(name)
+  }
+}
+
+///|
+pub suberror ExcludeFileError {
+  ExcludeFileError(String)
+}
+
+///|
+pub async fn Exclusions::read_file(
+  self : Exclusions,
+  path : String,
+) -> Unit raise ExcludeFileError {
+  async fn consume(reader : &@io.BinaryReader) -> Unit {
+    let lines = @stream.LineScanner::from_binary(reader)
+    while lines.next() is Some(line) {
+      let data = line.data
+      let mut end = data.length()
+      while end > 0 && data[end - 1] is (b' ' | b'\t' | b'\r' | 11 | 12) {
+        end -= 1
+      }
+      if end > 0 {
+        let value = data[:end]
+        self.add(value[:value.find(b"\x00").unwrap_or(end)])
+      }
+    }
+  }
+  try {
+    if path == "-" {
+      consume(@stdio.stdin)
+    } else {
+      let file = @binary_fs.open(path, mode=ReadOnly)
+      defer file.close()
+      consume(file)
+    }
+  } catch {
+    err => {
+      let cause = @stream.transport_cause(err)
+      let reason = match cause {
+        @os_error.OsError(NotFound, ..) => "No such file or directory"
+        @os_error.OsError(NotDirectory, ..) => "Not a directory"
+        _ if path != "-" &&
+          (try (@binary_fs.kind(path, follow_symlink=true) is Directory) catch {
+            _ => false
+          }) => "Is a directory"
+        @os_error.OsError(AccessDenied, ..) => "Permission denied"
+        _ => cause.to_string()
+      }
+      raise ExcludeFileError(reason)
+    }
+  }
+}

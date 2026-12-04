@@ -14,6 +14,10 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `du` accepts binary depth values, reads GNU-style exclusion lists and preserves leading BOMs in NUL-delimited paths.
+
+- Development `diff` filters directory entries with `-x` and `-X`, and starts a top-level directory comparison at `-S FILE`.
+
 - Development `diff` supports ed and RCS edit scripts, minimal comparisons and configurable matching edge lines.
 
 - Development `diff` supports tab-aware comparison, configurable tab expansion, aligned change markers and empty-line formatting.

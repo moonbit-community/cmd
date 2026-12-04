@@ -371,12 +371,12 @@
         "--exclude-from"
       ],
       "value": "required",
-      "description": "Read one exclude pattern per line.",
+      "description": "Read one exclude pattern per line, trimming trailing whitespace. Use - for stdin.",
       "repeatable": true,
       "allow_attached": true,
       "short": "X",
       "help_lines": [
-        "  -X, --exclude-from=FILE  Read exclude patterns from FILE."
+        "  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace."
       ]
     },
     {
@@ -385,7 +385,7 @@
         "--files0-from"
       ],
       "value": "required",
-      "description": "Read NUL-delimited starting paths from FILE or standard input (-).",
+      "description": "Read NUL-delimited UTF-8 paths from FILE or standard input (-).",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [

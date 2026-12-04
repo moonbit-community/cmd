@@ -57,6 +57,31 @@ fn bracket_end(chars : Array[Char], start : Int32) -> Int32? {
 ///|
 /// Match a whole filesystem name or path. A wildcard may cross a path separator.
 pub fn Glob::compile(pattern : String, insensitive~ : Bool = false) -> Glob {
+  match @textwidth.current() {
+    Utf8 => compile_glob(pattern, scalars=true, insensitive~)
+    CBytes =>
+      compile_glob(@bytere.argument(pattern), scalars=false, insensitive~)
+  }
+}
+
+///|
+/// Compile a pattern from a file, preserving bytes outside the current encoding.
+pub fn Glob::from_bytes(
+  pattern : BytesView,
+  insensitive~ : Bool = false,
+) -> Glob {
+  if @textwidth.current() is Utf8 {
+    try @utf8.decode(pattern, ignore_bom=false) catch {
+      _ => ()
+    } noraise {
+      text => return compile_glob(text, scalars=true, insensitive~)
+    }
+  }
+  compile_glob(@bytere.text(pattern), scalars=false, insensitive~)
+}
+
+///|
+fn compile_glob(pattern : String, scalars~ : Bool, insensitive~ : Bool) -> Glob {
   let chars : Array[Char] = pattern.iter().collect()
   let out = StringBuilder()
   let mut i = 0
@@ -97,24 +122,17 @@ pub fn Glob::compile(pattern : String, insensitive~ : Bool = false) -> Glob {
   }
   let source = out.to_string()
   try {
-    match @textwidth.current() {
-      CBytes =>
-        Bytes(
-          @bytere.compile(
-            @bytere.argument(source),
-            extended=true,
-            ignore_case=insensitive,
-          ),
-        )
-      Utf8 =>
-        Scalars(
-          @bytere.compile_utf8(
-            [source],
-            fixed=false,
-            extended=true,
-            ignore_case=insensitive,
-          ),
-        )
+    if scalars {
+      Scalars(
+        @bytere.compile_utf8(
+          [source],
+          fixed=false,
+          extended=true,
+          ignore_case=insensitive,
+        ),
+      )
+    } else {
+      Bytes(@bytere.compile(source, extended=true, ignore_case=insensitive))
     }
   } catch {
     _ => Never

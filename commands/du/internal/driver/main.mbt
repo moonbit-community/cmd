@@ -27,24 +27,57 @@ async fn report(path : String, error : Error) -> Unit {
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
   let parsed = @cli.parse(args, option_specs())
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(metadata_help())
-    return 0
-  }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("du \{MODULE_VERSION}\n")
-    return 0
-  }
+  let depths = parsed.values("max-depth").iter()
+  let excludes = parsed.values("exclude").iter()
+  let lists = parsed.values("exclude-from").iter()
+  let patterns = @fswalk.Exclusions::new()
   let mut depth : Int64? = None
-  for value in parsed.values("max-depth") {
-    depth = Some(
-      @usage.parse_depth(value) catch {
-        _ =>
-          raise Failure(
-            "invalid maximum depth '\{value}'\nTry 'du --help' for more information.",
-          )
-      },
-    )
+  let mut status = 0
+  for option in parsed.order {
+    match option {
+      "help" => {
+        @stdio.stdout.text.write(metadata_help())
+        return 0
+      }
+      "version" => {
+        @stdio.stdout.text.write("du \{MODULE_VERSION}\n")
+        return 0
+      }
+      "exclude" => patterns.add(@utf8.encode(excludes.next().unwrap()))
+      "exclude-from" => {
+        let path = lists.next().unwrap()
+        patterns.read_file(path) catch {
+          @fswalk.ExcludeFileError(reason) => {
+            @stdio.stderr.text.write(
+              "du: " +
+              @quoting.shell_name(path, colon=true) +
+              ": " +
+              reason +
+              "\n",
+            )
+            status = 1
+          }
+        }
+      }
+      "max-depth" => {
+        let value = depths.next().unwrap()
+        try @usage.parse_depth(value) catch {
+          _ => {
+            @stdio.stderr.text.write(
+              "du: invalid maximum depth " + @quoting.locale_word(value) + "\n",
+            )
+            status = 1
+          }
+        } noraise {
+          limit => depth = Some(limit)
+        }
+      }
+      _ => ()
+    }
+  }
+  if status != 0 {
+    @stdio.stderr.text.write("Try 'du --help' for more information.\n")
+    return status
   }
   let summary = parsed.contains("summarize")
   guard !(parsed.contains("all") && summary) else {
@@ -104,13 +137,6 @@ async fn run(args : ArrayView[String]) -> Int32 {
     _ => default_unit()
   }
   let end = if parsed.contains("null") { "\u0000" } else { "\n" }
-  let mut status = 0
-  let patterns = parsed.values("exclude").map(s => @fswalk.Glob::compile(s))
-  for path in parsed.values("exclude-from") {
-    for line in list_entries(path, b'\n', filenames=false) {
-      patterns.push(@fswalk.Glob::compile(line))
-    }
-  }
   let source = parsed.values("files0-from").last()
   let operands = match source {
     Some(list) => {
@@ -120,19 +146,28 @@ async fn run(args : ArrayView[String]) -> Int32 {
         )
       }
       let names = []
-      for i, entry in list_entries(list, b'\x00', filenames=true) {
+      for i, entry in listed_names(list) {
         if entry.is_empty() {
           @stdio.stderr.text.write(
             "du: \{list}:\{i+1}: invalid zero-length file name\n",
           )
           status = 1
-        } else if list == "-" && entry == "-" {
+        } else if list == "-" && entry == b"-" {
           @stdio.stderr.text.write(
             "du: when reading file names from standard input, no file name of '-' allowed\n",
           )
           status = 1
         } else {
-          names.push(entry)
+          try @utf8.decode(entry, ignore_bom=false) catch {
+            _ => {
+              @stdio.stderr.text.write(
+                "du: \{list}:\{i+1}: filename cannot be represented by the MoonBit UTF-8 path API\n",
+              )
+              status = 1
+            }
+          } noraise {
+            name => names.push(name)
+          }
         }
       }
       names

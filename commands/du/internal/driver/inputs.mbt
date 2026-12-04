@@ -9,34 +9,55 @@ fn os_message(error : @os_error.OsError) -> String {
 }
 
 ///|
-async fn list_entries(
-  path : String,
-  delimiter : Byte,
-  filenames~ : Bool,
-) -> Array[String] {
-  async fn read(reader : &@io.BinaryReader) -> Array[String] {
-    let scanner = @stream.LineScanner::from_binary(reader, delimiter~)
+async fn listed_names(path : String) -> Array[Bytes] {
+  async fn scan(reader : &@io.BinaryReader) -> Array[Bytes] {
+    let scanner = @stream.LineScanner::from_binary(reader, delimiter=b'\x00')
     let names = []
     while scanner.next() is Some(line) {
-      names.push(@utf8.decode(line.data))
+      names.push(line.data)
     }
     names
+  }
+  async fn read(reader : &@io.BinaryReader) -> Array[Bytes] {
+    scan(reader) catch {
+      err => {
+        let message = if path != "-" &&
+          (try (@fs.kind(path, follow_symlink=true) is Directory) catch {
+            _ => false
+          }) {
+          "Is a directory"
+        } else {
+          match @stream.transport_cause(err) {
+            @os_error.OsError(_) as cause => os_message(cause)
+            cause => cause.to_string()
+          }
+        }
+        raise Failure(
+          @quoting.shell_name(path, colon=true) + ": read error: " + message,
+        )
+      }
+    }
   }
   if path == "-" {
     return read(@stdio.stdin)
   }
   let file = @fs.open(path, mode=ReadOnly) catch {
-    @os_error.OsError(_) as error =>
-      if filenames {
-        raise Failure("cannot open '\{path}' for reading: " + os_message(error))
-      } else {
+    @os_error.OsError(_) as e => {
+      if (try (@fs.kind(path, follow_symlink=true) is Directory) catch {
+          _ => false
+        }) {
         raise Failure(
-          "\{path}: " +
-          os_message(error) +
-          "\nTry 'du --help' for more information.",
+          @quoting.shell_name(path, colon=true) + ": read error: Is a directory",
         )
       }
-    e => raise e
+      raise Failure(
+        "cannot open " +
+        @quoting.shell_name(path, force=true) +
+        " for reading: " +
+        os_message(e),
+      )
+    }
+    err => raise err
   }
   defer file.close()
   read(file)

@@ -44,6 +44,8 @@ priv struct DiffSettings {
   context : Int32
   labels : Array[String]
   recursive : Bool
+  exclusions : @fswalk.Exclusions
+  starting_file : Bytes?
   new_file : Bool
   unidirectional : Bool
   command : String
@@ -61,134 +63,24 @@ priv struct Comparison {
 }
 
 ///|
-fn quoted(value : String) -> String {
-  if !value.is_empty() &&
-    value
-    .iter()
-    .all(char => {
-      (char >= 'a' && char <= 'z') ||
-      (char >= 'A' && char <= 'Z') ||
-      (char >= '0' && char <= '9') ||
-      "_./=-+,:".contains(char.to_string())
-    }) {
-    value
-  } else {
-    "'" + value.replace_all(old="'", new="'\\''") + "'"
+fn option_takes_next(arg : String) -> Bool {
+  if arg.has_prefix("--") {
+    return arg
+      is ("--label"
+      | "--tabsize"
+      | "--horizon-lines"
+      | "--exclude"
+      | "--exclude-from"
+      | "--starting-file")
   }
-}
-
-///|
-fn directory_operand(value : String, always~ : Bool = false) -> String {
-  let bytes = @bytere.argument(value)
-  if !always &&
-    !bytes.is_empty() &&
-    !bytes
-    .iter()
-    .any(char => char <= ' ' || char >= '\u007f' || char == '\\' || char == '"') {
-    return value
-  }
-  let out = StringBuilder()
-  out.write_char('"')
-  for char in bytes {
-    match char {
-      '\\' => out.write_string("\\\\")
-      '"' => out.write_string("\\\"")
-      '\n' => out.write_string("\\n")
-      '\t' => out.write_string("\\t")
-      '\r' => out.write_string("\\r")
-      '\u0007' => out.write_string("\\a")
-      '\u0008' => out.write_string("\\b")
-      '\u000b' => out.write_string("\\v")
-      '\u000c' => out.write_string("\\f")
-      _ => {
-        let code = char.to_int()
-        if code < 32 || code >= 127 {
-          out.write_char('\\')
-          out.write_char((48 + code / 64).unsafe_to_char())
-          out.write_char((48 + code / 8 % 8).unsafe_to_char())
-          out.write_char((48 + code % 8).unsafe_to_char())
-        } else {
-          out.write_char(char)
-        }
+  if arg.has_prefix("-") {
+    for i in 1..<arg.length() {
+      if arg[i] is ('U' | 'C' | 'x' | 'X' | 'S') {
+        return i + 1 == arg.length()
       }
     }
   }
-  out.write_char('"')
-  out.to_string()
-}
-
-///|
-fn diagnostic_path(value : String) -> String {
-  let bytes = @bytere.argument(value)
-  let mut quote = bytes.is_empty()
-  let mut compatible = true
-  let mut apostrophe = false
-  for i in 0..<bytes.length() {
-    let char = bytes[i].to_int().unsafe_to_char()
-    let special = "? !\"$&()*;<=>[^`|\\'".contains(char.to_string())
-    let unusual = char < ' ' || char >= '\u007f'
-    if unusual ||
-      special ||
-      (i == 0 && (char == '#' || char == '~')) ||
-      (bytes.length() == 1 && (char == '{' || char == '}')) {
-      quote = true
-    }
-    if char == '\'' {
-      apostrophe = true
-    }
-    if unusual ||
-      (special && char != ' ' && char != '\'') ||
-      char == '#' ||
-      char == '~' ||
-      char == '{' ||
-      char == '}' {
-      compatible = false
-    }
-  }
-  if !quote {
-    return value
-  }
-  if apostrophe && compatible {
-    return directory_operand(value, always=true)
-  }
-  let out = StringBuilder()
-  out.write_char('\'')
-  let mut escaped = false
-  for char in bytes {
-    let code = char.to_int()
-    if code < 32 || code >= 127 {
-      if !escaped {
-        out.write_string("'$'")
-        escaped = true
-      }
-      out.write_char('\\')
-      match char {
-        '\n' => out.write_char('n')
-        '\r' => out.write_char('r')
-        '\t' => out.write_char('t')
-        '\u0007' => out.write_char('a')
-        '\u0008' => out.write_char('b')
-        '\u000b' => out.write_char('v')
-        '\u000c' => out.write_char('f')
-        _ => {
-          out.write_char((48 + code / 64).unsafe_to_char())
-          out.write_char((48 + code / 8 % 8).unsafe_to_char())
-          out.write_char((48 + code % 8).unsafe_to_char())
-        }
-      }
-    } else if char == '\'' {
-      out.write_string("'\\''")
-      escaped = false
-    } else {
-      if escaped {
-        out.write_string("''")
-        escaped = false
-      }
-      out.write_char(char)
-    }
-  }
-  out.write_char('\'')
-  out.to_string()
+  false
 }
 
 ///|
@@ -199,19 +91,14 @@ fn command_prefix(args : ArrayView[String]) -> String {
   let mut value = false
   for arg in args {
     if value {
-      out.write_string(" " + quoted(arg))
+      out.write_string(" " + @quoting.shell_word(arg))
       value = false
     } else if options && arg == "--" {
       out.write_string(" --")
       options = false
     } else if options && arg != "-" && arg.has_prefix("-") {
-      out.write_string(" " + quoted(arg))
-      value = arg == "--label" ||
-        arg == "--tabsize" ||
-        arg == "--horizon-lines" ||
-        arg == "--unified-lines" ||
-        arg == "--context-lines" ||
-        (!arg.has_prefix("--") && (arg.has_suffix("U") || arg.has_suffix("C")))
+      out.write_string(" " + @quoting.shell_word(arg))
+      value = option_takes_next(arg)
     }
   }
   out.to_string()
@@ -286,10 +173,10 @@ async fn compare_files(
 ) -> Int32 {
   let display_left = settings.labels
     .get(0)
-    .unwrap_or_else(() => diagnostic_path(task.left))
+    .unwrap_or_else(() => @quoting.shell_name(task.left))
   let display_right = settings.labels
     .get(1)
-    .unwrap_or_else(() => diagnostic_path(task.right))
+    .unwrap_or_else(() => @quoting.shell_name(task.right))
   if task.left == task.right && !missing_left && !missing_right {
     if settings.report_identical {
       @stdio.stdout.text.write(
@@ -358,9 +245,9 @@ async fn compare_files(
     @stdio.stdout.text.write(
       settings.command +
       " " +
-      directory_operand(task.left) +
+      @quoting.c_name(settings.labels.get(0).unwrap_or(task.left)) +
       " " +
-      directory_operand(task.right) +
+      @quoting.c_name(settings.labels.get(1).unwrap_or(task.right)) +
       "\n",
     )
   }
@@ -423,10 +310,10 @@ async fn report_types(
 ) -> Int32 {
   let display_left = settings.labels
     .get(0)
-    .unwrap_or_else(() => diagnostic_path(task.left))
+    .unwrap_or_else(() => @quoting.shell_name(task.left))
   let display_right = settings.labels
     .get(1)
-    .unwrap_or_else(() => diagnostic_path(task.right))
+    .unwrap_or_else(() => @quoting.shell_name(task.right))
   @stdio.stdout.text.write(
     "File \{display_left} is \{kind_name(left)} while file \{display_right} is \{kind_name(right)}\n",
   )
@@ -446,12 +333,16 @@ async fn compare_path(
   if left is None && right is None {
     if task.left_present {
       @stdio.stderr.text.write(
-        "diff: " + diagnostic_path(task.left) + ": No such file or directory\n",
+        "diff: " +
+        @quoting.shell_name(task.left) +
+        ": No such file or directory\n",
       )
     }
     if task.right_present {
       @stdio.stderr.text.write(
-        "diff: " + diagnostic_path(task.right) + ": No such file or directory\n",
+        "diff: " +
+        @quoting.shell_name(task.right) +
+        ": No such file or directory\n",
       )
     }
     return 2
@@ -467,15 +358,15 @@ async fn compare_path(
       )
       @stdio.stdout.text.write(
         "Only in " +
-        diagnostic_path(parent) +
+        @quoting.shell_name(parent) +
         ": " +
-        diagnostic_path(name) +
+        @quoting.shell_name(name) +
         "\n",
       )
       return 1
     }
     let path = if left is None { task.left } else { task.right }
-    raise DiffError(diagnostic_path(path) + ": No such file or directory")
+    raise DiffError(@quoting.shell_name(path) + ": No such file or directory")
   }
   let left_kind = left.unwrap_or(
     if right == Some(Directory) {
@@ -515,9 +406,9 @@ async fn compare_path(
   if task.nested && !settings.recursive {
     @stdio.stdout.text.write(
       "Common subdirectories: " +
-      diagnostic_path(task.left) +
+      @quoting.shell_name(task.left) +
       " and " +
-      diagnostic_path(task.right) +
+      @quoting.shell_name(task.right) +
       "\n",
     )
     return 0
@@ -527,7 +418,9 @@ async fn compare_path(
   if left is Some(_) {
     let real = @fs.realpath(task.left)
     if left_ancestors.contains(real) {
-      raise DiffError(diagnostic_path(task.left) + ": recursive directory loop")
+      raise DiffError(
+        @quoting.shell_name(task.left) + ": recursive directory loop",
+      )
     }
     left_ancestors.push(real)
   }
@@ -535,7 +428,7 @@ async fn compare_path(
     let real = @fs.realpath(task.right)
     if right_ancestors.contains(real) {
       raise DiffError(
-        diagnostic_path(task.right) + ": recursive directory loop",
+        @quoting.shell_name(task.right) + ": recursive directory loop",
       )
     }
     right_ancestors.push(real)
@@ -551,10 +444,18 @@ async fn compare_path(
       names[name] = names.get(name).unwrap_or(0) | 2
     }
   }
-  let ordered : Array[(String, Bytes)] = names
-    .keys()
-    .map(name => (name, @bytere.bytes(@bytere.argument(name))))
-    .collect()
+  let ordered : Array[(String, Bytes)] = []
+  for name in names.keys() {
+    let bytes = @utf8.encode(name)
+    if !task.nested &&
+      settings.starting_file is Some(start) &&
+      bytes.lexical_compare(start) < 0 {
+      continue
+    }
+    if !settings.exclusions.matches(name) {
+      ordered.push((name, bytes))
+    }
+  }
   ordered.sort_by((a, b) => a.1.lexical_compare(b.1))
   for i = ordered.length() - 1; i >= 0; i = i - 1 {
     let name = ordered[i].0
@@ -604,25 +505,32 @@ async fn run(args : ArrayView[String]) -> Int32 {
       normalized.push(arg)
     }
     if options {
-      value_next = arg == "--label" ||
-        arg == "--tabsize" ||
-        arg == "--horizon-lines"
-      if arg.has_prefix("-") && !arg.has_prefix("--") {
-        for offset in 1..<arg.length() {
-          if arg[offset] is ('U' | 'C') {
-            value_next = offset + 1 == arg.length()
-            break
-          }
-        }
-      }
+      value_next = option_takes_next(arg)
     }
   }
   let parsed = @cli.parse(normalized, option_specs()) catch {
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
       is ("tabsize" | "horizon-lines") =>
       raise usage_error("option '--\{option}' requires an argument")
+    @cli.CliError(kind=MissingOptionValue, option~, ..) if option
+      is ("exclude" | "exclude-from" | "starting-file") => {
+      let arg = normalized.last().unwrap()
+      if arg.has_prefix("--") {
+        raise usage_error("option '\{arg}' requires an argument")
+      }
+      raise usage_error(
+        "option requires an argument -- '" +
+        arg[arg.length() - 1:].to_owned() +
+        "'",
+      )
+    }
     err => raise err
   }
+  let excludes = parsed.values("exclude").iter()
+  let exclude_files = parsed.values("exclude-from").iter()
+  let starts = parsed.values("starting-file").iter()
+  let exclusions = @fswalk.Exclusions::new()
+  let mut starting_file : String? = None
   let tab_values = parsed.values("tabsize").iter()
   let horizon_values = parsed.values("horizon-lines").iter()
   let mut tabsize : Int64? = None
@@ -643,7 +551,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
         guard decimal_argument(raw) is Some(n) &&
           n > 0 &&
           n <= 9223372036854775804L else {
-          raise usage_error("invalid tabsize " + option_value_quote(raw))
+          raise usage_error("invalid tabsize " + @quoting.locale_word(raw))
         }
         if tabsize is Some(old) && old != n {
           raise DiffError("conflicting tabsize options")
@@ -654,9 +562,33 @@ async fn run(args : ArrayView[String]) -> Int32 {
       "horizon-lines" => {
         let raw = horizon_values.next().unwrap()
         guard decimal_argument(raw) is Some(n) else {
-          raise usage_error("invalid horizon length " + option_value_quote(raw))
+          raise usage_error(
+            "invalid horizon length " + @quoting.locale_word(raw),
+          )
         }
         horizon = horizon.max(n.min(2147483647L).to_int())
+        continue
+      }
+      "exclude" => {
+        exclusions.add(@utf8.encode(excludes.next().unwrap()))
+        continue
+      }
+      "exclude-from" => {
+        let path = exclude_files.next().unwrap()
+        exclusions.read_file(path) catch {
+          @fswalk.ExcludeFileError(reason) =>
+            raise DiffError(path + ": " + reason)
+        }
+        continue
+      }
+      "starting-file" => {
+        let value = starts.next().unwrap()
+        if starting_file is Some(old) && old != value {
+          raise usage_error(
+            "conflicting -S option value " + @quoting.locale_word(value),
+          )
+        }
+        starting_file = Some(value)
         continue
       }
       "normal" => Normal
@@ -722,6 +654,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
     context,
     labels,
     recursive: parsed.contains("recursive"),
+    exclusions,
+    starting_file: starting_file.map(s => @utf8.encode(s)),
     new_file: parsed.contains("new-file"),
     unidirectional: parsed.contains("unidirectional-new-file"),
     command: command_prefix(args),
@@ -827,7 +761,7 @@ async fn header(
     (time.sec(), time.subsec_nanos())
   }
   let date = zone.at_unix(seconds, nanosecond=nanos)
-  let name = directory_operand(path)
+  let name = @quoting.c_name(path)
   if context {
     return name + "\t" + context_date(date)
   }

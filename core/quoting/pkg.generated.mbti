@@ -1,10 +1,22 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/core/quoting"
 
+import {
+  "cli/core/textwidth",
+}
+
 // Values
+pub fn c_name(String, profile? : @textwidth.Profile) -> String
+
 pub fn locale_quote(BytesView) -> String
 
+pub fn locale_word(String) -> String
+
 pub fn shell_escape(BytesView, force? : Bool, colon? : Bool) -> String
+
+pub fn shell_name(String, profile? : @textwidth.Profile, force? : Bool, colon? : Bool) -> String
+
+pub fn shell_word(String) -> String
 
 // Errors
 

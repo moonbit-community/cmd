@@ -9,7 +9,7 @@ moonx cli/diff first.txt second.txt
 
 moonx cli/diff -u first.txt second.txt
 
-moonx cli/diff -r old-dir new-dir
+moonx cli/diff -r -x '*.o' old-dir new-dir
 ```
 
 Produce normal, unified or context differences, an ed script with `-e`, or RCS commands with `-n`. Exit 0 for equal input, 1 for differences and 2 for errors.
@@ -39,11 +39,16 @@ Produce normal, unified or context differences, an ed script with `-e`, or RCS c
 | `--horizon-lines VALUE` | Keep this many lines of matching prefix and suffix in the search. |
 | `-e`, `--ed` | Write a reverse-order ed script. |
 | `-n`, `--rcs` | Write forward RCS edit commands with line counts. |
+| `-x VALUE`, `--exclude VALUE` | Exclude matching entry names from directory comparisons. |
+| `-X VALUE`, `--exclude-from VALUE` | Read directory exclusion patterns from a file or standard input. |
+| `-S VALUE`, `--starting-file VALUE` | Start the top-level directory comparison at this filename. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
 
 `-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.
 

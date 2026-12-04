@@ -255,7 +255,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read exclude patterns from FILE.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -275,7 +275,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.2\n",
+      "expected_stdout_text": "du 0.1.3\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -2651,6 +2651,1578 @@
       "expected_status": 1,
       "expected_stdout_text": "1\ta\n1\ttotal\n",
       "expected_stderr_text": "du: root: --one-file-system requires filesystem device IDs for non-excluded children\n"
+    },
+    {
+      "id": "upstream-du-select-trim-crlf",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "a",
+        "b",
+        "c"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_text": "a \t\r\nc\t  "
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-leading-space",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "a",
+        " x",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": " x",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": " x \n a \n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ta\n2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-white-records",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_hex": "090c0b0d0a620c0b0a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-hash-literal",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "#keep",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "#keep",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": "#keep\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-nul-pattern",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_hex": "61007a0a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-set-invalid-byte-c",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_hex": "5bff615d0a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-set-invalid-byte-utf8",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_hex": "5bff615d0a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-unicode-bracket-bytes",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "é",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "é",
+          "content_text": "x"
+        },
+        {
+          "path": "e",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": "[é]\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\té\n1\te\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-unicode-bracket-utf8",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "é",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "é",
+          "content_text": "x"
+        },
+        {
+          "path": "e",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": "[é]\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\te\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-escaped-star",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "star*",
+        "starx"
+      ],
+      "files": [
+        {
+          "path": "star*",
+          "content_text": "x"
+        },
+        {
+          "path": "starx",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": "star\\*\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\tstarx\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-stdin-repeated",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X-",
+        "-X-",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "stdin_text": "a\r\n",
+      "expected_status": 0,
+      "expected_stdout_text": "2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-union-excludes",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--exclude=c",
+        "-Xone",
+        "-Xtwo",
+        "a",
+        "b",
+        "c",
+        ".hidden"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "one",
+          "content_text": "a\n"
+        },
+        {
+          "path": "two",
+          "content_text": "b\r\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from",
+        "exclude"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "4\t.hidden\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-relative-path-suffix",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-lc",
+        "--exclude=sub/deep",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\ttree/sub\n2\ttree\n2\ttotal\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-absolute-style-pattern",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-lc",
+        "--exclude=/sub/deep",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\ttree/sub/deep\n3\ttree/sub\n4\ttree\n4\ttotal\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-nested-prune",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-la",
+        "-d1",
+        "-Xpatterns",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": "deep   \n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from",
+        "max-depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\ttree/sub\n2\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-one-fs-after-exclusion",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-lx",
+        "-Xpatterns",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        },
+        {
+          "path": "patterns",
+          "content_text": "sub\r\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from",
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-directory-rejected",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xtree",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: tree: Is a directory\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-missing-quoted",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "missing name",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: 'missing name': No such file or directory\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-missing-colon",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "missing:name",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: 'missing:name': No such file or directory\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-multiple-failures",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xleft",
+        "-Xright",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: left: No such file or directory\ndu: right: No such file or directory\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-order-depth-before-file",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-dbad",
+        "-Xmissing",
+        "-dnope",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth",
+        "exclude-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth 'bad'\ndu: missing: No such file or directory\ndu: invalid maximum depth 'nope'\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-order-other-options",
+      "command": "du",
+      "args": [
+        "-blas",
+        "-Xmissing",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from",
+        "summarize"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: missing: No such file or directory\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-invalid-depth-unicode",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d表",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth ‘表’\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-depth-binary",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-la",
+        "-d0b10",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\ttree/sub/deep\n3\ttree/sub\n4\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-depth-binary-upper",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-la",
+        "--max-depth=+0B01",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ttree/sub\n4\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-depth-binary-negative",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-la",
+        "--max-depth=-0b1",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "4\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-depth-binary-invalid",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d0b2",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth '0b2'\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-depth-invalid-repeat",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d08",
+        "-d0o3",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth '08'\ndu: invalid maximum depth '0o3'\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-depth-binary-overflow",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-d0b1000000000000000000000000000000000000000000000000000000000000000",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth '0b1000000000000000000000000000000000000000000000000000000000000000'\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-select-bom-path",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=names"
+      ],
+      "files": [
+        {
+          "path": "names",
+          "content_hex": "efbbbf610061"
+        },
+        {
+          "path": "﻿a",
+          "content_text": "BOM"
+        },
+        {
+          "path": "a",
+          "content_text": "plain"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "files0-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\t﻿a\n5\ta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-bom-path-stdin",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "﻿z",
+          "content_text": "zz"
+        },
+        {
+          "path": "z",
+          "content_text": "p"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_text": "﻿z\u0000z\u0000",
+      "expected_status": 0,
+      "expected_stdout_text": "2\t﻿z\n1\tz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-file-list-directory",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "files0-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: tree: read error: Is a directory\n"
+    },
+    {
+      "id": "upstream-du-select-input-patterns-before-names",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X-",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "files0-from",
+        "exclude-from"
+      ],
+      "stdin_text": "a\n",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-empty-pattern-list",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xempty",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ta\n2\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-empty-excludes-all",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_text": "*\r\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from",
+        "total"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0\ttotal\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-depth-double",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-la",
+        "-d0b1",
+        "-d0b10",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\ttree/sub/deep\n3\ttree/sub\n4\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-file-list-and-dash-exclusion",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-Xpatterns",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        },
+        {
+          "path": "patterns",
+          "content_text": "b \n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "exclude-from",
+        "files0-from"
+      ],
+      "stdin_text": "a\u0000b\u0000c",
+      "expected_status": 0,
+      "expected_stdout_text": "3\ta\n5\tc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-select-invalid-operand-list-before-exclude",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=list",
+        "-Xmissing",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123"
+        },
+        {
+          "path": "b",
+          "content_text": "12"
+        },
+        {
+          "path": "c",
+          "content_text": "12345"
+        },
+        {
+          "path": ".hidden",
+          "content_text": "1234"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "files0-from",
+        "exclude-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: missing: No such file or directory\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "du-files0-unrepresentable-record",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=names"
+      ],
+      "files": [
+        {
+          "path": "names",
+          "content_hex": "ff006100fe0062"
+        },
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "z"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonBit UTF-8 filesystem path contract",
+      "normalizations": [],
+      "coverage": [
+        "files0-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "3\ta\n1\tb\n",
+      "expected_stderr_text": "du: names:1: filename cannot be represented by the MoonBit UTF-8 path API\ndu: names:3: filename cannot be represented by the MoonBit UTF-8 path API\n"
+    },
+    {
+      "id": "du-files0-unrepresentable-only",
+      "command": "du",
+      "args": [
+        "-bl",
+        "--files0-from=names"
+      ],
+      "files": [
+        {
+          "path": "names",
+          "content_hex": "ff"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonBit UTF-8 filesystem path contract",
+      "normalizations": [],
+      "coverage": [
+        "files0-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: names:1: filename cannot be represented by the MoonBit UTF-8 path API\n",
+      "expected_rejection": "filename cannot be represented by the MoonBit UTF-8 path API"
     }
   ]
 }

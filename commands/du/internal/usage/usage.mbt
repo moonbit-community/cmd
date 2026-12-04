@@ -10,7 +10,8 @@ pub fn parse_depth(text : String) -> Int64 raise {
   }
   let radix = match digits {
     ['0', 'x' | 'X', ..] => 16
-    ['0', 'b' | 'B' | 'o' | 'O', ..] => raise Failure("invalid depth")
+    ['0', 'b' | 'B', ..] => 2
+    ['0', 'o' | 'O', ..] => raise Failure("invalid depth")
     ['0', ..] => 8
     _ => 10
   }
@@ -243,7 +244,7 @@ pub async fn measure(
   links~ : Links,
   separate_dirs~ : Bool = false,
   one_file_system~ : Bool = false,
-  exclude~ : Array[@fswalk.Glob] = [],
+  exclude~ : @fswalk.Exclusions = @fswalk.Exclusions::new(),
   count_links~ : Bool,
   inodes~ : Bool,
   time? : @fsops.TimestampKind,

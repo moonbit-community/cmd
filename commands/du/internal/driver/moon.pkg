@@ -1,6 +1,7 @@
 import {
   "cli/core/cli",
   "cli/core/fswalk",
+  "cli/core/quoting",
   "cli/core/fsops",
   "cli/core/time_zone",
   "cli/core/stream",
