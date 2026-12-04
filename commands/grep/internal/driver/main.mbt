@@ -23,7 +23,8 @@ priv struct GrepOptions {
   no_filename : Bool
   whole_line : Bool
   word : Bool
-  recursive : Bool
+  line_buffered : Bool
+  tab_width : Int32
   suppress_messages : Bool
   zero_terminated : Bool
   null_filename : Bool
@@ -135,78 +136,6 @@ async fn read_text(path : String) -> String {
 }
 
 ///|
-fn join_path(parent : String, name : String) -> String {
-  @path.Path(parent).join(Path(name)).to_string()
-}
-
-///|
-fn glob_matches(pattern : Bytes, name : Bytes, pi : Int32, ni : Int32) -> Bool {
-  if pi == pattern.length() {
-    return ni == name.length()
-  }
-  if pattern[pi] is b'*' {
-    let mut next = pi + 1
-    while next < pattern.length() && pattern[next] is b'*' {
-      next += 1
-    }
-    if next == pattern.length() {
-      return true
-    }
-    for index in ni..<=name.length() {
-      if glob_matches(pattern, name, next, index) {
-        return true
-      }
-    }
-    return false
-  }
-  if ni == name.length() {
-    return false
-  }
-  if pattern[pi] is b'?' || pattern[pi] == name[ni] {
-    return glob_matches(pattern, name, pi + 1, ni + 1)
-  }
-  false
-}
-
-///|
-fn selected_by_globs(
-  path : String,
-  includes : Array[String],
-  excludes : Array[String],
-) -> Bool {
-  let name = @utf8.encode(@path.Path(path).basename().to_owned())
-  let included = includes.is_empty() ||
-    includes.any(pattern => glob_matches(@utf8.encode(pattern), name, 0, 0))
-  included &&
-  !excludes.any(pattern => glob_matches(@utf8.encode(pattern), name, 0, 0))
-}
-
-///|
-async fn collect_files(
-  root : String,
-  includes : Array[String],
-  excludes : Array[String],
-) -> Array[String] {
-  let result : Array[String] = []
-  let stack : Array[String] = [root]
-  while stack.pop() is Some(path) {
-    let kind = @fs.kind(path, follow_symlink=false)
-    if kind == Directory {
-      let entries = @fswalk.read_directory(path)
-      entries.sort_by((left, right) => left.lexical_compare(right))
-      let mut index = entries.length()
-      while index > 0 {
-        index -= 1
-        stack.push(join_path(path, entries[index]))
-      }
-    } else if kind == Regular && selected_by_globs(path, includes, excludes) {
-      result.push(path)
-    }
-  }
-  result
-}
-
-///|
 fn parse_context(value : String) -> Int32 raise GrepError {
   let count = @string.parse_int(value) catch {
     _ => raise GrepError("grep: invalid context length argument: '\{value}'")
@@ -240,12 +169,15 @@ async fn write_record(
       )
     }
     if options.line_number {
-      prefix.write_string(record.number.to_string())
+      prefix.write_string(options.offset_text(record.number))
       prefix.write_char(separator)
     }
     if options.byte_offset {
-      prefix.write_string(record.offset.to_string())
+      prefix.write_string(options.offset_text(record.offset))
       prefix.write_char(separator)
+    }
+    if options.tab_width != 0 && !record.data.is_empty() {
+      prefix.write_char('\t')
     }
     output.write(@utf8.encode(prefix.to_string()))
   }
@@ -259,6 +191,25 @@ async fn write_record(
 }
 
 ///|
+fn GrepOptions::offset_text(self : GrepOptions, value : Int64) -> String {
+  let digits = value.to_string()
+  if digits.length() >= self.tab_width {
+    return digits
+  }
+  String::make(self.tab_width - digits.length(), ' ') + digits
+}
+
+///|
+fn GrepOptions::align_to_size(self : GrepOptions, size : Int64) -> GrepOptions {
+  let maximum = if self.line_number && size < @int64.MAX_VALUE {
+    size + 1L
+  } else {
+    size
+  }
+  { ..self, tab_width: maximum.to_string().length(), }
+}
+
+///|
 async fn process_source(
   path : String,
   matcher : Matcher,
@@ -268,6 +219,12 @@ async fn process_source(
   if path == "-" {
     let preserve_offset = options.max_count is Some(_) &&
       (@terminal.descriptor_kind(0) catch { _ => Regular }) is Regular
+    let options = if options.tab_width != 0 &&
+      (@terminal.regular_stdin_size() catch { _ => None }) is Some(size) {
+      options.align_to_size(size)
+    } else {
+      options
+    }
     process_reader(
       @stdio.stdin,
       options.stdin_label,
@@ -279,6 +236,11 @@ async fn process_source(
   } else {
     let file = @fs.open(path, mode=ReadOnly)
     defer file.close()
+    let options = if options.tab_width != 0 && file.kind() is Regular {
+      options.align_to_size(file.size())
+    } else {
+      options
+    }
     process_reader(file, path, matcher, options, prefix_filename)
   }
 }
@@ -290,7 +252,8 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write("grep \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(args, option_specs()) catch {
+  let specs = option_specs()
+  let parsed = @cli.parse(context_args(args, specs), specs) catch {
     @cli.CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("grep: \{message}: '\{option}'\n")
       @env.exit(2)
@@ -302,18 +265,32 @@ pub async fn run_main() -> Unit {
     return
   }
   let (before_context, after_context) = try {
-    let before = match parsed.last_occurrence(["before-context", "context"]) {
-      Some("before-context") =>
-        parse_context(parsed.last_value("before-context").unwrap())
-      Some(_) => parse_context(parsed.last_value("context").unwrap())
-      None => DEFAULT_BEFORE_CONTEXT
+    let mut before : Int32? = None
+    let mut after : Int32? = None
+    let mut both = DEFAULT_BEFORE_CONTEXT
+    let positions : Map[String, Int32] = Map([])
+    for name in parsed.order {
+      if name == "context" ||
+        name == "before-context" ||
+        name == "after-context" {
+        let index = positions.get(name).unwrap_or(0)
+        let size = parse_context(parsed.occurrences[name][index].unwrap())
+        positions[name] = index + 1
+        match name {
+          "before-context" => before = Some(size)
+          "after-context" => after = Some(size)
+          _ => both = size
+        }
+      }
     }
-    let after = match parsed.last_occurrence(["after-context", "context"]) {
-      Some("after-context") =>
-        parse_context(parsed.last_value("after-context").unwrap())
-      Some(_) => parse_context(parsed.last_value("context").unwrap())
-      None => DEFAULT_AFTER_CONTEXT
-    }
+    let before = before.unwrap_or(both)
+    let after = after.unwrap_or(
+      if parsed.contains("context") {
+        both
+      } else {
+        DEFAULT_AFTER_CONTEXT
+      },
+    )
     (before, after)
   } catch {
     GrepError(message) => {
@@ -389,7 +366,12 @@ pub async fn run_main() -> Unit {
     Some("no-filename"),
     whole_line: parsed.contains("line-regexp"),
     word: parsed.contains("word-regexp"),
-    recursive: parsed.contains("recursive"),
+    line_buffered: parsed.contains("line-buffered"),
+    tab_width: if parsed.contains("initial-tab") {
+      19
+    } else {
+      0
+    },
     suppress_messages: parsed.contains("no-messages"),
     zero_terminated: parsed.contains("null-data"),
     null_filename: parsed.contains("null"),
@@ -420,6 +402,18 @@ pub async fn run_main() -> Unit {
       return
     }
     patterns.push(files.remove(0))
+  }
+  let selection = selection_from_args(parsed) catch {
+    SelectionError(status, message) => {
+      @stdio.stderr.text.write(message + "\n")
+      @env.exit(status)
+      return
+    }
+    error => {
+      @stdio.stderr.text.write("grep: \{error}\n")
+      @env.exit(2)
+      return
+    }
   }
   if max_count == Some(0UL) {
     @env.exit(1)
@@ -456,56 +450,27 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let operands = if files.is_empty() { ["-"] } else { files }
-  let sources : Array[String] = []
-  let mut failed = false
-  for operand in operands {
-    if options.recursive && operand != "-" {
-      let found = collect_files(
-        operand,
-        parsed.values("include"),
-        parsed.values("exclude"),
-      ) catch {
-        err => {
-          if !options.suppress_messages {
-            @stdio.stderr.text.write("grep: '\{operand}': \{err}\n")
-          }
-          failed = true
-          continue
-        }
-      }
-      sources.append(found)
-    } else {
-      sources.push(operand)
+  let implicit = files.is_empty() && selection.directories is Recurse
+  if files.is_empty() {
+    files.push(if implicit { "." } else { "-" })
+  }
+  let search : Search = {
+    selection,
+    options,
+    matcher,
+    multiple: files.length() > 1,
+    matched: false,
+    failed: false,
+  }
+  for operand in files {
+    search.operand(operand, implicit~)
+    if search.matched && options.quiet {
+      return
     }
   }
-  let prefix = (
-      sources.length() > 1 || options.force_filename || options.recursive
-    ) &&
-    !options.no_filename
-  let mut matched_any = false
-  for source in sources {
-    let matched = process_source(source, matcher, options, prefix) catch {
-      err => {
-        if !options.suppress_messages {
-          @stdio.stderr.text.write(
-            "grep: '\{source}': \{@stream.transport_cause(err)}\n",
-          )
-        }
-        failed = true
-        continue
-      }
-    }
-    if matched {
-      matched_any = true
-      if options.quiet {
-        return
-      }
-    }
-  }
-  if failed {
+  if search.failed {
     @env.exit(2)
-  } else if !matched_any {
+  } else if !search.matched {
     @env.exit(1)
   }
 }

@@ -109,7 +109,9 @@ fn command_options(name : String) -> Array[String] {
         "line-number", "line-regexp", "no-filename", "no-messages", "null-data",
         "only-matching", "quiet", "recursive", "regexp", "text", "with-filename",
         "without-match", "word-regexp", "max-count", "label", "null", "group-separator",
-        "no-group-separator", "no-ignore-case",
+        "no-group-separator", "no-ignore-case", "directories", "devices", "exclude-dir",
+        "exclude-from", "line-buffered", "binary", "initial-tab", "numeric-context",
+        "recursive-short-R",
       ]
     "groups" => []
     "gunzip" =>

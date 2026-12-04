@@ -195,6 +195,28 @@ pub async fn execute_scenario(
             ":second:third",
             b":third",
           )
+        "upstream-grep-flush-matches" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "grep",
+            ["--line-buffered", "-o", "hit"],
+            ["hit-hit\n"],
+            "hit\nhit\n",
+            "hit\n",
+            b"hit\n",
+          )
+        "upstream-grep-flush-context" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "grep",
+            ["--line-buffered", "-B1", "hit"],
+            ["miss\nhit\n"],
+            "miss\nhit\n",
+            "no\nhit\n",
+            b"no\nhit\n",
+          )
         "yes-stream-lifecycle" =>
           yes_stream_lifecycle_scenario(root, work, oracle_image?)
         "compression-selectors" => compression_selectors_scenario(root, work)

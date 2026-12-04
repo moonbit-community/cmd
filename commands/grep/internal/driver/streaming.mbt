@@ -237,12 +237,18 @@ fn MatchEmitter::consume(
         buffer.write_byte(if options.null_filename { b'\x00' } else { b':' })
       }
       if options.line_number {
-        buffer.write_string_utf8(record.number.to_string())
+        buffer.write_string_utf8(options.offset_text(record.number))
         buffer.write_byte(b':')
       }
       if options.byte_offset {
-        buffer.write_string_utf8((record.offset + start.to_int64()).to_string())
+        buffer.write_string_utf8(
+          options.offset_text(record.offset + start.to_int64()),
+        )
         buffer.write_byte(b':')
+      }
+      if options.tab_width != 0 &&
+        (prefix_filename || options.line_number || options.byte_offset) {
+        buffer.write_byte(b'\t')
       }
       buffer.write_bytesview(record.data[start:end])
       buffer.write_byte(if options.zero_terminated { b'\x00' } else { b'\n' })
@@ -354,6 +360,9 @@ async fn process_reader(
       }
     }
     write_record(record, path, options, prefix_filename, selected, output)
+    if options.line_buffered {
+      output.flush()
+    }
   }
   let execution = options.execution(prefix_filename)
   let emit_records = !(execution is Summary(_))
@@ -374,6 +383,7 @@ async fn process_reader(
       @stream.flush_binary(output, spans)
     }
     if unbounded &&
+      !options.line_buffered &&
       execution is MatchSpans &&
       (!input.binary || options.binary_mode != Report) {
       selected_count += input.emit_buffered(
@@ -402,10 +412,13 @@ async fn process_reader(
     if execution is MatchSpans &&
       (!input.binary || options.binary_mode != Report) {
       let emitter = MatchEmitter::new(record, matcher, options)
-      if unbounded {
+      if unbounded && !options.line_buffered {
         input.pending_match = Some(emitter)
       } else {
         while !emitter.consume(path, options, prefix_filename, spans) {
+          @stream.flush_binary(stdout, spans)
+        }
+        if options.line_buffered {
           @stream.flush_binary(stdout, spans)
         }
         if emitter.selected {

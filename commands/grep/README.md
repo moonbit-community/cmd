@@ -10,6 +10,8 @@ moonx cli/grep -n 'error' app.log
 moonx cli/grep -E 'warn|error' app.log
 
 moonx cli/grep -F 'literal.text' input.txt
+
+moonx cli/grep -r --include='*.mbt' --exclude-dir=_build 'fn main' .
 ```
 
 Use basic regular expressions by default, -E for extended expressions or -F for literals. Exit 0 for a match, 1 for no match and 2 for errors.
@@ -26,15 +28,18 @@ Use basic regular expressions by default, -E for extended expressions or -F for 
 | `-o`, `--only-matching` | Print each nonempty matched part separately. |
 | `-i`, `--ignore-case` | Ignore case in the selected character profile. |
 | `-n`, `--line-number` | Print record numbers. |
-| `-r`, `--recursive` | Recurse without following links. |
+| `-r`, `--recursive` | Recurse, following symbolic links supplied as operands. |
 | `-C VALUE`, `--context VALUE` | Print this many records before and after a match. |
 | `--help` | Show help. |
 | `--version`, `-V` | Show the version. |
+| `-R`, `--dereference-recursive` | Follow symbolic links throughout recursive searches. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-r` follows links named on the command line. `-R` follows links within the tree and reports recursive directory loops. `--exclude-dir` prunes directories before listing their children. For files, the last matching `--include`, `--exclude` or `--exclude-from` rule wins. `--line-buffered` emits complete matches while a pipe is still open.
 
 `-m NUM` limits selected lines separately for each input. Use `-Z` to terminate filename prefixes with NUL and `--label=NAME` to name standard input. `--group-separator=TEXT` and `--no-group-separator` control the break between context groups.
 

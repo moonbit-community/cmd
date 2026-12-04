@@ -8,12 +8,15 @@ import {
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "cli/core/quoting",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
   "moonbitlang/core/deque",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
+  "moonbitlang/core/int64",
   "moonbitlang/x/path",
 }
 

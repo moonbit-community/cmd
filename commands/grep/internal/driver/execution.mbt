@@ -24,6 +24,7 @@ fn GrepOptions::execution(
   }
   if !self.only_matching &&
     !self.context_enabled &&
+    !self.line_buffered &&
     !self.line_number &&
     !self.byte_offset &&
     !prefix_filename {

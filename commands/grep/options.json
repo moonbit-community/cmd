@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "grep",
-  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:directories:0}}\n{{help:devices:0}}\n{{help:exclude-dir:0}}\n{{help:exclude-from:0}}\n{{help:line-buffered:0}}\n{{help:binary:0}}\n{{help:initial-tab:0}}\n{{help:numeric-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\n{{help:recursive-short-R:0}}\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
   "catalog_options": [
     "after-context",
     "before-context",
@@ -37,7 +37,16 @@
     "null",
     "group-separator",
     "no-group-separator",
-    "no-ignore-case"
+    "no-ignore-case",
+    "directories",
+    "devices",
+    "exclude-dir",
+    "exclude-from",
+    "line-buffered",
+    "binary",
+    "initial-tab",
+    "numeric-context",
+    "recursive-short-R"
   ],
   "readme_options": [
     "extended-regexp",
@@ -48,7 +57,8 @@
     "only-matching",
     "context",
     "help",
-    "version"
+    "version",
+    "recursive-short-R"
   ],
   "options": [
     {
@@ -255,12 +265,12 @@
         "--recursive"
       ],
       "value": "none",
-      "description": "Recurse without following links.",
+      "description": "Recurse, following symbolic links supplied as operands.",
       "short": "r",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "-r and -R recurse without following symbolic links."
+        "  -r, --recursive             recurse, following operand links"
       ]
     },
     {
@@ -439,15 +449,19 @@
     },
     {
       "name": "recursive-short-R",
-      "parser_name": "recursive",
+      "parser_name": "dereference-recursive",
       "aliases": [
-        "-R"
+        "-R",
+        "--dereference-recursive"
       ],
       "value": "none",
-      "description": "Recurse without following links.",
+      "description": "Follow symbolic links throughout recursive searches.",
       "short": "R",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -R, --dereference-recursive follow all symbolic links during recursion"
+      ]
     },
     {
       "name": "max-count",
@@ -530,6 +544,118 @@
       "help_lines": [
         "  --no-ignore-case  Use case-sensitive matching."
       ]
+    },
+    {
+      "name": "directories",
+      "aliases": [
+        "-d",
+        "--directories"
+      ],
+      "value": "required",
+      "description": "Read, skip or recursively search directory operands.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "d",
+      "help_lines": [
+        "  -d, --directories=ACTION    handle directories with read, recurse, or skip"
+      ]
+    },
+    {
+      "name": "devices",
+      "aliases": [
+        "-D",
+        "--devices"
+      ],
+      "value": "required",
+      "description": "Read or skip devices, FIFOs and sockets.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "D",
+      "help_lines": [
+        "  -D, --devices=ACTION        read or skip devices, FIFOs and sockets"
+      ]
+    },
+    {
+      "name": "exclude-dir",
+      "aliases": [
+        "--exclude-dir"
+      ],
+      "value": "required",
+      "description": "Skip directories whose names match the shell pattern.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --exclude-dir=GLOB      skip matching directories"
+      ]
+    },
+    {
+      "name": "exclude-from",
+      "aliases": [
+        "--exclude-from"
+      ],
+      "value": "required",
+      "description": "Read filename exclusion patterns from FILE, one per line.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --exclude-from=FILE     read exclusion patterns from FILE"
+      ]
+    },
+    {
+      "name": "line-buffered",
+      "aliases": [
+        "--line-buffered"
+      ],
+      "value": "none",
+      "description": "Flush each selected output record while the input is open.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --line-buffered         flush selected records immediately"
+      ]
+    },
+    {
+      "name": "binary",
+      "aliases": [
+        "-U",
+        "--binary"
+      ],
+      "value": "none",
+      "description": "Use binary input and output without newline translation.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "U",
+      "help_lines": [
+        "  -U, --binary                preserve input and output bytes"
+      ]
+    },
+    {
+      "name": "initial-tab",
+      "aliases": [
+        "-T",
+        "--initial-tab"
+      ],
+      "value": "none",
+      "description": "Align line numbers and byte offsets and tab before nonempty content.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "T",
+      "help_lines": [
+        "  -T, --initial-tab           align prefixes and tab before content"
+      ]
+    },
+    {
+      "name": "numeric-context",
+      "aliases": [
+        "-NUM"
+      ],
+      "value": "none",
+      "description": "Print NUM records of context around each match.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -NUM                        use NUM lines of leading and trailing context"
+      ]
     }
   ],
   "tables": [
@@ -573,7 +699,14 @@
         "null",
         "group-separator",
         "no-group-separator",
-        "no-ignore-case"
+        "no-ignore-case",
+        "directories",
+        "devices",
+        "exclude-dir",
+        "exclude-from",
+        "line-buffered",
+        "binary",
+        "initial-tab"
       ]
     }
   ]

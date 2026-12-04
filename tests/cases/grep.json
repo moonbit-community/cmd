@@ -1080,7 +1080,7 @@
         "help"
       ],
       "source_version": "workspace cli/grep@0.3.3 metadata contract",
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --help      display this help and exit\n  -V, --version  Print the command version.\n-r and -R recurse without following symbolic links.\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-99"
@@ -1104,7 +1104,7 @@
         "version"
       ],
       "source_version": "workspace cli/grep@0.3.3 metadata contract",
-      "expected_stdout_text": "grep 0.3.10\n",
+      "expected_stdout_text": "grep 0.3.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -1993,12 +1993,1141 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "grep 0.3.10\n",
+      "expected_stdout_text": "grep 0.3.11\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
       "coverage": [
         "version"
+      ]
+    },
+    {
+      "id": "upstream-grep-directory-action-recurse",
+      "command": "grep",
+      "args": [
+        "--directories=rec",
+        "--exclude-dir=skip/",
+        "find",
+        "tree"
+      ],
+      "coverage": [
+        "directories",
+        "exclude-dir"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/keep/b.log:find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-directory-action-read",
+      "command": "grep",
+      "args": [
+        "-r",
+        "-dread",
+        "find",
+        "tree"
+      ],
+      "coverage": [
+        "directories"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: tree: Is a directory\n"
+    },
+    {
+      "id": "upstream-grep-directory-action-skip",
+      "command": "grep",
+      "args": [
+        "-d",
+        "skip",
+        "find",
+        "tree",
+        "data"
+      ],
+      "coverage": [
+        "directories"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        },
+        {
+          "path": "data",
+          "content_text": "find\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "data:find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-ambiguous-directory-action",
+      "command": "grep",
+      "args": [
+        "-dre",
+        "find"
+      ],
+      "coverage": [
+        "directories"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: ambiguous argument 're' for '--directories'\nValid arguments are:\n  - 'read'\n  - 'recurse'\n  - 'skip'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+    },
+    {
+      "id": "upstream-grep-unknown-directory-action",
+      "command": "grep",
+      "args": [
+        "--directories=unknown",
+        "x"
+      ],
+      "coverage": [
+        "directories"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: invalid argument 'unknown' for '--directories'\nValid arguments are:\n  - 'read'\n  - 'recurse'\n  - 'skip'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+    },
+    {
+      "id": "upstream-grep-device-action",
+      "command": "grep",
+      "args": [
+        "--devices=skip",
+        "-Dread",
+        "find",
+        "data"
+      ],
+      "coverage": [
+        "devices"
+      ],
+      "files": [
+        {
+          "path": "data",
+          "content_text": "find\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-unknown-device-action",
+      "command": "grep",
+      "args": [
+        "-D",
+        "s",
+        "x"
+      ],
+      "coverage": [
+        "devices"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: unknown devices method\n"
+    },
+    {
+      "id": "upstream-grep-skip-input-device",
+      "command": "grep",
+      "args": [
+        "-Dskip",
+        "foo",
+        "/dev/null"
+      ],
+      "coverage": [
+        "devices"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-include-then-exclude-then-include",
+      "command": "grep",
+      "args": [
+        "-r",
+        "--include=*.log",
+        "--exclude=*",
+        "--include=b.[lm]og",
+        "find",
+        "tree"
+      ],
+      "coverage": [
+        "include",
+        "exclude"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/keep/b.log:find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-explicit-filename-suffix",
+      "command": "grep",
+      "args": [
+        "--include=tree/keep/*.log",
+        "find",
+        "tree/skip/a.log",
+        "tree/keep/b.log"
+      ],
+      "coverage": [
+        "include"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/keep/b.log:find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-exclude-file-pattern-order",
+      "command": "grep",
+      "args": [
+        "-r",
+        "--include=*.log",
+        "--exclude-from=rules",
+        "find",
+        "tree"
+      ],
+      "coverage": [
+        "include",
+        "exclude-from"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        },
+        {
+          "path": "rules",
+          "content_text": "a.* \t\n\n*.dat\r\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/keep/b.log:find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-missing-exclusion-file",
+      "command": "grep",
+      "args": [
+        "--exclude-from",
+        "missing",
+        "-m0",
+        "x"
+      ],
+      "coverage": [
+        "exclude-from"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-grep-exclude-directory-operand",
+      "command": "grep",
+      "args": [
+        "-dread",
+        "--exclude-dir=tree",
+        "x",
+        "tree"
+      ],
+      "coverage": [
+        "directories",
+        "exclude-dir"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-stdin-exclusion-list",
+      "command": "grep",
+      "args": [
+        "-r",
+        "--exclude-from=-",
+        "find",
+        "tree"
+      ],
+      "coverage": [
+        "exclude-from"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/keep",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/skip/a.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/keep/b.log",
+          "content_text": "find\n"
+        },
+        {
+          "path": "tree/a.dat",
+          "content_text": "miss\n"
+        }
+      ],
+      "stdin_text": "a.*\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/keep/b.log:find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-stdin-exclusions-and-explicit-file",
+      "command": "grep",
+      "args": [
+        "--exclude-from=-",
+        "find",
+        "data"
+      ],
+      "coverage": [
+        "exclude-from"
+      ],
+      "files": [
+        {
+          "path": "data",
+          "content_text": "find\n"
+        }
+      ],
+      "stdin_text": "data\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "find\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-recursive-operand-link",
+      "command": "grep",
+      "args": [
+        "-r",
+        "hit",
+        "dirlink"
+      ],
+      "coverage": [
+        "recursive"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/name",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "dirlink",
+          "target": "dir",
+          "kind": "symlink"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "dirlink/name:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-dereference-descendant",
+      "command": "grep",
+      "args": [
+        "--dereference-recursive",
+        "--exclude-dir=store",
+        "hit",
+        "tree"
+      ],
+      "coverage": [
+        "recursive-short-R"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/store",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/store/hit",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "tree/link",
+          "target": "store",
+          "kind": "symlink"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/link/hit:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-physical-skips-descendant",
+      "command": "grep",
+      "args": [
+        "-r",
+        "--exclude-dir=store",
+        "hit",
+        "tree"
+      ],
+      "coverage": [
+        "recursive"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/store",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/store/hit",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "tree/link",
+          "target": "store",
+          "kind": "symlink"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-directory-loop",
+      "command": "grep",
+      "args": [
+        "-R",
+        "hit",
+        "tree"
+      ],
+      "coverage": [
+        "recursive-short-R"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/hit",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "tree/back",
+          "target": ".",
+          "kind": "symlink"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/hit:hit\n",
+      "expected_stderr_text": "grep: tree/back: warning: recursive directory loop\n"
+    },
+    {
+      "id": "upstream-grep-implicit-recursive-root",
+      "command": "grep",
+      "args": [
+        "-r",
+        "--exclude-dir=.",
+        "hit"
+      ],
+      "coverage": [
+        "recursive",
+        "exclude-dir"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "hit\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "The displayed filename uses native separators."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "one:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-explicit-recursive-file-prefix",
+      "command": "grep",
+      "args": [
+        "-R",
+        "hit",
+        "data"
+      ],
+      "coverage": [
+        "recursive-short-R"
+      ],
+      "files": [
+        {
+          "path": "data",
+          "content_text": "000\nhit\n\npre hit hit!\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "hit\npre hit hit!\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-initial-tab-matches",
+      "command": "grep",
+      "args": [
+        "--initial-tab",
+        "-Hnbo",
+        "hit",
+        "data"
+      ],
+      "coverage": [
+        "initial-tab"
+      ],
+      "files": [
+        {
+          "path": "data",
+          "content_text": "000\nhit\n\npre hit hit!\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "data: 2: 4:\thit\ndata: 4:13:\thit\ndata: 4:17:\thit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-initial-tab-context-empty",
+      "command": "grep",
+      "args": [
+        "-Tnb",
+        "-C1",
+        "^hit$",
+        "data"
+      ],
+      "coverage": [
+        "initial-tab",
+        "context"
+      ],
+      "files": [
+        {
+          "path": "data",
+          "content_text": "000\nhit\n\npre hit hit!\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": " 1- 0-\t000\n 2: 4:\thit\n 3- 8-\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-initial-tab-pipe",
+      "command": "grep",
+      "args": [
+        "-Tn",
+        "hit"
+      ],
+      "coverage": [
+        "initial-tab"
+      ],
+      "files": [],
+      "stdin_text": "miss\nhit\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "                  2:\thit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-numeric-context-and-overrides",
+      "command": "grep",
+      "args": [
+        "-nB0",
+        "-2i",
+        "HIT"
+      ],
+      "coverage": [
+        "numeric-context",
+        "before-context"
+      ],
+      "files": [],
+      "stdin_text": "one\ntwo\nhit\nfour\nfive\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "3:hit\n4-four\n5-five\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-numeric-context-literal-value",
+      "command": "grep",
+      "args": [
+        "-1",
+        "-e",
+        "-2",
+        "--",
+        "-3"
+      ],
+      "coverage": [
+        "numeric-context",
+        "regexp"
+      ],
+      "files": [
+        {
+          "path": "-3",
+          "content_text": "a\n-2\nb\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "a\n-2\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-numeric-context-mixed-cluster",
+      "command": "grep",
+      "args": [
+        "-1in2",
+        "hit"
+      ],
+      "coverage": [
+        "numeric-context"
+      ],
+      "files": [],
+      "stdin_text": "1\n2\nHit\n4\n5\n6\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "1-1\n2-2\n3:Hit\n4-4\n5-5\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-binary-retains-cr",
+      "command": "grep",
+      "args": [
+        "-U",
+        "--binary",
+        "-a",
+        "hit"
+      ],
+      "coverage": [
+        "binary"
+      ],
+      "files": [],
+      "stdin_hex": "6869740d0a6e6f0a",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU grep 3.12",
+      "expected_status": 0,
+      "expected_stdout_text": "hit\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-flush-matches",
+      "command": "grep",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "timeout_ms": 20000,
+      "coverage": [
+        "line-buffered"
+      ]
+    },
+    {
+      "id": "upstream-grep-flush-context",
+      "command": "grep",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "timeout_ms": 20000,
+      "coverage": [
+        "line-buffered"
       ]
     }
   ]
