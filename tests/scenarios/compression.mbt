@@ -106,4 +106,38 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
     assert_eq(redirected[4:8].to_owned(), named.stdout[4:8].to_owned())
     assert_eq(@gzip.decompress(redirected), original)
   }
+  gzip_directory_order(root, work)
+}
+
+///|
+async fn gzip_directory_order(root : String, work : String) -> Unit {
+  let dir = work + "/members"
+  @fs.mkdir(dir)
+  @fs.mkdir(dir + "/nested")
+  for name in ["z.gz", ".hidden.gz", "nested/member.gz", "a.gz"] {
+    @fs.write_file(dir + "/" + name, @gzip.compress(@utf8.encode(name)))
+  }
+  let expected = StringBuilder()
+  let args = ["-cn"]
+  for entry in @fs.readdir(dir) {
+    let name = if entry == "nested" { "nested/member.gz" } else { entry }
+    expected.write_string(name)
+    args.push("members/" + name)
+  }
+  let decoded = scenario_run(work, root, "zcat", ["-r", "members"], cwd=work)
+  assert_eq(decoded.status, 0)
+  assert_eq(decoded.stderr, b"")
+  assert_eq(decoded.stdout, @utf8.encode(expected.to_string()))
+  let explicit = scenario_run(work, root, "gzip", args, cwd=work)
+  let recursive = scenario_run(
+    work,
+    root,
+    "gzip",
+    ["-cnr", "members"],
+    cwd=work,
+  )
+  assert_eq(explicit.status, 0)
+  assert_eq(recursive.status, 0)
+  assert_eq(recursive.stderr, b"")
+  assert_eq(recursive.stdout, explicit.stdout)
 }

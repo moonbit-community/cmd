@@ -45,7 +45,7 @@ async fn generate_shared(declarations : Array[Metadata], check : Bool) -> Unit {
   let gzip = get("gzip")
   let compression = [
     "stdout", "decompress", "test", "no-name", "name", "quiet", "fast", "2", "3",
-    "4", "5", "6", "7", "8", "best", "help", "version",
+    "4", "5", "6", "7", "8", "best", "suffix", "recursive", "help", "version",
   ]
   for name in ["gunzip", "zcat"] {
     let current = get(name)

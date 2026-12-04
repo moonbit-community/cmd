@@ -22,11 +22,17 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 | `-t`, `--test` | Validate compressed input without output. |
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
+| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
+| `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
+
+When decompressing or testing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
 
 - Stored names and timestamps have no effect on stdout, including with `-N` or `-n`. Each member's IEEE CRC-32 and uncompressed size are checked. A bad trailer stops further output and can leave earlier decompressed bytes on stdout.
 

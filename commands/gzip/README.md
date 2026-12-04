@@ -28,11 +28,17 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
 | `-N`, `--name` | Save the original name and modification time. |
+| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
+| `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
+
+When decompressing or testing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
 
 Compression uses the standard incremental DEFLATE encoder. The gzip header records the fast and best levels. Each trailer records the IEEE CRC-32 and the uncompressed byte count modulo 2³².
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "gunzip",
-  "help": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement and recursion are unsupported. On Windows, use -n with stdin to omit the file timestamp.\n",
+  "help": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
   "catalog_options": [
     "stdout",
     "decompress",
@@ -17,14 +17,18 @@
     "7",
     "8",
     "best",
-    "name"
+    "name",
+    "suffix",
+    "recursive"
   ],
   "readme_options": [
     "stdout",
     "test",
     "quiet",
     "help",
-    "version"
+    "version",
+    "suffix",
+    "recursive"
   ],
   "options": [
     {
@@ -179,7 +183,8 @@
       "value": "none",
       "description": "Select compression level 2; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "3",
@@ -190,7 +195,8 @@
       "value": "none",
       "description": "Select compression level 3; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "4",
@@ -201,7 +207,8 @@
       "value": "none",
       "description": "Select compression level 4; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "5",
@@ -212,7 +219,8 @@
       "value": "none",
       "description": "Select compression level 5; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "6",
@@ -223,7 +231,8 @@
       "value": "none",
       "description": "Select compression level 6; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "7",
@@ -234,7 +243,8 @@
       "value": "none",
       "description": "Select compression level 7; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "8",
@@ -245,7 +255,8 @@
       "value": "none",
       "description": "Select compression level 8; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "name",
@@ -260,6 +271,36 @@
       "short": "N",
       "help_lines": [
         "  -N, --name         Save the original name and modification time."
+      ]
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "-S",
+        "--suffix"
+      ],
+      "value": "required",
+      "description": "Try this suffix first when looking for compressed input.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input."
+      ]
+    },
+    {
+      "name": "recursive",
+      "aliases": [
+        "-r",
+        "--recursive"
+      ],
+      "short": "r",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "description": "Process directory entries recursively, including hidden files.",
+      "help_lines": [
+        "  -r, --recursive    Process files in directory trees."
       ]
     }
   ],

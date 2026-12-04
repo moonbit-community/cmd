@@ -150,8 +150,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/zcat@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement and recursion are unsupported. On Windows, use -n with stdin to omit the file timestamp.\n",
+      "source_version": "workspace cli/zcat@0.1.12 metadata contract",
+      "expected_stdout_text": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
       "expected_stderr_text": ""
     },
     {
@@ -169,8 +169,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/zcat@0.1.5 metadata contract",
-      "expected_stdout_text": "zcat 0.1.11\n",
+      "source_version": "workspace cli/zcat@0.1.12 metadata contract",
+      "expected_stdout_text": "zcat 0.1.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -432,7 +432,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "zcat 0.1.11\n",
+      "expected_stdout_text": "zcat 0.1.12\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -616,6 +616,490 @@
       "expected_status": 1,
       "expected_stderr_text": "\ngzip: broken.gz: invalid compressed data--crc error\n",
       "expected_stdout_text": "abc"
+    },
+    {
+      "id": "upstream-zcat-suffix-default",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-suffix-custom",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "--suffix",
+        ".zipx",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample.zipx",
+          "content_hex": "1f8b0800000000000003cb2fc9482d0200203558d905000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "other",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-suffix-builtin-after-custom",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "-Sabc",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample-z",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-suffix-known-missing",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "-S.x",
+        "file_z"
+      ],
+      "files": [
+        {
+          "path": "file_z.x",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: file_z: No such file or directory\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-zcat-suffix-unknown-missing",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "--suffix=.bak",
+        "absent"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: absent.bak: No such file or directory\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-zcat-suffix-directory",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "-S.x",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file.x",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: file.x is a directory -- ignored\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-zcat-suffix-missing-val",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "-S"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: option requires an argument -- 'S'\nTry `gzip --help' for more information.\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-zcat-suffix-reject-slash",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "--suffix=bad/name"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: suffix contains '/'\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-zcat-suffix-stdin-and-file",
+      "command": "zcat",
+      "args": [
+        "-n",
+        "-S.x",
+        "-",
+        "named"
+      ],
+      "files": [
+        {
+          "path": "named.x",
+          "content_hex": "1f8b0800000000000003cb2fc9482d0200203558d905000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "stdin_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000",
+      "expected_stdout_text": "firstother",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-recursive-nested-stream",
+      "command": "zcat",
+      "args": [
+        "-r",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep/item.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-recursive-long-switch",
+      "command": "zcat",
+      "args": [
+        "--recursive",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "kind": "directory"
+        },
+        {
+          "path": "a/first",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        },
+        {
+          "path": "b",
+          "kind": "directory"
+        },
+        {
+          "path": "b/second",
+          "content_hex": "1f8b0800000000000003cb2fc9482d0200203558d905000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "firstother",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-recursive-stdin",
+      "command": "zcat",
+      "args": [
+        "-r",
+        "-"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "stdin_hex": "1f8b0800000000000003cb2fc9482d0200203558d905000000",
+      "expected_stdout_text": "other",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-recursive-dotfile",
+      "command": "zcat",
+      "args": [
+        "-r",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/.hidden",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-recursive-bad-unknown",
+      "command": "zcat",
+      "args": [
+        "-r",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/notes",
+          "content_text": "bad"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "\ngzip: set/notes: not in gzip format\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-zcat-recursive-validate-recursive",
+      "command": "zcat",
+      "args": [
+        "-rt",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep/item.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        },
+        {
+          "path": "set/other",
+          "kind": "directory"
+        },
+        {
+          "path": "set/notes",
+          "content_text": "bad"
+        },
+        {
+          "path": "set/other/nogzip",
+          "content_text": "bad"
+        },
+        {
+          "path": "set/.hidden.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        },
+        {
+          "path": "set/other/empty.z",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-zcat-recursive-bad-file-after-empty",
+      "command": "zcat",
+      "args": [
+        "-r",
+        "dir",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "file",
+          "content_text": "bad"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "\ngzip: file: not in gzip format\n",
+      "expected_status": 1
     }
   ]
 }

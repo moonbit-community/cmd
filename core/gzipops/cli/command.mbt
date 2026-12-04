@@ -1,26 +1,4 @@
 ///|
-fn parse_gzip_args(
-  args : ArrayView[String],
-) -> @args.ParsedArgs raise @args.CliError {
-  // The shared specs name every flag; numeric levels 2..8 are short-only.
-  for arg in args {
-    if arg == "--" {
-      break
-    }
-    for digit in ["2", "3", "4", "5", "6", "7", "8"] {
-      if arg == "--" + digit || arg.has_prefix("--" + digit + "=") {
-        raise @args.CliError(
-          kind=UnknownOption,
-          option=arg[2:].to_owned(),
-          message="unknown option",
-        )
-      }
-    }
-  }
-  @args.parse(args, compression_options())
-}
-
-///|
 fn gzip_level(parsed : @args.ParsedArgs) -> Int32 {
   match
     parsed.last_occurrence(["fast", "2", "3", "4", "5", "6", "7", "8", "best"]) {
@@ -42,27 +20,59 @@ pub async fn run(
   args : ArrayView[String],
   version : String,
 ) -> Int32 {
-  let parsed = parse_gzip_args(args) catch {
+  let parsed = @args.parse(args, compression_options()) catch {
+    @args.CliError(kind=MissingOptionValue, option="suffix", ..) => {
+      let reason = if args.last() == Some("--suffix") {
+        "option '--suffix' requires an argument"
+      } else {
+        "option requires an argument -- 'S'"
+      }
+      @stdio.stderr.text.write(
+        "gzip: \{reason}\nTry `gzip --help' for more information.\n",
+      )
+      return 1
+    }
     @args.CliError(message~, option~, ..) => {
       @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
       return 2
     }
   }
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(help(command))
-    return 0
+  let suffixes = parsed.values("suffix")
+  let mut suffix = ".gz"
+  let mut index = 0
+  for option in parsed.order {
+    match option {
+      "help" => {
+        @stdio.stdout.text.write(help(command))
+        return 0
+      }
+      "version" => {
+        @stdio.stdout.text.write("\{command} \{version}\n")
+        return 0
+      }
+      "suffix" => {
+        suffix = suffixes[index]
+        index += 1
+        if suffix.contains("/") {
+          @stdio.stderr.text.write("gzip: suffix contains '/'\n")
+          return 1
+        }
+      }
+      _ => ()
+    }
   }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("\{command} \{version}\n")
-    return 0
+  if suffix.is_empty() || @utf8.encode(suffix).length() > 30 {
+    @stdio.stderr.text.write("gzip: invalid suffix '\{suffix}'\n")
+    return 1
   }
   let level = gzip_level(parsed)
   let test_only = parsed.contains("test")
   let decompress = command != "gzip" ||
     parsed.contains("decompress") ||
     test_only
-  let named = parsed.operands.any(path => path != "-")
-  if named && !test_only && command != "zcat" && !parsed.contains("stdout") {
+  let recursive = parsed.contains("recursive")
+  let in_place = !test_only && command != "zcat" && !parsed.contains("stdout")
+  if in_place && !recursive && parsed.operands.any(path => path != "-") {
     @stdio.stderr.text.write(
       "\{command}: in-place replacement is unsupported; use -c\n",
     )
@@ -72,27 +82,56 @@ pub async fn run(
   let save_metadata = name_option != Some("no-name")
   let quiet = parsed.contains("quiet")
   let windows = @platform.is_windows()
-  let paths = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
+  let paths : Array[InputPath] = if parsed.operands.is_empty() {
+    [Operand("-")]
+  } else {
+    parsed.operands.rev_iter().map(name => Operand(name)).collect()
+  }
   let mut status = 0
   // GNU gzip labels later stdin members "stdin" after saving a named member.
   let mut stdin_name : Bytes? = None
-  for path in paths {
-    let label = if path == "-" { "stdin" } else { path }
+  while paths.pop() is Some(next) {
+    let mut label = "stdin"
     try {
+      let path = next.path(windows)
       let file = if path == "-" {
         None
       } else {
-        Some(@fs.open(path, mode=ReadOnly))
+        let (name, file) = open_input(path, decompress, suffix)
+        label = name
+        Some(file)
       }
-      defer (if file is Some(f) { f.close() })
       if file is Some(f) && f.kind() is Directory {
-        if !quiet {
-          @stdio.stderr.text.write("gzip: \{path} is a directory -- ignored\n")
-        }
-        if status == 0 {
-          status = 2
+        if recursive {
+          let dir = f.as_dir()
+          defer dir.close()
+          for name in dir.read_all().rev_iter() {
+            paths.push(Entry(path, name))
+          }
+        } else {
+          f.close()
+          if !quiet {
+            @stdio.stderr.text.write(
+              "gzip: \{label} is a directory -- ignored\n",
+            )
+          }
+          if status == 0 {
+            status = 2
+          }
         }
         continue
+      }
+      defer (if file is Some(f) { f.close() })
+      if recursive && file is Some(_) && (test_only || in_place) {
+        if has_compression_suffix(label, suffix) != decompress {
+          continue
+        }
+        if in_place {
+          @stdio.stderr.text.write(
+            "\{command}: in-place replacement is unsupported; use -c\n",
+          )
+          return 2
+        }
       }
       let input : &@io.BinaryReader = match file {
         Some(f) => (f : &@io.BinaryReader)
@@ -163,23 +202,19 @@ pub async fn run(
       err => {
         status = 1
         match @stream.transport_cause(err) {
+          InputError(message) => @stdio.stderr.text.write("gzip: \{message}\n")
           @gzipops.GzipError(reason) => {
             for line in reason.split("\n") {
               @stdio.stderr.text.write("\ngzip: \{label}: \{line}\n")
             }
-            if path == "-" ||
+            if next is Operand("-") ||
               reason == "unexpected end of file" ||
               (!test_only && reason.has_prefix("invalid compressed data--")) {
               return 1
             }
           }
           cause => {
-            let reason = match cause {
-              @os_error.OsError(NotFound, ..) => "No such file or directory"
-              @os_error.OsError(NotDirectory, ..) => "Not a directory"
-              @os_error.OsError(AccessDenied, ..) => "Permission denied"
-              cause => cause.to_string()
-            }
+            let reason = io_reason(cause)
             @stdio.stderr.text.write("gzip: \{label}: \{reason}\n")
           }
         }

@@ -185,8 +185,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/gunzip@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement and recursion are unsupported. On Windows, use -n with stdin to omit the file timestamp.\n",
+      "source_version": "workspace cli/gunzip@0.1.12 metadata contract",
+      "expected_stdout_text": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
       "expected_stderr_text": ""
     },
     {
@@ -204,8 +204,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/gunzip@0.1.5 metadata contract",
-      "expected_stdout_text": "gunzip 0.1.11\n",
+      "source_version": "workspace cli/gunzip@0.1.12 metadata contract",
+      "expected_stdout_text": "gunzip 0.1.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -467,7 +467,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "gunzip 0.1.11\n",
+      "expected_stdout_text": "gunzip 0.1.12\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -686,6 +686,492 @@
       "expected_status": 1,
       "expected_stderr_text": "\ngzip: bad.gz: invalid compressed data--crc error\n\ngzip: bad.gz: invalid compressed data--length error\ngzip: missing.gz: No such file or directory\n",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gunzip-suffix-default",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-suffix-custom",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--suffix",
+        ".zipx",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample.zipx",
+          "content_hex": "1f8b0800000000000003cb2fc9482d0200203558d905000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "other",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-suffix-builtin-after-custom",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-Sabc",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample-z",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-suffix-known-missing",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-S.x",
+        "file_z"
+      ],
+      "files": [
+        {
+          "path": "file_z.x",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: file_z: No such file or directory\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-gunzip-suffix-unknown-missing",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--suffix=.bak",
+        "absent"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: absent.bak: No such file or directory\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-gunzip-suffix-directory",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-S.x",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file.x",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: file.x is a directory -- ignored\n",
+      "expected_status": 2
+    },
+    {
+      "id": "upstream-gunzip-suffix-missing-val",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-S"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: option requires an argument -- 'S'\nTry `gzip --help' for more information.\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-gunzip-suffix-reject-slash",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--suffix=bad/name"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: suffix contains '/'\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-gunzip-suffix-stdin-and-file",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-S.x",
+        "-",
+        "named"
+      ],
+      "files": [
+        {
+          "path": "named.x",
+          "content_hex": "1f8b0800000000000003cb2fc9482d0200203558d905000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "suffix"
+      ],
+      "stdin_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000",
+      "expected_stdout_text": "firstother",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-recursive-plain-regular-test",
+      "command": "gunzip",
+      "args": [
+        "-tr",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep/item.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        },
+        {
+          "path": "set/other",
+          "kind": "directory"
+        },
+        {
+          "path": "set/notes",
+          "content_text": "bad"
+        },
+        {
+          "path": "set/other/nogzip",
+          "content_text": "bad"
+        },
+        {
+          "path": "set/.hidden.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        },
+        {
+          "path": "set/other/empty.z",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-recursive-stream-dir",
+      "command": "gunzip",
+      "args": [
+        "-rc",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "set/deep/item.gz",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "first",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-recursive-empty",
+      "command": "gunzip",
+      "args": [
+        "--recursive",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-recursive-skip-named-plain",
+      "command": "gunzip",
+      "args": [
+        "-r",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/notes",
+          "content_text": "bad"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-gunzip-recursive-leading-dot-bad",
+      "command": "gunzip",
+      "args": [
+        "-rt",
+        "set"
+      ],
+      "files": [
+        {
+          "path": "set",
+          "kind": "directory"
+        },
+        {
+          "path": "set/.bad.gz",
+          "content_text": "bad"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "\ngzip: set/.bad.gz: not in gzip format\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-gunzip-recursive-unknown-suffix-check",
+      "command": "gunzip",
+      "args": [
+        "-rt",
+        "notes"
+      ],
+      "files": [
+        {
+          "path": "notes",
+          "content_text": "bad"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "gunzip-recursive-in-place-preserves-input",
+      "command": "gunzip",
+      "args": [
+        "-rS.pack",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/file.pack",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir/file.pack",
+          "content_hex": "1f8b08000000000000034bcb2c2a2e010057ee719205000000"
+        },
+        {
+          "path": "dir/file",
+          "exists": false
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "MoonBit named-file metadata boundary",
+      "coverage": [
+        "recursive",
+        "suffix"
+      ],
+      "expected_rejection": "in-place replacement is unsupported",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gunzip: in-place replacement is unsupported; use -c\n"
     }
   ]
 }

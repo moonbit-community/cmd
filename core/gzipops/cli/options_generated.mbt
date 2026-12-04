@@ -14,14 +14,16 @@ fn compression_options() -> Array[@args.OptionSpec] {
     @args.flag("name", short='N'),
     @args.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
     @args.flag("fast", short='1'),
-    @args.flag("2", short='2'),
-    @args.flag("3", short='3'),
-    @args.flag("4", short='4'),
-    @args.flag("5", short='5'),
-    @args.flag("6", short='6'),
-    @args.flag("7", short='7'),
-    @args.flag("8", short='8'),
+    @args.flag("2", short='2').with_spellings(["-2"]),
+    @args.flag("3", short='3').with_spellings(["-3"]),
+    @args.flag("4", short='4').with_spellings(["-4"]),
+    @args.flag("5", short='5').with_spellings(["-5"]),
+    @args.flag("6", short='6').with_spellings(["-6"]),
+    @args.flag("7", short='7').with_spellings(["-7"]),
+    @args.flag("8", short='8').with_spellings(["-8"]),
     @args.flag("best", short='9'),
+    @args.option("suffix", short='S'),
+    @args.flag("recursive", short='r'),
     @args.flag("help").with_spellings(["--help", "-h", "-H"]),
     @args.flag("version").with_spellings(["--version", "-V"]),
   ]
@@ -29,7 +31,7 @@ fn compression_options() -> Array[@args.OptionSpec] {
 
 ///|
 fn help(command : String) -> String {
-  "Usage: {{command}} [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement and recursion are unsupported. On Windows, use -n with stdin to omit the file timestamp.\n".replace(
+  "Usage: {{command}} [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n".replace(
     old="{{command}}",
     new=command,
   )
