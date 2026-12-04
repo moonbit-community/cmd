@@ -49,6 +49,28 @@ pub fn regular_stdin_size() -> Int64? raise {
 }
 
 ///|
+/// Modification time of a redirected regular input, in Unix seconds.
+pub fn regular_stdin_mtime() -> Int64? raise {
+  inspect_descriptor(
+    0,
+    path => {
+      if @file.kind(path) is Regular {
+        Some(@file.mtime(path).sec())
+      } else {
+        None
+      }
+    },
+    handle => {
+      if handle.kind() is Regular {
+        Some(handle.mtime().sec())
+      } else {
+        None
+      }
+    },
+  )
+}
+
+///|
 /// Files, pipes, sockets and block devices cannot be terminals. A character
 /// device requires an actual terminal ioctl before its status is known.
 pub fn require_redirected(fd : Int32) -> Unit raise {

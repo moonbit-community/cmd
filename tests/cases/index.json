@@ -7453,7 +7453,7 @@
       "case_id": "p1-gunzip-truncated-prefix",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:p1-gunzip-named-header",
@@ -7508,7 +7508,7 @@
       "case_id": "p1-gzip-truncated-prefix",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:p1-gzip-named-header",
@@ -13390,7 +13390,7 @@
       "case_id": "p1-zcat-truncated-prefix",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:p1-zcat-named-header",
@@ -16428,7 +16428,7 @@
       "case_id": "g2-gzip-named-crc-prefix",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:g2-gunzip-named-members",
@@ -31666,7 +31666,7 @@
       "case_id": "coverage-gzip-garbage-control",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:coverage-gzip-quiet-garbage",
@@ -31688,7 +31688,7 @@
       "case_id": "coverage-gunzip-garbage-control",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:coverage-gunzip-quiet-garbage",
@@ -31842,7 +31842,7 @@
       "case_id": "coverage-zcat-garbage-control",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:coverage-zcat-quiet-garbage",
@@ -60703,6 +60703,879 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-gzip-store-basename-time",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-store-basename-time",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-name-nested-utf8",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-name-nested-utf8",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-name-fast-empty",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-name-fast-empty",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-no-name-after-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-no-name-after-name",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-name-after-no-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-name-after-no-name",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-long-name-precedence",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-long-name-precedence",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-long-no-name-precedence",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-long-no-name-precedence",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-last-level-with-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-last-level-with-name",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-multiple-stored-names",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-multiple-stored-names",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-stdin-before-named",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-stdin-before-named",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-stdin-after-named",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-stdin-after-named",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-stdin-around-named",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-stdin-around-named",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-no-name-mixed-members",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-no-name-mixed-members",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-pipe-timestamp",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-pipe-timestamp",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-explicit-name-on-pipe",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-explicit-name-on-pipe",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-named-epoch-warning",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-named-epoch-warning",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-quiet-epoch-status",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-quiet-epoch-status",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-omit-epoch-without-warning",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-omit-epoch-without-warning",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-maximum-stored-time",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-maximum-stored-time",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-out-of-range-time",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-out-of-range-time",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-warning-followed-by-member",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-warning-followed-by-member",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-already-suffixed-stdout",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-already-suffixed-stdout",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-dash-name-after-terminator",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-dash-name-after-terminator",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-symlink-saves-operand-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-symlink-saves-operand-name",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-skip-directory-then-member",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-skip-directory-then-member",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-missing-then-member",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-missing-then-member",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-name-on-decompression",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-name-on-decompression",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-no-name-after-N-on-decompression",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-no-name-after-N-on-decompression",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-test-saved-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-test-saved-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-stream-with-saved-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-stream-with-saved-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-ignore-directory-with-warning",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-ignore-directory-with-warning",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-missing-gzip-file",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-missing-gzip-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-bad-format-name-ignored",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-bad-format-name-ignored",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-bad-trailer-then-another-file",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-bad-trailer-then-another-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-legacy-magic",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-legacy-magic",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-mixed-legacy-magic",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-mixed-legacy-magic",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-old-and-current-magic",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-old-and-current-magic",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-two-plain-bytes",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-two-plain-bytes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-one-zero-byte",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-one-zero-byte",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-one-trailing-byte",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-one-trailing-byte",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-two-trailing-bytes",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-two-trailing-bytes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-one-trailing-zero",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-one-trailing-zero",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-bad-magic-continues-named",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-bad-magic-continues-named",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-stdin-failure-stops-later-file",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-stdin-failure-stops-later-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-test-continues-after-trailer",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-test-continues-after-trailer",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-truncated-input-stops-testing",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-truncated-input-stops-testing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:gzip-windows-store-basename-time",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-store-basename-time",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-windows-name-nested-utf8",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-name-nested-utf8",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-windows-pipe-timestamp",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-pipe-timestamp",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-windows-no-name-after-name",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-no-name-after-name",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-windows-quiet-epoch-status",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-quiet-epoch-status",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-windows-missing-then-member",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-missing-then-member",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-windows-explicit-stdin-timestamp",
+      "command": "gzip",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-windows-explicit-stdin-timestamp",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-name-on-decompression",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-name-on-decompression",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-no-name-after-N-on-decompression",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-no-name-after-N-on-decompression",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-test-saved-name",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-test-saved-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-stream-with-saved-name",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-stream-with-saved-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-ignore-directory-with-warning",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-ignore-directory-with-warning",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-missing-gzip-file",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-missing-gzip-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-bad-format-name-ignored",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-bad-format-name-ignored",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-bad-trailer-then-another-file",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-bad-trailer-then-another-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-name-on-decompression",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-name-on-decompression",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-no-name-after-N-on-decompression",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-no-name-after-N-on-decompression",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-test-saved-name",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-test-saved-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-stream-with-saved-name",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-stream-with-saved-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-ignore-directory-with-warning",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-ignore-directory-with-warning",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-missing-gzip-file",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-missing-gzip-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-bad-format-name-ignored",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-bad-format-name-ignored",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-bad-trailer-then-another-file",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-bad-trailer-then-another-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-both-trailer-errors-stop-output",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-both-trailer-errors-stop-output",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-both-trailer-errors-continue-test",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-both-trailer-errors-continue-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

@@ -5,7 +5,7 @@ Compress data into gzip streams through MoonX.
 ## Usage
 
 ```sh
-moonx cli/gzip -nc input.txt > input.txt.gz
+moonx cli/gzip -c input.txt > input.txt.gz
 
 moonx cli/gzip -dc input.txt.gz > restored.txt
 ```
@@ -27,6 +27,7 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 | `-9`, `--best` | Same as -9. |
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
+| `-N`, `--name` | Save the original name and modification time. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -35,8 +36,9 @@ Use `--help` for the complete option list.
 
 Compression uses the standard incremental DEFLATE encoder. The gzip header records the fast and best levels. Each trailer records the IEEE CRC-32 and the uncompressed byte count modulo 2³².
 
-- Named-file compression requires -nc: -n omits saved name/time metadata and -c keeps the input. Named-file replacement and metadata preservation are unsupported.
-- Decompression checks the optional header CRC and each member's trailer. A trailer error names the input and cause, and can follow valid bytes already written to stdout. Use `-t` to run the same checks without writing output.
+- With `-c`, each file becomes a separate member with its basename and regular-file modification time in whole seconds. The last of `-n` and `-N` controls both fields. A timestamp outside 1 through 4,294,967,295 produces a warning and is stored as zero.
+- Linux and macOS also save the time of a regular file redirected to stdin. A pipe has no timestamp. On Windows, stdin uses a zero timestamp by default and an explicit `-N` requires a filename. Named-file replacement requires filesystem metadata operations.
+- Decompression checks the optional header CRC and each member's trailer. A corrupt trailer stops output after bytes already decoded. With `-t`, later named files are still checked. The decoder recognizes current and historical gzip member headers.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

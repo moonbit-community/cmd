@@ -173,7 +173,7 @@ async fn failure_prefix_scenario(root : String, work : String) -> Unit {
   let gzip_actual : Json = {
     "status": gzip.status,
     "stdout": @harness.scenario_text(gzip.stdout),
-    "truncated_error": gzip_message.has_prefix("gzip: -: ") &&
+    "truncated_error": gzip_message.has_prefix("\ngzip: stdin: ") &&
     gzip_message.contains("unexpected end of file") &&
     gzip_message.has_suffix("\n"),
   }

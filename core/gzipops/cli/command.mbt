@@ -68,49 +68,121 @@ pub async fn run(
     )
     return 2
   }
-  if named && !decompress && !parsed.contains("no-name") {
-    @stdio.stderr.text.write(
-      "\{command}: saved filename metadata is unsupported; use -n\n",
-    )
-    return 2
-  }
+  let name_option = parsed.last_occurrence(["name", "no-name"])
+  let save_metadata = name_option != Some("no-name")
+  let quiet = parsed.contains("quiet")
+  let windows = @platform.is_windows()
   let paths = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
   let mut status = 0
+  // GNU gzip labels later stdin members "stdin" after saving a named member.
+  let mut stdin_name : Bytes? = None
   for path in paths {
+    let label = if path == "-" { "stdin" } else { path }
     try {
-      if decompress {
-        let trailing = if path == "-" {
-          @gzipops.decode_reader(@stdio.stdin, @stdio.stdout, test_only)
-        } else {
-          let file = @fs.open(path, mode=ReadOnly)
-          defer file.close()
-          @gzipops.decode_reader(file, @stdio.stdout, test_only)
+      let file = if path == "-" {
+        None
+      } else {
+        Some(@fs.open(path, mode=ReadOnly))
+      }
+      defer (if file is Some(f) { f.close() })
+      if file is Some(f) && f.kind() is Directory {
+        if !quiet {
+          @stdio.stderr.text.write("gzip: \{path} is a directory -- ignored\n")
         }
-        if trailing {
-          if !parsed.contains("quiet") {
+        if status == 0 {
+          status = 2
+        }
+        continue
+      }
+      let input : &@io.BinaryReader = match file {
+        Some(f) => (f : &@io.BinaryReader)
+        None => (@stdio.stdin : &@io.BinaryReader)
+      }
+      if decompress {
+        if @gzipops.decode_reader(input, @stdio.stdout, test_only) {
+          if !quiet {
             @stdio.stderr.text.write(
-              "\{command}: \{path}: decompression OK, trailing garbage ignored\n",
+              "\ngzip: \{label}: decompression OK, trailing garbage ignored\n",
             )
           }
           if status == 0 {
             status = 2
           }
         }
-      } else if path == "-" {
-        @gzipops.encode(@stdio.stdin, @stdio.stdout, level~)
-      } else {
-        let file = @fs.open(path, mode=ReadOnly)
-        defer file.close()
-        @gzipops.encode(file, @stdio.stdout, level~)
+        continue
       }
+      let (original_name, seconds) = match file {
+        _ if !save_metadata => (None, None)
+        Some(f) => {
+          stdin_name = Some(b"stdin")
+          let time = if f.kind() is Regular {
+            Some(f.mtime().sec())
+          } else {
+            None
+          }
+          (Some(@utf8.encode(@fsops.basename(path))), time)
+        }
+        None if windows => {
+          if name_option == Some("name") {
+            @stdio.stderr.text.write(
+              "\{command}: cannot inspect the modification time of standard input on Windows; use -n\n",
+            )
+            if status == 0 {
+              status = 2
+            }
+            continue
+          }
+          (stdin_name, None)
+        }
+        None => (stdin_name, @terminal.regular_stdin_mtime())
+      }
+      let mtime = match seconds {
+        None => 0U
+        Some(sec) if sec > 0L && sec <= 4294967295L => sec.to_uint()
+        Some(_) => {
+          if !quiet {
+            @stdio.stderr.text.write(
+              "gzip: \{label}: warning: file timestamp out of range for gzip format\n",
+            )
+          }
+          if status == 0 {
+            status = 2
+          }
+          0U
+        }
+      }
+      @gzipops.encode(
+        input,
+        @stdio.stdout,
+        level~,
+        original_name?,
+        mtime~,
+        os_code=if windows { b'\x0b' } else { b'\x03' },
+      )
     } catch {
       err => {
-        let message = match @stream.transport_cause(err) {
-          @gzipops.GzipError(message) => message
-          cause => cause.to_string()
-        }
-        @stdio.stderr.text.write("\{command}: \{path}: \{message}\n")
         status = 1
+        match @stream.transport_cause(err) {
+          @gzipops.GzipError(reason) => {
+            for line in reason.split("\n") {
+              @stdio.stderr.text.write("\ngzip: \{label}: \{line}\n")
+            }
+            if path == "-" ||
+              reason == "unexpected end of file" ||
+              (!test_only && reason.has_prefix("invalid compressed data--")) {
+              return 1
+            }
+          }
+          cause => {
+            let reason = match cause {
+              @os_error.OsError(NotFound, ..) => "No such file or directory"
+              @os_error.OsError(NotDirectory, ..) => "Not a directory"
+              @os_error.OsError(AccessDenied, ..) => "Permission denied"
+              cause => cause.to_string()
+            }
+            @stdio.stderr.text.write("gzip: \{label}: \{reason}\n")
+          }
+        }
       }
     }
   }

@@ -13,9 +13,6 @@ async fn gzip_header(bits : Bits, first : Byte, second : Byte) -> Unit {
   for index in 2..<10 {
     header[index] = bits.take(8).to_byte()
   }
-  guard first == b'\x1f' && second == b'\x8b' else {
-    raise GzipError("not in gzip format")
-  }
   guard header[2] == b'\x08' else {
     raise GzipError("unsupported compression method")
   }
@@ -97,21 +94,34 @@ pub async fn decode_reader(
       }
       return false
     }
-    if members > 0 && first != b'\x1f' {
-      return true
-    }
     guard bits.next_byte() is Some(second) else {
-      raise GzipError("unexpected end of file")
+      raise GzipError(
+        if first == b'\x00' {
+          "not in gzip format"
+        } else {
+          "unexpected end of file"
+        },
+      )
     }
-    if members > 0 && second != b'\x8b' {
-      return true
+    guard first == b'\x1f' && second is (b'\x8b' | b'\x9e') else {
+      if members > 0 {
+        return true
+      }
+      raise GzipError("not in gzip format")
     }
     gzip_header(bits, first, second)
     let (checksum, size) = inflate(bits, output, test_only)
     let expected_crc = bits.uint32_le()
     let expected_size = bits.uint32_le()
     guard expected_crc == checksum else {
-      raise GzipError("invalid compressed data--crc error")
+      let message = "invalid compressed data--crc error"
+      raise GzipError(
+        if expected_size == size {
+          message
+        } else {
+          message + "\ninvalid compressed data--length error"
+        },
+      )
     }
     guard expected_size == size else {
       raise GzipError("invalid compressed data--length error")
@@ -123,10 +133,15 @@ pub async fn decode_reader(
 }
 
 ///|
+/// Write one gzip member. The optional original name is stored as raw bytes.
+/// The timestamp is in Unix seconds, with zero indicating an omitted time.
 pub async fn encode(
   input : &@io.BinaryReader,
   output : &@io.BinaryWriter,
   level~ : Int32 = 6,
+  original_name? : Bytes,
+  mtime~ : UInt32 = 0U,
+  os_code~ : Byte = b'\xff',
 ) -> Unit {
   guard level >= 1 && level <= 9 else {
     raise GzipError("compression level must be between 1 and 9")
@@ -138,9 +153,24 @@ pub async fn encode(
   } else {
     b'\x00'
   }
-  output.write(
-    b"\x1f\x8b\x08\x00\x00\x00\x00\x00" + Bytes::from_array([extra, b'\xff']),
-  )
+  if original_name is Some(name) && name[:].find(b"\x00") is Some(_) {
+    raise GzipError("gzip member name contains a NUL byte")
+  }
+  let header = FixedArray::make(10, b'\x00')
+  header[0] = b'\x1f'
+  header[1] = b'\x8b'
+  header[2] = b'\x08'
+  if original_name is Some(_) {
+    header[3] = b'\x08'
+  }
+  header.unsafe_write_uint32_le(4, mtime)
+  header[8] = extra
+  header[9] = os_code
+  output.write(header.unsafe_reinterpret_as_bytes())
+  if original_name is Some(name) {
+    output.write(name)
+    output.write(b"\x00")
+  }
   let encoder = @flate.IncrementalEncoder(level~)
   let input_buf = FixedArray::make(65536, b'\x00')
   let output_buf = FixedArray::make(65536, b'\x00')

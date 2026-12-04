@@ -8,7 +8,7 @@ import {
 // Values
 pub async fn decode_reader(&@io.BinaryReader, &@io.BinaryWriter, Bool) -> Bool
 
-pub async fn encode(&@io.BinaryReader, &@io.BinaryWriter, level? : Int32) -> Unit
+pub async fn encode(&@io.BinaryReader, &@io.BinaryWriter, level? : Int32, original_name? : Bytes, mtime? : UInt32, os_code? : Byte) -> Unit
 
 // Errors
 pub suberror GzipError {

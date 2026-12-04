@@ -1,5 +1,11 @@
 import {
   "cli/core/stream",
+  "cli/core/fsops",
+  "cli/core/platform",
+  "cli/core/terminal",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/encoding/utf8",
   "cli/core/gzipops",
   "cli/core/cli" @args,
   "moonbitlang/core/async/fs",

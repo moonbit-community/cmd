@@ -132,8 +132,8 @@ identify the principal refusals and platform differences.
 | [fmt](../commands/fmt/README.md) | Paragraph reflow, goal/width, indentation, prefixes and spacing modes. | C-locale bytes. |
 | [fold](../commands/fold/README.md) | Byte and display-column wrapping with whitespace breaks. | UTF-8 locales preserve scalar boundaries. |
 | [grep](../commands/grep/README.md) | BRE, ERE and literal search, per-file limits, context and NUL output. `-r` follows operand links and `-R` follows descendant links with cycle detection. Supports ordered include/exclude rules, directory and device selection, aligned prefixes and line-buffered output. | Byte matching in C and scalar matching in UTF-8 locales, with original byte offsets. |
-| [gunzip](../commands/gunzip/README.md) | Streaming multi-member gzip decompression and integrity checks, including `--uncompress` and `--to-stdout`. | Partial output on corruption; named-file metadata/replacement limits. |
-| [gzip](../commands/gzip/README.md) | Streaming gzip levels 1–9, `--to-stdout`, `--uncompress` and checked multi-member decompression. | Named compression requires -nc; no saved metadata or file replacement. |
+| [gunzip](../commands/gunzip/README.md) | Streaming multi-member decompression and integrity checks. Stored names and timestamps do not change stdout. | Corruption can leave a decoded prefix. Named-file replacement requires metadata operations. |
+| [gzip](../commands/gzip/README.md) | Streaming levels 1–9, named gzip members with basename and modification time, `-n`/`-N` precedence and checked multi-member decompression. | Named files use `-c`. Windows stdin has no public file timestamp and explicit `-N` requires a named input there. |
 | [head](../commands/head/README.md) | Line/byte prefixes, repeated stdin operands, negative counts, `--silent` headers and NUL records. A regular stdin file retains its position after a positive count. | Finite Int64 counts. |
 | [hexdump](../commands/hexdump/README.md) | Canonical/custom dumps, offsets, duplicate suppression and colors. | Fixed numeric profile; forward stdin discard is an extension. |
 | [join](../commands/join/README.md) | Field joins with `-1`, `-2` or `-j`, unpaired rows, headers and order checks. | C and C.UTF-8 byte ordering, with ASCII uppercase keys for `-i`. |
@@ -188,7 +188,7 @@ identify the principal refusals and platform differences.
 | [xargs](../commands/xargs/README.md) | Argument batching, replacement, delimiters, confirmation and concurrency. `-a FILE` preserves child stdin, `-x` enforces batch size, and `--process-slot-var` assigns reusable child slots. `-i` and `-l` accept attached optional values. Conflicting grouping options follow GNU precedence and diagnostics. `-o` opens the controlling terminal per child. Windows children inherit the console for input. An unavailable terminal reports status 125 with the host error. | Host argument transport and process permissions. |
 | [xxd](../commands/xxd/README.md) | Hex, binary and C include output, decimal offsets, uppercase C identifiers, EBCDIC, reverse conversion and forced ANSI byte colors with `-R always`. | `-R auto` stays off until stdout terminal detection is available. Forced color preserves all 256 columns on wide rows where Vim 9.1.0000 truncated output. Backward stdin seek and existing-output identity and mode have documented limits. |
 | [yes](../commands/yes/README.md) | Repeated output until interruption or output failure. | No exact signal-status parity. |
-| [zcat](../commands/zcat/README.md) | Gzip decompression to stdout across files and members, with `--silent` for trailing-data diagnostics. | Partial output can precede a corruption error. |
+| [zcat](../commands/zcat/README.md) | Gzip decompression to stdout across files and members. `-N` and `-n` accept stored names without changing stdout. `--silent` suppresses trailing-data diagnostics. | Partial output can precede a corruption error. |
 
 The published `cli/serve` module includes `cli/serve/static_files` for Wasm library
 users. `Directory::Directory(path)` validates and stores one canonical root;
@@ -204,7 +204,7 @@ On Linux, a missing `/etc/localtime` with unset `TZ` selects UTC. Named zone fil
 `cksum -a crc32b` computes the IEEE CRC-32 of the input bytes. The default
 `cksum` uses the POSIX CRC and folds in the byte count. Gzip checks the optional
 header CRC and each member's IEEE CRC-32 and uncompressed size, including in
-`-t` mode. A trailer error can follow bytes already written to stdout. Gzip
+`-t` mode. A trailer error can follow bytes already written to stdout. In output mode gzip stops after a corrupt trailer. In test mode it reports bad trailers in later operands. Gzip
 format diagnostics give the command, operand and cause, such as
 `gzip: bad.gz: invalid compressed data--crc error`.
 

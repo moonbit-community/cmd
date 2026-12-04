@@ -1,11 +1,4 @@
 ///|
-async fn independently_decode_gzip(data : Bytes) -> Bytes {
-  let input = @io.MemoryReader(writer => writer.write(data))
-  defer input.close()
-  @gzip.Decoder(input).read_all().binary()
-}
-
-///|
 async fn compression_selectors_scenario(root : String, work : String) -> Unit {
   let original = @utf8.encode(
       "abracadabra 0123456789 abracadabra\n".repeat(512),
@@ -31,7 +24,7 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
     assert_eq(encoded.status, 0)
     assert_eq(encoded.stderr, b"")
     assert_true(encoded.stdout.length() < original.length())
-    let decoded = independently_decode_gzip(encoded.stdout)
+    let decoded = @gzip.decompress(encoded.stdout)
     assert_eq(decoded, original)
     assert_eq(
       encoded.stdout[:8].to_owned(),
@@ -78,27 +71,39 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
       },
     )
   }
-  let rejected = scenario_run(work, root, "gzip", ["-c", "payload"], cwd=work)
-  assert_eq(rejected.status, 2)
-  assert_eq(rejected.stdout, b"")
-  assert_eq(
-    rejected.stderr,
-    b"gzip: saved filename metadata is unsupported; use -n\n",
-  )
+  let named = scenario_run(work, root, "gzip", ["-c", "payload"], cwd=work)
+  assert_eq(named.status, 0)
+  assert_eq(named.stderr, b"")
+  guard named.stdout is [0x1f, 0x8b, 8, 8, u32le(mtime), _, os_code, ..] else {
+    fail("expected a named gzip member")
+  }
+  let (seconds, _) = filesystem_native_unix_time(@fs.mtime(work + "/payload"))
+  assert_eq(mtime, seconds.to_uint())
+  assert_eq(os_code, if @async.platform is Windows { b'\x0b' } else { b'\x03' })
+  assert_eq(named.stdout[10:18].to_owned(), b"payload\x00")
+  assert_eq(@gzip.decompress(named.stdout), original)
   assert_eq(@fs.read_file(work + "/payload").binary(), original)
-
-  @harness.assert_observation(
-    "gzip/name-boundary",
-    "gzip",
-    {
-      "status": rejected.status,
-      "stdout": @harness.scenario_text(rejected.stdout),
-      "stderr": @harness.scenario_text(rejected.stderr),
-    },
-    {
-      "status": 2,
-      "stdout": "",
-      "stderr": "gzip: saved filename metadata is unsupported; use -n\n",
-    },
+  let status = @process.run(
+    @harness.command_program(),
+    @harness.command_args(root, "gzip", ["-cN"]),
+    cwd=work,
+    stdin=@process.redirect_from_file(work + "/payload"),
+    stdout=@process.redirect_to_file(work + "/from-stdin.gz"),
+    stderr=@process.redirect_to_file(work + "/from-stdin.err"),
   )
+  let redirected = @fs.read_file(work + "/from-stdin.gz").binary()
+  let errors = @fs.read_file(work + "/from-stdin.err").text()
+  if @async.platform is Windows {
+    assert_eq(status, 2)
+    assert_eq(redirected, b"")
+    assert_eq(
+      errors, "gzip: cannot inspect the modification time of standard input on Windows; use -n\n",
+    )
+  } else {
+    assert_eq(status, 0)
+    assert_eq(errors, "")
+    assert_eq(redirected[3], b'\x00')
+    assert_eq(redirected[4:8].to_owned(), named.stdout[4:8].to_owned())
+    assert_eq(@gzip.decompress(redirected), original)
+  }
 }

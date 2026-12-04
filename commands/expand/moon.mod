@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "expand command for MoonX."
 
 import {
-  "cli/core@0.11.16",
+  "cli/core@0.11.17",
 }

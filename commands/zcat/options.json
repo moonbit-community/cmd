@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zcat",
-  "help": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:no-name:0}}\n{{help:quiet:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nNamed-file gzip compression requires -cn.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement, saved-name metadata and recursion are unsupported.\n",
+  "help": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement and recursion are unsupported. On Windows, use -n with stdin to omit the file timestamp.\n",
   "catalog_options": [
     "stdout",
     "decompress",
@@ -16,7 +16,8 @@
     "6",
     "7",
     "8",
-    "best"
+    "best",
+    "name"
   ],
   "readme_options": [
     "test",
@@ -96,12 +97,12 @@
         "--silent"
       ],
       "value": "none",
-      "description": "Suppress trailing-garbage warnings.",
+      "description": "Suppress warnings about trailing data, directories and timestamps.",
       "short": "q",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -q, --quiet, --silent  Suppress trailing-garbage warnings."
+        "  -q, --quiet, --silent  Suppress warnings."
       ],
       "parser_spellings": true
     },
@@ -243,6 +244,21 @@
       "description": "Select compression level 8; ignored when decompressing or testing.",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "name",
+      "aliases": [
+        "-N",
+        "--name"
+      ],
+      "value": "none",
+      "description": "Save the original name and modification time.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "N",
+      "help_lines": [
+        "  -N, --name         Save the original name and modification time."
+      ]
     }
   ],
   "tables": []

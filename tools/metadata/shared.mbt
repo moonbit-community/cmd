@@ -44,8 +44,8 @@ async fn generate_shared(declarations : Array[Metadata], check : Bool) -> Unit {
   output("core/checksum/cli/options_generated.mbt", checksum_source, check)
   let gzip = get("gzip")
   let compression = [
-    "stdout", "decompress", "test", "no-name", "quiet", "fast", "2", "3", "4", "5",
-    "6", "7", "8", "best", "help", "version",
+    "stdout", "decompress", "test", "no-name", "name", "quiet", "fast", "2", "3",
+    "4", "5", "6", "7", "8", "best", "help", "version",
   ]
   for name in ["gunzip", "zcat"] {
     let current = get(name)

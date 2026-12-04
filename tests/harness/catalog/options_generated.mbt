@@ -120,12 +120,12 @@ fn command_options(name : String) -> Array[String] {
     "gunzip" =>
       [
         "stdout", "decompress", "test", "no-name", "quiet", "fast", "2", "3", "4",
-        "5", "6", "7", "8", "best",
+        "5", "6", "7", "8", "best", "name",
       ]
     "gzip" =>
       [
         "stdout", "decompress", "test", "no-name", "quiet", "fast", "2", "3", "4",
-        "5", "6", "7", "8", "best",
+        "5", "6", "7", "8", "best", "name",
       ]
     "head" => ["bytes", "lines", "quiet", "verbose", "zero-terminated"]
     "hexdump" =>
@@ -383,7 +383,7 @@ fn command_options(name : String) -> Array[String] {
     "zcat" =>
       [
         "stdout", "decompress", "test", "no-name", "quiet", "fast", "2", "3", "4",
-        "5", "6", "7", "8", "best",
+        "5", "6", "7", "8", "best", "name",
       ]
     "zip" =>
       [

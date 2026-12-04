@@ -28,7 +28,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-- Each member's IEEE CRC-32 and uncompressed size are checked. A corrupt later member may fail after earlier decompressed bytes have already been written.
+- Stored names and timestamps have no effect on stdout, including with `-N` or `-n`. Each member's IEEE CRC-32 and uncompressed size are checked. A bad trailer stops further output and can leave earlier decompressed bytes on stdout.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

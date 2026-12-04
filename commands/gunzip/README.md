@@ -21,7 +21,7 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 | --- | --- |
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
 | `-t`, `--test` | Validate compressed input without output. |
-| `-q`, `--quiet`, `--silent` | Suppress trailing-garbage warnings. |
+| `-q`, `--quiet`, `--silent` | Suppress warnings about trailing data, directories and timestamps. |
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
@@ -30,7 +30,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-- Corrupt input can produce a valid prefix before failure. Named-file replacement and metadata preservation have filesystem limits.
+- `-c` and `-t` accept `-N` and `-n`. Stored names and timestamps have no effect when writing to stdout or checking an archive. A bad trailer can leave bytes already written to stdout. Test mode continues to check later named files after a bad trailer. Named-file replacement requires filesystem metadata operations.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
