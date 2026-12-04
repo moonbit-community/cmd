@@ -1,6 +1,6 @@
 name = "cli/id"
 
-version = "0.1.1"
+version = "0.1.2"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print the current process credentials on Linux."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.27",
 }

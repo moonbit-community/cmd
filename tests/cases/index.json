@@ -73314,6 +73314,466 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-long-context",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-long-context",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-shortened-context",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-shortened-context",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-before-help",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-before-version",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-before-unknown",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-before-unknown",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-unknown-before-context",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-unknown-before-context",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-after-operand",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-after-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-with-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-with-user",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-before-mode-conflict",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-before-mode-conflict",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-with-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-with-zero",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-context-value",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-context-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-ambiguous-group",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-ambiguous-group",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-ambiguous-with-value",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-ambiguous-with-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-empty-long-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-empty-long-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-unknown-long",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-unknown-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-no-value-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-no-value-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-no-value-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-no-value-zero",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-user-and-groups",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-user-and-groups",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-group-and-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-group-and-user",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-mode-error-before-operand",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-mode-error-before-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-default-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-default-zero",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-default-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-default-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-default-real",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-default-real",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-default-name-before-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-default-name-before-zero",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-default-real-before-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-default-real-before-user",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-compatibility-and-context",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-compatibility-and-context",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-compatibility-keeps-zero-validation",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-compatibility-keeps-zero-validation",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-short-group-conflict",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-short-group-conflict",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-id-options-group-exact-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "upstream-id-options-group-exact-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:id-host-compat-all",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-compat-all",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:id-host-compat-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-compat-user",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:id-host-compat-group-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-compat-group-name",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:id-host-compat-groups-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-compat-groups-zero",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:id-host-compat-abbreviated-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/id.json",
+      "case_id": "id-host-compat-abbreviated-user",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-compat-all",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-compat-all",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-compat-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-compat-user",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-compat-group-name",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-compat-group-name",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-compat-groups-zero",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-compat-groups-zero",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:id-host-compat-abbreviated-user",
+      "command": "id",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::id-host-compat-abbreviated-user",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
     }
   ]
 }

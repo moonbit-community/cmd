@@ -1810,6 +1810,8 @@
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
       "declared": [
         "-G",
+        "-Z",
+        "-a",
         "-g",
         "-n",
         "-r",
@@ -1822,13 +1824,10 @@
         "--zero",
         "--group",
         "--groups",
+        "--context",
         "--version"
       ],
-      "unmapped": [
-        "-Z",
-        "-a",
-        "--context"
-      ]
+      "unmapped": []
     },
     "install": {
       "reference": "GNU Coreutils 9.11",

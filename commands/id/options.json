@@ -1,16 +1,47 @@
 {
   "schema": 1,
   "command": "id",
-  "help": "Usage: id [-u|-g|-G] [-rnz]\nPrint the current process credentials on Linux.\n  -u, --user  Print only the user ID.\n  -g, --group  Print only the group ID.\n  -G, --groups  Print all group IDs.\n  -r, --real  Select the real user or group ID.\n  -n, --name  Print names from the local account database.\n  -z, --zero  Terminate entries with NUL.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: id [-a] [-u|-g|-G|-Z] [-rnz]\nPrint the current process credentials on Linux.\n{{help:compatibility:0}}\n{{help:context:0}}\n  -u, --user  Print only the user ID.\n  -g, --group  Print only the group ID.\n  -G, --groups  Print all group IDs.\n  -r, --real  Select the real user or group ID.\n  -n, --name  Print names from the local account database.\n  -z, --zero  Terminate entries with NUL.\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "user",
     "group",
     "groups",
     "real",
     "name",
-    "zero"
+    "zero",
+    "context",
+    "compatibility"
   ],
   "options": [
+    {
+      "name": "compatibility",
+      "aliases": [
+        "-a"
+      ],
+      "value": "none",
+      "description": "Accept the historical compatibility flag.",
+      "short": "a",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -a          Accepted for compatibility."
+      ]
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "-Z",
+        "--context"
+      ],
+      "value": "none",
+      "description": "Request the process security context. The pinned GNU build has no SELinux support.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Z, --context  Request the process security context (unavailable in the pinned build)."
+      ]
+    },
     {
       "name": "user",
       "aliases": [
@@ -115,11 +146,13 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "user",
+        "compatibility",
+        "context",
         "group",
         "groups",
-        "real",
         "name",
+        "real",
+        "user",
         "zero",
         "help",
         "version"

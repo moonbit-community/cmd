@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `id` accepts the historical `-a` flag, implements GNU option conflict handling and matches the pinned `--context` diagnostic.
+
 - Development `strings -U` supports GNU Binutils 2.44 Unicode display modes for files and stdin.
 
 - Development `diff` and `du` report empty list filenames consistently on Windows, Linux and macOS.

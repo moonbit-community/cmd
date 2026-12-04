@@ -42,6 +42,736 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "upstream-id-options-context",
+      "command": "id",
+      "args": [
+        "-Z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-long-context",
+      "command": "id",
+      "args": [
+        "--context"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-shortened-context",
+      "command": "id",
+      "args": [
+        "--con"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-before-help",
+      "command": "id",
+      "args": [
+        "-Z",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-before-version",
+      "command": "id",
+      "args": [
+        "--context",
+        "--version"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-before-unknown",
+      "command": "id",
+      "args": [
+        "-Z?"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-unknown-before-context",
+      "command": "id",
+      "args": [
+        "-?Z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: invalid option -- '?'\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-context-after-operand",
+      "command": "id",
+      "args": [
+        "missing",
+        "--context"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-with-user",
+      "command": "id",
+      "args": [
+        "--context",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-before-mode-conflict",
+      "command": "id",
+      "args": [
+        "-guZ"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-with-zero",
+      "command": "id",
+      "args": [
+        "-zZ"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-context-value",
+      "command": "id",
+      "args": [
+        "--c=yes"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--context' doesn't allow an argument\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-ambiguous-group",
+      "command": "id",
+      "args": [
+        "--g"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--g' is ambiguous; possibilities: '--group' '--groups'\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-ambiguous-with-value",
+      "command": "id",
+      "args": [
+        "--g=1"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--g=1' is ambiguous; possibilities: '--group' '--groups'\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-empty-long-name",
+      "command": "id",
+      "args": [
+        "--=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--=x' is ambiguous; possibilities: '--context' '--group' '--groups' '--name' '--real' '--user' '--zero' '--help' '--version'\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-unknown-long",
+      "command": "id",
+      "args": [
+        "--unknown=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: unrecognized option '--unknown=x'\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-no-value-name",
+      "command": "id",
+      "args": [
+        "--na="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--name' doesn't allow an argument\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-no-value-zero",
+      "command": "id",
+      "args": [
+        "--zero=true"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--zero' doesn't allow an argument\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-user-and-groups",
+      "command": "id",
+      "args": [
+        "-G",
+        "--user"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: cannot print \"only\" of more than one choice\n"
+    },
+    {
+      "id": "upstream-id-options-group-and-user",
+      "command": "id",
+      "args": [
+        "-gun"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: cannot print \"only\" of more than one choice\n"
+    },
+    {
+      "id": "upstream-id-options-mode-error-before-operand",
+      "command": "id",
+      "args": [
+        "root",
+        "-ug"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: cannot print \"only\" of more than one choice\n"
+    },
+    {
+      "id": "upstream-id-options-default-zero",
+      "command": "id",
+      "args": [
+        "-z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option --zero not permitted in default format\n"
+    },
+    {
+      "id": "upstream-id-options-default-name",
+      "command": "id",
+      "args": [
+        "--name"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: printing only names or real IDs requires -u, -g, or -G\n"
+    },
+    {
+      "id": "upstream-id-options-default-real",
+      "command": "id",
+      "args": [
+        "-r"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: printing only names or real IDs requires -u, -g, or -G\n"
+    },
+    {
+      "id": "upstream-id-options-default-name-before-zero",
+      "command": "id",
+      "args": [
+        "-zn"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "zero"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: printing only names or real IDs requires -u, -g, or -G\n"
+    },
+    {
+      "id": "upstream-id-options-default-real-before-user",
+      "command": "id",
+      "args": [
+        "-r",
+        "root"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: printing only names or real IDs requires -u, -g, or -G\n"
+    },
+    {
+      "id": "upstream-id-options-compatibility-and-context",
+      "command": "id",
+      "args": [
+        "-aZ"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "compatibility"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+    },
+    {
+      "id": "upstream-id-options-compatibility-keeps-zero-validation",
+      "command": "id",
+      "args": [
+        "-aa",
+        "--zero"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "compatibility"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option --zero not permitted in default format\n"
+    },
+    {
+      "id": "upstream-id-options-short-group-conflict",
+      "command": "id",
+      "args": [
+        "--gro",
+        "-u"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: option '--gro' is ambiguous; possibilities: '--group' '--groups'\nTry 'id --help' for more information.\n"
+    },
+    {
+      "id": "upstream-id-options-group-exact-name",
+      "command": "id",
+      "args": [
+        "--group",
+        "--groups"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "normalizations": [],
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "id: cannot print \"only\" of more than one choice\n"
+    },
+    {
+      "id": "id-host-compat-all",
+      "command": "id",
+      "args": [
+        "-a"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "compatibility"
+      ]
+    },
+    {
+      "id": "id-host-compat-user",
+      "command": "id",
+      "args": [
+        "-au"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "compatibility"
+      ]
+    },
+    {
+      "id": "id-host-compat-group-name",
+      "command": "id",
+      "args": [
+        "-ang"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "compatibility"
+      ]
+    },
+    {
+      "id": "id-host-compat-groups-zero",
+      "command": "id",
+      "args": [
+        "-aaGrz"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "compatibility"
+      ]
+    },
+    {
+      "id": "id-host-compat-abbreviated-user",
+      "command": "id",
+      "args": [
+        "--us"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "scenario",
+      "expected_status": 0,
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "user"
+      ]
     }
   ]
 }

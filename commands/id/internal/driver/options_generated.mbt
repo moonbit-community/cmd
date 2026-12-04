@@ -2,17 +2,19 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: id [-u|-g|-G] [-rnz]\nPrint the current process credentials on Linux.\n  -u, --user  Print only the user ID.\n  -g, --group  Print only the group ID.\n  -G, --groups  Print all group IDs.\n  -r, --real  Select the real user or group ID.\n  -n, --name  Print names from the local account database.\n  -z, --zero  Terminate entries with NUL.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: id [-a] [-u|-g|-G|-Z] [-rnz]\nPrint the current process credentials on Linux.\n  -a          Accepted for compatibility.\n  -Z, --context  Request the process security context (unavailable in the pinned build).\n  -u, --user  Print only the user ID.\n  -g, --group  Print only the group ID.\n  -G, --groups  Print all group IDs.\n  -r, --real  Select the real user or group ID.\n  -n, --name  Print names from the local account database.\n  -z, --zero  Terminate entries with NUL.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("user", short='u'),
+    @cli.flag("compatibility", short='a'),
+    @cli.flag("context", short='Z'),
     @cli.flag("group", short='g'),
     @cli.flag("groups", short='G'),
-    @cli.flag("real", short='r'),
     @cli.flag("name", short='n'),
+    @cli.flag("real", short='r'),
+    @cli.flag("user", short='u'),
     @cli.flag("zero", short='z'),
     @cli.flag("help"),
     @cli.flag("version", repeatable=false),

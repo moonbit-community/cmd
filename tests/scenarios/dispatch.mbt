@@ -80,7 +80,12 @@ pub async fn execute_scenario(
           system_reference(work, root, fixture.command, fixture.args)
         "uname-fields-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
-        "id-fields-linux-reference" =>
+        "id-fields-linux-reference"
+        | "id-host-compat-all"
+        | "id-host-compat-user"
+        | "id-host-compat-group-name"
+        | "id-host-compat-groups-zero"
+        | "id-host-compat-abbreviated-user" =>
           system_reference(work, root, fixture.command, fixture.args)
         "fs-df-proc-host" =>
           system_reference(work, root, fixture.command, fixture.args)

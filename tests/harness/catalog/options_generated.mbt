@@ -139,7 +139,10 @@ fn command_options(name : String) -> Array[String] {
         "format-file", "color", "version",
       ]
     "hostname" => ["short"]
-    "id" => ["user", "group", "groups", "real", "name", "zero"]
+    "id" =>
+      [
+        "user", "group", "groups", "real", "name", "zero", "context", "compatibility",
+      ]
     "install" => ["directory", "leading", "mode", "help", "version"]
     "join" =>
       [
