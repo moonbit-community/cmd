@@ -30,7 +30,7 @@ fn from_rules(rules : Rules) -> Zone {
 }
 
 ///|
-pub async fn load(utc~ : Bool = false) -> Zone {
+pub async fn load(utc~ : Bool = false, fallback_utc~ : Bool = false) -> Zone {
   let tz = @env.get_env_var("TZ")
   if utc || tz is Some("" | "UTC" | "UTC0" | "GMT" | "GMT0") {
     let name = if !utc && tz is Some("GMT" | "GMT0") { "GMT" } else { "UTC" }
@@ -62,7 +62,7 @@ pub async fn load(utc~ : Bool = false) -> Zone {
     return decode(@fs.read_binary(file))
   }
   if tz is None {
-    if @async.platform is Linux {
+    if fallback_utc || @async.platform is Linux {
       return from_rules(parse_rules("UTC0"))
     }
     fail("local timezone database unavailable; set TZ or use -u")

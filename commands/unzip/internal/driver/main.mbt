@@ -81,8 +81,8 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     return 1
   }
   let insensitive = parsed.contains("ignore-case")
-  let includes = @selection.Patterns::new(invocation.includes, insensitive~)
-  let excludes = @selection.Patterns::new(invocation.excludes, insensitive~)
+  let includes = @zip_glob.Patterns::new(invocation.includes, insensitive~)
+  let excludes = @zip_glob.Patterns::new(invocation.excludes, insensitive~)
   let selected : Array[Int32] = []
   let entries = directory.entries()
   let mut remaining = @archivefs.MAX_BYTES.to_uint64()

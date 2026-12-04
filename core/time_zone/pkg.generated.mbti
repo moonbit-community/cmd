@@ -8,7 +8,7 @@ import {
 // Values
 pub fn format(@time.ZonedDateTime, String, abbreviation? : String) -> String raise FormatError
 
-pub async fn load(utc? : Bool) -> Zone
+pub async fn load(utc? : Bool, fallback_utc? : Bool) -> Zone
 
 // Errors
 pub(all) suberror FormatError {

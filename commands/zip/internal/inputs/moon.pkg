@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "cli/core/archivefs",
+  "cli/core/fsops",
+  "cli/core/zip_glob",
+}
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
+
+supported_targets = "wasm"

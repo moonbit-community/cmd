@@ -390,7 +390,9 @@ fn command_options(name : String) -> Array[String] {
     "zip" =>
       [
         "recursive", "quiet", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "help",
-        "version", "test", "unzip-command",
+        "version", "test", "unzip-command", "junk-paths", "no-dir-entries", "names-stdin",
+        "show-files", "must-match", "include", "exclude", "compression-method", "suffixes",
+        "no-extra",
       ]
     _ => abort("unregistered command option declaration")
   }

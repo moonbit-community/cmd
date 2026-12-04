@@ -91,75 +91,141 @@ fn components(name : String) -> Array[String] raise ArchiveError {
 }
 
 ///|
+async fn input_kind(
+  path : String,
+  operand : String,
+  missing : (async (String) -> Unit)?,
+) -> @fs.FileKind? {
+  Some(@fs.kind(path, follow_symlink=false)) catch {
+    @os_error.OsError(NotFound, ..) as error => {
+      guard missing is Some(report) else { raise error }
+      report(operand)
+      None
+    }
+    error => raise error
+  }
+}
+
+///|
+async fn input_root(
+  path : String,
+  missing : (async (String) -> Unit)?,
+) -> String? {
+  let (parts, literal_leaf) = if path.has_suffix(" ") && missing is Some(_) {
+    match path.rev_find("/") {
+      Some(0) => raise ArchiveError("invalid archive member: " + path)
+      Some(i) =>
+        (components(path[:i].to_owned()), Some(path[i + 1:].to_owned()))
+      None => ([], Some(path))
+    }
+  } else {
+    (components(path), None)
+  }
+  let mut name = ""
+  for i, part in parts {
+    name = if name == "" { part } else { name + "/" + part }
+    if i + 1 < parts.length() || literal_leaf is Some(_) {
+      guard input_kind(name, path, missing) is Some(kind) else { return None }
+      if !(kind is Directory) {
+        if kind is Regular && missing is Some(report) {
+          report(path)
+          return None
+        }
+        raise ArchiveError("not a directory: " + name)
+      }
+    }
+  }
+  let root = if name == "" { "." } else { name }
+  if literal_leaf is Some(leaf) && missing is Some(report) {
+    // On Windows, normal path lookup trims terminal spaces. Directory entries
+    // retain the literal name, so a missing operand can be diagnosed exactly.
+    let children = @fs.readdir(root, include_hidden=true)
+    if children.contains(leaf) {
+      raise ArchiveError("invalid archive member: " + path)
+    }
+    report(path)
+    return None
+  }
+  Some(root)
+}
+
+///|
+pub async fn walk(
+  paths : ArrayView[String],
+  recursive~ : Bool,
+  missing? : async (String) -> Unit,
+  visit : async (String, @fs.FileKind) -> Unit,
+) -> Unit {
+  let seen : Set[String] = Set([])
+  let pending = []
+  for path in paths {
+    guard input_root(path, missing) is Some(root) else { continue }
+    let require_directory = path.has_suffix("/") || path.has_suffix("/.")
+    pending.push(root)
+    while pending.pop() is Some(name) {
+      let operand = if name == root { path } else { name }
+      guard input_kind(name, operand, missing) is Some(kind) else { continue }
+      if name == root && require_directory && !(kind is Directory) {
+        if kind is Regular && missing is Some(report) {
+          report(path)
+          continue
+        }
+        raise ArchiveError("not a directory: " + name)
+      }
+      if seen.contains(name) {
+        continue
+      }
+      guard seen.length() < MAX_ENTRIES else {
+        raise ArchiveError("too many archive members")
+      }
+      seen.insert(name)
+      match kind {
+        Regular => visit(name, kind)
+        Directory => {
+          visit(name, kind)
+          if recursive {
+            let children = @fs.readdir(name, include_hidden=true, sort=true)
+            for i = children.length() - 1; i >= 0; i = i - 1 {
+              let child = children[i]
+              ignore(components(child))
+              pending.push(if name == "." { child } else { name + "/" + child })
+            }
+          }
+        }
+        _ => raise ArchiveError("unsupported archive member type: " + name)
+      }
+    }
+  }
+}
+
+///|
+pub async fn open_regular(name : String) -> @fs.File {
+  let file = @fs.open(name, mode=ReadOnly)
+  errdefer file.close()
+  guard file.kind() is Regular else {
+    raise ArchiveError("not a regular file: " + name)
+  }
+  file
+}
+
+///|
 pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
 ) -> Array[Member] {
   let members = []
   let mut remaining = MAX_BYTES
-  let seen : Set[String] = Set([])
-  let pending : Array[(String, Bool)] = []
-  for path in paths {
-    let parts = components(path)
-    let mut name = ""
-    for i, part in parts {
-      name = if name == "" { part } else { name + "/" + part }
-      if i + 1 != parts.length() &&
-        !(@fs.kind(name, follow_symlink=false) is Directory) {
-        raise ArchiveError("not a directory: " + name)
-      }
+  walk(paths, recursive~, (name, kind) => {
+    if kind is Directory {
+      members.push({ name: name + "/", content: Directory, })
+    } else {
+      let file = open_regular(name)
+      defer file.close()
+      let data = read_bounded(file, remaining)
+      remaining -= data.length()
+      members.push({ name, content: Regular(data[:]), })
     }
-    pending.push(
-      (
-        if name == "" {
-          "."
-        } else {
-          name
-        },
-        path.has_suffix("/") || path.has_suffix("/."),
-      ),
-    )
-  }
-  pending.rev_in_place()
-  while pending.pop() is Some((name, require_directory)) {
-    let kind = @fs.kind(name, follow_symlink=false)
-    if require_directory && !(kind is Directory) {
-      raise ArchiveError("not a directory: " + name)
-    }
-    if seen.contains(name) {
-      continue
-    }
-    guard seen.length() < MAX_ENTRIES else {
-      raise ArchiveError("too many archive members")
-    }
-    seen.insert(name)
-    match kind {
-      Regular => {
-        let file = @fs.open(name, mode=ReadOnly)
-        defer file.close()
-        guard file.kind() is Regular else {
-          raise ArchiveError("not a regular file: " + name)
-        }
-        let data = read_bounded(file, remaining)
-        remaining -= data.length()
-        members.push({ name, content: Regular(data[:]), })
-      }
-      Directory => {
-        members.push({ name: name + "/", content: Directory, })
-        if recursive {
-          let children = @fs.readdir(name, include_hidden=true, sort=true)
-          for i = children.length() - 1; i >= 0; i = i - 1 {
-            let child = children[i]
-            ignore(components(child))
-            pending.push(
-              (if name == "." { child } else { name + "/" + child }, false),
-            )
-          }
-        }
-      }
-      _ => raise ArchiveError("unsupported archive member type: " + name)
-    }
-  }
+  })
   members
 }
 

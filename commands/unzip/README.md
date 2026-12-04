@@ -39,7 +39,7 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 Member patterns use `*`, `?`, bracket ranges and backslash escapes. Quote patterns in the shell. Wildcards can cross `/`. Use `-C` before the archive for ASCII case-insensitive selection and `-x` after the archive to exclude matches. An unmatched include pattern makes `-p` write the matching data and exit 11. An unmatched exclusion emits a warning. With `-j`, files are extracted by basename and directory entries are skipped. `-nj` keeps the first of repeated basenames.
 
-`-Z1`, `-l` and `-v` read the central directory. `-z` displays the archive comment. Testing, piping and extraction decode only the selected members.
+`-Z1`, `-l` and `-v` read the central directory. `-z` displays the archive comment. Extended timestamps use `TZ` or the system timezone file, with UTC as the fallback. Testing, piping and extraction decode only the selected members.
 
 Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 

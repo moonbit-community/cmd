@@ -171,7 +171,7 @@ pub fn Patterns::new(
 }
 
 ///|
-pub fn Patterns::credit(self : Patterns, bytes : Bytes) -> Bool {
+fn Patterns::index(self : Patterns, bytes : Bytes) -> Int32? {
   let bytes = key(bytes, self.insensitive)
   let exact = self.exact.get(bytes).unwrap_or(self.names.length())
   for (i, tokens) in self.wild {
@@ -179,14 +179,25 @@ pub fn Patterns::credit(self : Patterns, bytes : Bytes) -> Bool {
       break
     }
     if matches(tokens, bytes) {
-      self.matched[i] = true
-      return true
+      return Some(i)
     }
   }
   if exact == self.names.length() {
-    return false
+    None
+  } else {
+    Some(exact)
   }
-  self.matched[exact] = true
+}
+
+///|
+pub fn Patterns::matches(self : Patterns, bytes : Bytes) -> Bool {
+  self.index(bytes) is Some(_)
+}
+
+///|
+pub fn Patterns::credit(self : Patterns, bytes : Bytes) -> Bool {
+  guard self.index(bytes) is Some(i) else { return false }
+  self.matched[i] = true
   true
 }
 

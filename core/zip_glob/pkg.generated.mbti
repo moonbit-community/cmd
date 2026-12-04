@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "cli/unzip/internal/selection"
+package "cli/core/zip_glob"
 
 // Values
 
@@ -8,6 +8,7 @@ package "cli/unzip/internal/selection"
 // Types and methods
 type Patterns
 pub fn Patterns::credit(Self, Bytes) -> Bool
+pub fn Patterns::matches(Self, Bytes) -> Bool
 pub fn Patterns::new(ArrayView[String], insensitive~ : Bool) -> Self
 pub fn Patterns::unmatched(Self) -> Array[String]
 

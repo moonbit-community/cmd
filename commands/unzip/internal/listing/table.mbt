@@ -86,7 +86,7 @@ pub async fn table(
         let timezone = match zone {
           Some(value) => value
           None => {
-            let value = @time_zone.load()
+            let value = @time_zone.load(fallback_utc=true)
             zone = Some(value)
             value
           }

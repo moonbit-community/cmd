@@ -2,6 +2,8 @@
 package "cli/core/archivefs"
 
 import {
+  "moonbitlang/core/archive/zip",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
 }
 
@@ -14,11 +16,17 @@ pub async fn collect(ArrayView[String], recursive~ : Bool) -> Array[Member]
 
 pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
 
+pub async fn open_regular(String) -> @fs.File
+
 pub async fn read_archive(String) -> Bytes
 
 pub async fn read_bounded(&@io.BinaryReader, Int32) -> Bytes
 
+pub async fn walk(ArrayView[String], recursive~ : Bool, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
+
 pub async fn write_archive(String, BytesView) -> Unit
+
+pub async fn zip_directory(Int64, async (@zip.ReadRange) -> BytesView) -> @zip.Directory
 
 // Errors
 pub(all) suberror ArchiveError {

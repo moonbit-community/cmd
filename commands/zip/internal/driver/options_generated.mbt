@@ -2,27 +2,37 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: zip [-q0-9r] ARCHIVE FILE...\n  -r  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0  Store entries without compression.\n  -1  Use Deflate compression level 1.\n  -2  Use Deflate compression level 2.\n  -3  Use Deflate compression level 3.\n  -4  Use Deflate compression level 4.\n  -5  Use Deflate compression level 5.\n  -6  Use Deflate compression level 6.\n  -7  Use Deflate compression level 7.\n  -8  Use Deflate compression level 8.\n  -9  Use Deflate compression level 9.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n"
+  "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("recursive", short='r'),
+    @cli.flag("recursive", short='r').with_spellings(["-r", "--recurse-paths"]),
     @cli.flag("quiet", short='q'),
-    @cli.flag("0", short='0'),
-    @cli.flag("1", short='1'),
-    @cli.flag("2", short='2'),
-    @cli.flag("3", short='3'),
-    @cli.flag("4", short='4'),
-    @cli.flag("5", short='5'),
-    @cli.flag("6", short='6'),
-    @cli.flag("7", short='7'),
-    @cli.flag("8", short='8'),
-    @cli.flag("9", short='9'),
+    @cli.flag("0", short='0').with_spellings(["-0", "--store"]),
+    @cli.flag("1", short='1').with_spellings(["-1", "--compress-1"]),
+    @cli.flag("2", short='2').with_spellings(["-2", "--compress-2"]),
+    @cli.flag("3", short='3').with_spellings(["-3", "--compress-3"]),
+    @cli.flag("4", short='4').with_spellings(["-4", "--compress-4"]),
+    @cli.flag("5", short='5').with_spellings(["-5", "--compress-5"]),
+    @cli.flag("6", short='6').with_spellings(["-6", "--compress-6"]),
+    @cli.flag("7", short='7').with_spellings(["-7", "--compress-7"]),
+    @cli.flag("8", short='8').with_spellings(["-8", "--compress-8"]),
+    @cli.flag("9", short='9').with_spellings(["-9", "--compress-9"]),
     @cli.flag("help"),
     @cli.flag("version"),
     @cli.flag("test", short='T'),
     @cli.option("unzip-command"),
+    @cli.flag("junk-paths", short='j'),
+    @cli.flag("no-dir-entries", short='D'),
+    @cli.flag("names-stdin", short='@'),
+    @cli.flag("show-files"),
+    @cli.flag("must-match"),
+    @cli.option("include", short='i'),
+    @cli.option("exclude", short='x'),
+    @cli.option("compression-method", short='Z'),
+    @cli.option("suffixes", short='n'),
+    @cli.flag("no-extra", short='X').with_spellings(["-X", "--strip-extra"]),
   ]
 }

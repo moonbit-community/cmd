@@ -355,6 +355,7 @@ GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linu
 Linux, macOS and Windows run the same Wasm command modules. The ustar reader
 checks header sums, sizes, padding and termination. The standard gzip and ZIP
 codecs check compressed data and ZIP checksums within the 64 MiB budget.
+Zip previews enumerate names and sizes without opening payloads. The bounded ZIP32 writer chooses Store when Deflate does not reduce a file and records modification times. The ZIP APIs do not expose precompressed insertion or timestamp setters. ZIP BZip2 encoding requires another codec. File ownership and permission restoration depend on filesystem APIs.
 Unzip reads the central directory by offset in regular files and buffers streamed archives within the same limit. Listings and archive comments need only directory metadata. Member filters run before payload reads. Basename extraction validates original paths before discarding directory components, and extraction finishes validating selected contents before creating files.
 The public async filesystem supplies directory enumeration and exclusive file
 creation. A member can supply regular-file bytes or a directory. Archive modes,

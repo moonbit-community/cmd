@@ -35,23 +35,7 @@ async fn Source::size(self : Source) -> Int64 {
 
 ///|
 async fn Source::directory(self : Source) -> @zip.Directory {
-  let size = self.size()
-  guard size <= @archivefs.MAX_BYTES.to_int64() else {
-    raise @archivefs.ArchiveError("archive size limit exceeded")
-  }
-  let reader = @zip.DirectoryReader(
-    size.reinterpret_as_uint64(),
-    limits=@zip.DirectoryLimits(
-      max_directory_bytes=@archivefs.MAX_BYTES.to_uint64(),
-      max_entries=@archivefs.MAX_ENTRIES.to_uint64(),
-    ),
-  )
-  for input = b""[:] {
-    match reader.advance(input) {
-      Done(directory) => break directory
-      NeedRead(range) => continue self.read_range(range)
-    }
-  }
+  @archivefs.zip_directory(self.size(), range => self.read_range(range))
 }
 
 ///|
