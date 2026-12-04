@@ -8,6 +8,8 @@ Extract printable byte sequences from files through MoonX.
 moonx cli/strings input.bin
 
 moonx cli/strings -n 8 -t x input.bin
+
+moonx cli/strings -e l -t x image.bin
 ```
 
 Read raw file bytes or stdin and print runs meeting the minimum length, optionally with offsets or filenames.
@@ -20,18 +22,19 @@ Read raw file bytes or stdin and print runs meeting the minimum length, optional
 | Option | Description |
 | --- | --- |
 | `-f`, `--print-file-name` | print the file name before each string |
-| `-n VALUE`, `--bytes VALUE` | print sequences at least N bytes long Default: `4`. |
+| `-n VALUE`, `--bytes VALUE` | print sequences of at least N characters Default: `4`. |
 | `-t VALUE`, `--radix VALUE` | display offsets in d, o, or x radix Default: `""`. |
-| `-e VALUE`, `--encoding VALUE` | s: 7-bit bytes (default); S: 8-bit bytes |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-e VALUE`, `--encoding VALUE` | select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units |
+| `-w`, `--include-all-whitespace` | include newlines and other ASCII whitespace in printable runs |
+| `-h`, `-H`, `--help` | Show help. |
+| `-v`, `-V`, `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-- Supports the documented 7-bit/8-bit byte profiles, including tabs. Wide encodings, Unicode classification and object-file section parsing are unsupported.
+Wide encodings extract printable ASCII characters stored in 16- or 32-bit units. Offsets count original input bytes. A standalone `-NUMBER` sets the minimum number of characters in a run. Unicode display modes and object-section selection remain outside the supported profile.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

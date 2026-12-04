@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "strings",
-  "help": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n{{help:all:0}}\n{{help:print-file-name:0}}\n{{help:bytes:0}}\n{{help:octal:0}}\n{{help:radix:0}}\n{{help:encoding:0}}\n                        wide encodings b/l/B/L are unsupported\n{{help:output-separator:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUnknown encoding selectors exit 1; recognized unsupported wide encodings explicitly exit 2.\n",
+  "help": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n{{help:all:0}}\n{{help:print-file-name:0}}\n{{help:bytes:0}}\n{{help:octal:0}}\n{{help:radix:0}}\n{{help:encoding:0}}\n{{help:include-all-whitespace:0}}\n{{help:output-separator:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
   "catalog_options": [
     "all",
     "bytes",
@@ -10,9 +10,18 @@
     "print-file-name",
     "radix",
     "output-separator",
+    "version",
+    "include-all-whitespace"
+  ],
+  "readme_options": [
+    "bytes",
+    "radix",
+    "print-file-name",
+    "encoding",
+    "include-all-whitespace",
+    "help",
     "version"
   ],
-  "readme_options": ["bytes","radix","print-file-name","encoding","help","version"],
   "options": [
     {
       "name": "all",
@@ -51,17 +60,17 @@
         "--bytes"
       ],
       "value": "required",
-      "description": "print sequences at least N bytes long",
+      "description": "print sequences of at least N characters",
       "short": "n",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -n, --bytes=N         print sequences at least N bytes long"
+        "  -n, --bytes=N         print runs of at least N characters (default 4)"
       ],
       "default_value": "4",
       "default_binding": {
         "name": "DEFAULT_BYTES",
-        "type_": "String"
+        "type_": "Int32"
       }
     },
     {
@@ -93,11 +102,7 @@
       "help_lines": [
         "  -t, --radix=RADIX     display offsets in d, o, or x radix"
       ],
-      "default_value": "",
-      "default_binding": {
-        "name": "DEFAULT_RADIX",
-        "type_": "String"
-      }
+      "default_value": ""
     },
     {
       "name": "encoding",
@@ -106,12 +111,27 @@
         "--encoding"
       ],
       "value": "required",
-      "description": "s: 7-bit bytes (default); S: 8-bit bytes",
+      "description": "select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units",
       "short": "e",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -e, --encoding=ENC    s: 7-bit bytes (default); S: 8-bit bytes"
+        "  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit"
+      ]
+    },
+    {
+      "name": "include-all-whitespace",
+      "aliases": [
+        "-w",
+        "--include-all-whitespace"
+      ],
+      "value": "none",
+      "description": "include newlines and other ASCII whitespace in printable runs",
+      "short": "w",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -w, --include-all-whitespace  include all ASCII whitespace in runs"
       ]
     },
     {
@@ -137,6 +157,8 @@
     {
       "name": "help",
       "aliases": [
+        "-h",
+        "-H",
         "--help"
       ],
       "value": "none",
@@ -144,12 +166,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help            display this help and exit"
-      ]
+        "  -h, -H, --help        display this help and exit"
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
+        "-v",
+        "-V",
         "--version"
       ],
       "value": "none",
@@ -157,8 +182,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version         display version and exit"
-      ]
+        "  -v, -V, --version     display version and exit"
+      ],
+      "short": "v"
     }
   ],
   "tables": [
@@ -174,7 +200,8 @@
         "encoding",
         "output-separator",
         "help",
-        "version"
+        "version",
+        "include-all-whitespace"
       ]
     }
   ]

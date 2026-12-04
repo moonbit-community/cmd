@@ -3158,13 +3158,18 @@
       "reference": "GNU Binutils 2.44",
       "source": "https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.xz",
       "declared": [
+        "-H",
+        "-V",
         "-a",
         "-e",
         "-f",
+        "-h",
         "-n",
         "-o",
         "-s",
         "-t",
+        "-v",
+        "-w",
         "--all",
         "--help",
         "--bytes",
@@ -3172,21 +3177,16 @@
         "--version",
         "--encoding",
         "--print-file-name",
-        "--output-separator"
+        "--output-separator",
+        "--include-all-whitespace"
       ],
       "unmapped": [
-        "-H",
         "-T",
         "-U",
-        "-V",
         "-d",
-        "-h",
-        "-v",
-        "-w",
         "--data",
         "--target",
-        "--unicode",
-        "--include-all-whitespace"
+        "--unicode"
       ]
     },
     "tac": {

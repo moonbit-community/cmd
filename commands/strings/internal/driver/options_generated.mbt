@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print sequences at least N bytes long\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s: 7-bit bytes (default); S: 8-bit bytes\n                        wide encodings b/l/B/L are unsupported\n  -s, --output-separator=STR  separate accepted strings with STR\n      --help            display this help and exit\n      --version         display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUnknown encoding selectors exit 1; recognized unsupported wide encodings explicitly exit 2.\n"
+  "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n"
 }
 
 ///|
@@ -15,16 +15,14 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("radix", short='t'),
     @cli.option("encoding", short='e'),
     @cli.option("output-separator", short='s'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @cli.flag("help", short='h'),
+    @cli.flag("version", short='v'),
+    @cli.flag("include-all-whitespace", short='w'),
   ]
 }
 
 ///|
-const DEFAULT_BYTES : String = "4"
-
-///|
-const DEFAULT_RADIX : String = ""
+const DEFAULT_BYTES : Int32 = 4
 
 ///|
 const DEFAULT_OUTPUT_SEPARATOR : String = "\n"
