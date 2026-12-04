@@ -4,7 +4,7 @@ pub(all) suberror FileTransferError {
 }
 
 ///|
-fn local_path(url : String) -> String raise FileTransferError {
+fn local_url_path(url : String) -> StringView raise FileTransferError {
   let rest = url[5:]
   let end = rest
     .find("?")
@@ -34,7 +34,22 @@ fn local_path(url : String) -> String raise FileTransferError {
       3, "URL rejected: Malformed input to a URL function",
     )
   }
-  let path = @netops.percent_decode(raw.to_owned())
+  raw
+}
+
+///|
+fn local_path(
+  url : String,
+  path_as_is~ : Bool,
+) -> String raise FileTransferError {
+  let raw = local_url_path(url).to_owned()
+  let path = @netops.percent_decode(
+    if path_as_is {
+      raw
+    } else {
+      @netops.remove_dot_segments(raw, encoded_dots=true)
+    },
+  )
   guard !path.contains("\u0000") else {
     raise FileTransferError(3, "URL using bad/illegal format or missing URL")
   }
@@ -66,9 +81,10 @@ pub async fn transfer_file(
   output : TransferOutput,
   head~ : Bool,
   range? : ByteRange,
+  path_as_is~ : Bool = false,
   upload_file~ : String?,
 ) -> Unit {
-  let path = local_path(url)
+  let path = local_path(url, path_as_is~)
   if upload_file is Some(source) {
     if source == "-" {
       upload_local(@stdio.stdin, path)
@@ -124,11 +140,14 @@ pub async fn transfer_file(
       } else {
         None
       }
-      let names = @fs.readdir(path, include_hidden=false) catch {
+      let names = @fs.readdir(path, include_hidden=true, sort=false) catch {
         _ => raise missing
       }
       sink.start(None, 0L)
       for name in names {
+        if name.has_prefix(".") {
+          continue
+        }
         let entry = @utf8.encode(name + "\n")
         match remaining {
           Some(n) if n <= entry.length().to_int64() => {

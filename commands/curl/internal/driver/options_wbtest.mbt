@@ -47,7 +47,6 @@ test "HTTP options reject unsupported and conflicting forms" {
   for
     args in [
       ["-X", "CUSTOM", "https://example.test"],
-      ["-J", "https://example.test/file"],
       ["--max-redirs", "-2", "https://example.test"],
       ["--retry-delay", "0.5", "https://example.test"],
       ["--retry-max-time", "0.5", "https://example.test"],
@@ -74,7 +73,7 @@ test "explicit method overrides body inference" {
   let options = parse_options([
     "-X", "put", "-d", "body", "https://example.test",
   ])
-  assert_eq(request_method(options), @netops.Put)
+  assert_eq(request_method(options, options.body), @netops.Put)
 }
 
 ///|

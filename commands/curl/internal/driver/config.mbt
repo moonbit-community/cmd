@@ -401,6 +401,11 @@ async fn expand_config_into(
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
       }
+      if spec.name == "output" && value == Some("") {
+        raise ConfigOptionError(
+          spelling, "blank argument where content is expected",
+        )
+      }
       if spec.name == "range" && value is Some(value) {
         if value.is_empty() {
           raise ConfigOptionError(

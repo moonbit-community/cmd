@@ -10,12 +10,15 @@ fn has_header(headers : ArrayView[@netops.HttpHeader], name : String) -> Bool {
 }
 
 ///|
-fn request_method(options : Options) -> @netops.HttpMethod {
+fn request_method(
+  options : Options,
+  body : @netops.RequestBody,
+) -> @netops.HttpMethod {
   match options.request_method {
     Some(request) => request
     None if options.head => @netops.Head
-    None if options.upload_file is Some(_) => @netops.Put
-    None if !options.get && options.body is @netops.BytesBody(_) => @netops.Post
+    None if body is (@netops.FileBody(_) | @netops.StdinBody) => @netops.Put
+    None if body is @netops.BytesBody(_) => @netops.Post
     None => @netops.Get
   }
 }
@@ -61,54 +64,31 @@ fn proxy_for(options : Options, url : String) -> String? {
 }
 
 ///|
-fn output_for(
+async fn output_for(
   options : Options,
   url : String,
   index : Int32,
-) -> @download.TransferOutput raise @netops.TransferError {
-  if index < options.output_specs.length() {
-    let path = options.output_specs[index]
-    return if path == "-" {
-      @download.StandardOutput
-    } else {
-      @download.FileOutput(
-        path~,
-        mode=@download.Truncate,
-        content_disposition=false,
-        remove_on_error=options.remove_on_error,
-      )
+) -> @download.TransferOutput {
+  let (path, disposition) = match options.outputs.get(index).unwrap_or(Stdout) {
+    Stdout => return @download.StandardOutput
+    Discard => return @download.DiscardOutput
+    Named(path) => (path, false)
+    Remote => {
+      let name = @download.remote_filename(url)
+      if name is None && !options.silent {
+        @stdio.stderr.write(
+          "Warning: No remote filename, uses \"curl_response\"\n",
+        )
+      }
+      (name.unwrap_or("curl_response"), options.remote_header_name)
     }
   }
-  if options.remote_name {
-    let normalized = match url.find("#") {
-      Some(index) => url[:index].to_owned()
-      None => url
-    }
-    let normalized = match normalized.find("?") {
-      Some(index) => normalized[:index].to_owned()
-      None => normalized
-    }
-    if normalized.has_suffix("/") {
-      raise @netops.TransferError(
-        kind=@netops.OutputFailure,
-        message="Remote filename has no length",
-        status=None,
-        context=None,
-      )
-    }
-    let path = if url.length() >= 5 && url[:5].to_lower() == "file:" {
-      normalized.split("/").last().unwrap().to_owned()
-    } else {
-      @netops.remote_name(url)
-    }
-    return @download.FileOutput(
-      path~,
-      mode=@download.Truncate,
-      content_disposition=options.remote_header_name,
-      remove_on_error=options.remove_on_error,
-    )
-  }
-  @download.StandardOutput
+  @download.FileOutput(
+    path~,
+    mode=@download.Truncate,
+    content_disposition=disposition,
+    remove_on_error=options.remove_on_error,
+  )
 }
 
 ///|
@@ -323,6 +303,10 @@ async fn transfer_one(
   index : Int32,
   jar : @download.CookieJar?,
 ) -> Int32 {
+  let upload = match options.uploads.get(index) {
+    Some("") => None
+    path => path
+  }
   if url.length() >= 5 && url[:5].to_lower() == "file:" {
     try {
       let output = output_for(options, url, index)
@@ -332,7 +316,8 @@ async fn transfer_one(
           output,
           head=options.head,
           range?=options.range,
-          upload_file=options.upload_file,
+          path_as_is=options.path_as_is,
+          upload_file=upload,
         )
       }
       if options.max_time_ms is Some(limit) {
@@ -357,7 +342,12 @@ async fn transfer_one(
     }
     return 0
   }
-  let (url, body) = match options.body {
+  let initial_body = match upload {
+    Some("-") => @netops.StdinBody
+    Some(path) => @netops.FileBody(path)
+    None => options.body
+  }
+  let (url, body) = match initial_body {
     @netops.BytesBody(data) if options.get => {
       let end = data.find(b"\x00").unwrap_or(data.length())
       let query = query_text(data[:end]) catch {
@@ -417,13 +407,7 @@ async fn transfer_one(
     !options.suppressed_headers.contains("content-type") {
     headers.push(@netops.http_header("Content-Type", "application/json"))
   }
-  let output = try {
-    if options.head {
-      @download.DiscardOutput
-    } else {
-      output_for(options, url, index)
-    }
-  } catch {
+  let output = output_for(options, url, index) catch {
     @netops.TransferError(kind~, message~, ..) => {
       let code = exit_code(kind)
       if !options.silent || options.show_error {
@@ -431,6 +415,7 @@ async fn transfer_one(
       }
       return code
     }
+    err => raise err
   }
   let transfer_output : TransferOutput = {
     original: output,
@@ -492,7 +477,8 @@ async fn transfer_one(
         transfer_output.for_attempt(),
         @download.options(
           utf8_hosts=utf8_hosts(),
-          request_method=request_method(options),
+          path_as_is=options.path_as_is,
+          request_method=request_method(options, body),
           http_version=options.http_version,
           headers~,
           range?=options.range,
@@ -526,7 +512,12 @@ async fn transfer_one(
         ),
         observer=event => {
           transfer_output.observe(event)
-          observe_transfer(options.head, show_progress, stderr_terminal, event)
+          observe_transfer(
+            options.head && !(output is @download.DiscardOutput),
+            show_progress,
+            stderr_terminal,
+            event,
+          )
         },
       )
     catch {
@@ -661,6 +652,9 @@ async fn run(options : Options) -> Int32 {
     if status != 0 && options.fail_early {
       return status
     }
+  }
+  if options.outputs.length() > options.urls.length() && !options.silent {
+    @stdio.stderr.write("Warning: Got more output options than URLs\n")
   }
   status
 }

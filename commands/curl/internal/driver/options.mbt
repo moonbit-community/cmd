@@ -20,8 +20,8 @@ fn http_failure(parsed : @cli.ParsedArgs) -> HttpFailure {
 ///|
 priv struct Options {
   urls : Array[String]
-  output_specs : Array[String]
-  mut remote_name : Bool
+  outputs : Array[OutputName]
+  uploads : Array[String]
   mut remote_header_name : Bool
   mut silent : Bool
   mut show_error : Bool
@@ -39,13 +39,13 @@ priv struct Options {
   mut head : Bool
   mut request_method : @netops.HttpMethod?
   mut http_version : @netops.HttpVersion
+  mut path_as_is : Bool
   headers : Array[@netops.HttpHeader]
   suppressed_headers : Array[String]
   mut body : @netops.RequestBody
   mut query : String?
   mut range : @download.ByteRange?
   mut json : Bool
-  mut upload_file : String?
   mut retry_count : Int32
   mut retry_delay_ms : Int32
   mut retry_max_time_ms : Int32?
@@ -170,8 +170,8 @@ fn parse_header(
 fn default_options() -> Options {
   {
     urls: [],
-    output_specs: [],
-    remote_name: DEFAULT_REMOTE_NAME,
+    outputs: [],
+    uploads: [],
     remote_header_name: DEFAULT_REMOTE_HEADER_NAME,
     silent: DEFAULT_SILENT,
     show_error: DEFAULT_SHOW_ERROR,
@@ -193,13 +193,13 @@ fn default_options() -> Options {
     head: DEFAULT_HEAD,
     request_method: None,
     http_version: Http11,
+    path_as_is: false,
     headers: [],
     suppressed_headers: [],
     body: @netops.EmptyBody,
     query: None,
     range: None,
     json: false,
-    upload_file: None,
     retry_count: DEFAULT_RETRY_COUNT,
     retry_delay_ms: DEFAULT_RETRY_DELAY_MS,
     retry_max_time_ms: None,
@@ -244,8 +244,8 @@ fn parse_options(
   let options = default_options()
   options.urls.append(parsed.operands)
   options.urls.append(parsed.values("url"))
-  options.output_specs.append(parsed.values("output"))
-  options.remote_name = enabled(parsed, "remote-name")
+  options.outputs.append(transfer_outputs(parsed))
+  options.uploads.append(parsed.values("upload-file"))
   options.remote_header_name = enabled(parsed, "remote-header-name")
   options.silent = enabled(parsed, "silent")
   options.show_error = enabled(parsed, "show-error")
@@ -275,6 +275,7 @@ fn parse_options(
   options.version = parsed.contains("version")
   options.user_agent = parsed.last_value("user-agent")
   options.location = enabled(parsed, "location")
+  options.path_as_is = enabled(parsed, "path-as-is")
   if parsed.last_occurrence(["http1.0", "http1.1"]) == Some("http1.0") {
     options.http_version = Http10
   }
@@ -316,12 +317,8 @@ fn parse_options(
   options.json = parsed.contains("json")
   // Query values are UTF-8 arguments or percent-encoded file bytes.
   options.query = data.query.map(buffer => try! query_text(buffer.to_bytes()))
-  options.upload_file = parsed.last_value("upload-file")
-  options.body = match (data.post, options.upload_file) {
-    (Some(buffer), _) => @netops.BytesBody(buffer.to_bytes())
-    (_, Some("-")) => @netops.StdinBody
-    (_, Some(path)) => @netops.FileBody(path)
-    _ => @netops.EmptyBody
+  if data.post is Some(buffer) {
+    options.body = @netops.BytesBody(buffer.to_bytes())
   }
   if parsed.last_value("retry") is Some(value) {
     options.retry_count = parse_nonnegative(value, "--retry")
@@ -369,12 +366,10 @@ fn parse_options(
       }
       selected = Some(requested)
     }
-    if options.upload_file is Some(_) && selected is Some(previous) {
+    if options.uploads.any(path => !path.is_empty()) &&
+      selected is Some(previous) {
       raise MethodConflict(PUT_OPTION, previous, quiet=options.silent)
     }
-  }
-  if options.remote_header_name && !options.remote_name {
-    raise UsageError("--remote-header-name requires --remote-name")
   }
   options
 }

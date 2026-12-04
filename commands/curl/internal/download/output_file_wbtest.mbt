@@ -1,4 +1,20 @@
 ///|
+test "Windows remote names sanitize devices and trailing periods" {
+  for
+    (name, expected) in [
+      ("CON", "_CON"),
+      ("com1.txt", "com1_txt"),
+      ("CON .log", "CON _log"),
+      ("clock$", "_clock$"),
+      ("COM10", "COM10"),
+      ("a|b*.", "a_b_"),
+      ("plain%20name", "plain%20name"),
+    ] {
+    assert_eq(windows_filename(name), expected)
+  }
+}
+
+///|
 async test "temporary cleanup is idempotent and refuses directories" {
   let root = @fs.tmpdir(prefix="mooncmd-fsops-cleanup")
   defer (@fs.rmdir(root, recursive=true) catch { _ => () })

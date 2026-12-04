@@ -45,6 +45,7 @@ pub async fn transfer(
   let started = @async.now()
   let requested_url = url
   let mut parsed = @netops.parse_absolute_url(url).for_transfer(
+    path_as_is=options.path_as_is,
     utf8_hosts=options.utf8_hosts,
   )
   let credential_origin = parsed.origin_key()
@@ -198,8 +199,17 @@ pub async fn transfer(
               status=head.code,
             )
           }
-          let next = @netops.resolve_location(parsed, location).for_transfer(
+          let next = @netops.resolve_location(
+            parsed,
+            location,
+            encoded_dots=true,
+          ).for_transfer(
             redirect=true,
+            path_as_is=options.path_as_is &&
+              (
+                location.to_lower().has_prefix("http://") ||
+                location.to_lower().has_prefix("https://")
+              ),
             utf8_hosts=options.utf8_hosts,
           ) catch {
             @netops.TransferError(message~, ..) => {

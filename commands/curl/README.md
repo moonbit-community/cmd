@@ -43,6 +43,9 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `-0`, `--http1.0` | Use HTTP/1.0 for requests. |
 | `--http1.1` | Use HTTP/1.1 for requests. |
 | `-r VALUE`, `--range VALUE` | Request a byte range over HTTP or read a byte range from a local file. |
+| `--out-null` | Discard the response for the next unassigned output. |
+| `--remote-name-all` | Use the URL basename by default for subsequently allocated transfers. |
+| `--path-as-is` | Preserve dot segments in the initial request path. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -50,6 +53,10 @@ Use `--help` for the complete option list.
 ## Notes
 
 `-0` and `--http1.0` use HTTP/1.0 for each request. `--http1.1` selects HTTP/1.1. The last version setting applies to all URLs and redirects. An attached value on a command-line flag is ignored, so `--http1.0=anything` still selects HTTP/1.0. HTTP/1.0 can upload a named file of known size. Uploading from a pipe with `-T -` exits with status 25.
+
+`-o`, `-O` and `--out-null` each select the output for one URL. `--remote-name-all` supplies the default for subsequent transfers. Repeat `-T` to upload once per URL. Remote names retain percent escapes. A trailing slash uses the last directory name or `curl_response` for the root.
+
+HTTP removes `.` and `..` path components, including their percent-encoded forms. `--path-as-is` preserves them in the initial URL and absolute redirects. Request paths use uppercase hex for valid percent escapes. Relative redirects resolve against the current URL.
 
 Use `-r 2-5` for bytes 2 through 5, `-r 2-` for an open end or `-r -4` for a suffix. HTTP sends the range to the server and preserves its response, including a full response if the server ignores it. For a `file:` URL curl reads the selected bytes directly. HTTP supports comma-separated ranges.
 
@@ -61,7 +68,7 @@ Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - `--json @-` reads standard input once and reuses those bytes for every URL. Repeated `--json` arguments concatenate. Use `--url-query` to add a field independently of the HTTP method. With `-G`, POST data takes precedence over `--url-query`. Use `--data-urlencode` for arbitrary bytes in a query.
 - With `-L`, `--post301`, `--post302` and `--post303` preserve POST on the corresponding redirect. `-e ';auto'` sends the previous URL without credentials or its fragment. `--fail-with-body` retains HTTP error bodies and exits with status 22.
-- Absolute `file:` URLs support reading, directory listings, `-I` metadata and `-T` uploads. The file adapter accepts local paths and loopback authorities. HTTP transfers support Basic authentication.
+- Absolute `file:` URLs support reading, directory listings, `-I` metadata and `-T` uploads. Listings omit names beginning with a dot on all platforms. The file adapter accepts local paths and loopback authorities. HTTP transfers support Basic authentication.
 - Use `--variable key=value` or `key@filename` with `--expand-url`, `--expand-header` and other value options. Expansions support byte ranges, environment imports and the `trim`, `url`, `json`, `b64` and `64dec` functions. Final option values must be UTF-8.
 - TLS, proxy and network access depend on the launcher and runtime. Full upstream URL/IRI, config and Cookie grammar is not claimed.
 

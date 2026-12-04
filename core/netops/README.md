@@ -43,5 +43,7 @@ See [the generated interface](pkg.generated.mbti) for signatures and
   Transfer errors retain phase, framing and byte progress; a failed output
   write can have effects that the public writer API cannot count exactly.
 
+URL adapters can remove RFC 3986 dot segments while preserving repeated slashes. The `encoded_dots` option also recognizes `%2e` and `%2E` in complete dot segments. Other escapes stay intact.
+
 See the [compatibility guide](../../docs/compatibility.md) and
 [HTTP decisions](../../docs/adr/0005-transfer.md) for the supported profile.

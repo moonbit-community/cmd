@@ -194,48 +194,58 @@ pub fn ParsedUrl::to_url(self : ParsedUrl) -> String {
 }
 
 ///|
-fn remove_last_path_segment(value : String) -> String {
-  match value.rev_find("/") {
-    Some(index) => value[:index].to_owned()
-    None => ""
+fn dot_segment(segment : StringView, encoded_dots : Bool) -> StringView {
+  if !encoded_dots ||
+    segment.length() < 3 ||
+    segment.length() > 6 ||
+    !segment.contains("%") {
+    return segment
+  }
+  match
+    segment.replace_all(old="%2e", new=".").replace_all(old="%2E", new=".") {
+    "." => "."
+    ".." => ".."
+    _ => segment
   }
 }
 
 ///|
-fn remove_dot_segments(value : String) -> String {
-  let mut input = value
-  let mut output = ""
-  while input != "" {
-    if input.has_prefix("../") {
-      input = input[3:].to_owned()
-    } else if input.has_prefix("./") {
-      input = input[2:].to_owned()
-    } else if input.has_prefix("/./") {
-      input = "/" + input[3:].to_owned()
-    } else if input == "/." {
-      input = "/"
-    } else if input.has_prefix("/../") {
-      input = "/" + input[4:].to_owned()
-      output = remove_last_path_segment(output)
-    } else if input == "/.." {
-      input = "/"
-      output = remove_last_path_segment(output)
-    } else if input == "." || input == ".." {
-      input = ""
-    } else {
-      let boundary = if input.has_prefix("/") {
-        match input[1:].to_owned().find("/") {
-          Some(index) => index + 1
-          None => input.length()
-        }
-      } else {
-        input.find("/").unwrap_or(input.length())
-      }
-      output += input[:boundary].to_owned()
-      input = input[boundary:].to_owned()
-    }
+pub fn remove_dot_segments(
+  value : String,
+  encoded_dots~ : Bool = false,
+) -> String {
+  if !value.contains("/.") &&
+    !value.has_prefix(".") &&
+    !(encoded_dots && (value.contains("%2e") || value.contains("%2E"))) {
+    return value
   }
-  output
+  let parts : Array[StringView] = []
+  let mut input = value[:]
+  while !input.is_empty() {
+    let after_slash = input.has_prefix("/")
+    let start = if after_slash { 1 } else { 0 }
+    let end = input[start:]
+      .find("/")
+      .map(n => n + start)
+      .unwrap_or(input.length())
+    match dot_segment(input[start:end], encoded_dots) {
+      "." | ".." as dot =>
+        if after_slash {
+          if dot == ".." {
+            ignore(parts.pop())
+          }
+          if end == input.length() {
+            parts.push("/")
+          }
+        } else if end < input.length() {
+          input = input[end + 1:]
+          continue
+        }
+      _ => parts.push(input[:end])
+    }
+    input = input[end:]
+  }
+  parts.join("")
 }
 
 ///|
@@ -248,6 +258,7 @@ fn reference_has_scheme(value : String) -> Bool {
 pub fn resolve_location(
   base : ParsedUrl,
   location : String,
+  encoded_dots~ : Bool = false,
 ) -> ParsedUrl raise TransferError {
   let reference = split_fragment(location)
   if reference_has_scheme(reference) {
@@ -264,13 +275,13 @@ pub fn resolve_location(
     }
     (base.path, query)
   } else if reference_path.has_prefix("/") {
-    (remove_dot_segments(reference_path), reference_query)
+    (remove_dot_segments(reference_path, encoded_dots~), reference_query)
   } else {
     let merged = match base.path.rev_find("/") {
       Some(index) => base.path[:index + 1].to_owned() + reference_path
       None => "/" + reference_path
     }
-    (remove_dot_segments(merged), reference_query)
+    (remove_dot_segments(merged, encoded_dots~), reference_query)
   }
   let (path, query) = resolved
   { ..base, path, query, }

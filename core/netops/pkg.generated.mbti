@@ -42,7 +42,9 @@ pub fn percent_decode(String) -> String
 
 pub fn remote_name(String) -> String raise TransferError
 
-pub fn resolve_location(ParsedUrl, String) -> ParsedUrl raise TransferError
+pub fn remove_dot_segments(String, encoded_dots? : Bool) -> String
+
+pub fn resolve_location(ParsedUrl, String, encoded_dots? : Bool) -> ParsedUrl raise TransferError
 
 pub fn response_body_failure(TransferError, ResponseFraming, received_bytes~ : Int64, committed_bytes~ : Int64, write_outcome_uncertain? : Bool) -> TransferError
 

@@ -73,7 +73,7 @@ async test "accepted retries reset opened files before a later empty failure" {
               before,
             )
             let options = retry_options()
-            options.output_specs.push(path)
+            options.outputs.push(Named(path))
             options.remove_on_error = remove_on_error
             let status = transfer_one(
               options,
@@ -119,7 +119,7 @@ async test "leaves partial files intact when a retry is not accepted" {
           before,
         )
         let options = retry_options()
-        options.output_specs.push(path)
+        options.outputs.push(Named(path))
         if exhausted_budget {
           options.retry_max_time_ms = Some(1)
           options.retry_delay_ms = 10
@@ -163,7 +163,7 @@ async test "first empty failures preserve unopened files with final cleanup enab
           before,
         )
         let options = retry_options()
-        options.output_specs.push(path)
+        options.outputs.push(Named(path))
         options.retry_count = 0
         options.remove_on_error = true
         assert_eq(
@@ -224,7 +224,7 @@ async test "retries retain the selected content disposition path and defer remov
             before,
           )
           let options = retry_options()
-          options.remote_name = true
+          options.outputs.push(Remote)
           options.remote_header_name = true
           options.remove_on_error = remove_on_error
           assert_eq(

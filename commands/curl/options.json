@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "curl",
-  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:http1.0:0}}\n{{help:http1.1:0}}\n{{help:json:0}}\n{{help:range:0}}\n{{help:url-query:0}}\n{{help:referer:0}}\n{{help:post301:0}}\n{{help:post302:0}}\n{{help:post303:0}}\n{{help:fail-with-body:0}}\n{{help:no-progress-meter:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:http1.0:0}}\n{{help:http1.1:0}}\n{{help:json:0}}\n{{help:range:0}}\n{{help:url-query:0}}\n{{help:referer:0}}\n{{help:post301:0}}\n{{help:post302:0}}\n{{help:post303:0}}\n{{help:fail-with-body:0}}\n{{help:no-progress-meter:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:out-null:0}}\n{{help:remote-name-all:0}}\n{{help:path-as-is:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
   "catalog_options": [
     "connect-timeout",
     "data",
@@ -60,7 +60,13 @@
     "no-progress-meter",
     "http1.0",
     "http1.1",
-    "range"
+    "range",
+    "out-null",
+    "no-out-null",
+    "remote-name-all",
+    "no-remote-name-all",
+    "path-as-is",
+    "no-path-as-is"
   ],
   "readme_options": [
     "location",
@@ -82,7 +88,10 @@
     "fail-with-body",
     "http1.0",
     "http1.1",
-    "range"
+    "range",
+    "out-null",
+    "remote-name-all",
+    "path-as-is"
   ],
   "options": [
     {
@@ -1134,6 +1143,75 @@
       "help_lines": [
         "  -r, --range RANGE            request byte ranges or select local file bytes"
       ]
+    },
+    {
+      "name": "out-null",
+      "aliases": [
+        "--out-null"
+      ],
+      "value": "none",
+      "description": "Discard the response for the next unassigned output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]out-null          discard one URL's output"
+      ]
+    },
+    {
+      "name": "no-out-null",
+      "aliases": [
+        "--no-out-null"
+      ],
+      "value": "none",
+      "description": "Consume one output slot and discard its response, as in curl 8.22.0.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "remote-name-all",
+      "aliases": [
+        "--remote-name-all"
+      ],
+      "value": "none",
+      "description": "Use the URL basename by default for subsequently allocated transfers.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]remote-name-all   use remote names by default for subsequent URLs"
+      ]
+    },
+    {
+      "name": "no-remote-name-all",
+      "aliases": [
+        "--no-remote-name-all"
+      ],
+      "value": "none",
+      "description": "Use standard output by default for subsequently allocated transfers.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "path-as-is",
+      "aliases": [
+        "--path-as-is"
+      ],
+      "value": "none",
+      "description": "Preserve dot segments in the initial request path.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]path-as-is        preserve dot segments in the initial URL path"
+      ]
+    },
+    {
+      "name": "no-path-as-is",
+      "aliases": [
+        "--no-path-as-is"
+      ],
+      "value": "none",
+      "description": "Remove dot segments in the initial URL path.",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [
@@ -1201,7 +1279,13 @@
         "no-progress-meter",
         "http1.0",
         "http1.1",
-        "range"
+        "range",
+        "out-null",
+        "no-out-null",
+        "remote-name-all",
+        "no-remote-name-all",
+        "path-as-is",
+        "no-path-as-is"
       ]
     },
     {

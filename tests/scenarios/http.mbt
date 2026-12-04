@@ -406,6 +406,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       "-s",
       "-T",
       upload_path,
+      "-T",
+      upload_path,
       base + "/echo-body",
       base + "/echo-body",
     ])

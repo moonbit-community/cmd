@@ -315,6 +315,36 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         connection..write(response).end_response()
       }
+      target if target == "/path-echo" ||
+        target.has_prefix("/path-echo/") ||
+        target.has_prefix("/path-echo?") => {
+        let response = @utf8.encode(target)
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
+      "/path-redirect-relative"
+      | "/path-redirect-absolute"
+      | "/path-redirect-scheme" => {
+        let location = match request.path {
+          "/path-redirect-absolute" =>
+            "http://127.0.0.1:" +
+            server.addr.port().to_string() +
+            "/path-echo/a/../b"
+          "/path-redirect-scheme" =>
+            "//127.0.0.1:" +
+            server.addr.port().to_string() +
+            "/path-echo/a/../b"
+          _ => "/path-echo/a/../b"
+        }
+        connection
+        ..send_response(302, "Found", extra_headers={
+          "Content-Length": "0",
+          "Location": location,
+        })
+        .end_response()
+      }
       "/range-redirect" =>
         connection
         ..send_response(302, "Found", extra_headers={
