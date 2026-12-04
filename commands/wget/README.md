@@ -10,9 +10,13 @@ moonx cli/wget https://example.com/
 moonx cli/wget -O page.html https://example.com/
 
 moonx cli/wget -c https://example.com/archive.tar
+
+moonx cli/wget --spider https://example.com/archive.tar
 ```
 
 Save downloads to named files by default. Supports URL lists, redirects, Basic authentication, cookies, retries, resume and timestamp selection.
+
+`--spider` checks the response headers. An HTTP 500 or 501 response to HEAD uses the next available attempt for a regular request. Both paths leave the response body unread. `--waitretry` accepts zero and the `s`, `m`, `h` and `d` time units. Set `-U` or `--referer` to customize request headers. An explicit `--header` for the same name takes precedence, and an empty `-U` omits User-Agent.
 
 ## Common options
 
@@ -31,6 +35,10 @@ Save downloads to named files by default. Supports URL lists, redirects, Basic a
 | `--save-cookies VALUE` | save persistent cookies |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-U VALUE`, `--user-agent VALUE` | Choose the HTTP User-Agent. An empty value omits the header. |
+| `--referer VALUE` | Send the specified HTTP Referer on requests and redirects. |
+| `--spider` | Check whether a remote resource exists. |
+| `--no-spider` | Resume normal downloads after --spider. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

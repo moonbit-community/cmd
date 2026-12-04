@@ -4,6 +4,9 @@ priv struct Options {
   input_files : Array[String]
   mut help : Bool
   mut quiet : Bool
+  mut user_agent : String
+  mut referer : String?
+  mut spider : Bool
   mut output_document : String?
   mut log_file : String?
   mut append_log : Bool
@@ -46,6 +49,9 @@ fn default_options() -> Options {
     input_files: [],
     help: false,
     quiet: DEFAULT_QUIET,
+    user_agent: "Wget/1.25.0",
+    referer: None,
+    spider: false,
     output_document: None,
     log_file: None,
     append_log: false,
@@ -93,6 +99,28 @@ fn parse_seconds(value : String, option : String) -> Int32 raise UsageError {
   @cli.parse_idle_timeout(value) catch {
     _ => raise UsageError("\{option}: invalid time period '\{value}'")
   }
+}
+
+///|
+fn retry_interval(value : String) -> Int32 raise UsageError {
+  let (number, unit) = match value {
+    [.. rest, 's'] => (rest, 1.0)
+    [.. rest, 'm'] => (rest, 60.0)
+    [.. rest, 'h'] => (rest, 3600.0)
+    [.. rest, 'd'] => (rest, 86400.0)
+    _ => (value[:], 1.0)
+  }
+  let magnitude = @string.parse_double(number) catch {
+    _ => raise UsageError("--waitretry: Invalid time period '" + value + "'")
+  }
+  let seconds = magnitude * unit
+  if seconds < 0.0 {
+    raise UsageError("--waitretry: Negative time period '" + value + "'")
+  }
+  if seconds.is_nan() || seconds.is_inf() || seconds > 2147483.647 {
+    raise UsageError("--waitretry: Invalid time period '" + value + "'")
+  }
+  (seconds * 1000.0).ceil().to_int()
 }
 
 ///|
@@ -147,6 +175,11 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   options.input_files.append(parsed.values("input-file"))
   options.help = parsed.contains("help")
   options.quiet = enabled(parsed, "quiet")
+  options.user_agent = parsed
+    .last_value("user-agent")
+    .unwrap_or(options.user_agent)
+  options.referer = parsed.last_value("referer")
+  options.spider = enabled(parsed, "spider")
   options.output_document = parsed.last_value("output-document")
   options.continue_download = enabled(parsed, "continue")
   options.timestamping = enabled(parsed, "timestamping")
@@ -208,7 +241,7 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     options.tries = parse_nonnegative(value, "--tries")
   }
   if parsed.last_value("waitretry") is Some(value) {
-    options.retry_delay_ms = parse_seconds(value, "--waitretry")
+    options.retry_delay_ms = retry_interval(value)
   }
   if parsed.last_value("max-redirect") is Some(value) {
     options.max_redirects = parse_nonnegative(value, "--max-redirect")

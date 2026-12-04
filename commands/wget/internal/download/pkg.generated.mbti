@@ -83,6 +83,7 @@ pub fn TransferFileMode::to_repr(Self) -> @debug.Repr
 pub(all) enum TransferOutput {
   StandardOutput
   DiscardOutput
+  HeadersOnly
   FileOutput(path~ : String, mode~ : TransferFileMode, content_disposition~ : Bool, remove_on_error~ : Bool)
 }
 pub fn TransferOutput::to_repr(Self) -> @debug.Repr

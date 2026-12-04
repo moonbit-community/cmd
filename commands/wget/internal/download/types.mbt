@@ -35,6 +35,7 @@ pub(all) enum TransferFileMode {
 pub(all) enum TransferOutput {
   StandardOutput
   DiscardOutput
+  HeadersOnly
   FileOutput(
     path~ : String,
     mode~ : TransferFileMode,

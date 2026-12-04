@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `wget` checks remote resources with `--spider` and supports custom User-Agent and Referer headers.
+
 - Development `unzip` supports wildcard includes and exclusions, case-insensitive matching, basename extraction, archive comments and short or verbose metadata listings.
 
 - Development builds support curl `-0`, `--http1.0` and `--http1.1`. The curl option inventory now uses the pinned release parser table, including dotted versions and compatibility aliases.

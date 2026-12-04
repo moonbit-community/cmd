@@ -203,6 +203,7 @@ pub async fn transfer(
           return None
         }
         if request_method == Head &&
+          !(output is HeadersOnly) &&
           head.code == 206 &&
           !@netops.has_header(per_request, "Range") {
           raise transfer_error(
@@ -218,7 +219,10 @@ pub async fn transfer(
         } else {
           None
         }
-        if head.code == 416 {
+        let rejected = (options.fail_on_http_error && head.code >= 400) ||
+          options.http_error_statuses.contains(head.code)
+        if (head.code == 416 && !(output is HeadersOnly)) ||
+          (output is HeadersOnly && !rejected) {
           client.close()
           emit(observer, Completed(received=0L, content_length=total))
           return Some({
@@ -232,8 +236,7 @@ pub async fn transfer(
             redirects: redirect_count,
           })
         }
-        if (options.fail_on_http_error && head.code >= 400) ||
-          options.http_error_statuses.contains(head.code) {
+        if rejected {
           client.close()
           raise transfer_error(
             if head.code == 401 ||

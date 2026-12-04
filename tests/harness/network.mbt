@@ -196,6 +196,39 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         connection..write(response).end_response()
       }
+      "/wget-request-headers" => {
+        let agent = request.headers.get("User-Agent").unwrap_or("<absent>")
+        let referer = request.headers.get("Referer").unwrap_or("<absent>")
+        let result = @utf8.encode(agent + "\n" + referer + "\n")
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": result.length().to_string(),
+        })
+        connection..write(result).end_response()
+      }
+      path if path.has_prefix("/wget-probe-") => {
+        let status = match path {
+          "/wget-probe-405" => 405
+          "/wget-probe-500" => 500
+          "/wget-probe-501" => 501
+          _ => 200
+        }
+        let code = if request.meth is Head { status } else { 200 }
+        let reason = match code {
+          405 => "Method Not Allowed"
+          500 => "Internal Server Error"
+          501 => "Not Implemented"
+          _ => "OK"
+        }
+        let data = "body\n"
+        connection.send_response(code, reason, extra_headers={
+          "Content-Length": data.length().to_string(),
+          "Content-Type": "text/plain",
+        })
+        if !(request.meth is Head) {
+          connection.write(data)
+        }
+        connection.end_response()
+      }
       "/method-check" => {
         let expected = request.headers.get("X-Expected").unwrap_or("")
         let accepted = oracle_request_name(request) == expected

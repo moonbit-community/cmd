@@ -841,8 +841,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/wget@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: wget [OPTION]... [URL]...\n      --help      display this help and exit\n      --version   display version and exit\n  -q, --quiet                     quiet (no output)\n  -O, --output-document=FILE      write documents to FILE\n  -o, --output-file=FILE          log messages to FILE\n  -a, --append-output=FILE        append messages to FILE\n  -i, --input-file=FILE           download URLs found in FILE\n  -c, --continue                  resume after the already written prefix\n  -N, --timestamping              do not re-retrieve unchanged files\n  -t, --tries=NUMBER              set number of retries (0 means unlimited)\n      --retry-connrefused         retry even if the connection is refused\n      --retry-on-http-error=CODES retry comma-separated HTTP status codes\n      --waitretry=SECONDS         wait between retries\n                                 partial bytes survive retries and failures\n      --max-redirect=NUMBER       maximum redirects (default 20)\n      --content-disposition       honor Content-Disposition filenames\n      --header=STRING             set a request header; last same-name value wins\n      --config=FILE               use this configuration file\n      --no-config                 skip startup configuration\n  -e, --execute=COMMAND           apply a configuration setting\n      --user=USER                 HTTP Basic user name\n      --password=PASSWORD         HTTP Basic password\n      --http-user=USER            HTTP-specific user, before --user fallback\n      --http-password=PASSWORD    HTTP-specific password, before --password fallback\n      --auth-no-challenge[=on|off] send Basic credentials before a challenge when enabled\n      --load-cookies=FILE         load a Netscape cookie jar\n      --header='Cookie: ...'      override jar cookies, including on redirects\n      --save-cookies=FILE         save persistent cookies\n      --keep-session-cookies      also save session cookies\n      --no-cookies                disable cookie storage\n      --method=HTTPMethod         use a supported HTTP method\n      --body-data=STRING          send STRING with an explicit --method\n      --body-file=FILE            send FILE with an explicit --method\n      --no-check-certificate      disable TLS certificate verification\n      --no-proxy                  do not use proxy environment variables\n      --local-encoding=ENCODING   URL host input: UTF-8 or ASCII (default ASCII)\n  -T, --timeout=SECONDS           set connect and read timeouts\n      --connect-timeout=SECONDS   set connection timeout\n      --read-timeout=SECONDS      set response inactivity timeout\n      --idle-timeout=SECONDS      extension: response inactivity timeout\n\nCompatibility limits: HTTP/HTTPS only; --method accepts GET, HEAD, POST,\nPUT, DELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded\nby the runtime millisecond timer range.\nThe passive_ftp configuration boolean is accepted without affecting HTTP.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\nRaw space/TAB/CR/LF/DEL in URL paths or queries uses uppercase percent escapes.\nRedirect spaces use %20 and TAB uses %09; existing escapes remain encoded.\nSet-Cookie without '=' or a valid Max-Age numeric prefix is ignored.\nWget expiry accepts decimal/hex floating prefixes; exactly -1 rejects an update.\nZero requests deletion; nonzero negative values retain stale domain-chain entries.\nOverflow follows the fixed Linux/amd64 profile; saved expiry digits round via binary64.\nExpires uses four C-locale date formats, UTC normalization and the 69 year pivot.\nMissing/GMT/signed-digit timezone tails are accepted without applying offsets.\nGNU chunk payload/trailer EOF rules apply; missing size lines or CRLF fail.\nHTTP 416 succeeds without opening transfer output; -O is initialized first.\nUnsolicited 304 exits 8. Continued GET with --content-disposition selects\nthe filename with HEAD before choosing that file's resume offset.\nMultiple URL failures retain the lowest nonzero transfer exit code.\nBasic challenges are recognized across repeated fields and quoted comma lists.\nURL credentials take field-wise precedence; omitted and empty passwords differ.\nURL credentials wait for each hop's challenge; global credentials cache by hostname.\nHTTP 401 returns 6, including missing or unsupported challenges; other HTTP errors return 8.\nASCII response cookie domains use the complete pinned ICANN/PRIVATE suffix list.\nNon-ASCII domains/hosts use the fixed non-NLS Wget label/byte-length heuristic.\nAdmission strips leading dots separately from stored Domain identity.\nRejected domains discard a matching stored cookie after request-path validation.\nCookie request paths use raw prefix matching; missing Path uses the URL directory.\nImported cookie files retain Wget's separate admission policy.\nHost-only cookies isolate nondefault ports and preserve them in saved jars.\nCookie parameters accept quoted values; Secure ignores its value, HttpOnly is ignored.\nJar lookup skips single-label parent domains and hosts with more than 32 labels.\nUTF-8 URL hosts use pinned Unicode 15 IDNA with whole-host transitional fallback.\nHost brackets mapped colons and omits the scheme's default port.\nFailed conversion retains the raw host; other input encodings are unsupported.\n",
+      "source_version": "workspace cli/wget@0.2.15 metadata contract",
+      "expected_stdout_text": "Usage: wget [OPTION]... [URL]...\n      --help      display this help and exit\n      --version   display version and exit\n  -q, --quiet                     quiet (no output)\n  -O, --output-document=FILE      write documents to FILE\n  -o, --output-file=FILE          log messages to FILE\n  -a, --append-output=FILE        append messages to FILE\n  -i, --input-file=FILE           download URLs found in FILE\n  -c, --continue                  resume after the already written prefix\n  -N, --timestamping              do not re-retrieve unchanged files\n  -t, --tries=NUMBER              set number of retries (0 means unlimited)\n      --retry-connrefused         retry even if the connection is refused\n      --retry-on-http-error=CODES retry comma-separated HTTP status codes\n      --waitretry=SECONDS         wait between retries\n                                 partial bytes survive retries and failures\n      --max-redirect=NUMBER       maximum redirects (default 20)\n      --content-disposition       honor Content-Disposition filenames\n  -U, --user-agent=AGENT          set the HTTP User-Agent\n      --referer=URL               set the HTTP Referer\n      --spider                    check the resource without saving its body\n      --no-spider                 resume normal downloads\n      --header=STRING             set a request header; last same-name value wins\n      --config=FILE               use this configuration file\n      --no-config                 skip startup configuration\n  -e, --execute=COMMAND           apply a configuration setting\n      --user=USER                 HTTP Basic user name\n      --password=PASSWORD         HTTP Basic password\n      --http-user=USER            HTTP-specific user, before --user fallback\n      --http-password=PASSWORD    HTTP-specific password, before --password fallback\n      --auth-no-challenge[=on|off] send Basic credentials before a challenge when enabled\n      --load-cookies=FILE         load a Netscape cookie jar\n      --header='Cookie: ...'      override jar cookies, including on redirects\n      --save-cookies=FILE         save persistent cookies\n      --keep-session-cookies      also save session cookies\n      --no-cookies                disable cookie storage\n      --method=HTTPMethod         use a supported HTTP method\n      --body-data=STRING          send STRING with an explicit --method\n      --body-file=FILE            send FILE with an explicit --method\n      --no-check-certificate      disable TLS certificate verification\n      --no-proxy                  do not use proxy environment variables\n      --local-encoding=ENCODING   URL host input: UTF-8 or ASCII (default ASCII)\n  -T, --timeout=SECONDS           set connect and read timeouts\n      --connect-timeout=SECONDS   set connection timeout\n      --read-timeout=SECONDS      set response inactivity timeout\n      --idle-timeout=SECONDS      extension: response inactivity timeout\n\nCompatibility limits: HTTP/HTTPS only; --method accepts GET, HEAD, POST,\nPUT, DELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded\nby the runtime millisecond timer range.\nThe passive_ftp configuration boolean is accepted without affecting HTTP.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\nRaw space/TAB/CR/LF/DEL in URL paths or queries uses uppercase percent escapes.\nRedirect spaces use %20 and TAB uses %09; existing escapes remain encoded.\nSet-Cookie without '=' or a valid Max-Age numeric prefix is ignored.\nWget expiry accepts decimal/hex floating prefixes; exactly -1 rejects an update.\nZero requests deletion; nonzero negative values retain stale domain-chain entries.\nOverflow follows the fixed Linux/amd64 profile; saved expiry digits round via binary64.\nExpires uses four C-locale date formats, UTC normalization and the 69 year pivot.\nMissing/GMT/signed-digit timezone tails are accepted without applying offsets.\nGNU chunk payload/trailer EOF rules apply; missing size lines or CRLF fail.\nHTTP 416 succeeds without opening transfer output; -O is initialized first.\nUnsolicited 304 exits 8. Continued GET with --content-disposition selects\nthe filename with HEAD before choosing that file's resume offset.\nMultiple URL failures retain the lowest nonzero transfer exit code.\nBasic challenges are recognized across repeated fields and quoted comma lists.\nURL credentials take field-wise precedence; omitted and empty passwords differ.\nURL credentials wait for each hop's challenge; global credentials cache by hostname.\nHTTP 401 returns 6, including missing or unsupported challenges; other HTTP errors return 8.\nASCII response cookie domains use the complete pinned ICANN/PRIVATE suffix list.\nNon-ASCII domains/hosts use the fixed non-NLS Wget label/byte-length heuristic.\nAdmission strips leading dots separately from stored Domain identity.\nRejected domains discard a matching stored cookie after request-path validation.\nCookie request paths use raw prefix matching; missing Path uses the URL directory.\nImported cookie files retain Wget's separate admission policy.\nHost-only cookies isolate nondefault ports and preserve them in saved jars.\nCookie parameters accept quoted values; Secure ignores its value, HttpOnly is ignored.\nJar lookup skips single-label parent domains and hosts with more than 32 labels.\nUTF-8 URL hosts use pinned Unicode 15 IDNA with whole-host transitional fallback.\nHost brackets mapped colons and omits the scheme's default port.\nFailed conversion retains the raw host; other input encodings are unsupported.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-306"
@@ -865,8 +865,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/wget@0.2.14 metadata contract",
-      "expected_stdout_text": "wget 0.2.14\n",
+      "source_version": "workspace cli/wget@0.2.15 metadata contract",
+      "expected_stdout_text": "wget 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -1387,6 +1387,688 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": true
+    },
+    {
+      "id": "wget-explicit-user-agent",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "-U",
+        "My Agent/1.0",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "My Agent/1.0\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-last-user-agent-wins",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "-Uold",
+        "--user-agent=new",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "new\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-omit-user-agent",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--user-agent=",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "<absent>\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-explicit-referer",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--referer=origin",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "Wget/1.25.0\norigin\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-empty-referer-keeps-field",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--referer=",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "Wget/1.25.0\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-custom-headers-override-settings",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--header=User-Agent: fixed",
+        "--header=Referer: alternate",
+        "-U",
+        "ignored",
+        "--referer=ignored",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "fixed\nalternate\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-empty-user-header-overrides-agent",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--header=User-Agent:",
+        "-Uignored",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-reset-headers-restores-configured-values",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--header=Referer: old",
+        "--header=",
+        "--referer=selected",
+        "-Uchosen",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "chosen\nselected\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-referer-follows-redirects",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--referer",
+        "origin",
+        "${HTTP_BASE}/referer-start-chain"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "origin",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-request-header-config-and-cli-precedence",
+      "command": "wget",
+      "args": [
+        "--config=wgetrc",
+        "-qO-",
+        "-Ucommand",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "user_agent = config\nreferer = config-ref\n"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "command\nconfig-ref\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-request-header-execute",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "-e",
+        "useragent = exec",
+        "-e",
+        "referer = from-exec",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "exec\nfrom-exec\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-head-method",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--header=X-Expected: HEAD",
+        "${HTTP_BASE}/method-check"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "method-check",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-rejects-required-get",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--header=X-Expected: GET",
+        "${HTTP_BASE}/method-check"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "method-check",
+          "exists": false
+        }
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-overrides-body-method",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--method=POST",
+        "--body-data=text",
+        "--header=X-Expected: HEAD",
+        "${HTTP_BASE}/method-check"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "method-check",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-follows-redirect",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "${HTTP_BASE}/redirect"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "redirect",
+          "exists": false
+        },
+        {
+          "path": "fixed",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-failure-avoids-file",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "${HTTP_BASE}/forbidden"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "forbidden",
+          "exists": false
+        }
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-keeps-existing-default-output",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "fixed",
+          "content_text": "original"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "content_text": "original",
+          "unchanged": true
+        },
+        {
+          "path": "fixed.1",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-explicit-output-truncated",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-O",
+        "dest",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "dest",
+          "content_text": "original"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dest",
+          "content_text": ""
+        },
+        {
+          "path": "fixed",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-no-stdout",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-O-",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-fallback-after-500",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t2",
+        "--waitretry=0",
+        "${HTTP_BASE}/wget-probe-500"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-500",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-fallback-after-501",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t2",
+        "--waitretry=0",
+        "${HTTP_BASE}/wget-probe-501"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-501",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-405-without-fallback",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t2",
+        "--waitretry=0",
+        "${HTTP_BASE}/wget-probe-405"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-405",
+          "exists": false
+        }
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-fallback-counts-as-attempt",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t1",
+        "${HTTP_BASE}/wget-probe-501"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-501",
+          "exists": false
+        }
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-no-spider-restores-download",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--no-spider",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "content_text": "hello"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-config-and-cli",
+      "command": "wget",
+      "args": [
+        "--config=wgetrc",
+        "-q",
+        "--no-spider",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "spider = on\n"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "content_text": "hello"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-execute-setting",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-e",
+        "spider=on",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-zero-minutes",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=0m",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-seconds",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=2s",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-fractional-minutes",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=0.5m",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-negative",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=-1",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --waitretry: Negative time period '-1'\n"
+    },
+    {
+      "id": "wget-retry-interval-invalid-unit",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=1ms",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --waitretry: Invalid time period '1ms'\n"
     }
   ]
 }

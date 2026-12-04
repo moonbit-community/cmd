@@ -72,7 +72,7 @@ fn output_path(output : TransferOutput, filename : String?) -> String? {
     FileOutput(path~, content_disposition=true, ..) =>
       Some(filename.map(@fsops.basename).unwrap_or(path))
     FileOutput(path~, ..) => Some(path)
-    StandardOutput | DiscardOutput => None
+    StandardOutput | DiscardOutput | HeadersOnly => None
   }
 }
 
@@ -87,7 +87,7 @@ priv enum OutputSink {
 async fn open_sink(output : TransferOutput, filename : String?) -> OutputSink {
   match output {
     StandardOutput => StdoutSink
-    DiscardOutput => DiscardSink
+    DiscardOutput | HeadersOnly => DiscardSink
     FileOutput(mode~, remove_on_error~, ..) => {
       let path = output_path(output, filename).unwrap()
       let opened = try {
