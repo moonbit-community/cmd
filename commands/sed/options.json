@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "sed",
-  "help": "Usage: sed [-nEszu] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n{{help:separate:0}}\n{{help:null-data:0}}\n{{help:unbuffered:0}}\n{{help:in-place:0}}\n{{help:follow-symlinks:0}}\n{{help:help:0}}\n{{help:version:0}}\nStream editor: p/d/q/=, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
+  "help": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n{{help:separate:0}}\n{{help:null-data:0}}\n{{help:unbuffered:0}}\n{{help:line-length:0}}\n{{help:in-place:0}}\n{{help:follow-symlinks:0}}\n{{help:help:0}}\n{{help:version:0}}\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
   "catalog_options": [
     "expression",
     "file",
@@ -12,7 +12,8 @@
     "follow-symlinks",
     "unbuffered",
     "separate",
-    "null-data"
+    "null-data",
+    "line-length"
   ],
   "options": [
     {
@@ -183,6 +184,21 @@
       "help_lines": [
         "  -z, --null-data  Terminate records with NUL."
       ]
+    },
+    {
+      "name": "line-length",
+      "aliases": [
+        "-l",
+        "--line-length"
+      ],
+      "value": "required",
+      "description": "Set the default line width of the l command. Zero disables wrapping.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping."
+      ]
     }
   ],
   "tables": [
@@ -202,7 +218,8 @@
         "null-data",
         "in-place",
         "follow-symlinks",
-        "unbuffered"
+        "unbuffered",
+        "line-length"
       ]
     }
   ]

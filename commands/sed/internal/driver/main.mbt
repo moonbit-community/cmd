@@ -1,4 +1,36 @@
 ///|
+priv enum ScriptOrigin {
+  Expression(Int32)
+  File(String)
+}
+
+///|
+priv struct ScriptInput {
+  origin : ScriptOrigin
+  text : String
+}
+
+///|
+fn script_location(scripts : Array[ScriptInput], offset : Int32) -> String {
+  let mut i = 0
+  let mut position = offset
+  while i + 1 < scripts.length() && position > scripts[i].text.length() + 1 {
+    position -= scripts[i].text.length() + 1
+    i += 1
+  }
+  let script = scripts[i]
+  let position = position.min(script.text.length())
+  match script.origin {
+    Expression(n) => "-e expression #\{n}, char \{position}"
+    File(path) => {
+      let line = 1 +
+        script.text[:position].iter().filter(c => c == '\n').count()
+      "file \{path} line \{line}"
+    }
+  }
+}
+
+///|
 async fn run(args : ArrayView[String]) -> Int32 {
   let parsed = @cli.parse(args, option_specs())
   if parsed.contains("help") {
@@ -15,31 +47,59 @@ async fn run(args : ArrayView[String]) -> Int32 {
     )
     return 1
   }
-  let scripts : Array[String] = []
+  let scripts : Array[ScriptInput] = []
   let expressions = parsed.values("expression")
   let script_files = parsed.values("file")
   let mut e = 0
   let mut f = 0
   for option in parsed.order {
     if option == "expression" {
-      scripts.push(@bytere.argument(expressions[e]))
+      scripts.push({
+        origin: Expression(e + 1),
+        text: @bytere.argument(expressions[e]),
+      })
       e += 1
     }
     if option == "file" {
-      scripts.push(@bytere.text(@fs.read_binary(script_files[f])))
+      let path = script_files[f]
+      let bytes = if path == "-" {
+        @stdio.stdin.read_all()
+      } else {
+        @fs.read_binary(path) catch {
+          err => {
+            @stdio.stderr.text.write(
+              "sed: couldn't open file \{path}: \{file_error_message(err)}\n",
+            )
+            return 4
+          }
+        }
+      }
+      scripts.push({ origin: File(path), text: @bytere.text(bytes), })
       f += 1
     }
   }
   let files = parsed.operands
   if scripts.is_empty() {
     guard !files.is_empty() else { fail("missing script") }
-    scripts.push(@bytere.argument(files.remove(0)))
+    scripts.push({
+      origin: Expression(1),
+      text: @bytere.argument(files.remove(0)),
+    })
   }
-  let source = scripts.join("\n")
+  let source = scripts.iter().map(script => script.text).join("\n")
   let commands = @program.compile(
     source,
     parsed.contains("regexp-extended") || parsed.contains("extended"),
-  )
+    list_width=list_width(parsed),
+  ) catch {
+    @program.ScriptError(offset~, message~) => {
+      @stdio.stderr.text.write(
+        "sed: " + script_location(scripts, offset) + ": " + message + "\n",
+      )
+      return 1
+    }
+    err => raise err
+  }
   let quiet = parsed.contains("quiet") ||
     parsed.contains("silent") ||
     source.has_prefix("#n")
@@ -50,7 +110,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let runtime : Runtime = {
     previous: None,
     missing_newline: false,
-    quit: false,
+    quit_status: None,
     delimiter: delimiter[0],
     output: @stream.BlockWriter::from_binary(@stdio.stdout),
   }
@@ -77,21 +137,26 @@ async fn run(args : ArrayView[String]) -> Int32 {
     execute(commands, input, quiet, runtime)
     input.status
   }
-  if !parsed.contains("separate") {
-    return process(files)
-  }
   let mut status = 0
-  for file in files {
-    for command in commands {
-      command.inside = command.first is Some(Number(0))
-      command.closed = false
+  if parsed.contains("separate") {
+    for file in files {
+      for command in commands {
+        command.inside = command.first is Some(Number(0))
+        command.closed = false
+      }
+      status = status.max(process([file]))
+      if runtime.quit_status is Some(_) {
+        break
+      }
     }
-    status = status.max(process([file]))
-    if runtime.quit {
-      break
-    }
+  } else {
+    status = process(files)
   }
-  status
+  if status == 0 {
+    runtime.quit_status.unwrap_or(0)
+  } else {
+    status
+  }
 }
 
 ///|

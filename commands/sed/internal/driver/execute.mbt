@@ -2,7 +2,7 @@
 priv struct Runtime {
   mut previous : PreparedPattern?
   mut missing_newline : Bool
-  mut quit : Bool
+  mut quit_status : Int32?
   delimiter : Byte
   output : @stream.BlockWriter
 }
@@ -206,6 +206,16 @@ fn Input::close(self : Input) -> Unit {
 }
 
 ///|
+fn file_error_message(err : Error) -> String {
+  match @stream.transport_cause(err) {
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    cause => cause.to_string()
+  }
+}
+
+///|
 async fn Input::open_next(self : Input) -> Bool {
   self.output.flush()
   while self.index < self.paths.length() {
@@ -225,7 +235,7 @@ async fn Input::open_next(self : Input) -> Bool {
     } catch {
       err => {
         @stdio.stderr.text.write(
-          "sed: \{self.path}: \{@stream.transport_cause(err)}\n",
+          "sed: can't read \{self.path}: \{file_error_message(err)}\n",
         )
         self.status = 2
       }
@@ -440,12 +450,15 @@ async fn execute_cycles(
           }
         }
         Print => runtime.emit_space(pattern)
+        List(width) => runtime.list(pattern, width)
         PrintFirst =>
           match pattern.text().find(separator) {
             Some(end) => runtime.emit(pattern.text()[:end].to_owned(), true)
             None => runtime.emit_space(pattern)
           }
         Number => runtime.emit(input.number.to_string(), true)
+        Filename => runtime.emit(@bytere.argument(input.path), true)
+        Clear => pattern = Space::from_text("", pattern.terminated)
         Delete => {
           print_cycle = false
           break
@@ -465,12 +478,14 @@ async fn execute_cycles(
               break
             }
           }
-        Quit => {
-          if !quiet {
-            runtime.emit_space(pattern)
+        Quit(status, flush_cycle~) => {
+          if flush_cycle {
+            if !quiet {
+              runtime.emit_space(pattern)
+            }
+            flush_append(queue, runtime, force=true)
           }
-          flush_append(queue, runtime, force=true)
-          runtime.quit = true
+          runtime.quit_status = Some(status)
           return
         }
         HoldCopy => hold = pattern

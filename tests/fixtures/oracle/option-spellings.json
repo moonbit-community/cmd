@@ -2888,6 +2888,7 @@
         "-e",
         "-f",
         "-i",
+        "-l",
         "-n",
         "-r",
         "-s",
@@ -2903,15 +2904,14 @@
         "--null-data",
         "--expression",
         "--unbuffered",
+        "--line-length",
         "--follow-symlinks",
         "--regexp-extended"
       ],
       "unmapped": [
-        "-l",
         "--debug",
         "--posix",
-        "--sandbox",
-        "--line-length"
+        "--sandbox"
       ]
     },
     "seq": {

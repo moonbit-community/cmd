@@ -69,7 +69,7 @@ async test "sed empty patterns use the last executed regular expression" {
   let runtime : Runtime = {
     previous: Some(test_pattern("a")),
     missing_newline: false,
-    quit: false,
+    quit_status: None,
     delimiter: b'\n',
     output: @stream.BlockWriter::from_binary(@stdio.stdout),
   }

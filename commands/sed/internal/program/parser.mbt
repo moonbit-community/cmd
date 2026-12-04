@@ -9,6 +9,11 @@ pub(all) suberror SedLabelError {
 }
 
 ///|
+pub(all) suberror ScriptError {
+  ScriptError(offset~ : Int32, message~ : String)
+}
+
+///|
 fn[T] fail(message : String) -> T raise SedError {
   raise SedError(message)
 }
@@ -29,9 +34,12 @@ pub(all) enum Address {
 ///|
 pub(all) enum Action {
   Print
+  List(Int32)
   Delete
-  Quit
+  Quit(Int32, flush_cycle~ : Bool)
   Number
+  Filename
+  Clear
   Substitute(PatternRef, String, Bool, Int32, Bool)
   Transliterate(Translation)
   HoldCopy
@@ -212,7 +220,11 @@ fn Script::text(self : Script) -> String raise {
 }
 
 ///|
-pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
+pub fn compile(
+  source : String,
+  extended : Bool,
+  list_width~ : Int32 = 70,
+) -> Array[Command] raise {
   let parser : Script = { source, extended, index: 0, }
   let commands : Array[Command] = []
   let labels : Map[String, Int32] = Map([])
@@ -258,13 +270,31 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
     parser.index += 1
     let action = match code {
       'p' => Print
-      'd' => Delete
-      'q' => {
-        if last is Some(_) {
-          fail("q accepts one address")
+      'l' | 'q' | 'Q' => {
+        if code != 'l' && last is Some(_) {
+          raise ScriptError(
+            offset=parser.index,
+            message="command only uses one address",
+          )
         }
-        Quit
+        parser.blanks()
+        let begin = parser.index
+        let mut number = 0
+        while parser.index < source.length() &&
+              source[parser.index] is ('0'..<='9') {
+          number = number * 10 + source[parser.index].to_int() - 48
+          parser.index += 1
+        }
+        let default = begin == parser.index || number == -1
+        if code == 'l' {
+          List(if default { list_width } else { number })
+        } else {
+          Quit(if default { 0 } else { number & 255 }, flush_cycle=code == 'q')
+        }
       }
+      'd' => Delete
+      'F' => Filename
+      'z' => Clear
       '=' => Number
       'h' => HoldCopy
       'H' => HoldAppend
@@ -379,7 +409,10 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
       parser.blanks()
       if parser.index < source.length() &&
         !(source[parser.index] is (';' | '\n' | '#' | '}')) {
-        fail("extra characters after command")
+        raise ScriptError(
+          offset=parser.index + 1,
+          message="extra characters after command",
+        )
       }
     }
     commands.push({

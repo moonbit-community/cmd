@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `sed` supports `l` with configurable wrapping, exit codes for `q` and `Q`, filename output with `F`, clearing pattern space with `z`, and scripts from standard input.
+
 - Development `curl` supports HTTP and local file ranges, per-URL uploads and output names, `--out-null`, `--remote-name-all` and `--path-as-is`. `-i` and `-I` use the selected output and `-D` saves headers for all URLs.
 
 - Development `truncate` handles GNU size suffixes, repeated relative sizes, and zero I/O block units. Nonzero block counts report the missing filesystem metadata.
