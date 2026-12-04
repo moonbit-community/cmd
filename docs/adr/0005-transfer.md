@@ -419,7 +419,7 @@ normalization, configuration loading, all proxy dialects or published acceptance
 
 ## Output ownership
 
-Curl opens ordinary files on first payload or successful empty completion.
+Curl opens ordinary body output on the first payload or successful empty completion. With `-i` or `-I`, the first included header opens ordinary output. A separate `-D` file is initialized before the first request and receives headers for all transfers in order.
 Initial empty failure preserves unopened destinations. Retry resets an opened
 regular file before another request; remove-on-error applies only after final
 failure. Stdout prefixes cannot be reset. A network error remains primary if
@@ -427,7 +427,7 @@ flushing the 4096-byte file buffer also fails.
 
 Curl -O -J exclusively creates eligible 2xx/3xx server-selected names and keeps
 the first name across retries. Existing names fail unchanged. Selected 404/500
-responses use ordinary URL-derived output; -f rejects before opening.
+responses use ordinary URL-derived output. With `-f`, included headers can open the destination before the status rejects the body. When waiting for a server-selected name, curl keeps included headers until the name or the first body bytes arrive.
 
 Wget resumes from the actual selected file. A 206 must match Content-Range
 before writing and finish with the declared span. A 200 skips retained prefix

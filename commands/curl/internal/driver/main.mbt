@@ -139,14 +139,16 @@ fn progress_text(
 
 ///|
 async fn observe_transfer(
-  show_headers : Bool,
+  dump : HeaderDump?,
   show_progress : Bool,
   interactive : Bool,
   event : @download.TransferEvent,
 ) -> Unit {
   match event {
-    @download.ResponseHeader(bytes) if show_headers =>
-      @stdio.stdout.write(bytes)
+    @download.ResponseHeader(bytes) =>
+      if dump is Some(dump) {
+        dump.write(bytes)
+      }
     @download.ResponseStarted(..) =>
       if show_progress {
         @stdio.stderr.write(
@@ -211,6 +213,18 @@ fn error_message(
   message : String,
   context : @netops.TransferFailureContext?,
 ) -> String {
+  if kind == @netops.EmptyReplyFailure {
+    return "Empty reply from server"
+  }
+  if kind == @netops.PartialBodyFailure &&
+    context is Some({ framing: Some(Chunked), .. }) {
+    return "transfer closed with outstanding read data remaining"
+  }
+  if kind == @netops.UnsupportedProtocol &&
+    message.strip_prefix("unsupported protocol '") is Some(rest) &&
+    rest.strip_suffix("'") is Some(scheme) {
+    return "Protocol \"\{scheme}\" not supported"
+  }
   if kind == @netops.PartialBodyFailure &&
     context is Some(context) &&
     context.framing is Some(@netops.FixedLength(expected)) &&
@@ -302,6 +316,7 @@ async fn transfer_one(
   url : String,
   index : Int32,
   jar : @download.CookieJar?,
+  dump? : HeaderDump,
 ) -> Int32 {
   let upload = match options.uploads.get(index) {
     Some("") => None
@@ -315,6 +330,8 @@ async fn transfer_one(
           url,
           output,
           head=options.head,
+          show_headers=options.show_headers,
+          receive_header?=dump.map(dump => bytes => dump.write(bytes)),
           range?=options.range,
           path_as_is=options.path_as_is,
           upload_file=upload,
@@ -478,6 +495,8 @@ async fn transfer_one(
         @download.options(
           utf8_hosts=utf8_hosts(),
           path_as_is=options.path_as_is,
+          show_headers=options.show_headers,
+          head_response=options.head,
           request_method=request_method(options, body),
           http_version=options.http_version,
           headers~,
@@ -512,12 +531,10 @@ async fn transfer_one(
         ),
         observer=event => {
           transfer_output.observe(event)
-          observe_transfer(
-            options.head && !(output is @download.DiscardOutput),
-            show_progress,
-            stderr_terminal,
-            event,
-          )
+          if event is @download.OutputWarning(message) && !options.silent {
+            config_diagnostic(message, prefix=b"Warning: ")
+          }
+          observe_transfer(dump, show_progress, stderr_terminal, event)
         },
       )
     catch {
@@ -635,6 +652,23 @@ async fn run(options : Options) -> Int32 {
     @stdio.stderr.write("curl: try 'curl --help' for more information\n")
     return 2
   }
+  let dump = match options.dump_header {
+    Some(path) =>
+      Some(
+        HeaderDump::open(path) catch {
+          _ => {
+            if !options.silent || options.show_error {
+              @stdio.stderr.write(
+                "curl: Failed to open \{path}\ncurl: (23) Failed writing received data to disk/application\n",
+              )
+            }
+            return 23
+          }
+        },
+      )
+    None => None
+  }
+  defer (if dump is Some(dump) { dump.close() })
   let jar = if options.cookies.is_empty() && options.cookie_jar is None {
     None
   } else {
@@ -642,7 +676,7 @@ async fn run(options : Options) -> Int32 {
   }
   let mut status = 0
   for index, url in options.urls {
-    status = transfer_one(options, url, index, jar)
+    status = transfer_one(options, url, index, jar, dump?)
     if options.cookie_jar is Some(path) && jar is Some(jar) {
       jar.save(path) catch {
         // Like curl, cookie-jar persistence does not change transfer status.

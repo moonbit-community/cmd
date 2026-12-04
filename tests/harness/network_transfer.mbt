@@ -59,6 +59,22 @@ fn transfer_fixture_response(
   let fixed = "HTTP/1.1 200 OK\r\nConnection: close\r\n"
   let chunked = fixed + "Transfer-Encoding: chunked\r\n\r\n"
   match path {
+    "/transfer-cd-extended" =>
+      Some(
+        fixed +
+        "Content-Disposition: attachment; filename*=UTF-8''encoded.txt\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-cd-mixed" =>
+      Some(
+        fixed +
+        "Content-Disposition: attachment; filename*=UTF-8''alt; filename=\"sub/final;name\"\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-early-hints" =>
+      Some(
+        "HTTP/1.1 103 Early Hints\r\nLink: </style.css>\r\n\r\n" +
+        fixed +
+        "Content-Length: 5\r\n\r\nhello",
+      )
     "/transfer-chunk-initial-eof" => Some(chunked)
     "/transfer-fixed-empty" => Some(fixed + "Content-Length: 9\r\n\r\n")
     "/transfer-fixed-prefix" => Some(fixed + "Content-Length: 9\r\n\r\nhello")

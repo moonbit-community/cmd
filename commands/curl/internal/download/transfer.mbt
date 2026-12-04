@@ -44,6 +44,14 @@ pub async fn transfer(
   @netops.validate_headers(options.headers)
   let started = @async.now()
   let requested_url = url
+  let included = HeaderOutput::new(output, options.show_headers)
+  defer (if included is Some(headers) && headers.sink is Some(sink) {
+    sink.close()
+  })
+  errdefer (if included is Some(headers) && headers.sink is Some(sink) {
+    sink.close()
+    @async.protect_from_cancel(() => sink.cleanup_after_error())
+  })
   let mut parsed = @netops.parse_absolute_url(url).for_transfer(
     path_as_is=options.path_as_is,
     utf8_hosts=options.utf8_hosts,
@@ -148,6 +156,13 @@ pub async fn transfer(
     }
     let transport = transport_for(options, started)
     let pending_cookie : Ref[Bytes?] = Ref(None)
+    let mut header_status = 0
+    async fn on_line(raw : Bytes, field : HttpHeader?) -> Unit {
+      emit(observer, ResponseHeader(raw))
+      if included is Some(headers) {
+        headers.line(raw, field, header_status, observer)
+      }
+    }
     let result = @netops.with_response(
       {
         target: parsed,
@@ -159,12 +174,16 @@ pub async fn transfer(
       },
       transport,
       http_version=options.http_version,
+      head_response?=options.head_response,
       receive_header=event => {
+        if event is Status(code, _) {
+          header_status = code
+        }
         receive_header(
           event,
           parsed,
           options.cookie_jar,
-          observer,
+          on_line,
           pending_cookie,
         )
       },
@@ -271,13 +290,7 @@ pub async fn transfer(
             status=head.code,
           )
         }
-        let filename = if output is FileOutput(content_disposition=true, ..) {
-          client
-          .header("Content-Disposition")
-          .bind(@netops.content_disposition_filename)
-        } else {
-          None
-        }
+        let filename = included.bind(headers => headers.suggested_name)
         let (response_offset, response_span) = client.resumed_range(
           options.resume_from,
         )
@@ -307,7 +320,14 @@ pub async fn transfer(
             )
           _ => output
         }
-        let sink = TransferSink::new(effective_output, head.code, filename) catch {
+        let sink = try {
+          if included is Some(headers) && headers.sink is Some(opened) {
+            headers.sink = None
+            opened
+          } else {
+            TransferSink::new(effective_output, head.code, filename, observer?)
+          }
+        } catch {
           @netops.TransferError(..) as error =>
             raise with_failure_context(
               error,
@@ -316,19 +336,38 @@ pub async fn transfer(
           error => raise error
         }
         let mut count = 0L
+        let trailer : (async (Bytes) -> Unit)? = if observer is Some(_) ||
+          options.show_headers {
+          Some(raw => {
+            emit(observer, ResponseHeader(raw))
+            if options.show_headers && !(output is DiscardOutput) {
+              sink.write_header(raw, observer)
+            }
+          })
+        } else {
+          None
+        }
         let received = sink.with_scope(() => {
           try {
             if !sink.deferred_open {
               sink.start(observer, response_offset)
             }
             for ;; {
-              let chunk = match client.read(max_len=65536) {
+              let chunk = match
+                client.read(max_len=65536, receive_trailer?=trailer) {
                 Data(bytes) => bytes
                 End => break
                 Incomplete(_) => raise client.incomplete_error()
               }
+              if count == 0L && included is Some(headers) {
+                headers.flush(sink, observer)
+              }
               count += chunk.length().to_int64()
-              sink.start(observer, response_offset)
+              sink.start(
+                observer,
+                response_offset,
+                opening_bytes=chunk.length(),
+              )
               sink.write(chunk)
               emit(observer, Progress(received=count, content_length=total))
             }

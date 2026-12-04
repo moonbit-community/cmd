@@ -313,7 +313,11 @@ async fn HttpWire::response(
 }
 
 ///|
-async fn HttpWire::read_some(self : HttpWire, max_len~ : Int32) -> Bytes? {
+async fn HttpWire::read_some(
+  self : HttpWire,
+  max_len~ : Int32,
+  receive_trailer? : async (Bytes) -> Unit,
+) -> Bytes? {
   for ;; {
     match self.body {
       Finished | Fixed(0L) => return None
@@ -383,13 +387,21 @@ async fn HttpWire::read_some(self : HttpWire, max_len~ : Int32) -> Bytes? {
       }
       Trailers =>
         for fields = 0; ; fields = fields + 1 {
-          let line = self.line()
-          if line == "" {
+          let bytes = self.line_bytes()
+          if bytes.is_empty() {
             self.body = Finished
             return None
           }
           guard fields < MAX_HTTP_FIELD_COUNT else {
             raise transfer_error(ReceiveFailure, "too many HTTP trailer fields")
+          }
+          let line = if receive_trailer is Some(_) {
+            @utf8.decode_lossy(bytes, ignore_bom=false)
+          } else {
+            @utf8.decode(bytes) catch {
+              _ =>
+                raise transfer_error(ReceiveFailure, "invalid HTTP header text")
+            }
           }
           let (name, _) = wire_field(line)
           if name.to_lower() == "set-cookie" {
@@ -397,6 +409,9 @@ async fn HttpWire::read_some(self : HttpWire, max_len~ : Int32) -> Bytes? {
               ReceiveFailure,
               "Set-Cookie is not supported in HTTP trailers",
             )
+          }
+          if receive_trailer is Some(receive) {
+            receive(bytes + b"\r\n")
           }
         }
     }

@@ -36,7 +36,7 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - Callers supply the complete request header list, including User-Agent.
   Raw response bytes remain available alongside readable header values.
   Response lines, cumulative headers, field counts and interim responses have
-  explicit size/count limits.
+  explicit size/count limits. A response reader can observe each validated chunked trailer, including its CRLF. The `head_response` option controls HEAD framing independently of the method token.
 - Redirects, retries, credential and cookie policies, resume decisions and output commitment
   belong to the curl/wget download packages. This API performs one request.
 - A response scope must not escape its callback for later reads.

@@ -80,6 +80,8 @@ pub async fn transfer_file(
   url : String,
   output : TransferOutput,
   head~ : Bool,
+  show_headers? : Bool,
+  receive_header? : async (Bytes) -> Unit,
   range? : ByteRange,
   path_as_is~ : Bool = false,
   upload_file~ : String?,
@@ -110,25 +112,36 @@ pub async fn transfer_file(
   let sink = TransferSink::new(output, 200, None)
   errdefer @async.protect_from_cancel(() => sink.cleanup_after_error())
   sink.with_scope(() => {
-    if head {
-      let headers = StringBuilder()
+    let include_headers = show_headers.unwrap_or(head) &&
+      !(output is DiscardOutput)
+    if include_headers || receive_header is Some(_) {
+      async fn header(text : String) -> Unit {
+        let raw = @utf8.encode(text)
+        if receive_header is Some(receive) {
+          receive(raw)
+        }
+        if include_headers {
+          sink.write_header(raw, None)
+        }
+      }
       if kind is Regular {
         let input = @fs.open(path, mode=ReadOnly) catch { _ => raise missing }
         defer input.close()
         let size = input.size()
-        headers.write_string(
-          "Content-Length: \{size}\r\nAccept-ranges: bytes\r\n",
-        )
+        header("Content-Length: \{size}\r\n")
+        header("Accept-ranges: bytes\r\n")
       }
       let timestamp = @fsops.read_file_timestamp(path, ModificationTime)
       let date = @time_zone.load(utc=true).at_unix(timestamp.seconds)
-      headers.write_string(
+      header(
         "Last-Modified: " +
         @time_zone.format(date, "%a, %d %b %Y %H:%M:%S GMT") +
-        "\r\n\r\n",
+        "\r\n",
       )
+      header("\r\n")
+    }
+    if head {
       sink.start(None, 0L)
-      sink.write(@utf8.encode(headers.to_string()))
     } else if kind is Directory {
       let mut remaining = if range is Some(range) {
         let size = if range.selection is Suffix(_) {

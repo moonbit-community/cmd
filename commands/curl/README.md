@@ -46,6 +46,8 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--out-null` | Discard the response for the next unassigned output. |
 | `--remote-name-all` | Use the URL basename by default for subsequently allocated transfers. |
 | `--path-as-is` | Preserve dot segments in the initial request path. |
+| `-i`, `--show-headers` | Include response headers in the selected output. |
+| `-D VALUE`, `--dump-header VALUE` | Write response headers to a file, stdout (-) or stderr (%). |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -57,6 +59,8 @@ Use `--help` for the complete option list.
 `-o`, `-O` and `--out-null` each select the output for one URL. `--remote-name-all` supplies the default for subsequent transfers. Repeat `-T` to upload once per URL. Remote names retain percent escapes. A trailing slash uses the last directory name or `curl_response` for the root.
 
 HTTP removes `.` and `..` path components, including their percent-encoded forms. `--path-as-is` preserves them in the initial URL and absolute redirects. Request paths use uppercase hex for valid percent escapes. Relative redirects resolve against the current URL.
+
+Use `-i` to include response headers with the body and `-I` to request headers only. Both follow the selected output, including `-o FILE`. `-D FILE` writes a separate header dump for all URLs, including informational responses, redirects and supported trailers. Use `-D -` for stdout or `-D %` for stderr.
 
 Use `-r 2-5` for bytes 2 through 5, `-r 2-` for an open end or `-r -4` for a suffix. HTTP sends the range to the server and preserves its response, including a full response if the server ignores it. For a `file:` URL curl reads the selected bytes directly. HTTP supports comma-separated ranges.
 

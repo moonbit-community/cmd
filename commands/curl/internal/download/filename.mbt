@@ -21,6 +21,48 @@ pub fn remote_filename(url : String) -> String? raise {
 }
 
 ///|
+fn header_filename(raw : StringView) -> String? {
+  let start = raw
+    .rev_find("/")
+    .unwrap_or(-1)
+    .max(raw.rev_find("\\").unwrap_or(-1)) +
+    1
+  let name = raw[start:]
+  if name.is_empty() || name is ("." | "..") {
+    return None
+  }
+  Some(
+    if @async.platform is Windows {
+      windows_filename(name.to_owned())
+    } else {
+      name.to_owned()
+    },
+  )
+}
+
+///|
+fn disposition_name(value : String) -> String? {
+  let mut input = value[:]
+  while !input.is_empty() {
+    let field = input.trim_start(chars=" \t;")
+    if field.strip_prefix("filename=") is Some(raw) {
+      let text = raw.trim_start(chars=" \t")
+      let (start, delimiter) = match text.get_char(0) {
+        Some('"' | '\'' as quote) => (1, quote.to_string())
+        _ => (0, ";")
+      }
+      let tail = text[start:]
+      return header_filename(
+        tail[:tail.find(delimiter).unwrap_or(tail.length())],
+      )
+    }
+    guard field.find(";") is Some(end) else { break }
+    input = field[end + 1:]
+  }
+  None
+}
+
+///|
 fn windows_filename(name : String) -> String {
   let cleaned = StringBuilder()
   for c in name {

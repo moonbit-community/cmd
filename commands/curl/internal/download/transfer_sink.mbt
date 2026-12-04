@@ -20,6 +20,8 @@ async fn TransferSink::new(
   output : TransferOutput,
   status : Int32,
   filename : String?,
+  observer? : async (TransferEvent) -> Unit,
+  opening_bytes? : Int32,
 ) -> TransferSink {
   let output = if status < 200 || status >= 400 {
     match output {
@@ -45,7 +47,7 @@ async fn TransferSink::new(
     sink: if deferred_open {
       None
     } else {
-      Some(open_sink(output, filename, exclusive~))
+      Some(open_sink(output, filename, exclusive~, observer?, opening_bytes?))
     },
     started: false,
     pending: [],
@@ -76,14 +78,29 @@ async fn TransferSink::start(
   self : TransferSink,
   observer : (async (TransferEvent) -> Unit)?,
   response_offset : Int64,
+  opening_bytes? : Int32,
 ) -> Unit {
   if !self.started {
     if self.sink is None {
-      self.sink = Some(open_sink(self.output, self.filename))
+      self.sink = Some(
+        open_sink(self.output, self.filename, observer?, opening_bytes?),
+      )
     }
     self.started = true
     emit(observer, OutputStarted(path=self.path(), response_offset~))
   }
+}
+
+///|
+async fn TransferSink::write_header(
+  self : TransferSink,
+  raw : Bytes,
+  observer : (async (TransferEvent) -> Unit)?,
+) -> Unit {
+  self.start(observer, 0L, opening_bytes=raw.length())
+  self.flush()
+  // Header and trailer bytes do not contribute to response body progress.
+  self.sink.unwrap().write(raw)
 }
 
 ///|
@@ -174,6 +191,8 @@ async fn open_sink(
   output : TransferOutput,
   filename : String?,
   exclusive~ : Bool = false,
+  observer? : async (TransferEvent) -> Unit,
+  opening_bytes? : Int32,
 ) -> OutputSink {
   match output {
     StandardOutput => StdoutSink
@@ -190,11 +209,30 @@ async fn open_sink(
           }
         }
       } catch {
-        err =>
+        err => {
+          let reason = match err {
+            @os_error.OSError(_) as e if e.is_EEXIST() => "File exists"
+            @os_error.OSError(_) as e if e.is_ENOENT() =>
+              "No such file or directory"
+            @os_error.OSError(_) as e if e.is_ENOTDIR() => "Not a directory"
+            @os_error.OSError(_) as e if e.is_EACCES() => "Permission denied"
+            // EISDIR on the supported Linux and macOS hosts.
+            @os_error.OSError(21, ..) if !(@async.platform is Windows) =>
+              "Is a directory"
+            _ => err.to_string()
+          }
+          emit(
+            observer,
+            OutputWarning("Failed to open the file \{path}: \{reason}"),
+          )
           raise transfer_error(
             OutputFailure,
-            "cannot open output '\{path}': \{err}",
+            match opening_bytes {
+              Some(n) => "client returned ERROR on write of \{n} bytes"
+              None => "cannot open output '\{path}': \{reason}"
+            },
           )
+        }
       }
       FileSink(opened.0, opened.1, remove_on_error)
     }

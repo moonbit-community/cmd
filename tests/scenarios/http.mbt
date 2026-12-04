@@ -480,6 +480,9 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     let encoded_path = @path.Path(named_root)
       .join(Path("encoded.txt"))
       .to_string()
+    let url_name = @path.Path(named_root)
+      .join(Path("named-encoded"))
+      .to_string()
     let curl_encoded_name = @harness.run_command(
       bin_root,
       "curl",
@@ -499,7 +502,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_basename.status == 0 &&
       @harness.bytes_equal(@fs.read_file(basename_path).binary(), b"hello") &&
       curl_encoded_name.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(encoded_path).binary(), b"hello") &&
+      !@fs.exists(encoded_path) &&
+      @harness.bytes_equal(@fs.read_file(url_name).binary(), b"hello") &&
       curl_named_partial.status == 18 &&
       !@fs.exists(named_partial_path),
       "curl: remote filename, collision, or named cleanup mismatch",

@@ -401,7 +401,7 @@ async fn expand_config_into(
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
       }
-      if spec.name == "output" && value == Some("") {
+      if spec.name is ("output" | "dump-header") && value == Some("") {
         raise ConfigOptionError(
           spelling, "blank argument where content is expected",
         )

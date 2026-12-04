@@ -56,7 +56,7 @@ pub fn validate_headers(ArrayView[HttpHeader]) -> Unit raise TransferError
 
 pub fn with_failure_context(TransferError, TransferFailureContext) -> TransferError
 
-pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
+pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, head_response? : Bool, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
 
 // Errors
 pub(all) suberror HostNameError {
@@ -191,7 +191,7 @@ pub fn ResponseScope::content_length(Self) -> Int64?
 pub fn ResponseScope::head(Self) -> ResponseHead
 pub fn ResponseScope::header(Self, String) -> String?
 pub fn ResponseScope::incomplete_error(Self) -> TransferError
-pub async fn ResponseScope::read(Self, max_len? : Int32) -> BodyRead
+pub async fn ResponseScope::read(Self, max_len? : Int32, receive_trailer? : async (Bytes) -> Unit) -> BodyRead
 pub fn ResponseScope::resumed_range(Self, Int64?) -> (Int64, Int64?) raise TransferError
 pub fn ResponseScope::sent_bytes(Self) -> Int64
 

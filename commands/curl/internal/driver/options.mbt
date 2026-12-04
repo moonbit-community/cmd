@@ -37,6 +37,8 @@ priv struct Options {
   mut location : Bool
   mut max_redirects : Int32
   mut head : Bool
+  mut show_headers : Bool
+  mut dump_header : String?
   mut request_method : @netops.HttpMethod?
   mut http_version : @netops.HttpVersion
   mut path_as_is : Bool
@@ -191,6 +193,8 @@ fn default_options() -> Options {
     location: DEFAULT_LOCATION,
     max_redirects: DEFAULT_MAX_REDIRECTS,
     head: DEFAULT_HEAD,
+    show_headers: DEFAULT_HEAD,
+    dump_header: None,
     request_method: None,
     http_version: Http11,
     path_as_is: false,
@@ -280,6 +284,11 @@ fn parse_options(
     options.http_version = Http10
   }
   options.head = enabled(parsed, "head")
+  options.show_headers = parsed.last_occurrence([
+      "head", "no-head", "include", "show-headers", "no-show-headers", "no-include",
+    ])
+    is Some("head" | "include" | "show-headers")
+  options.dump_header = parsed.last_value("dump-header")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.retry_all_errors = enabled(parsed, "retry-all-errors")
   options.insecure = enabled(parsed, "insecure")

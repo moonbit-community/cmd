@@ -220,6 +220,7 @@ async fn exchange_request(
   request : Request,
   transport : Transport,
   http_version : HttpVersion,
+  framing_method~ : HttpMethod,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   try {
@@ -246,11 +247,7 @@ async fn exchange_request(
       )
   }
   let result = @async.with_timeout_opt(timeout, () => {
-    wire.response(
-      request.request_method,
-      capture_header_eof=true,
-      receive_header?,
-    )
+    wire.response(framing_method, capture_header_eof=true, receive_header?)
   }) catch {
     @io.ReaderError::UnexpectedEof =>
       raise transfer_error(

@@ -45,6 +45,8 @@ pub(all) enum TransferOutput {
 pub(all) struct Options {
   utf8_hosts : Bool
   path_as_is : Bool
+  show_headers : Bool
+  head_response : Bool?
   request_method : HttpMethod
   http_version : @netops.HttpVersion
   headers : Array[HttpHeader]
@@ -73,6 +75,8 @@ pub(all) struct Options {
 pub fn options(
   utf8_hosts~ : Bool = true,
   path_as_is~ : Bool = false,
+  show_headers~ : Bool = false,
+  head_response? : Bool,
   request_method~ : HttpMethod = Get,
   http_version~ : @netops.HttpVersion = Http11,
   headers~ : Array[HttpHeader] = [],
@@ -99,6 +103,8 @@ pub fn options(
   {
     utf8_hosts,
     path_as_is,
+    show_headers,
+    head_response,
     request_method,
     http_version,
     headers,
@@ -137,6 +143,7 @@ pub(all) enum TransferEvent {
   )
   Redirected(status~ : Int32, from~ : String, to~ : String)
   OutputStarted(path~ : String?, response_offset~ : Int64)
+  OutputWarning(String)
   Progress(received~ : Int64, content_length~ : Int64?)
   Completed(received~ : Int64, content_length~ : Int64?)
 }

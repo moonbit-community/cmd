@@ -807,8 +807,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/curl@0.2.18 metadata contract",
-      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n  -r, --range RANGE            request byte ranges or select local file bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n      --[no-]out-null          discard one URL's output\n      --[no-]remote-name-all   use remote names by default for subsequent URLs\n      --[no-]path-as-is        preserve dot segments in the initial URL path\n  -o, --output <file>          write to file instead of stdout\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+      "source_version": "workspace cli/curl@0.2.19 metadata contract",
+      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n  -r, --range RANGE            request byte ranges or select local file bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n      --[no-]out-null          discard one URL's output\n      --[no-]remote-name-all   use remote names by default for subsequent URLs\n      --[no-]path-as-is        preserve dot segments in the initial URL path\n  -o, --output <file>          write to file instead of stdout\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -i, --[no-]show-headers      include response headers with the body\n      --[no-]include           alias for --[no-]show-headers\n  -D, --dump-header FILE       write response headers to FILE, - or %\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-64"
@@ -831,8 +831,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/curl@0.2.18 metadata contract",
-      "expected_stdout_text": "curl 0.2.18\n",
+      "source_version": "workspace cli/curl@0.2.19 metadata contract",
+      "expected_stdout_text": "curl 0.2.19\n",
       "expected_stderr_text": ""
     },
     {
@@ -1715,7 +1715,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "curl 0.2.18\n",
+      "expected_stdout_text": "curl 0.2.19\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -7960,6 +7960,2440 @@
         {
           "path": "name%2e.%abx",
           "content_text": "/path-echo/name%2E.%ABx"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-include",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-alias",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--include",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-repeat",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--include",
+        "--no-show-headers",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-alias-undo",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "--no-include",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "no-include"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-head",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-head-hide",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "--no-show-headers",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-head-after-hide",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--no-show-headers",
+        "-I",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-redirect",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iL",
+        "${HTTP_BASE}/redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 302 Found\r\nLocation: /fixed\r\nContent-Length: 0\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-fail",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-fi",
+        "${HTTP_BASE}/missing"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n"
+    },
+    {
+      "id": "upstream-curl-headers-fail-body",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "--fail-with-body",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nhello",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n"
+    },
+    {
+      "id": "upstream-curl-headers-chunked",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "${HTTP_BASE}/transfer-chunk-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-trailer",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "${HTTP_BASE}/transfer-trailer-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nhelloX-Trace: fixture\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-trailer-incomplete",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "${HTTP_BASE}/transfer-chunk-trailer"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nhelloX-Trace: fixture\r\n",
+      "expected_stderr_text": "curl: (18) transfer closed with outstanding read data remaining\n"
+    },
+    {
+      "id": "upstream-curl-headers-interim",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "${HTTP_BASE}/transfer-early-hints"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 103 Early Hints\r\nLink: </style.css>\r\n\r\nHTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 5\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-include-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-o",
+        "out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-head-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "-o",
+        "out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-head-file-hide",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "--no-include",
+        "-o",
+        "out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-redirect-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iL",
+        "-o",
+        "out",
+        "${HTTP_BASE}/redirect"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 302 Found\r\nLocation: /fixed\r\nContent-Length: 0\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-trailer-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-o",
+        "out",
+        "${HTTP_BASE}/transfer-trailer-complete"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nhelloX-Trace: fixture\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-fail-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-fi",
+        "-o",
+        "out",
+        "${HTTP_BASE}/missing"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-fail-remove",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-fi",
+        "--remove-on-error",
+        "-o",
+        "out",
+        "${HTTP_BASE}/missing"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-incomplete-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-o",
+        "out",
+        "${HTTP_BASE}/transfer-fixed-prefix"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (18) end of response with 4 bytes missing\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 9\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-empty-reply",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-o",
+        "out",
+        "${HTTP_BASE}/transfer-header-empty"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 52,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (52) Empty reply from server\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "before"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-no-write",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "--out-null",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "out-null"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-dump-stdout",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D-",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-dump-stderr",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "%",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+    },
+    {
+      "id": "upstream-curl-headers-dump-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "headers",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "headers",
+          "content_text": "previous"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "headers",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-head",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-ID-",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-dump-include",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iD-",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-dump-redirect",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-LD",
+        "head",
+        "${HTTP_BASE}/redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": "HTTP/1.1 302 Found\r\nLocation: /fixed\r\nContent-Length: 0\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-fail",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-fD",
+        "head",
+        "${HTTP_BASE}/missing"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-empty",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "head",
+        "${HTTP_BASE}/transfer-header-empty"
+      ],
+      "files": [
+        {
+          "path": "head",
+          "content_text": "old"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 52,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (52) Empty reply from server\n",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-trailer",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "head",
+        "${HTTP_BASE}/transfer-trailer-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nX-Trace: fixture\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-same-output",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "log",
+        "-o",
+        "log",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "log",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-replace",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "one",
+        "--dump-header",
+        "two",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "one",
+          "exists": false
+        },
+        {
+          "path": "two",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-missing-parent",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "absent/log",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: Failed to open absent/log\ncurl: (23) Failed writing received data to disk/application\n",
+      "expected_files": [
+        {
+          "path": "absent/log",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-discard",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--out-null",
+        "-D-",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-dump-expand",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--variable",
+        "a=okay",
+        "--expand-dump-header",
+        "{{a}}",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "okay",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-multi",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "all",
+        "${HTTP_BASE}/fixed",
+        "${HTTP_BASE}/second"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "helloworld",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "all",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-bad-url",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "head",
+        "unsupported://demo"
+      ],
+      "files": [
+        {
+          "path": "head",
+          "content_text": "before"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (1) Protocol \"unsupported\" not supported\n",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-blank",
+      "command": "curl",
+      "args": [
+        "-q",
+        "-D",
+        "",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option -D: blank argument where content is expected\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-headers-local-include",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "abc",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Content-Length: 3\r\nAccept-ranges: bytes\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\n\r\nabc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-local-dump",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "head",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "abc",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "abc",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": "Content-Length: 3\r\nAccept-ranges: bytes\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-local-head-dump",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "-D-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "abc",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Content-Length: 3\r\nContent-Length: 3\r\nAccept-ranges: bytes\r\nAccept-ranges: bytes\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\n\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-local-include-dump",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-D-",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "abc",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Content-Length: 3\r\nContent-Length: 3\r\nAccept-ranges: bytes\r\nAccept-ranges: bytes\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\n\r\n\r\nabc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-local-head-hide",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "--no-include",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "abc",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-include"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-local-error-dump",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "head",
+        "file:relative"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 3,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535\n",
+      "expected_files": [
+        {
+          "path": "head",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-local-ranged",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-ir1-2",
+        "file:///${WORK}/sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "abc",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "range",
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Content-Length: 3\r\nAccept-ranges: bytes\r\nLast-Modified: Fri, 01 Jan 2021 00:00:00 GMT\r\n\r\nbc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-cd-selected",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-cd-status-200-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nhello"
+        },
+        {
+          "path": "transfer-cd-status-200-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-head",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-IOJ",
+        "${HTTP_BASE}/transfer-cd-status-200-empty-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 0\r\n\r\n"
+        },
+        {
+          "path": "transfer-cd-status-200-empty-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-missing",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "exists": false
+        },
+        {
+          "path": "fixed",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-304",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-cd-status-304-empty-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "HTTP/1.1 304 Not Modified\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 0\r\n\r\n"
+        },
+        {
+          "path": "transfer-cd-status-304-empty-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-404",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "exists": false
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-error",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-fiOJ",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "exists": false
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-redirect",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iLOJ",
+        "${HTTP_BASE}/redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "exists": false
+        },
+        {
+          "path": "redirect",
+          "exists": false
+        },
+        {
+          "path": "fixed",
+          "content_text": "HTTP/1.1 302 Found\r\nLocation: /fixed\r\nContent-Length: 0\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-short",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-cd-status-200-empty-incomplete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (18) end of response with 9 bytes missing\n",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 9\r\n\r\n"
+        },
+        {
+          "path": "transfer-cd-status-200-empty-incomplete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-empty",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-empty-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-empty-complete",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-head-fallback",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-IOJ",
+        "${HTTP_BASE}/transfer-head-length"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-head-length",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-cd-empty-short",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-fixed-empty"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (18) end of response with 9 bytes missing\n",
+      "expected_files": [
+        {
+          "path": "transfer-fixed-empty",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-custom-get-head",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-I",
+        "-X",
+        "GET",
+        "${HTTP_BASE}/transfer-fixed-prefix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 9\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-headers-custom-head-body",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-X",
+        "HEAD",
+        "${HTTP_BASE}/transfer-head-length"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n",
+      "expected_stderr_text": "curl: (18) end of response with 9 bytes missing\n"
+    },
+    {
+      "id": "upstream-curl-headers-existing",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-cd-status-200-body-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) client returned ERROR on write of 58 bytes\n",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-existing-warning",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-IOJ",
+        "${HTTP_BASE}/transfer-cd-status-200-empty-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Failed to open the file selected.bin: File exists\ncurl: (23) client returned ERROR on write of 58 bytes\n",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-existing-body",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-OJ",
+        "${HTTP_BASE}/transfer-cd-status-200-body-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) client returned ERROR on write of 58 bytes\n",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-missing-output",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "-o",
+        "missing/out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) client returned ERROR on write of 17 bytes\n",
+      "expected_files": [
+        {
+          "path": "missing/out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-missing-head-output",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-I",
+        "-o",
+        "missing/out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Failed to open the file missing/out: No such file or directory\ncurl: (23) client returned ERROR on write of 17 bytes\n",
+      "expected_files": [
+        {
+          "path": "missing/out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-missing-body-output",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-o",
+        "missing/out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) client returned ERROR on write of 5 bytes\n",
+      "expected_files": [
+        {
+          "path": "missing/out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-before-output-failure",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "log",
+        "-i",
+        "-o",
+        "missing/out",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) client returned ERROR on write of 17 bytes\n",
+      "expected_files": [
+        {
+          "path": "log",
+          "content_text": "HTTP/1.1 200 OK\r\n"
+        },
+        {
+          "path": "missing/out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-disposition-extended",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-OJ",
+        "${HTTP_BASE}/named-encoded"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "named-encoded",
+          "content_text": "hello"
+        },
+        {
+          "path": "encoded.txt",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-disposition-extended-include",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/named-encoded"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "named-encoded",
+          "content_text": "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Disposition: attachment; filename*=UTF-8''encoded.txt\r\n\r\nhello"
+        },
+        {
+          "path": "encoded.txt",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-disposition-extended-head",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-IOJ",
+        "${HTTP_BASE}/transfer-cd-extended"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-extended",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\n"
+        },
+        {
+          "path": "encoded.txt",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-retry-file",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-i",
+        "--retry",
+        "1",
+        "-D",
+        "heads",
+        "-o",
+        "out",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "heads",
+          "content_text": "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\n"
+        },
+        {
+          "path": "out",
+          "content_text": "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nhello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-retry-stdout",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-fi",
+        "--retry",
+        "1",
+        "-D",
+        "heads",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\n",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 500\ncurl: (22) The requested URL returned error: 500\n",
+      "expected_files": [
+        {
+          "path": "heads",
+          "content_text": "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\nContent-Length: 5\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-dump-failure-silent",
+      "command": "curl",
+      "args": [
+        "-qs",
+        "-D",
+        "missing/headers",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "missing/headers",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-retry-file-remove",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--fail-with-body",
+        "-i",
+        "--retry",
+        "1",
+        "--remove-on-error",
+        "-o",
+        "out",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "existing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 500\ncurl: (22) The requested URL returned error: 500\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-disposition-mixed",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-iOJ",
+        "${HTTP_BASE}/transfer-cd-mixed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "show-headers",
+        "remote-header-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "final;name",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Disposition: attachment; filename*=UTF-8''alt; filename=\"sub/final;name\"\r\nContent-Length: 5\r\n\r\nhello"
+        },
+        {
+          "path": "alt",
+          "exists": false
+        },
+        {
+          "path": "transfer-cd-mixed",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-headers-existing-dump",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-D",
+        "log",
+        "-OJ",
+        "${HTTP_BASE}/transfer-cd-status-200-body-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "dump-header",
+        "remote-header-name"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) client returned ERROR on write of 58 bytes\n",
+      "expected_files": [
+        {
+          "path": "log",
+          "content_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"selected.bin\"\r\n"
+        },
+        {
+          "path": "selected.bin",
+          "content_text": "existing"
         }
       ]
     }

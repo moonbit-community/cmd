@@ -4,7 +4,7 @@ async fn admit_header(
   field~ : Bool,
   url : ParsedUrl,
   jar : CookieJar?,
-  observer : (async (TransferEvent) -> Unit)?,
+  on_line : async (Bytes, HttpHeader?) -> Unit,
 ) -> HttpHeader? {
   let mut end = raw.length()
   if end > 0 && raw[end - 1] == b'\n' {
@@ -39,7 +39,7 @@ async fn admit_header(
   } else {
     None
   }
-  emit(observer, ResponseHeader(raw))
+  on_line(raw, admitted)
   admitted
 }
 
@@ -48,7 +48,7 @@ async fn receive_header(
   event : @netops.ResponseLine,
   url : ParsedUrl,
   jar : CookieJar?,
-  observer : (async (TransferEvent) -> Unit)?,
+  on_line : async (Bytes, HttpHeader?) -> Unit,
   pending : Ref[Bytes?],
 ) -> HttpHeader? {
   if event is Status(_, bytes) &&
@@ -60,7 +60,7 @@ async fn receive_header(
     Eof => {
       // Curl's transfer cleanup exposes a buffered tail without parsing it.
       if pending.val is Some(previous) {
-        emit(observer, ResponseHeader(previous))
+        on_line(previous, None)
       }
       pending.val = None
       return None
@@ -77,13 +77,13 @@ async fn receive_header(
     }
   }
   let admitted = match pending.val {
-    Some(previous) => admit_header(previous, field=true, url, jar, observer)
+    Some(previous) => admit_header(previous, field=true, url, jar, on_line)
     None => None
   }
   pending.val = None
   match event {
     Field(_) => pending.val = Some(raw)
-    _ => ignore(admit_header(raw, field=false, url, jar, observer))
+    _ => ignore(admit_header(raw, field=false, url, jar, on_line))
   }
   admitted
 }
