@@ -10,6 +10,9 @@ fn os_message(error : @os_error.OsError) -> String {
 
 ///|
 async fn listed_names(path : String) -> Array[Bytes] {
+  if path.is_empty() {
+    raise Failure("cannot open '' for reading: No such file or directory")
+  }
   async fn scan(reader : &@io.BinaryReader) -> Array[Bytes] {
     let scanner = @stream.LineScanner::from_binary(reader, delimiter=b'\x00')
     let names = []

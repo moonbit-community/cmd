@@ -55,7 +55,7 @@ The depth example runs the development version from the repository root. Publish
 
 An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or recursive traversal, and use physical traversal for directory trees.
 
-An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.
+An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. An empty file-list or exclusion-list filename reports a missing file. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.
 
 With `-x`, a command-line operand supplies its own starting filesystem. Files, physical links, empty directories and directories whose children are all excluded can be measured. If a directory has an included child, MoonX cannot compare their device IDs. It reports that directory, omits its total and continues with other operands.
 

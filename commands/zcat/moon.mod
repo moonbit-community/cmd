@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "zcat command for MoonX."
 
 import {
-  "cli/core@0.11.26",
+  "cli/core@0.11.27",
 }

@@ -41,7 +41,7 @@ from the supplied reader or writer.
 | --- | --- |
 | cli | Option parsing and structured argument errors. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
-| fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. |
+| fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
 | bytesearch, bytere | Byte searching and the C-byte and C.UTF-8 grep regex engines. |
 | archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |

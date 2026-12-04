@@ -72907,6 +72907,28 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-du-empty-exclude-path",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-empty-exclude-path",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-empty-name-list-path",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-empty-name-list-path",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

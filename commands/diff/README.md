@@ -48,7 +48,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
+Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. An empty list filename reports a missing file. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
 
 `-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.
 

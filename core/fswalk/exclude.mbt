@@ -68,6 +68,9 @@ pub async fn Exclusions::read_file(
   self : Exclusions,
   path : String,
 ) -> Unit raise ExcludeFileError {
+  if path.is_empty() {
+    raise ExcludeFileError("No such file or directory")
+  }
   async fn consume(reader : &@io.BinaryReader) -> Unit {
     let lines = @stream.LineScanner::from_binary(reader)
     while lines.next() is Some(line) {
