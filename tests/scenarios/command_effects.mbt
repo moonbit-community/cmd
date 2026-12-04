@@ -183,6 +183,49 @@ async fn removal_guard_scenario(root : String, work : String) -> Unit {
 
 ///|
 async fn xargs_tty_scenario(root : String, work : String) -> Unit {
+  if @async.platform is Windows {
+    let has_console = try @fs.open("CONIN$", mode=ReadOnly) catch {
+      _ => false
+    } noraise {
+      file => {
+        file.close()
+        true
+      }
+    }
+    for (option, redirected) in [([], b"True"), (["--open-tty"], b"False")] {
+      let arguments = @harness.command_args(
+        root,
+        "xargs",
+        [
+          ..option, "-I{}", "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+          "[Console]::Write([Console]::IsInputRedirected)",
+        ],
+      )
+      let result = @harness.run_with_deadline(
+        @harness.command_program(),
+        arguments,
+        30000,
+        stdin=b"item\n",
+        cwd=work,
+      )
+      assert_false(result.timed_out)
+      assert_eq(result.cleanup_error, None)
+      if !option.is_empty() && !has_console {
+        assert_eq(result.output.status, 125)
+        assert_eq(result.output.stdout, b"")
+        assert_true(
+          @utf8.decode_lossy(result.output.stderr).contains(
+            "cannot open controlling terminal",
+          ),
+        )
+      } else {
+        assert_eq(result.output.status, 0)
+        assert_eq(result.output.stderr, b"")
+        assert_eq(result.output.stdout, redirected)
+      }
+    }
+    return
+  }
   @fs.write_file(work + "/items", "item\n")
   for
     (option, expected) in [

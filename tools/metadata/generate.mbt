@@ -280,6 +280,7 @@ fn readme_with_options(
   options : Array[OptionMetadata],
 ) -> String raise {
   let marker = "<!-- BEGIN GENERATED OPTIONS -->"
+  let end_marker = "<!-- END GENERATED OPTIONS -->"
   guard readme.find(marker) is Some(start) else {
     fail("missing generated options start marker")
   }
@@ -292,11 +293,13 @@ fn readme_with_options(
     fail("generated options start marker must end its line")
   }
   let content_start = after_marker + newline.length()
-  guard readme[content_start:].find("<!-- END GENERATED OPTIONS -->")
-    is Some(offset) else {
-    fail("missing generated options end marker")
+  guard readme.find(end_marker) is Some(end) && end >= content_start else {
+    fail("missing or misplaced generated options end marker")
   }
-  let end = content_start + offset
+  if readme[after_marker:].contains(marker) ||
+    readme[end + end_marker.length():].contains(end_marker) {
+    fail("duplicate generated options marker")
+  }
   readme[:content_start].to_owned() +
   option_table(options).replace_all(old="\n", new=newline) +
   readme[end:].to_owned()

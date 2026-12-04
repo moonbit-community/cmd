@@ -43,7 +43,8 @@ test "README option replacement preserves LF and CRLF checkout line endings" {
   for
     invalid in [
       "# No markers\n", "<!-- BEGIN GENERATED OPTIONS -->inline<!-- END GENERATED OPTIONS -->",
-      "<!-- BEGIN GENERATED OPTIONS -->\r\nmissing end\r\n",
+      "<!-- BEGIN GENERATED OPTIONS -->\r\nmissing end\r\n", "<!-- BEGIN GENERATED OPTIONS -->\n<!-- END GENERATED OPTIONS -->\n<!-- BEGIN GENERATED OPTIONS -->\n<!-- END GENERATED OPTIONS -->\n",
+      "<!-- BEGIN GENERATED OPTIONS -->\n<!-- END GENERATED OPTIONS -->\n<!-- END GENERATED OPTIONS -->\n",
     ] {
     try readme_with_options(invalid, []) catch {
       _ => ()

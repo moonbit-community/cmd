@@ -1669,10 +1669,7 @@
       "expected_status": 0,
       "normalizations": [],
       "comparison": "scenario",
-      "timeout_ms": 30000,
-      "host_platforms": [
-        "posix"
-      ],
+      "timeout_ms": 70000,
       "coverage": [
         "open-tty"
       ]

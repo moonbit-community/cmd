@@ -58141,9 +58141,7 @@
       "source": "tests/cases/xargs.json",
       "case_id": "upstream-xargs-terminal-stdin",
       "aliases": [],
-      "platforms": [
-        "posix"
-      ],
+      "platforms": [],
       "oracle_profile": ""
     },
     {
@@ -58154,9 +58152,7 @@
       "source": "tests/scenarios/dispatch.mbt::upstream-xargs-terminal-stdin",
       "case_id": "",
       "aliases": [],
-      "platforms": [
-        "posix"
-      ],
+      "platforms": [],
       "oracle_profile": ""
     },
     {
