@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-12-03
+Updated: 2026-12-04
 
 ## Decision
 
@@ -27,6 +27,8 @@ observations. The host open API has no nonblocking flag for a concurrent
 substitution of a FIFO; this profile covers rotation among regular files.
 
 ## Mutation and identity boundaries
+
+GNU `mv --exchange` needs one atomic filesystem operation to swap two directory entries. The public `async/fs.rename` can replace an entry but cannot exchange two entries. The driver resolves operands, backup conflicts, no-clobber, update and interactive decisions. If a swap is needed it returns an error with both paths before changing either entry. Revisit this boundary when MoonBit exposes atomic exchange.
 
 Serve decodes URL paths once and rejects traversal, invalid UTF-8, control bytes
 and Windows path aliases before filesystem access. Canonical file/index targets

@@ -32,6 +32,7 @@ Move a source to a destination, or multiple sources into a directory. Select ove
 | `-v`, `--verbose` | Show moves. |
 | `-Z`, `--context` | Use the default destination labeling behavior. |
 | `--debug` | Explain each same-filesystem rename. |
+| `--exchange` | Apply exchange operand and overwrite rules. Swapping two entries requires atomic filesystem exchange support. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
@@ -46,6 +47,8 @@ For a directory destination, the source basename is appended after the filesyste
 - `--no-copy` moves by rename. If the rename fails after `-b` saved the destination, its previous contents remain at the backup name. The default move restores that backup on failure. Cross-filesystem copying remains unsupported. Windows rejects moving symlinks/junctions and backing up destination links.
 - On POSIX, `-u` skips distinct files with equal timestamps and `-i` prompts before replacing them. Without backups, both detect hard-link aliases before moving. Windows retains the equal-time refusal because the filesystem type cannot be verified.
 - If both a move and backup restoration fail, inspect the destination and backup paths named in the diagnostic before retrying.
+
+`--exchange` applies target-directory, interactive, no-clobber and update rules before an exchange. Backup requests conflict with `--exchange`. A move that needs to swap two entries reports the missing atomic exchange operation and preserves both entries.
 
 Default labeling accepts `-Z` or `--context` without a value. `--debug` reports the renamed path, its backup when present, and skipped targets. A bare `--backup` honors `VERSION_CONTROL`. `-S` enables backups and overrides `SIMPLE_BACKUP_SUFFIX`.
 

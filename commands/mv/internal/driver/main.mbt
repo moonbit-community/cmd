@@ -1,6 +1,7 @@
 ///|
 priv struct MvOptions {
   no_copy : Bool
+  exchange : Bool
   no_clobber : Bool
   interactive : Bool
   no_target_directory : Bool
@@ -8,6 +9,21 @@ priv struct MvOptions {
   update : @fsops.UpdateMode
   backup : @fsops.BackupControl
   suffix : String
+}
+
+///|
+priv suberror MoveDiagnostic {
+  MoveDiagnostic(String)
+}
+
+///|
+fn same_file(source : String, target : String) -> MoveDiagnostic {
+  MoveDiagnostic(
+    @quoting.shell_name(source, force=true) +
+    " and " +
+    @quoting.shell_name(target, force=true) +
+    " are the same file",
+  )
 }
 
 ///|
@@ -61,39 +77,59 @@ async fn move_one(
   rename~ : async (String, String, Bool) -> Unit = rename_move_entry,
   restore~ : async (String, String) -> Unit = @fsops.restore_backup,
 ) -> MoveResult {
-  let source_kind = @fs.kind(source, follow_symlink=false)
+  let source_kind = @fs.kind(source, follow_symlink=false) catch {
+    error =>
+      raise MoveDiagnostic(
+        "cannot stat " +
+        @quoting.shell_name(source, force=true) +
+        ": " +
+        @pathresolve.error_text(error),
+      )
+  }
   if require_directory && source_kind != Directory {
     raise @fsops.FsOpError("Not a directory")
   }
-  if source_kind == Directory {
+  let target_kind = @fsops.kind_if_exists(target) catch {
+    error =>
+      raise MoveDiagnostic(
+        "cannot stat " +
+        @quoting.shell_name(target, force=true) +
+        ": " +
+        @pathresolve.error_text(error),
+      )
+  }
+  if target_kind is Some(_) {
+    if options.no_clobber || options.update == @fsops.UpdateNone {
+      return Skipped
+    }
+    if options.update == @fsops.UpdateNoneFail {
+      return NotReplaced
+    }
+  }
+  if source_kind == Directory && !options.exchange {
     @fsops.ensure_not_nested_destination(source, target)
   }
-  let target_kind = @fsops.kind_if_exists(target)
-  if options.no_clobber && target_kind is Some(_) {
-    return Skipped
-  }
-  if unverified_windows_link_rename() &&
+  if !options.exchange &&
+    unverified_windows_link_rename() &&
     (
       source_kind == SymLink ||
       (target_kind == Some(SymLink) && options.backup != @fsops.NoBackup)
     ) {
-    if target_kind is Some(_) && target_kind != Some(Directory) {
-      if options.update == @fsops.UpdateNone {
-        return Skipped
-      }
-      if options.update == @fsops.UpdateNoneFail {
-        return NotReplaced
-      }
-    }
     // Wasm imports rename from moonrun; upgrading the Native C implementation
     // does not establish that the host renames a reparse point itself.
     raise @fsops.FsOpError(
       "unsupported capability: Windows Wasm symlink/junction rename requires a verified host fix",
     )
   }
-  if target_kind is Some(_) &&
-    options.update != @fsops.UpdateNone &&
-    options.update != @fsops.UpdateNoneFail {
+  let same_identity = if target_kind is Some(_) &&
+    !(@async.platform is Windows) &&
+    @identity.identity(source, follow_symlink=false) is Some(source_id) &&
+    @identity.identity(target, follow_symlink=false) is Some(target_id) {
+    Some(source_id == target_id)
+  } else {
+    None
+  }
+  if target_kind is Some(_) {
     // Resolve parent aliases without following a final symlink entry.
     let source_entry = @fsops.destination_in(
       @fs.realpath(@fsops.dirname(source)),
@@ -108,11 +144,16 @@ async fn move_one(
         source_kind == Regular &&
         target_kind == Some(Regular) &&
         @fs.realpath(source) == @fs.realpath(target)
-      ) {
-      raise @fsops.FsOpError("source and destination are the same file")
+      ) ||
+      (same_identity == Some(true) && options.backup == @fsops.NoBackup) {
+      raise same_file(source, target)
     }
   }
-  if target_kind is Some(_) && target_kind != Some(Directory) {
+  if target_kind is Some(_) &&
+    (
+      (options.update == @fsops.UpdateOlder && source_kind != Directory) ||
+      options.interactive
+    ) {
     let source_time = @fsops.read_file_timestamp(
       source,
       ModificationTime,
@@ -123,34 +164,38 @@ async fn move_one(
       ModificationTime,
       follow_symlink=false,
     )
-    if source_time == target_time &&
-      (
-        options.update == @fsops.UpdateOlder ||
-        (options.interactive && options.update == @fsops.UpdateAll)
-      ) {
-      // x exposes comparable Windows IDs only on NTFS and cannot identify the volume type.
-      guard !(@async.platform is Windows) &&
-        @identity.identity(source, follow_symlink=false) is Some(source_id) &&
-        @identity.identity(target, follow_symlink=false) is Some(target_id) else {
-        raise @fsops.FsOpError(
-          "unsupported capability: file identity for equal-time interactive/update targets",
-        )
-      }
-      if source_id == target_id && options.backup == @fsops.NoBackup {
-        raise @fsops.FsOpError("source and destination are the same file")
-      }
+    if source_time == target_time && same_identity is None {
+      // Windows identities are comparable only on NTFS, which the public API cannot verify.
+      raise @fsops.FsOpError(
+        "unsupported capability: file identity for equal-time interactive/update targets",
+      )
     }
-    match
-      @fsops.overwrite_decision(options.update, source_time, Some(target_time)) {
-      SkipDestination => return Skipped
-      RejectDestination => return NotReplaced
-      ReplaceDestination => ()
+    if source_kind != Directory &&
+      @fsops.overwrite_decision(options.update, source_time, Some(target_time))
+      is SkipDestination {
+      return Skipped
     }
     if options.interactive {
       if !confirm_overwrite(target) {
         return Declined
       }
     }
+  }
+  if options.exchange {
+    // The pinned GNU build leaves its initial rename errno at -1 for a missing target.
+    let reason = if target_kind is None {
+      "Unknown error -1"
+    } else {
+      "unsupported capability: atomic exchange of filesystem entries"
+    }
+    raise MoveDiagnostic(
+      "cannot exchange " +
+      @quoting.shell_name(source, force=true) +
+      " and " +
+      @quoting.shell_name(target, force=true) +
+      ": " +
+      reason,
+    )
   }
   let backup = if target_kind is Some(_) && target_kind != Some(Directory) {
     @fsops.backup_destination(target, options.backup, suffix=options.suffix)
@@ -241,6 +286,28 @@ pub async fn run_main() -> Unit {
       return
     }
   }
+  let destination_kind : @fs.FileKind? = if sources.length() > 1 ||
+    parsed.contains("target-directory") {
+    Some(Directory)
+  } else {
+    @fsops.transfer_destination_kind(
+      destination,
+      follow_directory_link=!parsed.contains("no-target-directory"),
+    ) catch {
+      @os_error.OSError(_) as error if error.is_ENOTDIR() => None
+      error => {
+        @stdio.stderr.write(
+          "mv: cannot inspect " +
+          @quoting.shell_name(destination, force=true) +
+          ": " +
+          @pathresolve.error_text(error) +
+          "\n",
+        )
+        @env.exit(1)
+        return
+      }
+    }
+  }
   let backup = @fsops.transfer_backup("mv", parsed, update, no_clobber~) catch {
     @fsops.FsOpError(message) => {
       @stdio.stderr.write("mv: " + message + "\n")
@@ -255,6 +322,7 @@ pub async fn run_main() -> Unit {
     })
   let options : MvOptions = {
     no_copy: parsed.contains("no-copy"),
+    exchange: parsed.contains("exchange"),
     no_clobber,
     interactive: parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
     Some("interactive"),
@@ -269,24 +337,6 @@ pub async fn run_main() -> Unit {
     } else {
       suffix
     },
-  }
-  let destination_kind : @fs.FileKind? = if parsed.contains("target-directory") {
-    Some(Directory)
-  } else {
-    @fsops.kind_if_exists(destination) catch {
-      err => {
-        @stdio.stderr.write("mv: cannot inspect '\{destination}': \{err}\n")
-        @env.exit(1)
-        return
-      }
-    }
-  }
-  if sources.length() > 1 && destination_kind != Some(Directory) {
-    @stdio.stderr.write(
-      "mv: destination is not a directory: '\{destination}'\n",
-    )
-    @env.exit(1)
-    return
   }
   let mut failed = false
   let into_directory = !options.no_target_directory &&
@@ -308,6 +358,11 @@ pub async fn run_main() -> Unit {
       destination_kind is None &&
       source != operand
     let moved = move_one(source, target, options, require_directory~) catch {
+      MoveDiagnostic(message) => {
+        @stdio.stderr.write("mv: " + message + "\n")
+        failed = true
+        continue
+      }
       @fsops.FsOpError(message) => {
         @stdio.stderr.write(
           "mv: cannot move '\{source}' to '\{target}': \{message}\n",

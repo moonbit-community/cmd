@@ -203,33 +203,26 @@ pub async fn run_main() -> Unit {
     update,
     preserve_permissions: preservation.source_mode,
   }
-  let destination_kind : @fs.FileKind? = if parsed.contains("target-directory") {
+  let destination_kind : @fs.FileKind? = if sources.length() > 1 ||
+    parsed.contains("target-directory") {
     Some(Directory)
   } else {
-    try {
-      let kind = @fsops.kind_if_exists(destination)
-      if !options.no_target_directory && kind is Some(SymLink) {
-        Some(@fs.kind(destination)) catch {
-          @os_error.OSError(_) as err if err.is_ENOENT() => kind
-          error => raise error
-        }
-      } else {
-        kind
-      }
-    } catch {
-      err => {
-        @stdio.stderr.write("cp: cannot inspect '\{destination}': \{err}\n")
+    @fsops.transfer_destination_kind(
+      destination,
+      follow_directory_link=!options.no_target_directory,
+    ) catch {
+      error => {
+        @stdio.stderr.write(
+          "cp: cannot inspect " +
+          @quoting.shell_name(destination, force=true) +
+          ": " +
+          error.to_string() +
+          "\n",
+        )
         @env.exit(1)
         return
       }
     }
-  }
-  if sources.length() > 1 && destination_kind != Some(Directory) {
-    @stdio.stderr.write(
-      "cp: destination is not a directory: '\{destination}'\n",
-    )
-    @env.exit(1)
-    return
   }
   let mut failed = false
   let into_directory = !options.no_target_directory &&

@@ -48,6 +48,8 @@ pub fn strip_source_slashes(String) -> String
 
 pub fn transfer_backup(String, @cli.ParsedArgs, UpdateMode, no_clobber~ : Bool) -> BackupControl raise FsOpError
 
+pub async fn transfer_destination_kind(String, follow_directory_link~ : Bool) -> @fs.FileKind?
+
 pub async fn transfer_operands(String, Array[String], Array[String], no_target_directory~ : Bool) -> (ArrayView[String], String) raise FsOpError
 
 // Errors

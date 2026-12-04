@@ -2270,15 +2270,14 @@
         "--no-copy",
         "--verbose",
         "--version",
+        "--exchange",
         "--no-clobber",
         "--interactive",
         "--target-directory",
         "--no-target-directory",
         "--strip-trailing-slashes"
       ],
-      "unmapped": [
-        "--exchange"
-      ]
+      "unmapped": []
     },
     "nl": {
       "reference": "GNU Coreutils 9.11",

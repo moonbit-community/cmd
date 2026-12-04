@@ -281,8 +281,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "GNU and candidate identify a same-file no-op; status, empty stdout and preserved contents are exact."
+      "expected_stderr_text": "mv: 'source' and 'source' are the same file\n"
     },
     {
       "id": "repair-fs-mv-same-path-alias",
@@ -322,8 +321,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "GNU and candidate identify a same-file no-op; status, empty stdout and preserved contents are exact."
+      "expected_stderr_text": "mv: 'source' and './source' are the same file\n"
     },
     {
       "id": "repair-fs-mv-same-update",
@@ -364,8 +362,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "GNU and candidate identify a same-file no-op; status, empty stdout and preserved contents are exact."
+      "expected_stderr_text": "mv: 'source' and 'source' are the same file\n"
     },
     {
       "id": "repair-fs-mv-same-interactive",
@@ -406,8 +403,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "GNU and candidate identify a same-file no-op; status, empty stdout and preserved contents are exact."
+      "expected_stderr_text": "mv: 'source' and 'source' are the same file\n"
     },
     {
       "id": "repair-fs-mv-same-backup",
@@ -448,9 +444,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_text": "mv: cannot move 'source' to 'source': source and destination are the same file\n",
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "Local stderr remains byte-for-byte asserted. The pinned GNU comparison separately requires the same-file cause because diagnostic framing differs; status, empty stdout and preserved files remain exact."
+      "expected_stderr_text": "mv: 'source' and 'source' are the same file\n"
     },
     {
       "id": "repair-fs-mv-same-no-clobber",
@@ -571,8 +565,6 @@
       "host_platforms": [
         "posix"
       ],
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "Public rename permits a same-inode no-op; the command verifies source removal and reports failure, preserving both links.",
       "expected_files": [
         {
           "path": "source",
@@ -584,7 +576,8 @@
           "same_identity_as": "source",
           "content_text": "new"
         }
-      ]
+      ],
+      "expected_stderr_text": "mv: 'source' and 'alias' are the same file\n"
     },
     {
       "id": "repair-fs-mv-backup",
@@ -910,8 +903,7 @@
       "observe": [
         "identity"
       ],
-      "expected_stderr_contains": "same file",
-      "diagnostic_reason": "Both tools diagnose the same file before considering an equal timestamp."
+      "expected_stderr_text": "mv: 'source' and 'alias' are the same file\n"
     },
     {
       "id": "repair-fs-mv-interactive-no-eof",
@@ -1218,8 +1210,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/mv@0.2.14 metadata contract",
-      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
+      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n      --exchange Exchange source and destination. Atomic exchange requires host support.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-166"
@@ -1242,8 +1234,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/mv@0.2.14 metadata contract",
-      "expected_stdout_text": "mv 0.2.14\n",
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
+      "expected_stdout_text": "mv 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2438,9 +2430,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/mv@0.2.14 metadata contract",
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
+      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n      --exchange Exchange source and destination. Atomic exchange requires host support.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2461,9 +2453,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/mv@0.2.14 metadata contract",
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "mv 0.2.14\n",
+      "expected_stdout_text": "mv 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2484,9 +2476,9 @@
       "coverage": [
         "backup-control"
       ],
-      "source_version": "workspace cli/mv@0.2.14 metadata contract",
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
+      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n      --exchange Exchange source and destination. Atomic exchange requires host support.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
       "expected_stderr_text": ""
     },
     {
@@ -4512,6 +4504,2443 @@
       "expected_status": 0,
       "expected_stdout_text": "",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "mv-exchange-help-before-invalid",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--help",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "exchange",
+        "help"
+      ],
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n      --exchange Exchange source and destination. Atomic exchange requires host support.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "mv-exchange-version-before-value",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--version",
+        "--exchange=yes"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "exchange",
+        "version"
+      ],
+      "source_version": "workspace cli/mv@0.2.15 metadata contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "mv 0.2.15\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-no-operands",
+      "command": "mv",
+      "args": [
+        "--exchange"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: missing file operand\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-one-operand",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: missing destination file operand after 'src'\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-extra-target",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-T",
+        "src",
+        "dst",
+        "third"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: extra operand 'third'\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-invalid-target-combination",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-t",
+        "box",
+        "-T",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "box/src",
+          "content_text": "inner\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "box/src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --target-directory (-t) and --no-target-directory (-T)\n"
+    },
+    {
+      "id": "upstream-mv-exchange-missing-target-directory",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-t",
+        "absent",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target directory 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-target-file",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-t",
+        "dst",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target directory 'dst': Not a directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-three-file-target",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target 'dst': Not a directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-three-missing-target",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src",
+        "src",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-backup",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-b",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-backup-none",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--backup=off",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-backup-invalid",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--backup=bogus",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-suffix",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-S",
+        ".save",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst.save",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-missing-source",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "absent",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot stat 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-missing-destination",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'absent': Unknown error -1\n"
+    },
+    {
+      "id": "upstream-mv-exchange-both-missing",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "absent",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot stat 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-same-file",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: 'src' and 'src' are the same file\n"
+    },
+    {
+      "id": "mv-exchange-existing-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "mv-exchange-no-copy-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--no-copy",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-n",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber-verbose",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-nv",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber-debug",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-n",
+        "--debug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "skipped 'dst'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber-missing",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-n",
+        "absent",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot stat 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber-missing-target",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-n",
+        "src",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'absent': Unknown error -1\n"
+    },
+    {
+      "id": "upstream-mv-exchange-update-none",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--update=none",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-update-none-fail",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--update=none-fail",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: not replacing 'dst'\n"
+    },
+    {
+      "id": "upstream-mv-exchange-update-none-fail-debug",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--debug",
+        "--update=none-fail",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: not replacing 'dst'\n"
+    },
+    {
+      "id": "upstream-mv-exchange-interactive-no",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-i",
+        "src",
+        "dst"
+      ],
+      "stdin_text": "n\n",
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n",
+          "mtime": "202601020000.00"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n",
+          "mtime": "202601010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: overwrite 'dst'? "
+    },
+    {
+      "id": "mv-exchange-interactive-yes-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-i",
+        "src",
+        "dst"
+      ],
+      "stdin_text": "y\n",
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n",
+          "mtime": "202601020000.00"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n",
+          "mtime": "202601010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: overwrite 'dst'? mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "upstream-mv-exchange-interactive-eof",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-i",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n",
+          "mtime": "202601020000.00"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n",
+          "mtime": "202601010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: overwrite 'dst'? "
+    },
+    {
+      "id": "mv-exchange-debug-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--debug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber-directory",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-nT",
+        "src",
+        "box"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "box/src",
+          "content_text": "inner\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "box/src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-inner-directory",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-n",
+        "src",
+        "box"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "box/src",
+          "content_text": "inner\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "box/src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-target-directory",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-nt",
+        "box",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        },
+        {
+          "path": "box/src",
+          "content_text": "inner\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "box/src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'dst' and 'box/dst': Unknown error -1\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-mv-exchange-slash-target",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-T",
+        "src",
+        "dst/"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot stat 'dst/': Not a directory\n"
+    },
+    {
+      "id": "mv-exchange-strip-source-slash-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--strip-trailing-slashes",
+        "src/",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "upstream-mv-exchange-source-slash",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src/",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot stat 'src/': Not a directory\n"
+    },
+    {
+      "id": "mv-exchange-directory-file-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-T",
+        "box",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "box/src",
+          "content_text": "inner\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "box/src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'box' and 'src': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "upstream-mv-exchange-missing-target-with-backup",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-b",
+        "src",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-three-file-backup",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-b",
+        "src",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target 'dst': Not a directory\n"
+    },
+    {
+      "id": "upstream-mv-exchange-bad-opt-before-help",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--bad",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: unrecognized option '--bad'\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-update-before-backup",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--update=bad",
+        "-b"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: invalid argument 'bad' for '--update'\nValid arguments are:\n  - 'all'\n  - 'none'\n  - 'none-fail'\n  - 'older'\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-takes-no-value",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--exchange=yes"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: option '--exchange' doesn't allow an argument\nTry 'mv --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mv-exchange-duplicate-target",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-t",
+        "dst",
+        "-t",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: multiple target directories specified\n"
+    },
+    {
+      "id": "mv-exchange-forced-after-no-clobber-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-nf",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
+    },
+    {
+      "id": "upstream-mv-exchange-no-clobber-after-force",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-fn",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-same-no-clobber",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-n",
+        "src",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-exchange-same-interactive",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-i",
+        "src",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: 'src' and 'src' are the same file\n"
+    },
+    {
+      "id": "mv-exchange-target-directory-windows",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "-nt",
+        "box",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n"
+        },
+        {
+          "path": "box/src",
+          "content_text": "inner\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 Windows target paths",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "box/src",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'dst' and 'box\\dst': Unknown error -1\n",
+      "host_platforms": [
+        "windows"
+      ]
+    },
+    {
+      "id": "upstream-mv-transfer-multiple-to-file",
+      "command": "mv",
+      "args": [
+        "src",
+        "two",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "dest\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "target-directory"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target 'dst': Not a directory\n"
+    },
+    {
+      "id": "upstream-mv-transfer-multiple-to-missing",
+      "command": "mv",
+      "args": [
+        "src",
+        "two",
+        "no target"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "target-directory"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        },
+        {
+          "path": "no target",
+          "exists": false
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target 'no target': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-transfer-explicit-quoted-target",
+      "command": "mv",
+      "args": [
+        "-t",
+        "can't",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "target-directory"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target directory \"can't\": No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-transfer-multiple-to-directory-link",
+      "command": "mv",
+      "args": [
+        "src",
+        "two",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "actual",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "actual"
+        },
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "target-directory"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "actual/src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "actual/two",
+          "content_text": "second\n"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "actual"
+        },
+        {
+          "path": "src",
+          "exists": false
+        },
+        {
+          "path": "two",
+          "exists": false
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-transfer-multiple-to-dangling-link",
+      "command": "mv",
+      "args": [
+        "src",
+        "two",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "absent"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "target-directory"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "absent"
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: target 'alias': No such file or directory\n"
+    },
+    {
+      "id": "upstream-mv-transfer-single-directory-link",
+      "command": "mv",
+      "args": [
+        "src",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "actual",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "actual"
+        },
+        {
+          "path": "src",
+          "content_text": "src\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "target-directory"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "actual/src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "actual"
+        },
+        {
+          "path": "src",
+          "exists": false
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mv-transfer-exchanged-hardlink-alias",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "src",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "src"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "exchange"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "alias",
+          "same_identity_as": "src",
+          "content_text": "src\n"
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: 'src' and 'alias' are the same file\n"
+    },
+    {
+      "id": "upstream-mv-transfer-exchange-older-skips",
+      "command": "mv",
+      "args": [
+        "--exc",
+        "--debug",
+        "-u",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n",
+          "mtime": "202601010000.00"
+        },
+        {
+          "path": "dst",
+          "content_text": "dest\n",
+          "mtime": "202601020000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "exchange",
+        "update"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 0,
+      "expected_stdout_text": "skipped 'dst'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "mv-exchange-newer-source-boundary",
+      "command": "mv",
+      "args": [
+        "--exchange",
+        "--update=older",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "source\n",
+          "mtime": "202601020000.00"
+        },
+        {
+          "path": "dst",
+          "content_text": "target\n",
+          "mtime": "202601010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/mv@0.2.15 atomic exchange boundary",
+      "coverage": [
+        "exchange"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: cannot exchange 'src' and 'dst': unsupported capability: atomic exchange of filesystem entries\n",
+      "expected_rejection": "atomic exchange of filesystem entries"
     }
   ]
 }

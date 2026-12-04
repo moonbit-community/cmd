@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `cp` and `mv` diagnose invalid multi-source targets before changing files. `mv --exchange` supports overwrite decisions and reports the missing atomic operation when a swap is required.
+
 - Development `ls` emits GNU file hyperlinks and accepts WHEN values for coloring and classifying names.
 
 - Development `du` and `ls` parse GNU block sizes through the full unsigned 64-bit range. `du` supports binary thresholds and reports numeric errors using the supplied option spelling.

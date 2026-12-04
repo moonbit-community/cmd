@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n"
+  "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n  -Z, --context  Use default destination labeling.\n      --debug    Explain each rename.\n      --exchange Exchange source and destination. Atomic exchange requires host support.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n"
 }
 
 ///|
@@ -12,6 +12,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.optional("backup-control").with_spellings(["--backup"]),
     @cli.flag("context", short='Z').with_spellings(["-Z", "--context"]),
     @cli.flag("debug").with_spellings(["--debug"]),
+    @cli.flag("exchange").with_spellings(["--exchange"]),
     @cli.flag("force", short='f'),
     @cli.flag("interactive", short='i'),
     @cli.flag("no-clobber", short='n'),

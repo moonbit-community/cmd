@@ -1,6 +1,7 @@
 import {
   "cli/core/cli",
   "cli/core/quoting",
+  "cli/core/pathresolve",
   "cli/core/fsops",
   "moonbitlang/async",
   "moonbitlang/async/fs",

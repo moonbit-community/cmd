@@ -12,6 +12,8 @@ moonx cli/cp --no-preserve=mode -R source-dir new-dir
 
 A new copy requires disabling mode preservation, for example with `--no-preserve=mode`. Comma-separated attribute lists accept unambiguous abbreviations and take effect in command-line order. Recursive copies check the source tree before creating destinations. Explicit skip modes can succeed without copying.
 
+When several sources are supplied, the last operand must resolve to an existing directory. A missing or non-directory target is reported before copying the first source.
+
 `-t DIR` copies one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
 
 ## Common options

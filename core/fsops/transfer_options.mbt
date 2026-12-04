@@ -63,7 +63,9 @@ pub fn transfer_backup(
     return NoBackup
   }
   let hint = "\nTry '" + command + " --help' for more information."
-  if no_clobber || update is (UpdateNone | UpdateNoneFail) {
+  if no_clobber ||
+    parsed.contains("exchange") ||
+    update is (UpdateNone | UpdateNoneFail) {
     let message = if command == "cp" {
       "--backup is mutually exclusive with -n or --update=none-fail"
     } else {

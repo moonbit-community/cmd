@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "command": "mv",
-  "help": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n{{help:context:0}}\n{{help:debug:0}}\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
+  "help": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n{{help:context:0}}\n{{help:debug:0}}\n{{help:exchange:0}}\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
   "catalog_options": [
     "no-copy",
+    "exchange",
     "force",
     "no-clobber",
     "no-target-directory",
@@ -31,7 +32,8 @@
     "version",
     "target-directory",
     "context",
-    "debug"
+    "debug",
+    "exchange"
   ],
   "options": [
     {
@@ -198,6 +200,20 @@
       ]
     },
     {
+      "name": "exchange",
+      "aliases": [
+        "--exchange"
+      ],
+      "value": "none",
+      "description": "Apply exchange operand and overwrite rules. Swapping two entries requires atomic filesystem exchange support.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "      --exchange Exchange source and destination. Atomic exchange requires host support."
+      ]
+    },
+    {
       "name": "help",
       "aliases": [
         "--help"
@@ -261,6 +277,7 @@
         "backup-control",
         "context",
         "debug",
+        "exchange",
         "force",
         "interactive",
         "no-clobber",

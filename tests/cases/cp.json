@@ -396,7 +396,7 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "source_version": "workspace cli/cp@0.2.13 metadata contract",
       "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": "",
       "aliases": [
@@ -420,8 +420,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/cp@0.2.12 metadata contract",
-      "expected_stdout_text": "cp 0.2.12\n",
+      "source_version": "workspace cli/cp@0.2.13 metadata contract",
+      "expected_stdout_text": "cp 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -3004,7 +3004,7 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "source_version": "workspace cli/cp@0.2.13 metadata contract",
       "expected_status": 0,
       "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": ""
@@ -3027,7 +3027,7 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "source_version": "workspace cli/cp@0.2.13 metadata contract",
       "expected_status": 0,
       "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
@@ -3050,9 +3050,9 @@
       "coverage": [
         "preserve-attributes"
       ],
-      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "source_version": "workspace cli/cp@0.2.13 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "cp 0.2.12\n",
+      "expected_stdout_text": "cp 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -3072,7 +3072,7 @@
       "coverage": [
         "preserve"
       ],
-      "source_version": "workspace cli/cp@0.2.12 metadata contract",
+      "source_version": "workspace cli/cp@0.2.13 metadata contract",
       "expected_status": 0,
       "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": ""
@@ -5567,6 +5567,263 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "cp: invalid option -- '='\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-transfer-multiple-to-file",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "src",
+        "two",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "dest\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "no-preserve"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: target 'dst': Not a directory\n"
+    },
+    {
+      "id": "upstream-cp-transfer-multiple-to-missing",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "src",
+        "two",
+        "no target"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "no-preserve"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        },
+        {
+          "path": "no target",
+          "exists": false
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: target 'no target': No such file or directory\n"
+    },
+    {
+      "id": "upstream-cp-transfer-explicit-quoted-target",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-t",
+        "can't",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "no-preserve"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: target directory \"can't\": No such file or directory\n"
+    },
+    {
+      "id": "upstream-cp-transfer-multiple-to-directory-link",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "src",
+        "two",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "actual",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "actual"
+        },
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "no-preserve"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "actual/src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "actual/two",
+          "content_text": "second\n"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "actual"
+        },
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-transfer-multiple-to-dangling-link",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "src",
+        "two",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "src\n"
+        },
+        {
+          "path": "two",
+          "content_text": "second\n"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "absent"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "no-preserve"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "two",
+          "unchanged": true
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "absent"
+        }
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: target 'alias': No such file or directory\n"
     }
   ]
 }

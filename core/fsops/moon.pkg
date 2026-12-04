@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/debug",
   "cli/core/platform",
+  "cli/core/pathresolve",
   "cli/core/cli",
   "cli/core/quoting",
   "moonbitlang/async",

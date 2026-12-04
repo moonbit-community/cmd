@@ -204,9 +204,9 @@ fn command_options(name : String) -> Array[String] {
     "mktemp" => ["directory", "quiet", "suffix", "tmpdir", "dry-run"]
     "mv" =>
       [
-        "no-copy", "force", "no-clobber", "no-target-directory", "verbose", "interactive",
-        "update", "update-mode", "backup", "backup-control", "suffix", "target-directory",
-        "strip-trailing-slashes", "context", "debug",
+        "no-copy", "exchange", "force", "no-clobber", "no-target-directory", "verbose",
+        "interactive", "update", "update-mode", "backup", "backup-control", "suffix",
+        "target-directory", "strip-trailing-slashes", "context", "debug",
       ]
     "nl" =>
       [
