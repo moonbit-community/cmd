@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development: `xxd -R` supports ANSI byte coloring for addressed hexadecimal, little-endian, binary and EBCDIC dumps.
+
 - Development `tar` strips leading path components on extraction, writes separate listings and reads concatenated archives with `-i`. New archives use 10 KiB records by default and accept explicit record sizes.
 
 - Development `curl` adds JSON request bodies, encoded URL queries, automatic Referer, per-status POST redirects, HTTP error body retention and progress control. It reads `@-` request data in argument order and reuses it across transfers.

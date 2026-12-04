@@ -69,6 +69,11 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(args) catch {
+    @cli.CliError(kind=MissingOptionValue, option="color", ..) => {
+      @stdio.stderr.text.write(metadata_help())
+      @env.exit(1)
+      return
+    }
     @cli.CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("xxd: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -94,6 +99,10 @@ pub async fn run_main() -> Unit {
     return
   }
   execute(parsed, options(parsed)) catch {
+    Usage => {
+      @stdio.stderr.text.write(metadata_help())
+      @env.exit(1)
+    }
     CliError(status, message) => {
       @stdio.stderr.text.write(message + "\n")
       @env.exit(status)

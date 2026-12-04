@@ -375,7 +375,7 @@ fn command_options(name : String) -> Array[String] {
       [
         "autoskip", "bits", "cols", "ebcdic", "little", "group", "include", "len",
         "name", "offset", "plain", "reverse", "revert", "seek", "upper", "capitalize",
-        "decimal", "usage", "vim-version",
+        "decimal", "usage", "vim-version", "color",
       ]
     "yes" => []
     "zcat" =>

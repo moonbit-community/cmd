@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "xxd",
-  "help": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n{{help:autoskip:0}}\n{{help:bits:0}}\n{{help:little:0}}\n{{help:ebcdic:0}}\n{{help:group:0}}\n{{help:upper:0}}\n{{help:offset:0}}\n{{help:plain:0}}\n{{help:include:0}}\n{{help:reverse:0}}\n{{help:cols:0}}\n{{help:len:0}}\n{{help:seek:0}}\n{{help:name:0}}\n{{help:capitalize:0}}\n{{help:decimal:0}}\n{{help:usage:0}}\n{{help:vim-version:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n{{help:name:1}}\n-h/--help use the project metadata contract: stdout and status 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
+  "help": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n{{help:autoskip:0}}\n{{help:bits:0}}\n{{help:little:0}}\n{{help:ebcdic:0}}\n{{help:group:0}}\n{{help:upper:0}}\n{{help:offset:0}}\n{{help:plain:0}}\n{{help:include:0}}\n{{help:reverse:0}}\n{{help:cols:0}}\n{{help:len:0}}\n{{help:seek:0}}\n{{help:name:0}}\n{{help:capitalize:0}}\n{{help:decimal:0}}\n{{help:usage:0}}\n{{help:vim-version:0}}\n{{help:color:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n{{help:name:1}}\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
   "catalog_options": [
     "autoskip",
     "bits",
@@ -21,7 +21,8 @@
     "capitalize",
     "decimal",
     "usage",
-    "vim-version"
+    "vim-version",
+    "color"
   ],
   "readme_options": [
     "reverse",
@@ -31,7 +32,8 @@
     "seek",
     "group",
     "help",
-    "version"
+    "version",
+    "color"
   ],
   "options": [
     {
@@ -355,6 +357,21 @@
       "help_lines": [
         "  -v, -version         write version information to stderr"
       ]
+    },
+    {
+      "name": "color",
+      "aliases": [
+        "-R"
+      ],
+      "value": "required",
+      "description": "Color bytes by character class using always, auto or never.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "R",
+      "help_lines": [
+        "  -R WHEN              colorize the dump (always, auto or never)"
+      ],
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -380,7 +397,8 @@
         "capitalize",
         "decimal",
         "usage",
-        "vim-version"
+        "vim-version",
+        "color"
       ]
     }
   ]

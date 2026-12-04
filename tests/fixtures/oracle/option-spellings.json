@@ -4246,6 +4246,7 @@
       "declared": [
         "-C",
         "-E",
+        "-R",
         "-a",
         "-b",
         "-c",
@@ -4282,9 +4283,7 @@
         "-capitalize",
         "-postscript"
       ],
-      "unmapped": [
-        "-R"
-      ]
+      "unmapped": []
     },
     "yes": {
       "reference": "GNU Coreutils 9.11",

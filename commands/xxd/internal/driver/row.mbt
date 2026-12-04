@@ -12,5 +12,6 @@ fn dump_line(data : ArrayView[Byte], opts : Options, offset : Int64) -> Bytes {
     },
     offset,
     decimal=opts.decimal,
+    color=opts.color,
   )
 }

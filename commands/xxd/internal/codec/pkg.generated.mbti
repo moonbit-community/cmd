@@ -2,7 +2,7 @@
 package "cli/xxd/internal/codec"
 
 // Values
-pub fn dump_line(ArrayView[Byte], Spec, Int64, decimal? : Bool) -> Bytes
+pub fn dump_line(ArrayView[Byte], Spec, Int64, decimal? : Bool, color? : Bool) -> Bytes
 
 pub fn write_hex_byte(StringBuilder, Byte, upper? : Bool) -> Unit
 
