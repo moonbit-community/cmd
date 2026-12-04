@@ -197,6 +197,8 @@ Tree uses the path-size query's no-follow metadata for regular, dangling and cyc
 
 ## Metadata predicates and parent creation
 
+The pinned GNU Coreutils build lacks SELinux and SMACK support. `mkdir -Z` uses the normal creation label. Each explicit `--context=CTX` warns and creation proceeds. Setting a label on a security-enabled host requires a public MoonBit labeling API.
+
 Find and standalone test inspect file sizes through metadata, never by opening
 the file or inventing a fallback size. Find uses no-follow entry size, UInt64
 thresholds and upward unit rounding; test follows the validated target. Public

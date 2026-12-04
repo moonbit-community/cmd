@@ -192,7 +192,7 @@ fn command_options(name : String) -> Array[String] {
         "binary", "check", "ignore-missing", "quiet", "status", "strict", "tag",
         "text", "warn", "zero",
       ]
-    "mkdir" => ["mode", "parents", "verbose"]
+    "mkdir" => ["mode", "parents", "verbose", "context", "default-context"]
     "mktemp" => ["directory", "quiet", "suffix", "tmpdir", "dry-run"]
     "mv" =>
       [

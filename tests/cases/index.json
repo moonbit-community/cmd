@@ -76674,6 +76674,373 @@
         "linux"
       ],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-short",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-long",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-label",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-label",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-empty-label",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-empty-label",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-abbreviation",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-abbreviation",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-separate-words",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-separate-words",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-separate-mode",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-separate-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-short-cluster",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-short-cluster",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-after-operand",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-after-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-posix-after",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-posix-after",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-multiple-labels",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-multiple-labels",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-literal",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-literal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-parent-exists",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-parent-exists",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-failure-continues",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-failure-continues",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-existing-file",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-existing-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-missing",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-missing-labelled",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-missing-labelled",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-missing-before-invalid-mode",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-missing-before-invalid-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-invalid-mode",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-invalid-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-unknown-after",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-unknown-after",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-unknown-before",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-unknown-before",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-invalid-short",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-invalid-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-short-no-optional-label",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-short-no-optional-label",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-missing-mode",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-missing-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-ambiguous",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-quiet-noop",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-quiet-noop",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-mode",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-mode",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-separator-value",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-separator-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-mkdir-context-optional-glued",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "upstream-mkdir-context-optional-glued",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:mkdir-context-help-before-label",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "mkdir-context-help-before-label",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:mkdir-context-label-before-help",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "mkdir-context-label-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:mkdir-context-version-before-label",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "mkdir-context-version-before-label",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:mkdir-context-label-before-version",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "mkdir-context-label-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

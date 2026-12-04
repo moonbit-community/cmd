@@ -2215,19 +2215,18 @@
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
       "declared": [
+        "-Z",
         "-m",
         "-p",
         "-v",
         "--help",
         "--mode",
+        "--context",
         "--parents",
         "--verbose",
         "--version"
       ],
-      "unmapped": [
-        "-Z",
-        "--context"
-      ]
+      "unmapped": []
     },
     "mktemp": {
       "reference": "GNU Coreutils 9.11",
