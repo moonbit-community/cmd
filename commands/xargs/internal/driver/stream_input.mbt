@@ -1,7 +1,7 @@
 ///|
 priv enum InputMode {
   Words
-  Lines
+  Replacement
   Delimited(Int32)
 }
 
@@ -13,6 +13,7 @@ priv struct ItemReader {
   mut buffer : Bytes
   mut position : Int32
   mut ended : Bool
+  mut warned_nul : Bool
 }
 
 ///|
@@ -28,21 +29,18 @@ fn ItemReader::new(
     buffer: b"",
     position: 0,
     ended: false,
+    warned_nul: false,
   }
 }
 
 ///|
-async fn ItemReader::next(self : ItemReader) -> BytesView? {
+async fn ItemReader::next(self : ItemReader) -> (BytesView, Bool)? {
   guard !self.ended else { return None }
   let bytes : Array[Byte] = []
   let mut quote : Byte? = None
   let mut escaped = false
   let mut started = false
-  let literal_delimiter = match self.mode {
-    Words => None
-    Lines => Some(10)
-    Delimited(delimiter) => Some(delimiter)
-  }
+  let mut previous_blank = false
   for ;; {
     if self.position == self.buffer.length() {
       match self.reader.read() {
@@ -52,19 +50,18 @@ async fn ItemReader::next(self : ItemReader) -> BytesView? {
         }
         None => {
           self.ended = true
-          if escaped {
-            raise XargsError("input ends with an unmatched backslash")
+          if quote is Some(delimiter) && !bytes.is_empty() {
+            raise unmatched_quote(delimiter)
           }
-          if quote is Some(delimiter) {
-            raise XargsError(
-              "input contains an unmatched '\'\{delimiter.to_int().unsafe_to_char()}\' quote",
-            )
+          return if started && (!bytes.is_empty() || !escaped) {
+            Some((Bytes::from_array(bytes), true))
+          } else {
+            None
           }
-          return if started { Some(Bytes::from_array(bytes)) } else { None }
         }
       }
     }
-    if literal_delimiter is Some(delimiter) {
+    if self.mode is Delimited(delimiter) {
       let start = self.position
       let mut end = start
       // Preserve the signed-char delimiter boundary. Decode a completed view
@@ -78,14 +75,14 @@ async fn ItemReader::next(self : ItemReader) -> BytesView? {
       self.position = end
       if end < self.buffer.length() && bytes.is_empty() {
         self.position += 1
-        return Some(self.buffer[start:end])
+        return Some((self.buffer[start:end], true))
       }
       for byte in self.buffer[start:end] {
         bytes.push(byte)
       }
       if end < self.buffer.length() {
         self.position += 1
-        return Some(Bytes::from_array(bytes))
+        return Some((Bytes::from_array(bytes), true))
       }
       started = started || end > start
       continue
@@ -93,32 +90,37 @@ async fn ItemReader::next(self : ItemReader) -> BytesView? {
     while self.position < self.buffer.length() {
       let byte = self.buffer[self.position]
       self.position += 1
+      let continued = previous_blank
+      previous_blank = byte is (b' ' | b'\t')
+      if !self.warned_nul && byte == b'\x00' {
+        self.warned_nul = true
+        @stdio.stderr.text.write(
+          "xargs: WARNING: a NUL character occurred in the input.  It cannot be passed through in the argument list.  Did you mean to use the --null option?\n",
+        )
+      }
       if escaped {
         bytes.push(byte)
         escaped = false
-      } else if byte == b'\\' && quote != Some(b'\'') {
-        escaped = true
-        started = true
+      } else if quote is Some(delimiter) {
+        if byte == b'\n' {
+          raise unmatched_quote(delimiter)
+        }
+        if byte == delimiter {
+          quote = None
+        } else {
+          bytes.push(byte)
+        }
+      } else if !started &&
+        byte is (b' ' | b'\t' | b'\n' | b'\r' | b'\x0b' | b'\x0c') {
+        continue
+      } else if byte == b'\n' || (!(self.mode is Replacement) && previous_blank) {
+        return Some((Bytes::from_array(bytes), byte == b'\n' && !continued))
       } else {
-        match quote {
-          Some(delimiter) =>
-            if byte == delimiter {
-              quote = None
-            } else {
-              bytes.push(byte)
-            }
-          None =>
-            if byte == b'\'' || byte == b'"' {
-              quote = Some(byte)
-              started = true
-            } else if byte is (b' ' | b'\t' | b'\n' | b'\r') {
-              if started {
-                return Some(Bytes::from_array(bytes))
-              }
-            } else {
-              bytes.push(byte)
-              started = true
-            }
+        started = true
+        match byte {
+          b'\\' => escaped = true
+          b'\'' | b'"' => quote = Some(byte)
+          other => bytes.push(other)
         }
       }
       if bytes.length() > self.limit {
@@ -129,8 +131,9 @@ async fn ItemReader::next(self : ItemReader) -> BytesView? {
 }
 
 ///|
-fn input_text(bytes : BytesView) -> String raise XargsError {
-  @utf8.decode(bytes) catch {
-    _ => raise XargsError("input is not valid UTF-8")
-  }
+fn unmatched_quote(quote : Byte) -> XargsError {
+  let name = if quote == b'\'' { "single" } else { "double" }
+  XargsError(
+    "unmatched \{name} quote; by default quotes are special to xargs unless you use the -0 option",
+  )
 }

@@ -11,6 +11,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/core/int",
   "moonbitlang/core/string",
 }
 

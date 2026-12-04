@@ -57956,6 +57956,219 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-xargs-replace-optional",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-replace-optional",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-replace-attached",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-replace-attached",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-replace-long-default",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-replace-long-default",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-replace-long-argument",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-replace-long-argument",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-replace-escaped-newline",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-replace-escaped-newline",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-replace-empty-input",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-replace-empty-input",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-optional-lines",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-optional-lines",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-optional-lines-long",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-optional-lines-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-lines-attached",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-lines-attached",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-last-grouping-wins",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-last-grouping-wins",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-last-arg-count-wins",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-last-arg-count-wins",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-lines-counts-empty-quotes",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-lines-counts-empty-quotes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-line-eof-keeps-prefix",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-line-eof-keeps-prefix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-nul-delimiter-replacement",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-nul-delimiter-replacement",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-malformed-replacement-quote",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-malformed-replacement-quote",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-unlimited-processes",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-unlimited-processes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-terminal-stdin",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-terminal-stdin",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:upstream-xargs-terminal-stdin",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-xargs-terminal-stdin",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-xargs-skip-terminal-on-empty-input",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-skip-terminal-on-empty-input",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

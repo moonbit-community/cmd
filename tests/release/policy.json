@@ -4510,7 +4510,10 @@
         "arg-file",
         "exit",
         "process-slot-var",
-        "e"
+        "e",
+        "i",
+        "l",
+        "open-tty"
       ],
       "policy_sensitive": true,
       "releasable": true,
@@ -4562,7 +4565,25 @@
         "upstream-xargs-legacy-eof",
         "upstream-xargs-disable-eof",
         "upstream-xargs-arg-file-preserves-stdin",
-        "upstream-xargs-input-dash-gives-child-eof"
+        "upstream-xargs-input-dash-gives-child-eof",
+        "upstream-xargs-replace-optional",
+        "upstream-xargs-replace-attached",
+        "upstream-xargs-replace-long-default",
+        "upstream-xargs-replace-long-argument",
+        "upstream-xargs-replace-escaped-newline",
+        "upstream-xargs-replace-empty-input",
+        "upstream-xargs-optional-lines",
+        "upstream-xargs-optional-lines-long",
+        "upstream-xargs-lines-attached",
+        "upstream-xargs-last-grouping-wins",
+        "upstream-xargs-last-arg-count-wins",
+        "upstream-xargs-lines-counts-empty-quotes",
+        "upstream-xargs-line-eof-keeps-prefix",
+        "upstream-xargs-nul-delimiter-replacement",
+        "upstream-xargs-malformed-replacement-quote",
+        "upstream-xargs-unlimited-processes",
+        "upstream-xargs-terminal-stdin",
+        "upstream-xargs-skip-terminal-on-empty-input"
       ]
     },
     {

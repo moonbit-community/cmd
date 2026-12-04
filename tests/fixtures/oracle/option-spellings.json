@@ -4210,7 +4210,10 @@
         "-a",
         "-d",
         "-e",
+        "-i",
+        "-l",
         "-n",
+        "-o",
         "-p",
         "-r",
         "-s",
@@ -4225,6 +4228,7 @@
         "--version",
         "--arg-file",
         "--max-args",
+        "--open-tty",
         "--delimiter",
         "--max-chars",
         "--max-lines",
@@ -4234,12 +4238,7 @@
         "--no-run-if-empty",
         "--process-slot-var"
       ],
-      "unmapped": [
-        "-i",
-        "-l",
-        "-o",
-        "--open-tty"
-      ]
+      "unmapped": []
     },
     "xxd": {
       "reference": "Vim 9.1.0000 xxd",

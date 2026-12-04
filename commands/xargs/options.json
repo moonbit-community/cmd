@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "xargs",
-  "help": "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n{{help:delimiter:0}}\n{{help:interactive:0}}\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n{{help:P:0}}\n{{help:arg-file:0}}\n{{help:exit:0}}\n{{help:process-slot-var:0}}\n{{help:e:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n{{help:delimiter:0}}\n{{help:interactive:0}}\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n{{help:P:0}}\n{{help:arg-file:0}}\n{{help:exit:0}}\n{{help:process-slot-var:0}}\n{{help:e:0}}\n{{help:i:0}}\n{{help:l:0}}\n{{help:open-tty:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "max-args",
     "max-lines",
@@ -17,7 +17,10 @@
     "arg-file",
     "exit",
     "process-slot-var",
-    "e"
+    "e",
+    "i",
+    "l",
+    "open-tty"
   ],
   "readme_options": [
     "0",
@@ -73,8 +76,7 @@
     {
       "name": "max-lines",
       "aliases": [
-        "-L",
-        "--max-lines"
+        "-L"
       ],
       "value": "required",
       "description": "Limit arguments / input lines per invocation.",
@@ -126,8 +128,7 @@
     {
       "name": "replace",
       "aliases": [
-        "-I",
-        "--replace"
+        "-I"
       ],
       "value": "required",
       "description": "Replace TEXT using logical input lines.",
@@ -142,12 +143,12 @@
         "--max-procs"
       ],
       "value": "required",
-      "description": "Run at most N batches concurrently.",
+      "description": "Run at most N batches concurrently. Zero uses all available process slots.",
       "short": "P",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "-P N replenishes individual free slots; --show-limits leaves stdin untouched."
+        "-P N runs up to N children at once. Use -P0 for no configured limit."
       ],
       "default_value": "1",
       "default_binding": {
@@ -275,6 +276,51 @@
       "short": "e",
       "help_lines": [
         "  -e[STRING], --eof[=STRING]  set or disable the logical end marker"
+      ]
+    },
+    {
+      "name": "i",
+      "aliases": [
+        "-i",
+        "--replace"
+      ],
+      "value": "optional",
+      "description": "Replace a marker in the command arguments for each input line. The default marker is {}.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i",
+      "help_lines": [
+        "  -i[STRING], --replace[=STRING]  replace STRING, default {}"
+      ]
+    },
+    {
+      "name": "l",
+      "aliases": [
+        "-l",
+        "--max-lines"
+      ],
+      "value": "optional",
+      "description": "Limit each command to N logical input lines. Omitting N uses one.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l",
+      "help_lines": [
+        "  -l[N], --max-lines[=N]    use at most N logical lines, default 1"
+      ]
+    },
+    {
+      "name": "open-tty",
+      "aliases": [
+        "-o",
+        "--open-tty"
+      ],
+      "value": "none",
+      "description": "Reopen the controlling terminal for each child's standard input.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "o",
+      "help_lines": [
+        "  -o, --open-tty            reopen the controlling terminal as child stdin"
       ]
     }
   ],

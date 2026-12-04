@@ -364,7 +364,7 @@ fn command_options(name : String) -> Array[String] {
       [
         "max-args", "max-lines", "max-chars", "eof", "no-run-if-empty", "null", "delimiter",
         "replace", "verbose", "show-limits", "interactive", "arg-file", "exit", "process-slot-var",
-        "e",
+        "e", "i", "l", "open-tty",
       ]
     "xxd" =>
       [
