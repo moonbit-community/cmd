@@ -1,6 +1,6 @@
 name = "cli/unzip"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "List, verify and extract stored or deflated ZIP entries."
 
 import {
-  "cli/core@0.11.12",
+  "cli/core@0.11.19",
 }

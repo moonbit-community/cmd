@@ -348,7 +348,8 @@ fn command_options(name : String) -> Array[String] {
     "unzip" =>
       [
         "names", "pipe", "test", "quiet", "never-overwrite", "directory", "help",
-        "version", "quieter",
+        "version", "quieter", "ignore-case", "exclude", "junk-paths", "comment",
+        "list", "verbose",
       ]
     "uptime" => ["pretty", "since"]
     "wc" =>

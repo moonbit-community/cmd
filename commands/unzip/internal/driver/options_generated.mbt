@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -qq  Suppress the final test summary.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n"
+  "Usage: unzip [-Z1|-l|-v|-p|-t|-z] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -z  Print the archive comment.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -qq  Suppress the final test summary.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n"
 }
 
 ///|
@@ -16,5 +16,11 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("help"),
     @cli.flag("version"),
     @cli.flag("names"),
+    @cli.flag("ignore-case", short='C'),
+    @cli.flag("exclude", short='x'),
+    @cli.flag("junk-paths", short='j'),
+    @cli.flag("comment", short='z'),
+    @cli.flag("list", short='l'),
+    @cli.flag("verbose", short='v'),
   ]
 }

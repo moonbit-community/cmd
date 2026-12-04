@@ -12,7 +12,7 @@ pub const MAX_ENTRIES : Int32 = 65535
 
 pub async fn collect(ArrayView[String], recursive~ : Bool) -> Array[Member]
 
-pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool) -> Unit
+pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
 
 pub async fn read_archive(String) -> Bytes
 

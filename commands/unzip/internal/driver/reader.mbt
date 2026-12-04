@@ -5,21 +5,37 @@ priv enum Source {
 }
 
 ///|
-async fn Source::read_range(self : Source, range : @zip.ReadRange) -> BytesView {
-  let offset = range.offset().reinterpret_as_int64()
-  let n = range.length()
+async fn Source::read_at(self : Source, offset : Int32, n : Int32) -> BytesView {
+  guard offset >= 0 && n >= 0 else {
+    raise @archivefs.ArchiveError("invalid ZIP read range")
+  }
   match self {
-    RegularFile(file) => file.at(offset).read_exactly(n)[:]
-    Memory(bytes) => bytes[offset.to_int():offset.to_int() + n]
+    RegularFile(file) => file.at(offset.to_int64()).read_exactly(n)[:]
+    Memory(bytes) => {
+      guard offset <= bytes.length() && n <= bytes.length() - offset else {
+        raise @archivefs.ArchiveError("invalid ZIP read range")
+      }
+      bytes[offset:offset + n]
+    }
+  }
+}
+
+///|
+async fn Source::read_range(self : Source, range : @zip.ReadRange) -> BytesView {
+  self.read_at(range.offset().to_int(), range.length())
+}
+
+///|
+async fn Source::size(self : Source) -> Int64 {
+  match self {
+    RegularFile(file) => file.size()
+    Memory(bytes) => bytes.length().to_int64()
   }
 }
 
 ///|
 async fn Source::directory(self : Source) -> @zip.Directory {
-  let size = match self {
-    RegularFile(file) => file.size()
-    Memory(bytes) => bytes.length().to_int64()
-  }
+  let size = self.size()
   guard size <= @archivefs.MAX_BYTES.to_int64() else {
     raise @archivefs.ArchiveError("archive size limit exceeded")
   }

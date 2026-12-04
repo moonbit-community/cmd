@@ -1,0 +1,16 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/unzip/internal/selection"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Patterns
+pub fn Patterns::credit(Self, Bytes) -> Bool
+pub fn Patterns::new(ArrayView[String], insensitive~ : Bool) -> Self
+pub fn Patterns::unmatched(Self) -> Array[String]
+
+// Type aliases
+
+// Traits

@@ -164,15 +164,17 @@ pub async fn collect(
 }
 
 ///|
-async fn ensure_directory(path : String) -> Unit {
+async fn ensure_directory(path : String) -> Bool {
   @fs.mkdir(path) catch {
     @os_error.OsError(AlreadyExists, ..) => {
       guard @fs.kind(path, follow_symlink=false) is Directory else {
         raise ArchiveError("not a directory: " + path)
       }
+      return false
     }
     error => raise error
   }
+  true
 }
 
 ///|
@@ -191,17 +193,35 @@ pub async fn extract(
   root : String,
   skip_existing~ : Bool = false,
   create_root~ : Bool = true,
+  junk_paths~ : Bool = false,
+  on_create~ : async (Int32, String) -> Unit = (_, _) => (),
 ) -> Unit {
   // Validate the complete selected namespace before creating any output.
   let targets = []
   let destinations : Map[String, Target] = Map([])
-  for entry in members {
-    let parts = components(entry.name)
+  let kept_names : Set[String] = Set([])
+  for index, entry in members {
+    let full = components(entry.name)
     match entry.content {
       Special =>
         raise ArchiveError("unsupported archive member type: " + entry.name)
-      Regular(_) if parts.is_empty() => raise ArchiveError("empty file name")
+      Regular(_) if full.is_empty() => raise ArchiveError("empty file name")
       _ => ()
+    }
+    let parts = if junk_paths {
+      if entry.content is Directory {
+        continue
+      }
+      let name = full.last().unwrap()
+      if skip_existing {
+        if kept_names.contains(name) {
+          continue
+        }
+        kept_names.insert(name)
+      }
+      full[full.length() - 1:]
+    } else {
+      full[:]
     }
     let mut parent = destinations
     for i, part in parts {
@@ -218,26 +238,30 @@ pub async fn extract(
         }
       }
     }
-    targets.push(parts)
+    targets.push((index, parts))
   }
   if create_root {
-    ensure_directory(root)
+    ignore(ensure_directory(root))
   } else {
     guard @fs.kind(root, follow_symlink=false) is Directory else {
       raise ArchiveError("not a directory: " + root)
     }
   }
-  for index, entry in members {
-    let parts = targets[index]
+  for (index, parts) in targets {
+    let entry = members[index]
     let mut path = root
     for
-      component in parts[:if entry.content is Directory {
+      i, component in parts[:if entry.content is Directory {
         parts.length()
       } else {
         parts.length() - 1
       }] {
       path = path + "/" + component
-      ensure_directory(path)
+      if ensure_directory(path) &&
+        entry.content is Directory &&
+        i + 1 == parts.length() {
+        on_create(index, path + "/")
+      }
     }
     if entry.content is Regular(data) {
       path = path + "/" + parts.last().unwrap()
@@ -249,6 +273,7 @@ pub async fn extract(
       }
       defer file.close()
       file.write(data)
+      on_create(index, path)
     }
   }
 }

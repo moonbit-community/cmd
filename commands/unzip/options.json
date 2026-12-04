@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "unzip",
-  "help": "Usage: unzip [-Z1|-p|-t] [-qn] [-d DIRECTORY] ARCHIVE [MEMBER...]\n{{help:names:0}}\n{{help:pipe:0}}\n{{help:test:0}}\n{{help:quiet:0}}\n{{help:never-overwrite:0}}\n{{help:directory:0}}\n{{help:quieter:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nExtract new regular files in a caller-controlled directory. Exact member selections support up to 64 MiB of data. Missing names produce warnings. With -p, any missing name returns status 11.\n",
+  "help": "Usage: unzip [-Z1|-l|-v|-p|-t|-z] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n{{help:names:0}}\n{{help:pipe:0}}\n{{help:test:0}}\n{{help:ignore-case:0}}\n{{help:exclude:0}}\n{{help:junk-paths:0}}\n{{help:comment:0}}\n{{help:list:0}}\n{{help:verbose:0}}\n{{help:quiet:0}}\n{{help:never-overwrite:0}}\n{{help:directory:0}}\n{{help:quieter:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n",
   "catalog_options": [
     "names",
     "pipe",
@@ -11,7 +11,13 @@
     "directory",
     "help",
     "version",
-    "quieter"
+    "quieter",
+    "ignore-case",
+    "exclude",
+    "junk-paths",
+    "comment",
+    "list",
+    "verbose"
   ],
   "options": [
     {
@@ -135,6 +141,90 @@
       "help_lines": [
         "  -qq  Suppress the final test summary."
       ]
+    },
+    {
+      "name": "ignore-case",
+      "aliases": [
+        "-C"
+      ],
+      "value": "none",
+      "description": "Match member patterns without regard to ASCII case.",
+      "short": "C",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -C  Match member patterns without regard to ASCII case."
+      ]
+    },
+    {
+      "name": "exclude",
+      "aliases": [
+        "-x"
+      ],
+      "value": "none",
+      "description": "Exclude matching members after the archive and include patterns.",
+      "short": "x",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -x  Exclude matching members after the archive and include patterns."
+      ]
+    },
+    {
+      "name": "junk-paths",
+      "aliases": [
+        "-j"
+      ],
+      "value": "none",
+      "description": "Extract files directly into the destination directory.",
+      "short": "j",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -j  Extract files directly into the destination directory."
+      ]
+    },
+    {
+      "name": "comment",
+      "aliases": [
+        "-z"
+      ],
+      "value": "none",
+      "description": "Print the archive comment.",
+      "short": "z",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -z  Print the archive comment."
+      ]
+    },
+    {
+      "name": "list",
+      "aliases": [
+        "-l"
+      ],
+      "value": "none",
+      "description": "List member sizes, modification times and names.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l  List member sizes, modification times and names."
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "List compression methods, sizes, ratios and checksums.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -v  List compression methods, sizes, ratios and checksums."
+      ]
     }
   ],
   "tables": [
@@ -149,7 +239,13 @@
         "directory",
         "help",
         "version",
-        "names"
+        "names",
+        "ignore-case",
+        "exclude",
+        "junk-paths",
+        "comment",
+        "list",
+        "verbose"
       ]
     }
   ]
