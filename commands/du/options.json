@@ -30,7 +30,9 @@
     "files0-from",
     "time",
     "time-style",
-    "one-file-system"
+    "one-file-system",
+    "block-size-short",
+    "threshold-short"
   ],
   "options": [
     {
@@ -64,19 +66,30 @@
       "short": "A"
     },
     {
-      "name": "block-size",
+      "name": "block-size-short",
       "aliases": [
-        "-B",
-        "--block-size"
+        "-B"
       ],
       "value": "required",
       "description": "Round output up to this positive byte unit.",
       "short": "B",
       "repeatable": true,
       "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "block-size",
+      "aliases": [
+        "--block-size"
+      ],
+      "value": "required",
+      "description": "Round output up to this positive byte unit.",
+      "repeatable": true,
+      "allow_attached": true,
       "help_lines": [
         "  -B, --block-size VALUE  Round output up to this positive byte unit."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "kilobytes",
@@ -277,7 +290,8 @@
       "short": "m",
       "help_lines": [
         "  -m  Use units of 1048576 bytes."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "separate-dirs",
@@ -319,7 +333,8 @@
       "repeatable": true,
       "allow_attached": false,
       "short": "H",
-      "parser_name": "dereference-args"
+      "parser_name": "dereference-args",
+      "parser_spellings": true
     },
     {
       "name": "no-dereference",
@@ -337,19 +352,30 @@
       ]
     },
     {
+      "name": "threshold-short",
+      "aliases": [
+        "-t"
+      ],
+      "value": "required",
+      "description": "Only print totals at least SIZE, or at most |SIZE| for negative SIZE.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
       "name": "threshold",
       "aliases": [
-        "-t",
         "--threshold"
       ],
       "value": "required",
       "description": "Only print totals at least SIZE, or at most |SIZE| for negative SIZE.",
       "repeatable": true,
       "allow_attached": true,
-      "short": "t",
       "help_lines": [
         "  -t, --threshold=SIZE  Filter displayed sizes or inode counts."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "exclude",
@@ -439,34 +465,36 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "bytes",
-        "apparent-size",
-        "block-size",
-        "kilobytes",
         "all",
-        "summarize",
-        "inodes",
-        "total",
+        "apparent-size",
+        "block-size-short",
+        "block-size",
+        "bytes",
         "count-links",
         "dereference",
-        "null",
-        "help",
-        "version",
-        "max-depth",
-        "human-readable",
-        "si",
-        "megabytes",
-        "separate-dirs",
         "dereference-args",
         "follow-args",
-        "no-dereference",
-        "threshold",
         "exclude",
         "exclude-from",
         "files0-from",
+        "human-readable",
+        "inodes",
+        "si",
+        "max-depth",
+        "null",
+        "no-dereference",
+        "one-file-system",
+        "separate-dirs",
+        "summarize",
+        "total",
+        "threshold-short",
+        "threshold",
         "time",
         "time-style",
-        "one-file-system"
+        "help",
+        "version",
+        "kilobytes",
+        "megabytes"
       ]
     }
   ]

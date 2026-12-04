@@ -1,5 +1,6 @@
 import {
   "cli/core/cli",
+  "cli/core/blocksize",
   "cli/core/fswalk",
   "cli/core/quoting",
   "cli/core/fsops",

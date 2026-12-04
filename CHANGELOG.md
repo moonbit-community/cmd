@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-04
 
+- Development `du` and `ls` parse GNU block sizes through the full unsigned 64-bit range. `du` supports binary thresholds and reports numeric errors using the supplied option spelling.
+
 - Development `ls` displays GNU security-context columns, accepts size units and Dired layout selection, and validates long-listing time styles and GNU option ordering.
 
 - Development `cp` and `mv` match GNU labeling options, ordered attribute and update arguments, backup controls and operand diagnostics. `mv --debug` reports renamed and skipped targets.

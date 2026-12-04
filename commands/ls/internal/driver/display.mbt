@@ -52,7 +52,11 @@ fn quote_style(value : String) -> QuoteStyle? {
 
 ///|
 fn invalid_display_value(key : String, value : String) -> (String, Int32)? {
-  if key == "sort" || key == "indicator-style" || key == "format" {
+  if key == "block-size" {
+    ignore(@blocksize.parse(value, option="--block-size")) catch {
+      Failure(message) => return Some(("ls: " + message + "\n", 2))
+    }
+  } else if key == "sort" || key == "indicator-style" || key == "format" {
     let names = match key {
       "sort" => sort_names
       "format" => format_names

@@ -85,7 +85,8 @@ fn command_options(name : String) -> Array[String] {
         "inodes", "total", "count-links", "dereference", "null", "help", "version",
         "max-depth", "human-readable", "si", "megabytes", "separate-dirs", "dereference-args",
         "follow-args", "no-dereference", "threshold", "exclude", "exclude-from",
-        "files0-from", "time", "time-style", "one-file-system",
+        "files0-from", "time", "time-style", "one-file-system", "block-size-short",
+        "threshold-short",
       ]
     "echo" =>
       ["enable-escapes", "disable-escapes", "help", "no-newline", "version"]
@@ -186,7 +187,7 @@ fn command_options(name : String) -> Array[String] {
         "indicator-style", "dereference-command-line-symlink-to-dir", "long", "omit-owner",
         "omit-group", "numeric-uid-gid", "full-time", "no-group", "author", "inode",
         "size", "format", "zero", "group-directories-first", "context", "human-readable",
-        "si", "kibibytes", "dired", "time-style",
+        "si", "kibibytes", "dired", "time-style", "block-size",
       ]
     "make" =>
       [

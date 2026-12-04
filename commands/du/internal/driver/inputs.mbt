@@ -67,17 +67,26 @@ async fn listed_names(path : String) -> Array[Bytes] {
 }
 
 ///|
-fn default_unit() -> @usage.UnitSize {
+fn default_unit() -> @blocksize.UnitSize {
   for name in ["DU_BLOCK_SIZE", "BLOCK_SIZE", "BLOCKSIZE"] {
     if @env.get_env_var(name) is Some(value) {
-      return @usage.output_unit(value) catch { _ => Fixed(1024L) }
+      return @blocksize.parse(value, option=name) catch {
+        _ =>
+          Fixed(
+            if @env.get_env_var("POSIXLY_CORRECT") is Some(_) {
+              512UL
+            } else {
+              1024UL
+            },
+          )
+      }
     }
   }
   Fixed(
     if @env.get_env_var("POSIXLY_CORRECT") is Some(_) {
-      512L
+      512UL
     } else {
-      1024L
+      1024UL
     },
   )
 }

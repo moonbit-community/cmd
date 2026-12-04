@@ -10,6 +10,8 @@ MOON_HOME="$HOME/.moon-accounts/cli" moon run commands/du -- -b -d 2 .
 moonx cli/du --inodes -s src
 ```
 
+To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`. A unit without a leading number adds a label, as in `-B KiB`. Block sizes accept positive unsigned 64-bit values and GNU base prefixes. Thresholds accept signed 64-bit values.
+
 ## Common options
 
 <!-- BEGIN GENERATED OPTIONS -->
@@ -19,7 +21,8 @@ moonx cli/du --inodes -s src
 | --- | --- |
 | `-b`, `--bytes` | Show apparent sizes in bytes. |
 | `-A`, `--apparent-size` | Measure logical bytes with the specified block size. |
-| `-B VALUE`, `--block-size VALUE` | Round output up to this positive byte unit. |
+| `-B VALUE` | Round output up to this positive byte unit. |
+| `--block-size VALUE` | Round output up to this positive byte unit. |
 | `-k`, `--kilobytes` | Use units of 1024 bytes. |
 | `-a`, `--all` | Show files as well as directories. |
 | `-s`, `--summarize` | Print one total for each operand. |
@@ -38,7 +41,8 @@ moonx cli/du --inodes -s src
 | `-D`, `--dereference-args` | Follow symbolic links supplied as operands. |
 | `-H` | Follow symbolic links supplied as operands. |
 | `-P`, `--no-dereference` | Measure symbolic links themselves. |
-| `-t VALUE`, `--threshold VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
+| `-t VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
+| `--threshold VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
 | `--exclude VALUE` | Skip matching entries and their descendants. |
 | `-X VALUE`, `--exclude-from VALUE` | Read one exclude pattern per line, trimming trailing whitespace. Use - for stdin. |
 | `--files0-from VALUE` | Read NUL-delimited UTF-8 paths from FILE or standard input (-). |

@@ -260,7 +260,8 @@
       "comparison": "contract",
       "coverage": [
         "help"
-      ]
+      ],
+      "source_version": "workspace cli/du@0.1.5 metadata contract"
     },
     {
       "id": "fs-du-version",
@@ -275,12 +276,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.4\n",
+      "expected_stdout_text": "du 0.1.5\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
-      ]
+      ],
+      "source_version": "workspace cli/du@0.1.5 metadata contract"
     },
     {
       "id": "fs-du-tree",
@@ -4273,6 +4275,2131 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "du: cannot open '' for reading: No such file or directory\n"
+    },
+    {
+      "id": "upstream-du-measure-decimal",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=10",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "4\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-binary",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=0b10",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "19\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-hex",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=0x12",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-octal",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=010",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "5\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-octal-invalid",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=089",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '089'\n"
+    },
+    {
+      "id": "upstream-du-measure-binary-prefix-invalid",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=0b",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '0b'\n"
+    },
+    {
+      "id": "upstream-du-measure-signed-plus",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=+3",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "13\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-negative",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=-1",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '-1'\n"
+    },
+    {
+      "id": "upstream-du-measure-zero",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=0",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '0'\n"
+    },
+    {
+      "id": "upstream-du-measure-empty",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument ''\n"
+    },
+    {
+      "id": "upstream-du-measure-binary-label",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=KiB",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1KiB\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-decimal-label",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=KB",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1kB\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-historic-decimal",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=KD",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1K\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-historic-lower-g",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=g",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1G\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-historic-lower-t",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=1t",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-unit-zero",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=0E",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '0E'\n"
+    },
+    {
+      "id": "upstream-du-measure-leading-space",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=  2K",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-space-before-unit",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size= K",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument ' K'\n"
+    },
+    {
+      "id": "upstream-du-measure-signed-label",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=+K",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '+K'\n"
+    },
+    {
+      "id": "upstream-du-measure-obsolete-suffix",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=1e",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid suffix in --block-size argument '1e'\n"
+    },
+    {
+      "id": "upstream-du-measure-unknown",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=bad",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-invalid-tail",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=1Ki",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid suffix in --block-size argument '1Ki'\n"
+    },
+    {
+      "id": "upstream-du-measure-large-binary",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=16P",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-max-unsigned",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=18446744073709551615",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-out-of-range",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=18446744073709551616",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: --block-size argument '18446744073709551616' too large\n"
+    },
+    {
+      "id": "upstream-du-measure-suffix-before-overflow",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=18446744073709551616x",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid suffix in --block-size argument '18446744073709551616x'\n"
+    },
+    {
+      "id": "upstream-du-measure-binary-overflow",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=16E",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: --block-size argument '16E' too large\n"
+    },
+    {
+      "id": "upstream-du-measure-quote-human",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size='human-readable",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-quote-value",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size='10",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "4\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-quote-decimal-label",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size='kB",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1kB\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-short-si",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=s",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-human-abbrev",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=human-r",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-no-quetta",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=1Q",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid suffix in --block-size argument '1Q'\n"
+    },
+    {
+      "id": "upstream-du-measure-zero-invalid-suffix",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size=0q",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument '0q'\n"
+    },
+    {
+      "id": "upstream-du-measure-separate-block-operand",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--block-size",
+        "3",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "13\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-block-abbrev",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "--bloc=4",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "10\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-invalid-before-help",
+      "command": "du",
+      "args": [
+        "--block-size=bad",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-first-invalid-wins",
+      "command": "du",
+      "args": [
+        "--block-size=bad",
+        "--block-size=2",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-empty-unit-before-version",
+      "command": "du",
+      "args": [
+        "--block-size=",
+        "--version"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --block-size argument ''\n"
+    },
+    {
+      "id": "upstream-du-measure-short-attached",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "-B0b10",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size-short"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "19\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-short-invalid",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "-Bx",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size-short"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid -B argument 'x'\n"
+    },
+    {
+      "id": "upstream-du-measure-short-overflow",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "-B18446744073709551616",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size-short"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: -B argument '18446744073709551616' too large\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-binary",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=0b100",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-hex",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=0x25",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-octal",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=046",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-negative",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=-37",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-negative-only",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=-36",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-negative-zero",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=-0",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --threshold argument '-0'\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-space-negative-zero",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold= -0",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-space-positive",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold= 37",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-invalid-char",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=bad",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --threshold argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-invalid-suffix",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=37x",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid suffix in --threshold argument '37x'\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-negative-limit",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=-9223372036854775808",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-positive-limit",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=9223372036854775807",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-overflow",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=9223372036854775808",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: --threshold argument '9223372036854775808' too large\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-short-overflow",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=1Q",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: --threshold argument '1Q' too large\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-zero-quetta",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=0Q",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-signed-label",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=+K",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --threshold argument '+K'\n"
+    },
+    {
+      "id": "upstream-du-measure-threshold-obsolete-scale",
+      "command": "du",
+      "args": [
+        "-b",
+        "--threshold=1mD",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-short-hex",
+      "command": "du",
+      "args": [
+        "-b",
+        "-t0x25",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold-short"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-threshold-short-error",
+      "command": "du",
+      "args": [
+        "-b",
+        "-t",
+        "garbage",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold-short"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid -t argument 'garbage'\n"
+    },
+    {
+      "id": "upstream-du-measure-invalid-threshold-before-help",
+      "command": "du",
+      "args": [
+        "--threshold=bad",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "threshold"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid --threshold argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-earlier-depth-and-unit",
+      "command": "du",
+      "args": [
+        "-d",
+        "oops",
+        "-Bbad",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth",
+        "block-size-short"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid maximum depth 'oops'\ndu: invalid -B argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-unit-first-skips-depth",
+      "command": "du",
+      "args": [
+        "-Bbad",
+        "-d",
+        "oops",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth",
+        "block-size-short"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: invalid -B argument 'bad'\n"
+    },
+    {
+      "id": "upstream-du-measure-depth-mixed-hex",
+      "command": "du",
+      "args": [
+        "-b",
+        "-d",
+        "2",
+        "-B0b100",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth",
+        "block-size-short"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "10\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-depth-inode-label",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-d2",
+        "-BKiB",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth",
+        "block-size-short"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1B\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-ordered-byte-unit",
+      "command": "du",
+      "args": [
+        "-BKiB",
+        "-b",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "bytes",
+        "block-size-short"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-ordered-human-units",
+      "command": "du",
+      "args": [
+        "-b",
+        "--block-size=3",
+        "-h",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "human-readable",
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-environment-binary-unit",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "DU_BLOCK_SIZE": "0b110"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "7\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-environment-priority",
+      "command": "du",
+      "args": [
+        "--apparent-size",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "DU_BLOCK_SIZE": "8",
+        "BLOCK_SIZE": "128"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "5\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-short-depth-before-dash",
+      "command": "du",
+      "args": [
+        "-bd2",
+        "--",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "37\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-unknown-after-depth",
+      "command": "du",
+      "args": [
+        "--max-d=2",
+        "--undefined-du"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: unrecognized option '--undefined-du'\nTry 'du --help' for more information.\n"
+    },
+    {
+      "id": "upstream-du-measure-last-unit-short",
+      "command": "du",
+      "args": [
+        "-b",
+        "--block-size=3",
+        "-B5",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "block-size",
+        "block-size-short"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "8\tsample\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-measure-nested-inode-depth",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-l",
+        "-d2",
+        "--block-size=4",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/child",
+          "kind": "directory"
+        },
+        {
+          "path": "root/child/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "root/child/deep/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "max-depth",
+        "inodes",
+        "block-size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\troot/child/deep\n3\troot/child\n4\troot\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "du-help-before-invalid-block",
+      "command": "du",
+      "args": [
+        "--help",
+        "-Bgarbage"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "block-size-short"
+      ],
+      "source_version": "workspace cli/du@0.1.5 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "du-version-before-unknown",
+      "command": "du",
+      "args": [
+        "--vers",
+        "--unknown"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "version"
+      ],
+      "source_version": "workspace cli/du@0.1.5 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "du 0.1.5\n",
+      "expected_stderr_text": ""
     }
   ]
 }

@@ -16,7 +16,6 @@ async fn report(path : String, error : Error) -> Unit {
     @usage.DeviceIdUnavailable =>
       "--one-file-system requires filesystem device IDs for non-excluded children"
     Failure(reason) => reason
-    @cli.CliError(option~, message~, ..) => message + ": " + option
     other => other.to_string()
   }
   @stdio.stderr.text.write(
@@ -26,15 +25,61 @@ async fn report(path : String, error : Error) -> Unit {
 
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
-  let parsed = @cli.parse(args, option_specs())
-  let depths = parsed.values("max-depth").iter()
-  let excludes = parsed.values("exclude").iter()
-  let lists = parsed.values("exclude-from").iter()
+  let events = []
+  let mut syntax_error = None
+  let paths = @cli.scan_gnu_options(
+    args,
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    exact_only=["--kilobytes"],
+    (name, value) => {
+      events.push((name, value))
+      name == "help" || name == "version"
+    },
+  ) catch {
+    @cli.CliError(message~, ..) => {
+      syntax_error = Some(message)
+      []
+    }
+  }
+  let flags = Set([])
   let patterns = @fswalk.Exclusions::new()
   let mut depth : Int64? = None
   let mut status = 0
-  for option in parsed.order {
+  let mut threshold = 0L
+  let mut unit : @blocksize.UnitSize? = None
+  let mut time : @fsops.TimestampKind? = None
+  let mut style = None
+  let mut source = None
+  let mut links : @usage.Links = Physical
+  for (option, value) in events {
     match option {
+      "block-size" | "block-size-short" =>
+        unit = Some(
+          @blocksize.parse(
+            value.unwrap(),
+            option=if option == "block-size" { "--block-size" } else { "-B" },
+          ),
+        )
+      "threshold" | "threshold-short" =>
+        threshold = @blocksize.threshold(
+          value.unwrap(),
+          option=if option == "threshold" { "--threshold" } else { "-t" },
+        )
+      "kilobytes" => unit = Some(Fixed(1024UL))
+      "megabytes" => unit = Some(Fixed(1048576UL))
+      "bytes" => {
+        flags.insert(option)
+        unit = Some(Fixed(1UL))
+      }
+      "human-readable" => unit = Some(Human)
+      "si" => unit = Some(Si)
+      "time" => time = Some(time_kind(value))
+      "time-style" => style = value
+      "files0-from" => source = value
+      "dereference" => links = Logical
+      "dereference-args" => links = Arguments
+      "no-dereference" => links = Physical
       "help" => {
         @stdio.stdout.text.write(metadata_help())
         return 0
@@ -43,9 +88,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
         @stdio.stdout.text.write("du \{MODULE_VERSION}\n")
         return 0
       }
-      "exclude" => patterns.add(@utf8.encode(excludes.next().unwrap()))
+      "exclude" => patterns.add(@utf8.encode(value.unwrap()))
       "exclude-from" => {
-        let path = lists.next().unwrap()
+        let path = value.unwrap()
         patterns.read_file(path) catch {
           @fswalk.ExcludeFileError(reason) => {
             @stdio.stderr.text.write(
@@ -60,7 +105,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
         }
       }
       "max-depth" => {
-        let value = depths.next().unwrap()
+        let value = value.unwrap()
         try @usage.parse_depth(value) catch {
           _ => {
             @stdio.stderr.text.write(
@@ -72,15 +117,19 @@ async fn run(args : ArrayView[String]) -> Int32 {
           limit => depth = Some(limit)
         }
       }
-      _ => ()
+      _ => flags.insert(option)
     }
+  }
+  if syntax_error is Some(message) {
+    @stdio.stderr.text.write("du: " + message + "\n")
+    status = 1
   }
   if status != 0 {
     @stdio.stderr.text.write("Try 'du --help' for more information.\n")
     return status
   }
-  let summary = parsed.contains("summarize")
-  guard !(parsed.contains("all") && summary) else {
+  let summary = flags.contains("summarize")
+  guard !(flags.contains("all") && summary) else {
     raise Failure(
       "cannot both summarize and show all entries\nTry 'du --help' for more information.",
     )
@@ -96,24 +145,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       )
     }
   }
-  let threshold = parsed
-    .values("threshold")
-    .map(@usage.threshold)
-    .last()
-    .unwrap_or(0L)
-  let block_size = parsed.values("block-size").map(@usage.output_unit).last()
-  let time = match parsed.occurrences.get("time") {
-    Some(values) => {
-      let mut kind : @fsops.TimestampKind = ModificationTime
-      for arg in values {
-        kind = time_kind(arg)
-      }
-      Some(kind)
-    }
-    None => None
-  }
-  let apparent = parsed.contains("bytes") || parsed.contains("apparent-size")
-  let inodes = parsed.contains("inodes")
+  let apparent = flags.contains("bytes") || flags.contains("apparent-size")
+  let inodes = flags.contains("inodes")
   guard apparent || inodes else {
     raise Failure(
       "allocated block counts are unavailable; use --apparent-size or -b",
@@ -124,23 +157,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       "du: warning: options --apparent-size and -b are ineffective with --inodes\n",
     )
   }
-  let unit : @usage.UnitSize = match
-    parsed.last_occurrence([
-      "bytes", "block-size", "kilobytes", "megabytes", "human-readable", "si",
-    ]) {
-    Some("human-readable") => Human(1024L)
-    Some("si") => Human(1000L)
-    Some("bytes") => Fixed(1L)
-    Some("block-size") => block_size.unwrap()
-    Some("megabytes") => Fixed(1048576L)
-    Some("kilobytes") => Fixed(1024L)
-    _ => default_unit()
-  }
-  let end = if parsed.contains("null") { "\u0000" } else { "\n" }
-  let source = parsed.values("files0-from").last()
+  let unit = unit.unwrap_or_else(default_unit)
+  let end = if flags.contains("null") { "\u0000" } else { "\n" }
   let operands = match source {
     Some(list) => {
-      if parsed.operands.get(0) is Some(extra) {
+      if paths.get(0) is Some(extra) {
         raise Failure(
           "extra operand '\{extra}'\nfile operands cannot be combined with --files0-from\nTry 'du --help' for more information.",
         )
@@ -172,12 +193,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       }
       names
     }
-    None => if parsed.operands.is_empty() { ["."] } else { parsed.operands }
+    None => if paths.is_empty() { ["."] } else { paths }
   }
   let format = match time {
     None => None
-    Some(_) =>
-      Some((@time_zone.load(), time_format(parsed.last_value("time-style"))))
+    Some(_) => Some((@time_zone.load(), time_format(style)))
   }
   let print_size : async (String, @usage.Total) -> Unit = (path, value) => {
     let timestamp = match format {
@@ -194,12 +214,16 @@ async fn run(args : ArrayView[String]) -> Int32 {
       }
     }
     @stdio.stdout.text.write(
-      unit.format(value.size, inodes~) + "\t" + timestamp + path + end,
+      unit.format(value.size.reinterpret_as_uint64(), inodes~) +
+      "\t" +
+      timestamp +
+      path +
+      end,
     )
   }
   let total = @usage.measure(
     operands[:],
-    detail=if parsed.contains("all") {
+    detail=if flags.contains("all") {
       All
     } else if summary {
       Summary
@@ -207,18 +231,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       Directories
     },
     max_depth=depth.unwrap_or(@int64.MAX_VALUE),
-    links=match
-      parsed.last_occurrence([
-        "dereference", "dereference-args", "no-dereference",
-      ]) {
-      Some("dereference") => Logical
-      Some("dereference-args") => Arguments
-      _ => Physical
-    },
-    separate_dirs=parsed.contains("separate-dirs"),
-    one_file_system=parsed.contains("one-file-system"),
+    links~,
+    separate_dirs=flags.contains("separate-dirs"),
+    one_file_system=flags.contains("one-file-system"),
     exclude=patterns,
-    count_links=parsed.contains("count-links"),
+    count_links=flags.contains("count-links"),
     inodes~,
     time?,
     emit=(path, value) => {
@@ -236,7 +253,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       report(path, error)
     },
   )
-  if parsed.contains("total") {
+  if flags.contains("total") {
     print_size("total", total)
   }
   status

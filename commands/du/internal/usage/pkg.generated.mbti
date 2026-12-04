@@ -9,15 +9,9 @@ import {
 // Values
 pub fn add(Int64, Int64) -> Int64 raise
 
-pub fn blocks(Int64, Int64) -> Int64
-
 pub async fn measure(ArrayView[String], detail~ : Detail, max_depth? : Int64, links~ : Links, separate_dirs? : Bool, one_file_system? : Bool, exclude? : @fswalk.Exclusions, count_links~ : Bool, inodes~ : Bool, time? : @fsops.TimestampKind, emit~ : async (String, Total) -> Unit, report~ : async (String, Error) -> Unit) -> Total
 
-pub fn output_unit(String) -> UnitSize raise
-
 pub fn parse_depth(String) -> Int64 raise
-
-pub fn threshold(String) -> Int64 raise
 
 // Errors
 pub(all) suberror WalkError {
@@ -42,13 +36,6 @@ pub(all) struct Total {
   size : Int64
   latest : @fsops.FileTimestamp?
 }
-
-pub(all) enum UnitSize {
-  Fixed(Int64)
-  Labelled(Int64, String)
-  Human(Int64)
-}
-pub fn UnitSize::format(Self, Int64, inodes~ : Bool) -> String
 
 // Type aliases
 

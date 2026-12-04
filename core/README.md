@@ -3,6 +3,7 @@
 Shared MoonBit libraries for command parsing, byte streams, filesystem access,
 HTTP transport and command-language execution.
 The `archivefs` package can enumerate portable input paths in sorted or filesystem order without reading their contents. It can extract regular files by basename and report which outputs it created. It validates the original member paths before writing.
+The `blocksize` package parses GNU block units and signed byte thresholds. It rounds and formats counts across the unsigned 64-bit range.
 The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
 The `cli` GNU argument matcher resolves unambiguous value abbreviations and groups synonymous spellings in diagnostics. The GNU scanner can limit a project alias to its exact spelling while retaining GNU long-option abbreviations. The `fsops` transfer parser applies shared copy and move options in command-line order.
 `fsops.transfer_operands` resolves explicit target directories and preserves filesystem roots when stripping source slashes. `fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.

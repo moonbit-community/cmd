@@ -46,7 +46,7 @@ Use `--help` for the complete option list.
 
 `-I PATTERN` filters directory entries, including during recursion. `--hide=PATTERN` is overridden by `-a` or `-A`. An explicit operand is always listed. `-B` removes backup names ending in `~`.
 
-The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Column, comma and NUL-terminated layouts include the context field. `-h`, `-k` and `--si` select units for size columns. Name-only layouts retain their normal output.
+The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Column, comma and NUL-terminated layouts include the context field. `-h`, `-k`, `--si` and `--block-size=SIZE` select units for size columns. `--block-size` validates its argument in command-line order, including when the layout has no size column. Name-only layouts retain their normal output.
 
 `-v` orders filenames by version, `-X` groups extensions and `-U` preserves directory order. `--group-directories-first` groups directories and links to directories before sorting. `--zero` writes NUL-terminated names for scripts, including names containing newlines. `-p` marks directories with `/`. `--file-type` also marks links, pipes and sockets.
 

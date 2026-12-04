@@ -2091,6 +2091,7 @@
         "--kibibytes",
         "--recursive",
         "--almost-all",
+        "--block-size",
         "--quote-name",
         "--time-style",
         "--dereference",
@@ -2106,8 +2107,7 @@
         "--dereference-command-line-symlink-to-dir"
       ],
       "unmapped": [
-        "--hyperlink",
-        "--block-size"
+        "--hyperlink"
       ]
     },
     "make": {
