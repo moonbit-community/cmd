@@ -48,9 +48,9 @@ collisions and all six integer/fractional/spill controls. See the
 from comparison keys. Byte equality and delimiter scans avoid text round trips.
 Identical outer records can leave the active search domain while retaining
 context and absolute hunk positions. Sparse repeated-anchor
-[discard rules](../../commands/diff/internal/compare/discard.mbt) precede the Myers search.
+[discard rules](../../commands/diff/internal/compare/discard.mbt) precede the Myers search. `--minimal` retains every line for the search. `--horizon-lines` keeps matching lines at both edges available as alignment choices.
 
-With `-E`, each horizontal run contributes one tab per crossed stop and the remaining spaces to the comparison key. Key size therefore grows with input length even when `--tabsize` is large. Rendering with `-t` expands only the lines selected for output. [Tab handling](../../commands/diff/internal/compare/tabs.mbt) · [Process tests](../../tests/cases/diff.json)
+With `-E`, each horizontal run contributes one tab per crossed stop and the remaining spaces to the comparison key. Key size therefore grows with input length even when `--tabsize` is large. Rendering with `-t` expands only the lines selected for output. RCS output emits delete and append counts in forward order. Ed output retains changed ranges and visits them in reverse order so that edits preserve the original line numbers. [Tab handling](../../commands/diff/internal/compare/tabs.mbt) · [Process tests](../../tests/cases/diff.json)
 
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: diff [-qsauciwbBZrNEtT] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified and context output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n"
+  "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n"
 }
 
 ///|
@@ -33,5 +33,9 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("tabsize"),
     @cli.flag("help"),
     @cli.flag("version", short='v'),
+    @cli.flag("minimal", short='d'),
+    @cli.option("horizon-lines"),
+    @cli.flag("ed", short='e'),
+    @cli.flag("rcs", short='n'),
   ]
 }

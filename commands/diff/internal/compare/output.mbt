@@ -5,6 +5,17 @@ priv struct PatchOutput {
 }
 
 ///|
+fn Line::output_value(self : Line, options : CompareOptions) -> BytesView {
+  if options.strip_trailing_cr &&
+    self.terminated &&
+    self.value.has_suffix(b"\r") {
+    self.value[:self.value.length() - 1]
+  } else {
+    self.value
+  }
+}
+
+///|
 fn PatchOutput::new() -> PatchOutput {
   { bytes: @buffer.Buffer(), }
 }

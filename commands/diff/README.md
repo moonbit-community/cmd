@@ -12,7 +12,7 @@ moonx cli/diff -u first.txt second.txt
 moonx cli/diff -r old-dir new-dir
 ```
 
-Produce normal, unified or context differences. Exit 0 for equal input, 1 for differences and 2 for errors.
+Produce normal, unified or context differences, an ed script with `-e`, or RCS commands with `-n`. Exit 0 for equal input, 1 for differences and 2 for errors.
 
 ## Common options
 
@@ -35,11 +35,17 @@ Produce normal, unified or context differences. Exit 0 for equal input, 1 for di
 | `--suppress-blank-empty` | Omit the layout space or tab on empty output lines. |
 | `--tabsize VALUE` | Set the distance between tab stops. The default is eight columns. |
 | `--normal` | Select normal output. |
+| `-d`, `--minimal` | Retain all lines in the search for a minimal edit script. |
+| `--horizon-lines VALUE` | Keep this many lines of matching prefix and suffix in the search. |
+| `-e`, `--ed` | Write a reverse-order ed script. |
+| `-n`, `--rcs` | Write forward RCS edit commands with line counts. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.
 
 `-E` compares a tab with the spaces up to its next stop. `-t` expands tabs in displayed lines. `--tabsize=N` sets the interval for both operations, with a default of eight columns. `-T` places a tab after the change marker, and `--suppress-blank-empty` omits that spacing on an empty line.
 

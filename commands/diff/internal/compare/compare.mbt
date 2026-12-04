@@ -43,6 +43,7 @@ pub struct CompareOptions {
   ignore_space_change : Bool
   ignore_trailing_space : Bool
   strip_trailing_cr : Bool
+  complete_records : Bool
   ignore_blank_lines : Bool
   ignore_tab_expansion : Bool
   expand_tabs : Bool
@@ -55,6 +56,7 @@ pub struct CompareOptions {
 ///|
 pub fn compare_options(
   ignore_case~ : Bool = false,
+  complete_records~ : Bool = false,
   ignore_all_space~ : Bool = false,
   ignore_space_change~ : Bool = false,
   ignore_trailing_space~ : Bool = false,
@@ -73,6 +75,7 @@ pub fn compare_options(
     ignore_trailing_space,
     strip_trailing_cr,
     ignore_blank_lines,
+    complete_records,
     ignore_tab_expansion,
     expand_tabs,
     initial_tab,
@@ -119,7 +122,7 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
     value.iter().any(b => b is (b' ' | b'\t')) {
     return {
       value: tab_comparison_key(value, options)[:],
-      terminated: line.terminated || ignore_space,
+      terminated: line.terminated || ignore_space || options.complete_records,
     }
   }
   let transformed = (
@@ -137,7 +140,10 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
       )
     })
   if !transformed {
-    return { value, terminated: line.terminated || ignore_space, }
+    return {
+      value,
+      terminated: line.terminated || ignore_space || options.complete_records,
+    }
   }
   let out = FixedArray::make(end, b'\x00')
   let mut length = 0
@@ -166,7 +172,7 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
   }
   {
     value: out.unsafe_reinterpret_as_bytes()[:length],
-    terminated: line.terminated || ignore_space,
+    terminated: line.terminated || ignore_space || options.complete_records,
   }
 }
 
@@ -369,6 +375,7 @@ pub fn edit_script(
   b : Array[Line],
   options~ : CompareOptions = compare_options(),
   context~ : Int32 = 0,
+  minimal~ : Bool = false,
 ) -> EditScript {
   let mut common_prefix = 0
   while common_prefix < a.length() &&
@@ -416,38 +423,43 @@ pub fn edit_script(
     }
     keys.push(values)
   }
-  let counts = [
-    Array::make(classes.length(), 0),
-    Array::make(classes.length(), 0),
-  ]
-  for side in 0..<2 {
-    for i in first..<ends[side] {
-      counts[side][keys[side][i]] += 1
-    }
-  }
   let flags = [Array::make(a.length(), false), Array::make(b.length(), false)]
-  let indexes : Array[Array[Int32]] = []
-  let retained : Array[Array[Int32]] = []
-  for side in 0..<2 {
-    let index : Array[Int32] = []
-    let values : Array[Int32] = []
-    let discarded = discarded_lines(
-      keys[side],
-      first,
-      ends[side],
-      counts[1 - side],
-    )
-    for i in first..<ends[side] {
-      let key = keys[side][i]
-      if discarded[i] {
-        flags[side][i] = true
-      } else {
-        index.push(i)
-        values.push(key)
+  let (indexes, retained) = if minimal {
+    (keys.map(side => Array::makei(side.length(), i => i)), keys)
+  } else {
+    let counts = [
+      Array::make(classes.length(), 0),
+      Array::make(classes.length(), 0),
+    ]
+    for side in 0..<2 {
+      for i in first..<ends[side] {
+        counts[side][keys[side][i]] += 1
       }
     }
-    indexes.push(index)
-    retained.push(values)
+    let indexes : Array[Array[Int32]] = []
+    let retained : Array[Array[Int32]] = []
+    for side in 0..<2 {
+      let index : Array[Int32] = []
+      let values : Array[Int32] = []
+      let discarded = discarded_lines(
+        keys[side],
+        first,
+        ends[side],
+        counts[1 - side],
+      )
+      for i in first..<ends[side] {
+        let key = keys[side][i]
+        if discarded[i] {
+          flags[side][i] = true
+        } else {
+          index.push(i)
+          values.push(key)
+        }
+      }
+      indexes.push(index)
+      retained.push(values)
+    }
+    (indexes, retained)
   }
   let left = retained[0]
   let right = retained[1]
@@ -517,13 +529,7 @@ fn record(
   line : Line,
   options~ : CompareOptions = compare_options(),
 ) -> Unit {
-  let value = if options.strip_trailing_cr &&
-    line.terminated &&
-    line.value.has_suffix(b"\r") {
-    line.value[:line.value.length() - 1]
-  } else {
-    line.value
-  }
+  let value = line.output_value(options)
   let mark = if options.initial_tab ||
     (options.suppress_blank_empty && value.is_empty()) {
     let suppress = options.suppress_blank_empty && value.is_empty()

@@ -7,15 +7,17 @@ import {
 }
 
 // Values
-pub fn compare_options(ignore_case? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool, ignore_tab_expansion? : Bool, expand_tabs? : Bool, initial_tab? : Bool, suppress_blank_empty? : Bool, tabsize? : Int64) -> CompareOptions
+pub fn compare_options(ignore_case? : Bool, complete_records? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool, ignore_tab_expansion? : Bool, expand_tabs? : Bool, initial_tab? : Bool, suppress_blank_empty? : Bool, tabsize? : Int64) -> CompareOptions
 
-pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32) -> EditScript
+pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32, minimal? : Bool) -> EditScript
 
 pub fn lines(Bytes) -> Array[Line]
 
 pub fn meaningful(Edit, CompareOptions) -> Bool
 
 pub fn normal(Array[Edit], options? : CompareOptions, offset? : Int32) -> Bytes
+
+pub fn script_output(Array[Edit], ScriptFormat, options? : CompareOptions, offset? : Int32) -> Bytes
 
 pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, options? : CompareOptions, offset? : Int32) -> Bytes
 
@@ -28,6 +30,7 @@ pub struct CompareOptions {
   ignore_space_change : Bool
   ignore_trailing_space : Bool
   strip_trailing_cr : Bool
+  complete_records : Bool
   ignore_blank_lines : Bool
   ignore_tab_expansion : Bool
   expand_tabs : Bool
@@ -58,6 +61,12 @@ pub fn Line::hash(Self) -> Int32
 pub fn Line::hash_combine(Self, Hasher) -> Unit
 pub fn Line::not_equal(Self, Self) -> Bool
 pub fn Line::to_repr(Self) -> @debug.Repr
+
+#derive(Eq)
+pub(all) enum ScriptFormat {
+  Ed
+  Rcs
+}
 
 // Type aliases
 

@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.9 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtT] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified and context output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.10 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.9 metadata contract",
-      "expected_stdout_text": "diff 0.2.9\n",
+      "source_version": "workspace cli/diff@0.2.10 metadata contract",
+      "expected_stdout_text": "diff 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.9 metadata contract",
+      "source_version": "workspace cli/diff@0.2.10 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.9\n",
+      "expected_stdout_text": "diff 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -4875,6 +4875,3309 @@
       "expected_status": 0,
       "expected_stdout_text": "",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-replace",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\nB\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "2c\nB\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-many-groups",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\nc\nd\ne\nf\n"
+        },
+        {
+          "path": "new",
+          "content_text": "A\nb\nc\nD\ne\nF\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "6c\nF\n.\n4c\nD\n.\n1c\nA\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-append-empty",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": ""
+        },
+        {
+          "path": "new",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "0a\na\nb\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-remove-to-empty",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1,2d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-dot-at-end",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": "z\n.\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1c\nz\n..\n.\ns/.//\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-dot-continue",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": ".\n.\ny\n..\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1c\n..\n.\ns/.//\na\n..\n.\ns/.//\na\ny\n..\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-first-append",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "same\n"
+        },
+        {
+          "path": "new",
+          "content_text": "new\nsame\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "0a\nnew\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-equal",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-incomplete-equal",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one"
+        },
+        {
+          "path": "new",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: old: No newline at end of file\n\ndiff: new: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-incomplete-old",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "line"
+        },
+        {
+          "path": "new",
+          "content_text": "different\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "1c\ndifferent\n.\n",
+      "expected_stderr_text": "diff: old: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-incomplete-new",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "line\n"
+        },
+        {
+          "path": "new",
+          "content_text": "different"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "1c\ndifferent\n.\n",
+      "expected_stderr_text": "diff: new: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-two-incomplete",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one\ntwo"
+        },
+        {
+          "path": "new",
+          "content_text": "one\nnew"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "2c\nnew\n.\n",
+      "expected_stderr_text": "diff: old: No newline at end of file\n\ndiff: new: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-termination-only",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one\nlast"
+        },
+        {
+          "path": "new",
+          "content_text": "one\nlast\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: old: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-same-spelling",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one"
+        },
+        {
+          "path": "new",
+          "content_text": "other"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-same-incomplete-brief",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-q",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one"
+        },
+        {
+          "path": "new",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-label-incomplete",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--label",
+        "before data",
+        "--label",
+        "after",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "old"
+        },
+        {
+          "path": "new",
+          "content_text": "new"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "1c\nnew\n.\n",
+      "expected_stderr_text": "diff: before data: No newline at end of file\n\ndiff: after: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-ignore-blank-only",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-B",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-mixed-blank",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-B",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "same\n\nsame2\nx\n"
+        },
+        {
+          "path": "new",
+          "content_text": "same\nsame2\ny\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "4c\ny\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-expand-tabs",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-t",
+        "--tabsize=4",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\tb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1c\na   b\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-ignore-case",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-i",
+        "-s",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files old and new are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-raw-text",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-a",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_hex": "00ff0a"
+        },
+        {
+          "path": "new",
+          "content_hex": "00fe0a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31630a00fe0a2e0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-binary",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_hex": "00ff"
+        },
+        {
+          "path": "new",
+          "content_hex": "00fe"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Binary files old and new differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-binary-identical",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_hex": "00ff"
+        },
+        {
+          "path": "new",
+          "content_hex": "00ff"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-cr-strip",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--strip-trailing-cr",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\r\ny\n"
+        },
+        {
+          "path": "new",
+          "content_text": "x\r\n.\r\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "2c\n..\n.\ns/.//\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-cr-incomplete",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--strip-trailing-cr",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "content_text": "x\r"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "1c\nx\r\n.\n",
+      "expected_stderr_text": "diff: old: No newline at end of file\n\ndiff: new: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-dot-incomplete",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": "."
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "1c\n..\n.\ns/.//\n",
+      "expected_stderr_text": "diff: new: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-brief-change",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-q",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files old and new differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-report-equal",
+      "command": "diff",
+      "args": [
+        "-e",
+        "-s",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: old: No newline at end of file\n\ndiff: new: No newline at end of file\n\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-empty-files",
+      "command": "diff",
+      "args": [
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": ""
+        },
+        {
+          "path": "new",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-replace",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\nB\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d2 1\na2 1\nB\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-many-groups",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\nc\nd\ne\nf\n"
+        },
+        {
+          "path": "new",
+          "content_text": "A\nb\nc\nD\ne\nF\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\nA\nd4 1\na4 1\nD\nd6 1\na6 1\nF\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-append-empty",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": ""
+        },
+        {
+          "path": "new",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "a0 2\na\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-remove-to-empty",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-dot-at-end",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": "z\n.\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 2\nz\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-dot-continue",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": ".\n.\ny\n..\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 4\n.\n.\ny\n..\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-first-append",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "same\n"
+        },
+        {
+          "path": "new",
+          "content_text": "new\nsame\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "a0 1\nnew\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-equal",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-incomplete-equal",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one"
+        },
+        {
+          "path": "new",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-incomplete-old",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "line"
+        },
+        {
+          "path": "new",
+          "content_text": "different\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\ndifferent\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-incomplete-new",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "line\n"
+        },
+        {
+          "path": "new",
+          "content_text": "different"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\ndifferent",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-two-incomplete",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one\ntwo"
+        },
+        {
+          "path": "new",
+          "content_text": "one\nnew"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d2 1\na2 1\nnew",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-termination-only",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one\nlast"
+        },
+        {
+          "path": "new",
+          "content_text": "one\nlast\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d2 1\na2 1\nlast\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-same-spelling",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one"
+        },
+        {
+          "path": "new",
+          "content_text": "other"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-same-incomplete-brief",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-q",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "one"
+        },
+        {
+          "path": "new",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-label-incomplete",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--label",
+        "before data",
+        "--label",
+        "after",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "old"
+        },
+        {
+          "path": "new",
+          "content_text": "new"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\nnew",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-ignore-blank-only",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-B",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-mixed-blank",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-B",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "same\n\nsame2\nx\n"
+        },
+        {
+          "path": "new",
+          "content_text": "same\nsame2\ny\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d4 1\na4 1\ny\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-expand-tabs",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-t",
+        "--tabsize=4",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": "a\tb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\na   b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-ignore-case",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-i",
+        "-s",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files old and new are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-raw-text",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-a",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_hex": "00ff0a"
+        },
+        {
+          "path": "new",
+          "content_hex": "00fe0a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "643120310a613120310a00fe0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-binary",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_hex": "00ff"
+        },
+        {
+          "path": "new",
+          "content_hex": "00fe"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Binary files old and new differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-binary-identical",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_hex": "00ff"
+        },
+        {
+          "path": "new",
+          "content_hex": "00ff"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-cr-strip",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--strip-trailing-cr",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\r\ny\n"
+        },
+        {
+          "path": "new",
+          "content_text": "x\r\n.\r\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d2 1\na2 1\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-cr-incomplete",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--strip-trailing-cr",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "content_text": "x\r"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\nx\r",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-dot-incomplete",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x\n"
+        },
+        {
+          "path": "new",
+          "content_text": "."
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\n.",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-brief-change",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-q",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files old and new differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-report-equal",
+      "command": "diff",
+      "args": [
+        "-n",
+        "-s",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files old and new are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-empty-files",
+      "command": "diff",
+      "args": [
+        "-n",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": ""
+        },
+        {
+          "path": "new",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-minimal",
+      "command": "diff",
+      "args": [
+        "-d",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "minimal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-minimal-long",
+      "command": "diff",
+      "args": [
+        "--minimal",
+        "-u",
+        "--label=old",
+        "--label=new",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "minimal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n-a\n b\n a\n b\n+a\n c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-min-rcs",
+      "command": "diff",
+      "args": [
+        "-dn",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na4 1\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-min-ed",
+      "command": "diff",
+      "args": [
+        "-de",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "4a\na\n.\n1d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=4",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-zero",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=0",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-empty",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-negzero",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=-00",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-large",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=999999999999999999999999999",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-repeat",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=4",
+        "--horizon-lines=1",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-invalid",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=-1",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length '-1'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-horizon-nonnumber",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=x",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length 'x'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-horizon-tab",
+      "command": "diff",
+      "args": [
+        "--horizon-lines= \t2",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< a\n4a4\n> a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-ed-rcs-conflict",
+      "command": "diff",
+      "args": [
+        "-en",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-ed-unified-conflict",
+      "command": "diff",
+      "args": [
+        "--ed",
+        "-u",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-normal-rcs-conflict",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--normal",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-style-twice",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--ed",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "4a\na\n.\n1d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-rcs-twice",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--rcs",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\nb\na\nb\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\nb\na\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "rcs"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na4 1\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-horizon-missing",
+      "command": "diff",
+      "args": [
+        "old",
+        "new",
+        "--horizon-lines"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: option '--horizon-lines' requires an argument\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-search-minimal-1",
+      "command": "diff",
+      "args": [
+        "--minimal",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "b\ne\nb\nb\nf\nc\nf\na\nd\nb\nf\na\nd\nf\nc\nb\nc\nc\nf\ne\nf\nd\na\nf\nd\nd\nd\nb\ne\nb\nb\nc\ne\n"
+        },
+        {
+          "path": "new",
+          "content_text": "e\nh\ne\nh\nc\nd\ng\nf\nc\nh\ne\nh\nf\nh\nh\nd\nc\ng\ne\nd\ne\ng\nc\ng\ng\ne\nh\nd\nc\ne\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "minimal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< b\n3,5c2,4\n< b\n< b\n< f\n---\n> h\n> e\n> h\n7,12d5\n< f\n< a\n< d\n< b\n< f\n< a\n13a7\n> g\n16,19c10\n< b\n< c\n< c\n< f\n---\n> h\n20a12\n> h\n21a14,15\n> h\n> h\n23,26c17,19\n< a\n< f\n< d\n< d\n---\n> c\n> g\n> e\n28d20\n< b\n30,31c22,28\n< b\n< b\n---\n> g\n> c\n> g\n> g\n> e\n> h\n> d\n33a31\n> c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-minimal-1-default",
+      "command": "diff",
+      "args": [
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "b\ne\nb\nb\nf\nc\nf\na\nd\nb\nf\na\nd\nf\nc\nb\nc\nc\nf\ne\nf\nd\na\nf\nd\nd\nd\nb\ne\nb\nb\nc\ne\n"
+        },
+        {
+          "path": "new",
+          "content_text": "e\nh\ne\nh\nc\nd\ng\nf\nc\nh\ne\nh\nf\nh\nh\nd\nc\ng\ne\nd\ne\ng\nc\ng\ng\ne\nh\nd\nc\ne\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "normal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< b\n3,5c2,4\n< b\n< b\n< f\n---\n> h\n> e\n> h\n7,12d5\n< f\n< a\n< d\n< b\n< f\n< a\n13a7\n> g\n16,19c10\n< b\n< c\n< c\n< f\n---\n> h\n20a12\n> h\n21a14,15\n> h\n> h\n23,26c17,19\n< a\n< f\n< d\n< d\n---\n> c\n> g\n> e\n28d20\n< b\n30,31c22\n< b\n< b\n---\n> g\n32a24,25\n> g\n> g\n33a27,31\n> h\n> d\n> c\n> e\n> c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-horizon-1",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=7",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "c\nb\na\nd\nb\nc\nd\nc\nc\nd\ne\nf\nd\na\na\nd\nf\ne\na\nc\nd\na\na\nd\na\nc\nf\nb\nf\ne\ne\nb\na\nd\nc\na\nf\nd\nb\nd\nb\ne\nc\na\nc\na\nc\nb\na\na\n"
+        },
+        {
+          "path": "new",
+          "content_text": "c\nb\na\nd\nb\nc\nd\nc\nc\nd\nc\nd\nd\nh\nc\ng\nf\ng\ng\nc\nf\nd\nd\nf\nc\nf\ne\ne\nc\nf\ng\nf\ne\nc\ng\nd\nc\na\nc\na\nc\nb\na\na\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "11,12c11\n< e\n< f\n---\n> c\n14,15d12\n< a\n< a\n16a14,16\n> h\n> c\n> g\n18,19c18,19\n< e\n< a\n---\n> g\n> g\n20a21\n> f\n22,23d22\n< a\n< a\n25,26d23\n< a\n< c\n28c25\n< b\n---\n> c\n32,34d28\n< b\n< a\n< d\n36d29\n< a\n38,41c31,32\n< d\n< b\n< d\n< b\n---\n> g\n> f\n43a35,37\n> g\n> d\n> c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-horizon-1-default",
+      "command": "diff",
+      "args": [
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "c\nb\na\nd\nb\nc\nd\nc\nc\nd\ne\nf\nd\na\na\nd\nf\ne\na\nc\nd\na\na\nd\na\nc\nf\nb\nf\ne\ne\nb\na\nd\nc\na\nf\nd\nb\nd\nb\ne\nc\na\nc\na\nc\nb\na\na\n"
+        },
+        {
+          "path": "new",
+          "content_text": "c\nb\na\nd\nb\nc\nd\nc\nc\nd\nc\nd\nd\nh\nc\ng\nf\ng\ng\nc\nf\nd\nd\nf\nc\nf\ne\ne\nc\nf\ng\nf\ne\nc\ng\nd\nc\na\nc\na\nc\nb\na\na\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "normal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "11,12c11\n< e\n< f\n---\n> c\n14,15d12\n< a\n< a\n16a14,16\n> h\n> c\n> g\n18,19c18,19\n< e\n< a\n---\n> g\n> g\n20a21\n> f\n22,23d22\n< a\n< a\n25,26d23\n< a\n< c\n28c25\n< b\n---\n> c\n32,34d28\n< b\n< a\n< d\n36d29\n< a\n38,41c31,32\n< d\n< b\n< d\n< b\n---\n> g\n> f\n42a34,36\n> c\n> g\n> d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-horizon-2",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=7",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "d\nc\nc\na\nc\nd\na\nd\na\nb\nd\nc\ne\ne\nc\nc\nb\nf\nc\nd\nc\ne\nc\nb\nd\ne\nb\nf\nd\na\nc\na\nc\nf\ne\nb\nd\nb\na\nd\n"
+        },
+        {
+          "path": "new",
+          "content_text": "d\nc\nc\na\nc\nd\na\nd\na\nb\nc\nd\ng\nh\nh\nd\ne\nh\nd\ng\nf\ne\ne\nd\ne\nf\nh\ne\nf\nh\nd\nd\nd\nc\nb\na\nd\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "11,18d10\n< d\n< c\n< e\n< e\n< c\n< c\n< b\n< f\n21,24c13,15\n< c\n< e\n< c\n< b\n---\n> g\n> h\n> h\n27c18,20\n< b\n---\n> h\n> d\n> g\n28a22,23\n> e\n> e\n30,33c25\n< a\n< c\n< a\n< c\n---\n> e\n34a27\n> h\n36c29,30\n< b\n---\n> f\n> h\n37a32,34\n> d\n> d\n> c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-horizon-2-default",
+      "command": "diff",
+      "args": [
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "d\nc\nc\na\nc\nd\na\nd\na\nb\nd\nc\ne\ne\nc\nc\nb\nf\nc\nd\nc\ne\nc\nb\nd\ne\nb\nf\nd\na\nc\na\nc\nf\ne\nb\nd\nb\na\nd\n"
+        },
+        {
+          "path": "new",
+          "content_text": "d\nc\nc\na\nc\nd\na\nd\na\nb\nc\nd\ng\nh\nh\nd\ne\nh\nd\ng\nf\ne\ne\nd\ne\nf\nh\ne\nf\nh\nd\nd\nd\nc\nb\na\nd\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "normal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "11,18d10\n< d\n< c\n< e\n< e\n< c\n< c\n< b\n< f\n21,24c13,15\n< c\n< e\n< c\n< b\n---\n> g\n> h\n> h\n27c18,20\n< b\n---\n> h\n> d\n> g\n28a22,23\n> e\n> e\n30,33c25\n< a\n< c\n< a\n< c\n---\n> e\n34a27\n> h\n36c29,31\n< b\n---\n> f\n> h\n> d\n37a33,34\n> d\n> c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-minimal-2",
+      "command": "diff",
+      "args": [
+        "--minimal",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "b\na\na\na\nd\na\na\nb\na\na\nc\nf\nb\na\ne\na\na\nf\ne\nf\na\nf\nc\nb\nc\nf\na\nb\nb\nd\nb\nb\na\nc\na\nf\nc\nd\nd\nc\na\nb\na\nd\na\na\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\na\na\nd\na\na\nb\na\na\nc\ne\ne\ne\nf\nh\ne\nc\ne\nf\ne\nf\nd\nf\nf\nd\nf\nc\nd\nf\nd\nd\nc\nh\ng\nf\nd\nc\ng\nd\nd\nc\na\nb\na\nd\na\na\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "minimal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "11a12,14\n> e\n> e\n> e\n13,14c16,18\n< b\n< a\n---\n> h\n> e\n> c\n16,17d19\n< a\n< a\n21c23,26\n< a\n---\n> d\n> f\n> f\n> d\n24,25c29\n< b\n< c\n---\n> d\n27,29d30\n< a\n< b\n< b\n31,33c32\n< b\n< b\n< a\n---\n> d\n35c34,35\n< a\n---\n> h\n> g\n36a37\n> d\n37a39\n> g\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-minimal-2-default",
+      "command": "diff",
+      "args": [
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "b\na\na\na\nd\na\na\nb\na\na\nc\nf\nb\na\ne\na\na\nf\ne\nf\na\nf\nc\nb\nc\nf\na\nb\nb\nd\nb\nb\na\nc\na\nf\nc\nd\nd\nc\na\nb\na\nd\na\na\nb\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\na\na\na\nd\na\na\nb\na\na\nc\ne\ne\ne\nf\nh\ne\nc\ne\nf\ne\nf\nd\nf\nf\nd\nf\nc\nd\nf\nd\nd\nc\nh\ng\nf\nd\nc\ng\nd\nd\nc\na\nb\na\nd\na\na\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "normal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "11a12,14\n> e\n> e\n> e\n13,14c16,18\n< b\n< a\n---\n> h\n> e\n> c\n16,17d19\n< a\n< a\n21c23,26\n< a\n---\n> d\n> f\n> f\n> d\n24,25c29\n< b\n< c\n---\n> d\n27,33c31,32\n< a\n< b\n< b\n< d\n< b\n< b\n< a\n---\n> d\n> d\n35c34,35\n< a\n---\n> h\n> g\n36a37\n> d\n37a39\n> g\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-minimal-3",
+      "command": "diff",
+      "args": [
+        "--minimal",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "b\nb\nc\nc\nd\nb\nd\nb\na\ne\ne\nf\nc\na\ne\nc\na\nc\nf\nb\ne\ne\ne\nb\nc\nf\nf\nf\nb\nd\nb\ne\nb\nb\nf\nc\nb\nb\nb\nc\na\nd\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\nb\nc\nc\ng\nf\nc\nh\nh\ne\nc\nh\nd\nc\nc\nc\nf\ng\ng\nd\ng\ng\nd\nh\nd\ne\ne\nf\ne\nh\ng\ng\nd\nh\nc\nb\nb\nb\nc\na\nd\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "minimal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "5,11c5\n< d\n< b\n< d\n< b\n< a\n< e\n< e\n---\n> g\n14c8,9\n< a\n---\n> h\n> h\n17c12,14\n< a\n---\n> h\n> d\n> c\n19,24d15\n< f\n< b\n< e\n< e\n< e\n< b\n27,29c18,24\n< f\n< f\n< b\n---\n> g\n> g\n> d\n> g\n> g\n> d\n> h\n31d25\n< b\n33,34c27\n< b\n< b\n---\n> e\n35a29,34\n> e\n> h\n> g\n> g\n> d\n> h\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-search-minimal-3-default",
+      "command": "diff",
+      "args": [
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "b\nb\nc\nc\nd\nb\nd\nb\na\ne\ne\nf\nc\na\ne\nc\na\nc\nf\nb\ne\ne\ne\nb\nc\nf\nf\nf\nb\nd\nb\ne\nb\nb\nf\nc\nb\nb\nb\nc\na\nd\nc\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\nb\nc\nc\ng\nf\nc\nh\nh\ne\nc\nh\nd\nc\nc\nc\nf\ng\ng\nd\ng\ng\nd\nh\nd\ne\ne\nf\ne\nh\ng\ng\nd\nh\nc\nb\nb\nb\nc\na\nd\nc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "normal"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "5,11c5\n< d\n< b\n< d\n< b\n< a\n< e\n< e\n---\n> g\n14c8,9\n< a\n---\n> h\n> h\n17c12,14\n< a\n---\n> h\n> d\n> c\n19,24d15\n< f\n< b\n< e\n< e\n< e\n< b\n27,29c18,22\n< f\n< f\n< b\n---\n> g\n> g\n> d\n> g\n> g\n31c24,26\n< b\n---\n> h\n> d\n> e\n33,34d27\n< b\n< b\n35a29,34\n> e\n> h\n> g\n> g\n> d\n> h\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-order-horizon-no-files",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=bad"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length 'bad'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-style-before-size",
+      "command": "diff",
+      "args": [
+        "-u",
+        "--ed",
+        "--tabsize=0",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-size-before-style",
+      "command": "diff",
+      "args": [
+        "--tabsize=0",
+        "-u",
+        "-e",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "tabsize"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid tabsize '0'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-horizon-before-size",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=x",
+        "--tabsize=0",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length 'x'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-size-before-horizon",
+      "command": "diff",
+      "args": [
+        "--tabsize=x",
+        "--horizon-lines=-2",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "tabsize"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid tabsize 'x'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-negative-space",
+      "command": "diff",
+      "args": [
+        "--horizon-lines= -01",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length ' -01'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-only-blanks",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=   ",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length '   '\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-bare-plus",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=+",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length '+'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-leading-zeros",
+      "command": "diff",
+      "args": [
+        "--tabsize=0003",
+        "--tabsize=+3",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "tabsize"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< a\n---\n> b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-edit-order-style-before-help",
+      "command": "diff",
+      "args": [
+        "--ed",
+        "-u",
+        "--help"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "ed"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-invalid-before-version",
+      "command": "diff",
+      "args": [
+        "--tabsize=0",
+        "--version"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "tabsize"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid tabsize '0'\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-quote-utf8",
+      "command": "diff",
+      "args": [
+        "--tabsize=x‘y’z",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "tabsize"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid tabsize ‘x‘y\\’z’\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-quote-nonlatin",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=错'a",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length ‘错'a’\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-quote-control",
+      "command": "diff",
+      "args": [
+        "--horizon-lines=x\ny",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "horizon-lines"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid horizon length ‘x\\ny’\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-edit-order-quote-backslash",
+      "command": "diff",
+      "args": [
+        "--tabsize=x\\y",
+        "old",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "old",
+          "content_text": "a\n"
+        },
+        {
+          "path": "new",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "normalizations": [],
+      "coverage": [
+        "tabsize"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: invalid tabsize ‘x\\\\y’\ndiff: Try 'diff --help' for more information.\n"
     }
   ]
 }

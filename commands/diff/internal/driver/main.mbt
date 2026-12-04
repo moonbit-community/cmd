@@ -24,13 +24,23 @@ priv suberror DiffError {
 }
 
 ///|
+#derive(Eq)
+priv enum Style {
+  Normal
+  Unified
+  Context
+  Script(@compare.ScriptFormat)
+}
+
+///|
 priv struct DiffSettings {
   comparison : @compare.CompareOptions
   brief : Bool
   report_identical : Bool
   text : Bool
-  unified : Bool
-  context_format : Bool
+  style : Style
+  horizon : Int32
+  minimal : Bool
   context : Int32
   labels : Array[String]
   recursive : Bool
@@ -198,6 +208,7 @@ fn command_prefix(args : ArrayView[String]) -> String {
       out.write_string(" " + quoted(arg))
       value = arg == "--label" ||
         arg == "--tabsize" ||
+        arg == "--horizon-lines" ||
         arg == "--unified-lines" ||
         arg == "--context-lines" ||
         (!arg.has_prefix("--") && (arg.has_suffix("U") || arg.has_suffix("C")))
@@ -290,9 +301,24 @@ async fn compare_files(
   let a = if missing_left { b"" } else { source(task.left) }
   let b = if missing_right { b"" } else { source(task.right) }
   let identical = a == b
-  let binary = !identical &&
+  let ed = settings.style is Script(Ed) && !settings.brief
+  let binary = (!identical || ed) &&
     !settings.text &&
     (a.find(b"\x00") is Some(_) || b.find(b"\x00") is Some(_))
+  let incomplete = ed &&
+    !binary &&
+    (
+      (!a.is_empty() && !a.has_suffix(b"\n")) ||
+      (!b.is_empty() && !b.has_suffix(b"\n"))
+    )
+  async fn newline_errors() -> Int32 {
+    for (bytes, name) in [(a, display_left), (b, display_right)] {
+      if !bytes.is_empty() && !bytes.has_suffix(b"\n") {
+        @stdio.stderr.text.write("diff: \{name}: No newline at end of file\n\n")
+      }
+    }
+    2
+  }
   let script = if identical || binary {
     @compare.EditScript::{ changes: [], prefix: 0, }
   } else {
@@ -300,20 +326,20 @@ async fn compare_files(
       @compare.lines(a),
       @compare.lines(b),
       options=settings.comparison,
-      context=if settings.unified || settings.context_format {
-        settings.context
-      } else {
-        0
-      },
+      context=settings.horizon,
+      minimal=settings.minimal,
     )
   }
   let changes = script.changes
   let differs = if binary {
-    true
+    !identical
   } else {
     changes.iter().any(edit => @compare.meaningful(edit, settings.comparison))
   }
   if !differs {
+    if incomplete {
+      return newline_errors()
+    }
     if settings.report_identical {
       @stdio.stdout.text.write(
         "Files \{display_left} and \{display_right} are identical\n",
@@ -338,18 +364,19 @@ async fn compare_files(
       "\n",
     )
   }
-  if settings.unified || settings.context_format {
+  let context_format = settings.style is Context
+  if settings.style is (Unified | Context) {
     let left = settings.labels.get(0).unwrap_or_else(() => "")
     let right = settings.labels.get(1).unwrap_or_else(() => "")
     let left = if settings.labels.length() > 0 {
       left
     } else {
-      header(task.left, settings.context_format, missing=missing_left)
+      header(task.left, context_format, missing=missing_left)
     }
     let right = if settings.labels.length() > 1 {
       right
     } else {
-      header(task.right, settings.context_format, missing=missing_right)
+      header(task.right, context_format, missing=missing_right)
     }
     @stdio.stdout.write(
       @compare.unified(
@@ -357,7 +384,16 @@ async fn compare_files(
         settings.context,
         @bytere.argument(left),
         @bytere.argument(right),
-        context_format=settings.context_format,
+        context_format~,
+        options=settings.comparison,
+        offset=script.prefix,
+      ),
+    )
+  } else if settings.style is Script(format) {
+    @stdio.stdout.write(
+      @compare.script_output(
+        changes,
+        format,
         options=settings.comparison,
         offset=script.prefix,
       ),
@@ -371,7 +407,11 @@ async fn compare_files(
       ),
     )
   }
-  1
+  if incomplete {
+    newline_errors()
+  } else {
+    1
+  }
 }
 
 ///|
@@ -564,7 +604,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
       normalized.push(arg)
     }
     if options {
-      value_next = arg == "--label" || arg == "--tabsize"
+      value_next = arg == "--label" ||
+        arg == "--tabsize" ||
+        arg == "--horizon-lines"
       if arg.has_prefix("-") && !arg.has_prefix("--") {
         for offset in 1..<arg.length() {
           if arg[offset] is ('U' | 'C') {
@@ -576,65 +618,77 @@ async fn run(args : ArrayView[String]) -> Int32 {
     }
   }
   let parsed = @cli.parse(normalized, option_specs()) catch {
-    @cli.CliError(kind=MissingOptionValue, option="tabsize", ..) =>
-      raise DiffError(
-        "option '--tabsize' requires an argument\ndiff: Try 'diff --help' for more information.",
-      )
+    @cli.CliError(kind=MissingOptionValue, option~, ..) if option
+      is ("tabsize" | "horizon-lines") =>
+      raise usage_error("option '--\{option}' requires an argument")
     err => raise err
   }
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(metadata_help())
-    return 0
-  }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("diff \{MODULE_VERSION}\n")
-    return 0
-  }
+  let tab_values = parsed.values("tabsize").iter()
+  let horizon_values = parsed.values("horizon-lines").iter()
   let mut tabsize : Int64? = None
-  for raw in parsed.values("tabsize") {
-    let value = raw.trim_start(chars=" \t\r\n\u000b\u000c")
-    let digits = value.strip_prefix("+").unwrap_or(value)
-    let size = if !digits.is_empty() &&
-      digits.iter().all(c => c is ('0'..<='9')) {
-      @string.parse_int64(digits, radix=10) catch {
-        _ => 0L
+  let mut horizon = 0
+  let mut style : Style? = None
+  for mode in parsed.order {
+    let next : Style = match mode {
+      "help" => {
+        @stdio.stdout.text.write(metadata_help())
+        return 0
       }
-    } else {
-      0L
+      "version" => {
+        @stdio.stdout.text.write("diff \{MODULE_VERSION}\n")
+        return 0
+      }
+      "tabsize" => {
+        let raw = tab_values.next().unwrap()
+        guard decimal_argument(raw) is Some(n) &&
+          n > 0 &&
+          n <= 9223372036854775804L else {
+          raise usage_error("invalid tabsize " + option_value_quote(raw))
+        }
+        if tabsize is Some(old) && old != n {
+          raise DiffError("conflicting tabsize options")
+        }
+        tabsize = Some(n)
+        continue
+      }
+      "horizon-lines" => {
+        let raw = horizon_values.next().unwrap()
+        guard decimal_argument(raw) is Some(n) else {
+          raise usage_error("invalid horizon length " + option_value_quote(raw))
+        }
+        horizon = horizon.max(n.min(2147483647L).to_int())
+        continue
+      }
+      "normal" => Normal
+      "unified" | "unified-lines" => Unified
+      "context" | "context-lines" => Context
+      "ed" => Script(Ed)
+      "rcs" => Script(Rcs)
+      _ => continue
     }
-    if size <= 0 || size > 9223372036854775804L {
-      raise DiffError(
-        "invalid tabsize " +
-        @quoting.locale_quote(@utf8.encode(raw)) +
-        "\ndiff: Try 'diff --help' for more information.",
-      )
+    if style is Some(previous) && previous != next {
+      raise usage_error("conflicting output style options")
     }
-    if tabsize is Some(previous) && previous != size {
-      raise DiffError("conflicting tabsize options")
-    }
-    tabsize = Some(size)
+    style = Some(next)
   }
   guard parsed.operands.length() == 2 else {
     fail("expected two file operands")
   }
   let names = parsed.operands
-  let unified_mode = parsed.contains("unified") ||
-    parsed.contains("unified-lines")
-  let context_mode = parsed.contains("context") ||
-    parsed.contains("context-lines")
-  if (unified_mode && context_mode) ||
-    ((unified_mode || context_mode) && parsed.contains("normal")) {
-    raise DiffError(
-      "conflicting output style options\ndiff: Try 'diff --help' for more information.",
-    )
-  }
+  let style = style.unwrap_or(Normal)
   let labels = parsed.values("label")
   if labels.length() > 2 {
     fail("too many labels")
   }
   let context = @string.parse_int(
     parsed
-    .last_value(if context_mode { "context-lines" } else { "unified-lines" })
+    .last_value(
+      if style is Context {
+        "context-lines"
+      } else {
+        "unified-lines"
+      },
+    )
     .unwrap_or("3"),
   )
   guard context >= 0 && context <= 1000000 else {
@@ -643,6 +697,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let settings : DiffSettings = {
     comparison: @compare.compare_options(
       ignore_case=parsed.contains("ignore-case"),
+      complete_records=style is Script(Ed) && !parsed.contains("brief"),
       ignore_all_space=parsed.contains("ignore-all-space"),
       ignore_space_change=parsed.contains("ignore-space-change"),
       ignore_trailing_space=parsed.contains("ignore-trailing-space"),
@@ -657,8 +712,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
     brief: parsed.contains("brief"),
     report_identical: parsed.contains("report-identical-files"),
     text: parsed.contains("text"),
-    unified: unified_mode,
-    context_format: context_mode,
+    style,
+    horizon: if style is (Unified | Context) {
+      horizon.max(context)
+    } else {
+      horizon
+    },
+    minimal: parsed.contains("minimal"),
     context,
     labels,
     recursive: parsed.contains("recursive"),

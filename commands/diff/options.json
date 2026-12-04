@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "diff",
-  "help": "Usage: diff [-qsauciwbBZrNEtT] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified and context output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:recursive:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:minimal:0}}\n{{help:horizon-lines:0}}\n{{help:ed:0}}\n{{help:rcs:0}}\n{{help:recursive:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "brief",
     "report-identical-files",
@@ -25,7 +25,11 @@
     "initial-tab",
     "suppress-blank-empty",
     "tabsize",
-    "normal"
+    "normal",
+    "minimal",
+    "horizon-lines",
+    "ed",
+    "rcs"
   ],
   "readme_options": [
     "unified",
@@ -41,7 +45,11 @@
     "initial-tab",
     "suppress-blank-empty",
     "tabsize",
-    "normal"
+    "normal",
+    "minimal",
+    "horizon-lines",
+    "ed",
+    "rcs"
   ],
   "options": [
     {
@@ -368,6 +376,64 @@
       "help_lines": [
         "      --normal         Select normal output."
       ]
+    },
+    {
+      "name": "minimal",
+      "aliases": [
+        "-d",
+        "--minimal"
+      ],
+      "value": "none",
+      "description": "Retain all lines in the search for a minimal edit script.",
+      "short": "d",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --minimal        Search for the smallest set of changes."
+      ]
+    },
+    {
+      "name": "horizon-lines",
+      "aliases": [
+        "--horizon-lines"
+      ],
+      "value": "required",
+      "description": "Keep this many lines of matching prefix and suffix in the search.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --horizon-lines=N  Keep N lines of common prefix and suffix in the search."
+      ]
+    },
+    {
+      "name": "ed",
+      "aliases": [
+        "-e",
+        "--ed"
+      ],
+      "value": "none",
+      "description": "Write a reverse-order ed script.",
+      "short": "e",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -e, --ed             Write an ed script."
+      ]
+    },
+    {
+      "name": "rcs",
+      "aliases": [
+        "-n",
+        "--rcs"
+      ],
+      "value": "none",
+      "description": "Write forward RCS edit commands with line counts.",
+      "short": "n",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -n, --rcs            Write an RCS-format diff."
+      ]
     }
   ],
   "tables": [
@@ -399,7 +465,11 @@
         "suppress-blank-empty",
         "tabsize",
         "help",
-        "version"
+        "version",
+        "minimal",
+        "horizon-lines",
+        "ed",
+        "rcs"
       ]
     }
   ]
