@@ -118,7 +118,7 @@ fn command_options(name : String) -> Array[String] {
         "without-match", "word-regexp", "max-count", "label", "null", "group-separator",
         "no-group-separator", "no-ignore-case", "directories", "devices", "exclude-dir",
         "exclude-from", "line-buffered", "binary", "initial-tab", "numeric-context",
-        "recursive-short-R",
+        "recursive-short-R", "color",
       ]
     "groups" => []
     "gunzip" =>

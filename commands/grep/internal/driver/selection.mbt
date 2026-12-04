@@ -175,6 +175,7 @@ priv struct Search {
   options : GrepOptions
   matcher : Matcher
   multiple : Bool
+  previous_group : Ref[Bool]
   mut matched : Bool
   mut failed : Bool
 }
@@ -191,7 +192,13 @@ async fn Search::error(self : Search, path : String, message : String) -> Unit {
 async fn Search::file(self : Search, path : String, descendant : Bool) -> Unit {
   let prefix = !self.options.no_filename &&
     (self.multiple || descendant || self.options.force_filename)
-  let matched = process_source(path, self.matcher, self.options, prefix) catch {
+  let matched = process_source(
+    path,
+    self.matcher,
+    self.options,
+    prefix,
+    self.previous_group,
+  ) catch {
     error => {
       self.error(path, file_error(error))
       return

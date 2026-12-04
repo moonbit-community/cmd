@@ -1079,8 +1079,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/grep@0.3.3 metadata contract",
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+      "source_version": "workspace cli/grep@0.3.12 metadata contract",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-99"
@@ -1103,8 +1103,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/grep@0.3.3 metadata contract",
-      "expected_stdout_text": "grep 0.3.11\n",
+      "source_version": "workspace cli/grep@0.3.12 metadata contract",
+      "expected_stdout_text": "grep 0.3.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -1993,13 +1993,14 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "grep 0.3.11\n",
+      "expected_stdout_text": "grep 0.3.12\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
       "coverage": [
         "version"
-      ]
+      ],
+      "source_version": "workspace cli/grep@0.3.12 metadata contract"
     },
     {
       "id": "upstream-grep-directory-action-recurse",
@@ -3129,6 +3130,3336 @@
       "coverage": [
         "line-buffered"
       ]
+    },
+    {
+      "id": "upstream-grep-colors-always",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-yes",
+      "command": "grep",
+      "args": [
+        "--color=YeS",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-force",
+      "command": "grep",
+      "args": [
+        "--color=force",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-never",
+      "command": "grep",
+      "args": [
+        "--color=never",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-no",
+      "command": "grep",
+      "args": [
+        "--color=NO",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-none",
+      "command": "grep",
+      "args": [
+        "--color=none",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-auto",
+      "command": "grep",
+      "args": [
+        "--color=Auto",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-auto-tty",
+      "command": "grep",
+      "args": [
+        "--color=tTy",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-if-tty",
+      "command": "grep",
+      "args": [
+        "--color=if-tty",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-bare",
+      "command": "grep",
+      "args": [
+        "--color",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-british",
+      "command": "grep",
+      "args": [
+        "--colour=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-bare-british",
+      "command": "grep",
+      "args": [
+        "--colour",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-last-disable",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "--colour=no",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-last-enable",
+      "command": "grep",
+      "args": [
+        "--colour=auto",
+        "--color=yes",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-tabbed-offsets",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-TnbH",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K                  2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K                  7\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\txx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K                  4\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K                 22\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\t\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-only-parts",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-onbH",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K9\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K13\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K4\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K22\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-span-label",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-onHb",
+        "--label=log",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Klog\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K9\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[35m\u001b[Klog\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K13\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[35m\u001b[Klog\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K4\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K22\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-nul-filenames",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-HZno",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "1b5b33356d1b5b4b287374616e6461726420696e707574291b5b6d1b5b4b001b5b33326d1b5b4b321b5b6d1b5b4b1b5b33366d1b5b4b3a1b5b6d1b5b4b1b5b30313b33316d1b5b4b6869741b5b6d1b5b4b0a1b5b33356d1b5b4b287374616e6461726420696e707574291b5b6d1b5b4b001b5b33326d1b5b4b321b5b6d1b5b4b1b5b33366d1b5b4b3a1b5b6d1b5b4b1b5b30313b33316d1b5b4b6869741b5b6d1b5b4b0a1b5b33356d1b5b4b287374616e6461726420696e707574291b5b6d1b5b4b001b5b33326d1b5b4b341b5b6d1b5b4b1b5b33366d1b5b4b3a1b5b6d1b5b4b1b5b30313b33316d1b5b4b6869741b5b6d1b5b4b0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-zero-records",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-z",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "hi\u0000hit thit\u0000end",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "1b5b30313b33316d1b5b4b6869741b5b6d1b5b4b20741b5b30313b33316d1b5b4b6869741b5b6d1b5b4b00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-raw-context",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-C1",
+        "-n",
+        "-i",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m\u001b[K1\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[Kbefore\n\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kxx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[32m\u001b[K3\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[Kmid\n\u001b[32m\u001b[K4\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[32m\u001b[K5\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[Klast\n\u001b[36m\u001b[K--\u001b[m\u001b[K\n\u001b[32m\u001b[K7\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[Kend\n\u001b[32m\u001b[K8\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[KHIT\u001b[m\u001b[K tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-inverted-context",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-v",
+        "-C1",
+        "-n",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m\u001b[K1\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kbefore\n\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[Kxx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[32m\u001b[K3\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kmid\n\u001b[32m\u001b[K4\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[32m\u001b[K5\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Klast\n\u001b[32m\u001b[K6\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kskip\n\u001b[32m\u001b[K7\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kend\n\u001b[32m\u001b[K8\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[KHIT tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-styles",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-inHbC1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "sl=44:cx=45:ms=30:mc=31:fn=35:ln=32:bn=33:se=34:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m(standard input)\u001b[m\u001b[34m-\u001b[m\u001b[32m1\u001b[m\u001b[34m-\u001b[m\u001b[33m0\u001b[m\u001b[34m-\u001b[m\u001b[45mbefore\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[34m:\u001b[m\u001b[32m2\u001b[m\u001b[34m:\u001b[m\u001b[33m7\u001b[m\u001b[34m:\u001b[m\u001b[44mxx\u001b[30mhit\u001b[m\u001b[44m \u001b[30mhit\u001b[m\u001b[44m!\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[34m-\u001b[m\u001b[32m3\u001b[m\u001b[34m-\u001b[m\u001b[33m18\u001b[m\u001b[34m-\u001b[m\u001b[45mmid\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[34m:\u001b[m\u001b[32m4\u001b[m\u001b[34m:\u001b[m\u001b[33m22\u001b[m\u001b[34m:\u001b[m\u001b[44m\u001b[30mhit\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[34m-\u001b[m\u001b[32m5\u001b[m\u001b[34m-\u001b[m\u001b[33m26\u001b[m\u001b[34m-\u001b[m\u001b[45mlast\u001b[m\n\u001b[34m--\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[34m-\u001b[m\u001b[32m7\u001b[m\u001b[34m-\u001b[m\u001b[33m36\u001b[m\u001b[34m-\u001b[m\u001b[45mend\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[34m:\u001b[m\u001b[32m8\u001b[m\u001b[34m:\u001b[m\u001b[33m40\u001b[m\u001b[34m:\u001b[m\u001b[44m\u001b[30mHIT\u001b[m\u001b[44m tail\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-styles-inverted",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-vinC1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "sl=43:cx=45:ms=30:mc=31:rv:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m1\u001b[m\u001b[36m:\u001b[m\u001b[45mbefore\u001b[m\n\u001b[32m2\u001b[m\u001b[36m-\u001b[m\u001b[43mxx\u001b[31mhit\u001b[m\u001b[43m \u001b[31mhit\u001b[m\u001b[43m!\u001b[m\n\u001b[32m3\u001b[m\u001b[36m:\u001b[m\u001b[45mmid\u001b[m\n\u001b[32m4\u001b[m\u001b[36m-\u001b[m\u001b[43m\u001b[31mhit\u001b[m\n\u001b[32m5\u001b[m\u001b[36m:\u001b[m\u001b[45mlast\u001b[m\n\u001b[32m6\u001b[m\u001b[36m:\u001b[m\u001b[45mskip\u001b[m\n\u001b[32m7\u001b[m\u001b[36m:\u001b[m\u001b[45mend\u001b[m\n\u001b[32m8\u001b[m\u001b[36m-\u001b[m\u001b[43m\u001b[31mHIT\u001b[m\u001b[43m tail\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-trailing-cr",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "hit suffix\r\n\rhit\r\nhit\r\r\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "sl=45:mt=34:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[45m\u001b[34mhit\u001b[m\u001b[45m suffix\u001b[m\r\n\u001b[45m\r\u001b[34mhit\u001b[m\r\n\u001b[45m\u001b[34mhit\u001b[m\u001b[45m\r\u001b[m\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-colored-group-sep",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "--group-separator=NEXT",
+        "-A0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[36m\u001b[KNEXT\u001b[m\u001b[K\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-empty-group-sep",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "--group-separator=",
+        "-A0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[36m\u001b[K\u001b[m\u001b[K\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-count",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-cH",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-count-nul",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-ZcH",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "1b5b33356d1b5b4b287374616e6461726420696e707574291b5b6d1b5b4b00320a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-list",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-l",
+        "hit",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "second",
+          "content_text": "abc\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-list-without",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-L",
+        "hit",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "second",
+          "content_text": "abc\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Ksecond\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-list-nul",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-lZ",
+        "hit",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "second",
+          "content_text": "abc\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "1b5b33356d1b5b4b66697273741b5b6d1b5b4b00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-count-and-list",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-lc",
+        "hit",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "hit\n"
+        },
+        {
+          "path": "second",
+          "content_text": "abc\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-quiet",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-q",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-utf8",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-o",
+        "é"
+      ],
+      "files": [],
+      "stdin_text": "xéÉ\n",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[01;31m\u001b[Ké\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-utf8-longest",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-iE",
+        "é+|é"
+      ],
+      "files": [],
+      "stdin_text": "XÉé!\n",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X\u001b[01;31m\u001b[KÉé\u001b[m\u001b[K!\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-zero-width",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-E",
+        "x*"
+      ],
+      "files": [],
+      "stdin_text": "fxxa\nnextx\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "f\u001b[01;31m\u001b[Kxx\u001b[m\u001b[Ka\nne\u001b[01;31m\u001b[Kx\u001b[m\u001b[Kt\u001b[01;31m\u001b[Kx\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-whole-line",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-x",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-no-match",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "absent"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-no-match-style",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "ms=:sl=43:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[43mxxhit hit!\u001b[m\n\u001b[43mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-defaults-after-empty-values",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-nH",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "fn=:ln=:se=:mt=:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "(standard input):2:xxhit hit!\n(standard input):4:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-mt-last",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "ms=34:mt=33:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[33mhit\u001b[m \u001b[33mhit\u001b[m!\n\u001b[33mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-invalid-settings",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "ms=34:unknown=a:mt=33:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[34m\u001b[Khit\u001b[m\u001b[K \u001b[34m\u001b[Khit\u001b[m\u001b[K!\n\u001b[34m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-unknown-settings",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-n",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "xx=11::ne:ms=34"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m2\u001b[m\u001b[36m:\u001b[mxx\u001b[34mhit\u001b[m \u001b[34mhit\u001b[m!\n\u001b[32m4\u001b[m\u001b[36m:\u001b[m\u001b[34mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-legacy-warning",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "33",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[33m\u001b[Khit\u001b[m\u001b[K \u001b[33m\u001b[Khit\u001b[m\u001b[K!\n\u001b[33m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": "grep: warning: GREP_COLOR='33' is deprecated; use GREP_COLORS='mt=33'\n"
+    },
+    {
+      "id": "upstream-grep-colors-legacy-overridden",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "33",
+        "GREP_COLORS": "mt=33"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[33m\u001b[Khit\u001b[m\u001b[K \u001b[33m\u001b[Khit\u001b[m\u001b[K!\n\u001b[33m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-legacy-one-overridden",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "34",
+        "GREP_COLORS": "ms=31:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[31mhit\u001b[m \u001b[31mhit\u001b[m!\n\u001b[31mhit\u001b[m\n",
+      "expected_stderr_text": "grep: warning: GREP_COLOR='34' is deprecated; use GREP_COLORS='mt=34'\n"
+    },
+    {
+      "id": "upstream-grep-colors-legacy-disabled",
+      "command": "grep",
+      "args": [
+        "--color=no",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "33",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xxhit hit!\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-legacy-invalid",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "red",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xx\u001b[01;31m\u001b[Khit\u001b[m\u001b[K \u001b[01;31m\u001b[Khit\u001b[m\u001b[K!\n\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-max-zero-legacy",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-m0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "34",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-zero-context-bytes",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-z",
+        "-nA1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "hit\u0000ctx\u0000x\u0000x\u0000hit\u0000",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "cx=42:mt=32:sl=44:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "1b5b33326d311b5b6d1b5b33366d3a1b5b6d1b5b34346d1b5b33326d6869741b5b6d001b5b33326d321b5b6d1b5b33366d2d1b5b6d1b5b34326d6374781b5b6d001b5b33366d2d2d1b5b6d0a1b5b33326d351b5b6d1b5b33366d3a1b5b6d1b5b34346d1b5b33326d6869741b5b6d00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-no-color-env",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "xhit\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "",
+        "NO_COLOR": "1",
+        "TERM": "dumb"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-bare-before-numeric-context",
+      "command": "grep",
+      "args": [
+        "--color",
+        "-1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "before\nxxhit hit!\nmid\nhit\nlast\nskip\nend\nHIT tail\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "before\nxxhit hit!\nmid\nhit\nlast\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-binary",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "hit\nx\u0000y\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: (standard input): binary file matches\n"
+    },
+    {
+      "id": "upstream-grep-colors-forced-binary-text",
+      "command": "grep",
+      "args": [
+        "-a",
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "x\u0000hit\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "78001b5b30313b33316d1b5b4b6869741b5b6d1b5b4b0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-colors-empty-match-and-style",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-e",
+        ""
+      ],
+      "files": [],
+      "stdin_text": "abc\n\nx\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": "sl=44:ms=32:ne"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[44mabc\u001b[m\n\n\u001b[44mx\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "grep-color-unknown-requests-help",
+      "command": "grep",
+      "args": [
+        "--color=bad",
+        "x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "workspace cli/grep@0.3.12 metadata contract",
+      "oracle": false,
+      "coverage": [
+        "color"
+      ]
+    },
+    {
+      "id": "grep-color-empty-requests-help",
+      "command": "grep",
+      "args": [
+        "--colour="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "workspace cli/grep@0.3.12 metadata contract",
+      "oracle": false,
+      "coverage": [
+        "color"
+      ]
+    },
+    {
+      "id": "grep-color-invalid-before-always-requests-help",
+      "command": "grep",
+      "args": [
+        "--color=bad",
+        "--color=always",
+        "x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "workspace cli/grep@0.3.12 metadata contract",
+      "oracle": false,
+      "coverage": [
+        "color"
+      ]
+    },
+    {
+      "id": "upstream-grep-context-output-only",
+      "command": "grep",
+      "args": [
+        "-on",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2:hit\n3:hit\n--\n7:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-on",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m2\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[32m3\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[36m--\u001b[m\n\u001b[32m7\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-invert",
+      "command": "grep",
+      "args": [
+        "-von",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2-hit\n3-hit\n7-hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-invert-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-von",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m2\u001b[m\u001b[36m-\u001b[m\u001b[34mhit\u001b[m\n\u001b[32m3\u001b[m\u001b[36m-\u001b[m\u001b[34mhit\u001b[m\n\u001b[32m7\u001b[m\u001b[36m-\u001b[m\u001b[34mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-no-neighbours",
+      "command": "grep",
+      "args": [
+        "-on",
+        "-C0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2:hit\n3:hit\n--\n7:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-no-neighbours-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-on",
+        "-C0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m2\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[32m3\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[36m--\u001b[m\n\u001b[32m7\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-invert-empty-gap",
+      "command": "grep",
+      "args": [
+        "-von",
+        "-C0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "--\n--\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-invert-empty-gap-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-von",
+        "-C0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[36m--\u001b[m\n\u001b[36m--\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-selected-byte-offsets",
+      "command": "grep",
+      "args": [
+        "-Hbo",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "(standard input):2:hit\n(standard input):6:hit\n--\n(standard input):16:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-selected-byte-offsets-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-Hbo",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m(standard input)\u001b[m\u001b[36m:\u001b[m\u001b[32m2\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[36m:\u001b[m\u001b[32m6\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[36m--\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[36m:\u001b[m\u001b[32m16\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-context-byte-offsets",
+      "command": "grep",
+      "args": [
+        "-Hvbo",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "(standard input)-2-hit\n(standard input)-6-hit\n(standard input)-16-hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-context-byte-offsets-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-Hvbo",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m(standard input)\u001b[m\u001b[36m-\u001b[m\u001b[32m2\u001b[m\u001b[36m-\u001b[m\u001b[34mhit\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[36m-\u001b[m\u001b[32m6\u001b[m\u001b[36m-\u001b[m\u001b[34mhit\u001b[m\n\u001b[35m(standard input)\u001b[m\u001b[36m-\u001b[m\u001b[32m16\u001b[m\u001b[36m-\u001b[m\u001b[34mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-no-prefix",
+      "command": "grep",
+      "args": [
+        "-o",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hit\nhit\n--\nhit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-only-no-prefix-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-o",
+        "-C1",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[36mhit\u001b[m\n\u001b[36mhit\u001b[m\n\u001b[36m--\u001b[m\n\u001b[36mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-zero-context",
+      "command": "grep",
+      "args": [
+        "-on",
+        "-A0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2:hit\n3:hit\n--\n7:hit\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-zero-context-ansi",
+      "command": "grep",
+      "args": [
+        "--colour=yes",
+        "-on",
+        "-A0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "mc=34:ms=36:ln=32:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[32m2\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[32m3\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n\u001b[36m--\u001b[m\n\u001b[32m7\u001b[m\u001b[36m:\u001b[m\u001b[36mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-two-files",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-C0",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[36m\u001b[K--\u001b[m\u001b[K\n\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[36m\u001b[K--\u001b[m\u001b[K\n\u001b[35m\u001b[Klast\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-two-files-no-color",
+      "command": "grep",
+      "args": [
+        "-A1",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first:hit\nfirst-a\n--\nfirst:hit\n--\nlast:hit tail\nlast-end\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-two-files-only-span",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-on",
+        "-C0",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[36m\u001b[K--\u001b[m\u001b[K\n\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K5\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[36m\u001b[K--\u001b[m\u001b[K\n\u001b[35m\u001b[Klast\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K1\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-two-files-custom-separator",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "-C0",
+        "--group-separator=next",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[36m\u001b[Knext\u001b[m\u001b[K\n\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[36m\u001b[Knext\u001b[m\u001b[K\n\u001b[35m\u001b[Klast\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-two-files-disabled-separator",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-C0",
+        "--no-group-separator",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n\u001b[35m\u001b[Klast\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-list-order",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "-lL",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kempty\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-list-order-reversed",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "-Ll",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\n\u001b[35m\u001b[Klast\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-quiet-count-missing",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-qc",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-zero-list",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-m0",
+        "-L",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "\u001b[35m\u001b[Kfirst\u001b[m\u001b[K\n\u001b[35m\u001b[Kempty\u001b[m\u001b[K\n\u001b[35m\u001b[Klast\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-zero-count",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "-m0",
+        "-c",
+        "hit",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "before\nhit\na\nb\nhit\n"
+        },
+        {
+          "path": "empty",
+          "content_text": "none\n"
+        },
+        {
+          "path": "last",
+          "content_text": "hit tail\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-zero-list-legacy",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-L",
+        "-m0",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": "34"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "\u001b[35m\u001b[K(standard input)\u001b[m\u001b[K\n",
+      "expected_stderr_text": "grep: warning: GREP_COLOR='34' is deprecated; use GREP_COLORS='mt=34'\n"
+    },
+    {
+      "id": "upstream-grep-context-output-color-in-literal-operand",
+      "command": "grep",
+      "args": [
+        "-H",
+        "--color=always",
+        "-e",
+        "hit",
+        "--",
+        "--colour"
+      ],
+      "files": [
+        {
+          "path": "--colour",
+          "content_text": "hit\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[35m\u001b[K--colour\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Khit\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-empty-files-pattern-legacy",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nhit\nhit\na\nb\nc\nhit\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "",
+        "GREP_COLOR": "34"
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-context-output-no-newline",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "hit"
+      ],
+      "files": [],
+      "stdin_text": "beforehit",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLORS": "sl=45:mt=34:ne",
+        "GREP_COLOR": ""
+      },
+      "source_version": "GNU grep 3.12",
+      "oracle": true,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[45mbefore\u001b[34mhit\u001b[m\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-argument-two-lines",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-e",
+        "a\nb"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-operand-two-lines",
+      "command": "grep",
+      "args": [
+        "-n",
+        "a\nb"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-file-two-lines",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": "a\nb"
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-argument-empty-last",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-e",
+        "a\n"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-operand-empty-last",
+      "command": "grep",
+      "args": [
+        "-n",
+        "a\n"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-file-empty-last",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": "a\n"
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-argument-empty-first",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-e",
+        "\na"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-operand-empty-first",
+      "command": "grep",
+      "args": [
+        "-n",
+        "\na"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-file-empty-first",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": "\na"
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-argument-just-newline",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-e",
+        "\n"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-operand-just-newline",
+      "command": "grep",
+      "args": [
+        "-n",
+        "\n"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-file-just-newline",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": "\n"
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-argument-empty",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-e",
+        ""
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-operand-empty",
+      "command": "grep",
+      "args": [
+        "-n",
+        ""
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1:a\n2:b\n3:x\n4:\n5:xxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-file-empty",
+      "command": "grep",
+      "args": [
+        "-n",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-invert",
+      "command": "grep",
+      "args": [
+        "-v",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nx\n\nxxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-invert-whole",
+      "command": "grep",
+      "args": [
+        "-vx",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nx\n\nxxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-count",
+      "command": "grep",
+      "args": [
+        "-c",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-only",
+      "command": "grep",
+      "args": [
+        "-o",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-list",
+      "command": "grep",
+      "args": [
+        "-L",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "(standard input)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-colored-invert",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-v",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nx\n\nxxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-unicode-invert",
+      "command": "grep",
+      "args": [
+        "-v",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nx\n\nxxaa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-file-other-pattern",
+      "command": "grep",
+      "args": [
+        "-f",
+        "empty",
+        "-e",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-bom-starts-literal",
+      "command": "grep",
+      "args": [
+        "-F",
+        "-f",
+        "patterns"
+      ],
+      "files": [
+        {
+          "path": "patterns",
+          "content_text": "﻿a\n"
+        }
+      ],
+      "stdin_text": "a\n﻿a\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "﻿a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-invert-legacy",
+      "command": "grep",
+      "args": [
+        "--color=yes",
+        "-v",
+        "-e",
+        ""
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "33",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-empty-match-invert-whole",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-vx",
+        "-e",
+        ""
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nx\n\nxxaa\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "33",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nx\nxxaa\n",
+      "expected_stderr_text": "grep: warning: GREP_COLOR='33' is deprecated; use GREP_COLORS='mt=33'\n"
+    },
+    {
+      "id": "upstream-grep-pattern-output-all-list-match",
+      "command": "grep",
+      "args": [
+        "-L",
+        "a",
+        "one"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "a\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-all-list-nonmatch",
+      "command": "grep",
+      "args": [
+        "--color=always",
+        "-L",
+        "a",
+        "one"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "\u001b[35m\u001b[Kone\u001b[m\u001b[K\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-grep-pattern-output-stdin-patterns",
+      "command": "grep",
+      "args": [
+        "-f",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "a\nb\nx\n\nxxaa\n"
+        }
+      ],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C",
+        "GREP_COLOR": "",
+        "GREP_COLORS": ""
+      },
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU grep 3.12",
+      "normalizations": [],
+      "coverage": [
+        "regexp"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nxxaa\n",
+      "expected_stderr_text": ""
     }
   ]
 }

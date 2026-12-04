@@ -5,6 +5,8 @@ import {
   "cli/core/textwidth",
   "cli/core/cli",
   "cli/core/terminal",
+  "cli/core/platform",
+  "cli/grep/internal/render",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",

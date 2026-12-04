@@ -1,0 +1,36 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/grep/internal/render"
+
+import {
+  "moonbitlang/core/buffer",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum Field {
+  Filename
+  Number
+  Offset
+  Separator
+  SelectedMatch
+  ContextMatch
+  SelectedLine
+  ContextLine
+}
+
+pub struct Palette {
+  reverse : Bool
+  // private fields
+}
+pub fn Palette::closing(Self, Field) -> Bytes
+pub fn Palette::enabled(Self, Field) -> Bool
+pub fn Palette::opening(Self, Field) -> Bytes
+pub fn Palette::parse(String, String) -> (Self, String?)
+pub fn Palette::write(Self, @buffer.Buffer, Field, BytesView) -> Unit
+
+// Type aliases
+
+// Traits

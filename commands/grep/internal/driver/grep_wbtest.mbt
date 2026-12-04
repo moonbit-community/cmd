@@ -122,6 +122,7 @@ fn streaming_options() -> GrepOptions {
     after_context: 0,
     context_enabled: false,
     binary_mode: Report,
+    colors: None,
   }
 }
 

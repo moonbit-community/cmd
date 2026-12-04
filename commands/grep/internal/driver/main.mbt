@@ -35,6 +35,7 @@ priv struct GrepOptions {
   after_context : Int32
   context_enabled : Bool
   binary_mode : BinaryMode
+  colors : @render.Palette?
 }
 
 ///|
@@ -60,6 +61,9 @@ priv struct Record {
 
 ///|
 fn split_lines(text : String) -> Array[String] {
+  if text.is_empty() {
+    return []
+  }
   let lines : Array[String] = text.split("\n").map(v => v.to_owned()).collect()
   if text.has_suffix("\n") {
     ignore(lines.pop())
@@ -132,7 +136,7 @@ async fn read_text(path : String) -> String {
   } else {
     @fs.read_binary(path)
   }
-  @utf8.decode(bytes)
+  @utf8.decode(bytes, ignore_bom=false)
 }
 
 ///|
@@ -149,6 +153,7 @@ fn parse_context(value : String) -> Int32 raise GrepError {
 ///|
 async fn write_record(
   record : Record,
+  matcher : Matcher,
   path : String,
   options : GrepOptions,
   prefix_filename : Bool,
@@ -156,30 +161,22 @@ async fn write_record(
   output : &@io.BinaryWriter,
 ) -> Unit {
   if prefix_filename || options.line_number || options.byte_offset {
-    let separator = if selected { ':' } else { '-' }
-    let prefix = StringBuilder()
-    if prefix_filename {
-      prefix.write_string(path)
-      prefix.write_char(
-        if options.null_filename {
-          '\u0000'
-        } else {
-          separator
-        },
-      )
-    }
-    if options.line_number {
-      prefix.write_string(options.offset_text(record.number))
-      prefix.write_char(separator)
-    }
-    if options.byte_offset {
-      prefix.write_string(options.offset_text(record.offset))
-      prefix.write_char(separator)
-    }
-    if options.tab_width != 0 && !record.data.is_empty() {
-      prefix.write_char('\t')
-    }
-    output.write(@utf8.encode(prefix.to_string()))
+    let prefix = @buffer.Buffer()
+    options.write_prefix(
+      prefix,
+      path,
+      prefix_filename,
+      record.number,
+      record.offset,
+      selected,
+      !record.data.is_empty(),
+    )
+    output.write(prefix.to_bytes())
+  }
+  if options.colors is Some(palette) {
+    return write_colored_record(
+      palette, record, matcher, options, selected, output,
+    )
   }
   if record.terminated {
     let start = record.data.start_offset()
@@ -215,6 +212,7 @@ async fn process_source(
   matcher : Matcher,
   options : GrepOptions,
   prefix_filename : Bool,
+  previous_group : Ref[Bool],
 ) -> Bool {
   if path == "-" {
     let preserve_offset = options.max_count is Some(_) &&
@@ -232,6 +230,7 @@ async fn process_source(
       options,
       prefix_filename,
       preserve_offset~,
+      previous_group~,
     )
   } else {
     let file = @fs.open(path, mode=ReadOnly)
@@ -241,7 +240,14 @@ async fn process_source(
     } else {
       options
     }
-    process_reader(file, path, matcher, options, prefix_filename)
+    process_reader(
+      file,
+      path,
+      matcher,
+      options,
+      prefix_filename,
+      previous_group~,
+    )
   }
 }
 
@@ -260,7 +266,18 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  if parsed.contains("help") {
+  let mut color = false
+  let mut color_help = false
+  for value in parsed.occurrences.get("color").unwrap_or([]) {
+    match value.unwrap_or("auto").to_lower() {
+      "always" | "yes" | "force" => color = true
+      "never" | "no" | "none" => color = false
+      "auto" | "tty" | "if-tty" =>
+        color = @platform.terminal_output_enabled(IfTerminal, Stdout)
+      _ => color_help = true
+    }
+  }
+  if parsed.contains("help") || color_help {
     @stdio.stdout.text.write(metadata_help())
     return
   }
@@ -341,7 +358,23 @@ pub async fn run_main() -> Unit {
     }
     None => None
   }
+  let (colors, warning) = if color {
+    let (palette, warning) = @render.Palette::parse(
+      @env.get_env_var("GREP_COLORS").unwrap_or(""),
+      @env.get_env_var("GREP_COLOR").unwrap_or(""),
+    )
+    (Some(palette), warning)
+  } else {
+    (None, None)
+  }
+  let quiet = parsed.contains("quiet")
+  let listed = if quiet {
+    None
+  } else {
+    parsed.last_occurrence(["files-with-matches", "files-without-match"])
+  }
   let options : GrepOptions = {
+    colors,
     fixed: parsed.last_occurrence([
       "fixed-strings", "extended-regexp", "basic-regexp",
     ]) ==
@@ -356,10 +389,10 @@ pub async fn run_main() -> Unit {
     invert: parsed.contains("invert-match"),
     line_number: parsed.contains("line-number"),
     byte_offset: parsed.contains("byte-offset"),
-    count: parsed.contains("count"),
-    files_with_matches: parsed.contains("files-with-matches"),
-    files_without_match: parsed.contains("files-without-match"),
-    quiet: parsed.contains("quiet"),
+    count: !quiet && listed is None && parsed.contains("count"),
+    files_with_matches: listed == Some("files-with-matches"),
+    files_without_match: listed == Some("files-without-match"),
+    quiet,
     force_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
     Some("with-filename"),
     no_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
@@ -392,17 +425,22 @@ pub async fn run_main() -> Unit {
     parsed.contains("context"),
     binary_mode,
   }
-  let patterns = parsed.values("regexp")
+  let arguments = parsed.values("regexp")
   let pattern_files = parsed.values("file")
   let files = parsed.operands
-  if patterns.is_empty() && pattern_files.is_empty() {
+  if arguments.is_empty() && pattern_files.is_empty() {
     if files.is_empty() {
       @stdio.stderr.text.write("grep: missing pattern\n")
       @env.exit(2)
       return
     }
-    patterns.push(files.remove(0))
+    arguments.push(files.remove(0))
   }
+  let patterns = arguments
+    .iter()
+    .flat_map(value => value.split("\n"))
+    .map(StringView::to_owned)
+    .to_array()
   let selection = selection_from_args(parsed) catch {
     SelectionError(status, message) => {
       @stdio.stderr.text.write(message + "\n")
@@ -415,7 +453,7 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  if max_count == Some(0UL) {
+  if max_count == Some(0UL) && !options.files_without_match {
     @env.exit(1)
     return
   }
@@ -432,6 +470,21 @@ pub async fn run_main() -> Unit {
       }
     }
     patterns.append(split_lines(text))
+  }
+  let impossible = if patterns.is_empty() {
+    !options.invert
+  } else {
+    options.invert &&
+    !options.whole_line &&
+    !options.word &&
+    patterns.iter().all(s => s.is_empty())
+  }
+  if impossible && !options.files_without_match {
+    @env.exit(1)
+    return
+  }
+  if warning is Some(message) {
+    @stdio.stderr.text.write(message)
   }
   let matcher = compile_matcher(patterns, options, profile=@textwidth.current()) catch {
     @bytere.PatternError("Invalid collation character") => {
@@ -459,6 +512,7 @@ pub async fn run_main() -> Unit {
     options,
     matcher,
     multiple: files.length() > 1,
+    previous_group: Ref(false),
     matched: false,
     failed: false,
   }

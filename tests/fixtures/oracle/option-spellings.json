@@ -1542,10 +1542,12 @@
         "--help",
         "--null",
         "--text",
+        "--color",
         "--count",
         "--label",
         "--quiet",
         "--binary",
+        "--colour",
         "--regexp",
         "--silent",
         "--context",
@@ -1586,8 +1588,6 @@
       ],
       "unmapped": [
         "-P",
-        "--color",
-        "--colour",
         "--perl-regexp"
       ]
     },

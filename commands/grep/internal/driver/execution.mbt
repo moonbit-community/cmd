@@ -19,10 +19,11 @@ fn GrepOptions::execution(
     self.quiet {
     return Summary(!self.quiet && !self.files_with_matches)
   }
-  if self.only_matching && !self.invert {
+  if self.only_matching && !self.invert && !self.context_enabled {
     return MatchSpans
   }
   if !self.only_matching &&
+    self.colors is None &&
     !self.context_enabled &&
     !self.line_buffered &&
     !self.line_number &&

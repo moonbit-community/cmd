@@ -21,7 +21,9 @@ fn context_args(
     let mut separate_value = false
     if arg.has_prefix("--") {
       result.push(arg)
-      separate_value = specs.any(s => s.takes_value && arg[2:] == s.name)
+      separate_value = arg != "--color" &&
+        arg != "--colour" &&
+        specs.any(s => s.takes_value && arg[2:] == s.name)
     } else {
       let mut start = 1
       let mut at = 1

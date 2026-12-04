@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n"
+  "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n"
 }
 
 ///|
@@ -52,6 +52,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("line-buffered"),
     @cli.flag("binary", short='U'),
     @cli.flag("initial-tab", short='T'),
+    @cli.optional("color").with_spellings(["--color", "--colour"]),
   ]
 }
 

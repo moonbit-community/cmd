@@ -7,6 +7,8 @@ Search files or standard input for matching records through MoonX.
 ```sh
 moonx cli/grep -n 'error' app.log
 
+moonx cli/grep --color=always -n 'error' app.log
+
 moonx cli/grep -E 'warn|error' app.log
 
 moonx cli/grep -F 'literal.text' input.txt
@@ -33,11 +35,16 @@ Use basic regular expressions by default, -E for extended expressions or -F for 
 | `--help` | Show help. |
 | `--version`, `-V` | Show the version. |
 | `-R`, `--dereference-recursive` | Follow symbolic links throughout recursive searches. |
+| `--color[=VALUE]`, `--colour[=VALUE]` | color matches, context and prefixes with always, never or auto |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--color=always` and `--colour=always` apply GNU styles to matched bytes, filenames, line numbers, offsets and context. `GREP_COLORS` selects the styles. Bare `--color` means `auto`. Automatic color stays off when MoonX cannot identify stdout as a terminal.
+
+`-o` preserves context-group separators. With `-v -o`, matching spans can appear in the requested context. `-L` lists files without a match and returns success if any input contained a selected line. A pattern file with zero bytes contains no patterns. A blank pattern matches every line unless a whole-line or word restriction applies.
 
 `-r` follows links named on the command line. `-R` follows links within the tree and reports recursive directory loops. `--exclude-dir` prunes directories before listing their children. For files, the last matching `--include`, `--exclude` or `--exclude-from` rule wins. `--line-buffered` emits complete matches while a pipe is still open.
 
