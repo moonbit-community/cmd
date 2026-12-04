@@ -30,7 +30,8 @@ priv struct CliOptions {
   color_output : Bool
   indent : Int32?
   tab : Bool
-  arguments : Map[String, String]
+  named : Map[String, Json]
+  positional : Array[Json]
   library_paths : Array[String]
 }
 
@@ -44,11 +45,6 @@ priv enum CliParseResult {
 ///|
 priv suberror ArgError {
   ArgError(String)
-}
-
-///|
-fn json_string_literal(value : String) -> String {
-  Json::string(value).stringify()
 }
 
 ///|
@@ -70,46 +66,12 @@ fn sort_json(value : Json) -> Json {
 }
 
 ///|
-fn prepare_args(args : ArrayView[String]) -> Array[String] raise ArgError {
-  let prepared : Array[String] = []
-  let mut index = 0
-  let mut options = true
-  let mut value_next = false
-  while index < args.length() {
-    let arg = args[index]
-    if value_next || !options {
-      prepared.push(arg)
-      value_next = false
-      index += 1
-      continue
-    }
-    if arg == "--" {
-      options = false
-    }
-    if arg == "--arg" || arg == "--argjson" {
-      if index + 2 >= args.length() {
-        raise ArgError("\{arg} requires NAME and VALUE")
-      }
-      prepared.push(arg + "=" + args[index + 1] + "\u{0}" + args[index + 2])
-      index += 3
-    } else {
-      prepared.push(arg)
-      index += 1
-      if options {
-        value_next = arg == "--indent" || arg == "-L" || arg == "--library-path"
-      }
-    }
+async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
+  let argv = prepare_args(args) catch {
+    ArgError(message) => return Error(message)
+    error => return Error("jq: \{error}")
   }
-  prepared
-}
-
-///|
-fn parse_cli(args : ArrayView[String]) -> CliParseResult {
-  let normalized = prepare_args(args) catch {
-    ArgError(message) =>
-      return Error("jq: argument preparation failed: \{message}")
-  }
-  let parsed = @cli.parse(normalized, option_specs()) catch {
+  let parsed = @cli.parse(argv.flags, option_specs()) catch {
     @cli.CliError(option~, message~, ..) =>
       return Error("jq: \{message}: '\{option}'\n\{metadata_help()}")
   }
@@ -158,67 +120,17 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
       _ => ()
     }
   }
-  let arguments : Map[String, String] = Map([])
-  let string_args = parsed.values("arg")
-  let json_args = parsed.values("argjson")
-  let mut string_index = 0
-  let mut json_index = 0
-  for option in parsed.order {
-    if option != "arg" && option != "argjson" {
-      continue
-    }
-    let value = if option == "arg" {
-      let value = string_args[string_index]
-      string_index += 1
-      value
-    } else {
-      let value = json_args[json_index]
-      json_index += 1
-      value
-    }
-    let parts : Array[String] = value
-      .split("\u{0}")
-      .map(item => item.to_owned())
-      .collect()
-    if parts.length() != 2 || parts[0] == "" {
-      return Error("jq: --\{option} requires NAME and VALUE")
-    }
-    if option == "arg" {
-      arguments[parts[0]] = json_string_literal(parts[1])
-    } else {
-      ignore(@json.parse(parts[1])) catch {
-        _ =>
-          return Error(
-            "jq: invalid JSON text passed to --argjson\nUse jq --help for help with command-line options,\nor see the jq manpage, or online docs at https://jqlang.org",
-          )
-      }
-      arguments[parts[0]] = parts[1]
-    }
-  }
-  let positionals = parsed.operands
   let query = if parsed.contains("from-file") {
-    guard positionals.get(0) is Some(path) else {
+    guard argv.filter is Some(path) else {
       return Error("jq: --from-file requires a filter file\n" + metadata_help())
     }
     QuerySource::File(path)
   } else {
-    QuerySource::Inline(positionals.get(0).unwrap_or("."))
-  }
-  let inputs : Array[InputSource] = []
-  for index in 1..<positionals.length() {
-    let path = positionals[index]
-    if path == "-" {
-      inputs.push(Stdin)
-    } else {
-      inputs.push(File(path))
-    }
-  }
-  if inputs.is_empty() {
-    inputs.push(Stdin)
+    QuerySource::Inline(argv.filter.unwrap_or("."))
   }
   Run({
     query,
-    inputs,
+    inputs: argv.inputs,
     logs: parsed.contains("logs"),
     stream: parsed.contains("stream") || parsed.contains("stream-errors"),
     stream_errors: parsed.contains("stream-errors"),
@@ -236,7 +148,8 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     !parsed.contains("monochrome-output"),
     indent: Some(indent),
     tab,
-    arguments,
+    named: argv.named,
+    positional: argv.positional,
     library_paths: parsed.values("library-path"),
   })
 }

@@ -1,5 +1,5 @@
 ///|
-test "jq file mode selects the first positional without consuming options" {
+async test "jq file mode selects the first positional without consuming options" {
   for
     args in [
       ["-f", "-c", "filter", "input"],
@@ -24,7 +24,7 @@ test "jq file mode selects the first positional without consuming options" {
 }
 
 ///|
-test "jq library paths retain literal option-looking values" {
+async test "jq library paths retain literal option-looking values" {
   for flag in ["-L", "--library-path"] {
     for value in ["--arg", "--argjson", "--", "-n"] {
       guard parse_cli([flag, value, "-n", "1"]) is Run(options) else {
@@ -65,7 +65,7 @@ async test "jq raw input framing omits terminal empty records" {
 
 ///|
 test "jq argument binding supports interpolation and lexical shadowing" {
-  let args : Map[String, String] = { "name": json_string_literal("Moon") }
+  let args : Map[String, String] = { "name": Json::string("Moon").stringify() }
   assert_eq(
     @ast.eval(compile_query("\"hello \\($name)\"", args), Json::null()).collect(),
     [Json::string("hello Moon")],
@@ -133,7 +133,7 @@ async test "jq empty input yields no values" {
 }
 
 ///|
-test "jq color and indentation flags follow upstream precedence" {
+async test "jq color and indentation flags follow upstream precedence" {
   for args in [["-CM"], ["-MC"], ["--color-output", "--monochrome-output"]] {
     guard parse_cli(args) is Run(options) else { fail("color options") }
     assert_false(options.color_output)

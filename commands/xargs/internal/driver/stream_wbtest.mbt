@@ -14,6 +14,7 @@ fn test_batches(
     max_args,
     max_lines,
     max_bytes,
+    strict_size: false,
     replace: None,
     eof: None,
     no_empty: true,

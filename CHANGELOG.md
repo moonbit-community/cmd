@@ -12,6 +12,11 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-04
+
+- Development builds add logical and physical symlink traversal to `realpath`, custom record separators and output announcements to `split`, and positional arguments and file bindings to `jq`.
+- `xargs` accepts argument files, strict batch size limits, logical EOF markers and per-child slot variables. Children receive EOF when xargs reads items from stdin.
+
 ## 2026-12-03
 
 - `cp` and `mv` accept explicit target directories and source slash stripping. `ls` adds filename filters, version and extension sorting, file-type indicators and NUL output. `date -f` reads dates by line, Make reads repeated `-f` inputs in order and Linux `uptime -s` displays the boot time.

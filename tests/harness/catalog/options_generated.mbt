@@ -142,7 +142,8 @@ fn command_options(name : String) -> Array[String] {
         "color-output", "monochrome-output", "compact-output", "exit-status", "from-file",
         "indent", "join-output", "logs", "null-input", "raw-input", "sort-keys",
         "slurp", "tab", "raw-output", "arg", "argjson", "stream", "stream-errors",
-        "library-path", "ascii-output", "raw-output0",
+        "library-path", "ascii-output", "raw-output0", "args", "jsonargs", "rawfile",
+        "slurpfile", "binary", "unbuffered",
       ]
     "jqlog" => ["file", "help"]
     "kill" => ["list"]
@@ -213,7 +214,8 @@ fn command_options(name : String) -> Array[String] {
     "realpath" =>
       [
         "canonicalize", "canonicalize-existing", "canonicalize-missing", "quiet",
-        "relative-base", "relative-to", "strip", "no-symlinks", "zero",
+        "relative-base", "relative-to", "strip", "no-symlinks", "zero", "logical",
+        "physical",
       ]
     "rev" => ["zero"]
     "rg" =>
@@ -269,7 +271,8 @@ fn command_options(name : String) -> Array[String] {
     "split" =>
       [
         "bytes", "lines", "number", "line-bytes", "numeric-suffixes", "hex-suffixes",
-        "suffix-length", "additional-suffix", "elide-empty-files", "filter",
+        "suffix-length", "additional-suffix", "elide-empty-files", "filter", "separator",
+        "unbuffered", "verbose",
       ]
     "stat" =>
       [
@@ -358,7 +361,8 @@ fn command_options(name : String) -> Array[String] {
     "xargs" =>
       [
         "max-args", "max-lines", "max-chars", "eof", "no-run-if-empty", "null", "delimiter",
-        "replace", "verbose", "show-limits", "interactive",
+        "replace", "verbose", "show-limits", "interactive", "arg-file", "exit", "process-slot-var",
+        "e",
       ]
     "xxd" =>
       [

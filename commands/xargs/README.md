@@ -27,12 +27,14 @@ Batch input items into child arguments, with optional replacement, delimiters, s
 | `-P VALUE`, `--max-procs VALUE` | Run at most N batches concurrently. Default: `1`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-a VALUE`, `--arg-file VALUE` | Read items from FILE and pass standard input to the child. A dash reads items from stdin. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
+- `-a FILE` reads items from the file and leaves stdin available to the child. A dash reads items from stdin and gives the child EOF. `--process-slot-var=NAME` sets a different number for each concurrent child and reuses numbers as children finish. With `-n`, `-x` reports a size limit that prevents the requested batch from fitting.
 - Child execution requires launcher permission. Arbitrary invalid byte sequences cannot always be transported as host arguments.
 - Default tokenization interprets quoting and backslashes; use -0 for NUL-separated filenames.
 

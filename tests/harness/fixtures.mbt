@@ -26,6 +26,7 @@ pub fn expand_text(
       @async.platform is Windows,
     )
     .replace_all(old="${WORK}", new=root)
+    .replace_all(old="${STDIN_CHILD}", new=option_child_source("stdin"))
     .replace_all(old="${PRINTF_CHILD}", new=option_child_source("printf"))
     .replace_all(old="${PRINTENV_CHILD}", new=option_child_source("printenv"))
     .replace_all(old="${FALSE_CHILD}", new=option_child_source("false"))
@@ -47,6 +48,7 @@ pub fn expand_args(
   for arg in args {
     match arg {
       "${PRINTF_CHILD}" => result.append(option_child_words("printf"))
+      "${STDIN_CHILD}" => result.append(option_child_words("stdin"))
       "${PRINTENV_CHILD}" => result.append(option_child_words("printenv"))
       "${FALSE_CHILD}" => result.append(option_child_words("false"))
       "${PWD_CHILD}" => result.append(option_child_words("pwd"))

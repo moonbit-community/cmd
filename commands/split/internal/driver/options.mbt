@@ -22,6 +22,8 @@ priv struct Options {
   width : Int32
   automatic : Bool
   elide : Bool
+  separator : Byte
+  verbose : Bool
   filter : String?
 }
 
@@ -130,12 +132,12 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
     if options {
       if [
           "--bytes", "--lines", "--line-bytes", "--number", "--suffix-length", "--additional-suffix",
-          "--filter",
+          "--filter", "--separator",
         ].contains(arg) {
         value_next = true
       } else if arg.has_prefix("-") && !arg.has_prefix("--") {
         for index in 1..<arg.length() {
-          if arg[index] is ('b' | 'l' | 'C' | 'n' | 'a') {
+          if arg[index] is ('b' | 'l' | 'C' | 'n' | 'a' | 't') {
             value_next = index + 1 == arg.length()
             break
           }
@@ -194,6 +196,7 @@ fn options(parsed : @cli.ParsedArgs) -> Options raise SplitError {
   let mut start : String? = None
   let mut requested = 0
   let mut additional = ""
+  let mut separator : Byte? = None
   let positions : Map[String, Int32] = Map([])
   for name in parsed.order {
     let index = positions.get(name).unwrap_or(0)
@@ -219,6 +222,25 @@ fn options(parsed : @cli.ParsedArgs) -> Options raise SplitError {
             LinesPer(positive(value.unwrap(), label="invalid number of lines"))
         },
       )
+    } else if name == "separator" {
+      let raw = value.unwrap()
+      let bytes = @utf8.encode(raw)
+      let byte = if raw == "\\0" {
+        b'\x00'
+      } else if bytes.length() == 1 {
+        bytes[0]
+      } else if bytes.is_empty() {
+        raise SplitError(1, "empty record separator")
+      } else {
+        raise SplitError(
+          1,
+          "multi-character separator \{@quoting.locale_quote(bytes[:])}",
+        )
+      }
+      if separator is Some(previous) && previous != byte {
+        raise SplitError(1, "multiple separator characters specified")
+      }
+      separator = Some(byte)
     } else if name == "suffix-length" {
       requested = @string.parse_int(value.unwrap()) catch {
         _ => raise SplitError(1, "invalid suffix length")
@@ -323,6 +345,8 @@ fn options(parsed : @cli.ParsedArgs) -> Options raise SplitError {
     width,
     automatic: requested == 0 && start is None && count == 0,
     elide: parsed.contains("elide-empty-files"),
+    separator: separator.unwrap_or(b'\n'),
+    verbose: parsed.contains("verbose"),
     filter: parsed.last_value("filter"),
   }
 }

@@ -13,6 +13,7 @@ priv struct BatchReader {
   max_args : Int32
   max_lines : Int32
   max_bytes : Int64
+  strict_size : Bool
   replace : String?
   eof : String?
   no_empty : Bool
@@ -75,9 +76,14 @@ async fn BatchReader::next(self : BatchReader) -> Array[String]? {
       values.length() + group.values.length() > self.max_args
     let over_bytes = bytes + group.bytes > self.max_bytes
     if over_args || over_bytes {
-      if values.is_empty() ||
-        (over_bytes && self.max_lines > 0 && self.input.mode is Delimited(_)) {
-        raise XargsError("argument line too long")
+      if over_bytes &&
+        (self.max_lines > 0 || (self.strict_size && self.max_args > 0)) {
+        raise XargsError("argument list too long")
+      }
+      if values.is_empty() {
+        raise XargsError(
+          "cannot fit single argument within argument list size limit",
+        )
       }
       self.pending = Some(group)
       break

@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "jqlog command for MoonX."
 
 import {
-  "cli/jq@0.2.14",
+  "cli/jq@0.2.15",
 }

@@ -22,6 +22,18 @@ fn Outputs::new(options : Options, group : @async.TaskGroup[Unit]) -> Outputs {
 ///|
 async fn Outputs::open(self : Outputs) -> Piece {
   let name = self.names.next()
+  if self.names.options.verbose {
+    let bytes = @utf8.encode(name)
+    if self.names.options.filter is Some(_) {
+      @stdio.stdout.write(
+        "executing with FILE=\{@quoting.shell_escape(bytes[:])}\n",
+      )
+    } else {
+      @stdio.stdout.write(
+        "creating file \{@quoting.shell_escape(bytes[:], force=true)}\n",
+      )
+    }
+  }
   let piece = if self.names.options.filter is Some(source) {
     let (reader, writer) = @io.pipe()
     let environment = @env.get_env_vars()

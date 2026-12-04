@@ -162,7 +162,39 @@ pub async fn execute_scenario(
         "diff-directory-devices-boundary" =>
           diff_directory_devices_boundary_scenario(root, work)
         "process-lifecycle" => process_lifecycle_scenario(root, work)
-        "jqlog-open-stdin" => jqlog_pipe_scenario(root, work)
+        "jqlog-open-stdin" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "jqlog",
+            [".items[]"],
+            ["noise\n{\"items\":[]}\n{\"items\":[1", ",2]}\r\n"],
+            "1\n2\n",
+            "{\"items\":[3]}",
+            b"3\n",
+          )
+        "upstream-jq-unbuffered-open-stdin" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "jq",
+            ["--unbuffered", "-c", ".[]"],
+            ["[1,2]\n"],
+            "1\n2\n",
+            "[3]",
+            b"3\n",
+          )
+        "upstream-split-unbuffered-open-stdin" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "split",
+            ["-u", "-t:", "-nr/1/2"],
+            ["first"],
+            "first",
+            ":second:third",
+            b":third",
+          )
         "yes-stream-lifecycle" =>
           yes_stream_lifecycle_scenario(root, work, oracle_image?)
         "compression-selectors" => compression_selectors_scenario(root, work)

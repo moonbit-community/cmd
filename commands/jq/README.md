@@ -10,6 +10,8 @@ printf '%s' '{"name":"Moon"}' | moonx cli/jq -r '.name'
 moonx cli/jq -n -c '{ok: true, values: [1, 2]}'
 
 moonx cli/jq -c '.items[]' input.json
+
+moonx cli/jq -nc --args '$ARGS.positional' a 'two words'
 ```
 
 Read consecutive JSON values from files or stdin. The default filter is identity; raw, slurp, stream, variables, functions and module loading are supported.
@@ -32,11 +34,14 @@ Read consecutive JSON values from files or stdin. The default filter is identity
 | `--version`, `-V` | Show the version. |
 | `-a`, `--ascii-output` | escape non-ASCII characters in JSON output |
 | `--raw-output0` | write raw strings and terminate results with NUL |
+| `--args` | Collect subsequent positional arguments as strings. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--args` and `--jsonargs` switch how jq collects subsequent operands. `$ARGS.named` contains the first binding for each name. Use `--rawfile name path` to keep newlines in a string, or `--slurpfile name path` to collect JSON values. `-b` preserves LF bytes on Windows. `--unbuffered` writes each complete result before waiting for further input.
 
 `any(condition)` and `all(condition)` test array elements or object values and stop when the answer is known. `isempty(filter)` stops after its first output. `add(filter)` sums the generated values, returning `null` for an empty stream.
 

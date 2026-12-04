@@ -1887,6 +1887,7 @@
         "-S",
         "-V",
         "-a",
+        "-b",
         "-c",
         "-e",
         "-f",
@@ -1897,17 +1898,23 @@
         "-s",
         "--arg",
         "--tab",
+        "--args",
         "--help",
         "--slurp",
+        "--binary",
         "--indent",
         "--stream",
         "--argjson",
+        "--rawfile",
         "--version",
+        "--jsonargs",
         "--from-file",
         "--raw-input",
+        "--slurpfile",
         "--sort-keys",
         "--null-input",
         "--raw-output",
+        "--unbuffered",
         "--exit-status",
         "--join-output",
         "--raw-output0",
@@ -1919,15 +1926,8 @@
         "--monochrome-output"
       ],
       "unmapped": [
-        "-b",
         "--seq",
-        "--args",
-        "--binary",
-        "--rawfile",
-        "--jsonargs",
         "--run-tests",
-        "--slurpfile",
-        "--unbuffered",
         "--debug-trace",
         "--debug-dump-disasm",
         "--build-configuration"
@@ -2586,6 +2586,8 @@
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
       "declared": [
         "-E",
+        "-L",
+        "-P",
         "-e",
         "-m",
         "-q",
@@ -2595,7 +2597,9 @@
         "--zero",
         "--quiet",
         "--strip",
+        "--logical",
         "--version",
+        "--physical",
         "--no-symlinks",
         "--relative-to",
         "--canonicalize",
@@ -2603,12 +2607,7 @@
         "--canonicalize-missing",
         "--canonicalize-existing"
       ],
-      "unmapped": [
-        "-L",
-        "-P",
-        "--logical",
-        "--physical"
-      ]
+      "unmapped": []
     },
     "rev": {
       "reference": "util-linux 2.40",
@@ -3097,27 +3096,26 @@
         "-e",
         "-l",
         "-n",
+        "-t",
+        "-u",
         "-x",
         "--help",
         "--bytes",
         "--lines",
         "--filter",
         "--number",
+        "--verbose",
         "--version",
+        "--separator",
         "--line-bytes",
+        "--unbuffered",
         "--hex-suffixes",
         "--suffix-length",
         "--numeric-suffixes",
         "--additional-suffix",
         "--elide-empty-files"
       ],
-      "unmapped": [
-        "-t",
-        "-u",
-        "--verbose",
-        "--separator",
-        "--unbuffered"
-      ]
+      "unmapped": []
     },
     "stat": {
       "reference": "GNU Coreutils 9.11",
@@ -4209,18 +4207,23 @@
         "-I",
         "-L",
         "-P",
+        "-a",
         "-d",
+        "-e",
         "-n",
         "-p",
         "-r",
         "-s",
         "-t",
+        "-x",
         "--eof",
+        "--exit",
         "--help",
         "--null",
         "--replace",
         "--verbose",
         "--version",
+        "--arg-file",
         "--max-args",
         "--delimiter",
         "--max-chars",
@@ -4228,19 +4231,14 @@
         "--max-procs",
         "--interactive",
         "--show-limits",
-        "--no-run-if-empty"
+        "--no-run-if-empty",
+        "--process-slot-var"
       ],
       "unmapped": [
-        "-a",
-        "-e",
         "-i",
         "-l",
         "-o",
-        "-x",
-        "--exit",
-        "--arg-file",
-        "--open-tty",
-        "--process-slot-var"
+        "--open-tty"
       ]
     },
     "xxd": {

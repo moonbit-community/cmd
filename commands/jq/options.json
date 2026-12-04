@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "jq",
-  "help": "Usage: jq [OPTION]... [FILTER] [FILE...]\n{{help:ascii-output:0}}\n{{help:raw-output0:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:compact-output:0}}\n{{help:raw-output:0}}\n{{help:join-output:0}}\n{{help:null-input:0}}\n{{help:slurp:0}}\n{{help:raw-input:0}}\n{{help:logs:0}}\n{{help:stream:0}}\n{{help:stream-errors:0}}\n{{help:sort-keys:0}}\n{{help:exit-status:0}}\n{{help:from-file:0}}\n{{help:arg:0}}\n{{help:argjson:0}}\n{{help:library-path:0}}\n{{help:indent:0}}\n{{help:tab:0}}\n{{help:color-output:0}}\n{{help:monochrome-output:0}}\n\nOption values and operands after -- remain literal during alias normalization.\n{{help:from-file:1}}\n",
+  "help": "Usage: jq [OPTION]... [FILTER] [FILE...]\n{{help:ascii-output:0}}\n{{help:raw-output0:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:compact-output:0}}\n{{help:raw-output:0}}\n{{help:join-output:0}}\n{{help:null-input:0}}\n{{help:slurp:0}}\n{{help:raw-input:0}}\n{{help:logs:0}}\n{{help:stream:0}}\n{{help:stream-errors:0}}\n{{help:sort-keys:0}}\n{{help:exit-status:0}}\n{{help:from-file:0}}\n{{help:arg:0}}\n{{help:argjson:0}}\n{{help:args:0}}\n{{help:jsonargs:0}}\n{{help:rawfile:0}}\n{{help:slurpfile:0}}\n{{help:binary:0}}\n{{help:unbuffered:0}}\n{{help:library-path:0}}\n{{help:indent:0}}\n{{help:tab:0}}\n{{help:color-output:0}}\n{{help:monochrome-output:0}}\n\nOption values and operands after -- remain literal during alias normalization.\n{{help:from-file:1}}\n",
   "catalog_options": [
     "color-output",
     "monochrome-output",
@@ -23,7 +23,13 @@
     "stream-errors",
     "library-path",
     "ascii-output",
-    "raw-output0"
+    "raw-output0",
+    "args",
+    "jsonargs",
+    "rawfile",
+    "slurpfile",
+    "binary",
+    "unbuffered"
   ],
   "readme_options": [
     "compact-output",
@@ -36,7 +42,8 @@
     "help",
     "version",
     "raw-output0",
-    "ascii-output"
+    "ascii-output",
+    "args"
   ],
   "options": [
     {
@@ -370,6 +377,86 @@
       "help_lines": [
         "      --raw-output0       write raw strings and terminate results with NUL"
       ]
+    },
+    {
+      "name": "args",
+      "aliases": [
+        "--args"
+      ],
+      "value": "none",
+      "description": "Collect subsequent positional arguments as strings.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --args              collect following arguments as strings"
+      ]
+    },
+    {
+      "name": "jsonargs",
+      "aliases": [
+        "--jsonargs"
+      ],
+      "value": "none",
+      "description": "Parse subsequent positional arguments as JSON values.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --jsonargs          collect following arguments as JSON"
+      ]
+    },
+    {
+      "name": "rawfile",
+      "aliases": [
+        "--rawfile"
+      ],
+      "value": "required",
+      "description": "Bind a named variable to the complete text of a file.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --rawfile NAME FILE bind a file as one string"
+      ]
+    },
+    {
+      "name": "slurpfile",
+      "aliases": [
+        "--slurpfile"
+      ],
+      "value": "required",
+      "description": "Bind a named variable to an array of JSON texts from a file.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --slurpfile NAME FILE bind a file as an array of JSON values"
+      ]
+    },
+    {
+      "name": "binary",
+      "aliases": [
+        "-b",
+        "--binary"
+      ],
+      "value": "none",
+      "description": "Write binary streams with literal LF bytes on every platform.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "b",
+      "help_lines": [
+        "  -b, --binary            use binary standard streams"
+      ]
+    },
+    {
+      "name": "unbuffered",
+      "aliases": [
+        "--unbuffered"
+      ],
+      "value": "none",
+      "description": "Write each output value as soon as it is evaluated.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --unbuffered        write each result immediately"
+      ]
     }
   ],
   "tables": [
@@ -398,7 +485,13 @@
         "library-path",
         "help",
         "ascii-output",
-        "raw-output0"
+        "raw-output0",
+        "args",
+        "jsonargs",
+        "rawfile",
+        "slurpfile",
+        "binary",
+        "unbuffered"
       ]
     }
   ]

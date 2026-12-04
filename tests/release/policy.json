@@ -529,7 +529,9 @@
         "relative-base",
         "relative-to",
         "strip",
-        "version"
+        "version",
+        "logical",
+        "physical"
       ],
       "policy_sensitive": false,
       "releasable": true,
@@ -561,7 +563,15 @@
         "release-metadata-realpath-version",
         "o10-realpath-relative-root-self",
         "f17-realpath-unknown-option",
-        "f17-realpath-missing-option-value"
+        "f17-realpath-missing-option-value",
+        "upstream-realpath-logical-parent",
+        "upstream-realpath-physical-parent",
+        "upstream-realpath-last-logical",
+        "upstream-realpath-last-strip",
+        "upstream-realpath-logical-relative-base",
+        "upstream-realpath-last-physical",
+        "upstream-realpath-logical-missing",
+        "upstream-realpath-physical-requires-prefix"
       ]
     },
     {
@@ -1991,7 +2001,13 @@
         "help",
         "version",
         "ascii-output",
-        "raw-output0"
+        "raw-output0",
+        "args",
+        "jsonargs",
+        "rawfile",
+        "slurpfile",
+        "binary",
+        "unbuffered"
       ],
       "policy_sensitive": false,
       "releasable": true,
@@ -2285,7 +2301,22 @@
         "upstream-jq-math-lexical",
         "upstream-jq-unary-domain",
         "upstream-jq-exponent-and-negation",
-        "upstream-jq-negate-decimal"
+        "upstream-jq-negate-decimal",
+        "upstream-jq-args-mixed-modes",
+        "upstream-jq-inputs-before-args",
+        "upstream-jq-filter-file-and-args",
+        "upstream-jq-file-bindings",
+        "upstream-jq-empty-slurpfile",
+        "upstream-jq-first-binding-wins",
+        "upstream-jq-reserved-args-binding",
+        "upstream-jq-missing-file-binding",
+        "upstream-jq-malformed-slurpfile",
+        "upstream-jq-invalid-json-position",
+        "upstream-jq-literal-option-as-variable-value",
+        "upstream-jq-binary-unbuffered",
+        "upstream-jq-binary-nul",
+        "upstream-jq-no-arguments-object",
+        "upstream-jq-unbuffered-open-stdin"
       ]
     },
     {
@@ -4437,7 +4468,11 @@
         "delimiter",
         "help",
         "interactive",
-        "version"
+        "version",
+        "arg-file",
+        "exit",
+        "process-slot-var",
+        "e"
       ],
       "policy_sensitive": true,
       "releasable": true,
@@ -4476,7 +4511,20 @@
         "phase5-xargs-replace",
         "release-metadata-xargs-help",
         "release-metadata-xargs-version",
-        "o13-xargs-p-r-empty-windows"
+        "o13-xargs-p-r-empty-windows",
+        "upstream-xargs-arg-file",
+        "upstream-xargs-arg-file-last",
+        "upstream-xargs-arg-file-dash",
+        "upstream-xargs-missing-arg-file",
+        "upstream-xargs-slot-reuse",
+        "upstream-xargs-empty-slot",
+        "upstream-xargs-invalid-slot",
+        "upstream-xargs-exit-oversized-batch",
+        "upstream-xargs-strict-without-group",
+        "upstream-xargs-legacy-eof",
+        "upstream-xargs-disable-eof",
+        "upstream-xargs-arg-file-preserves-stdin",
+        "upstream-xargs-input-dash-gives-child-eof"
       ]
     },
     {
@@ -5216,7 +5264,10 @@
         "suffix-length",
         "version",
         "bytes",
-        "lines"
+        "lines",
+        "separator",
+        "unbuffered",
+        "verbose"
       ],
       "policy_sensitive": true,
       "releasable": true,
@@ -5294,7 +5345,19 @@
         "f31-split-raw-file-test-directory-link-double-slash",
         "f31-split-raw-file-test-directory-chain-slash",
         "f31-split-raw-file-test-directory-chain-double-slash",
-        "f31-split-raw-file-test-unsuffixed-links"
+        "f31-split-raw-file-test-unsuffixed-links",
+        "upstream-split-separator-lines",
+        "upstream-split-nul-round-robin",
+        "upstream-split-separator-line-bytes",
+        "upstream-split-separator-partition",
+        "upstream-split-separator-repeated",
+        "upstream-split-conflicting-separators",
+        "upstream-split-empty-separator",
+        "upstream-split-wide-separator",
+        "upstream-split-verbose-extraction",
+        "upstream-split-verbose-filter",
+        "upstream-split-unbuffered-outside-round-robin",
+        "upstream-split-unbuffered-open-stdin"
       ]
     },
     {

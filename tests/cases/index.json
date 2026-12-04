@@ -57030,6 +57030,570 @@
         "windows"
       ],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-realpath-logical-parent",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-logical-parent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-physical-parent",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-physical-parent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-last-logical",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-last-logical",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-last-strip",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-last-strip",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-logical-relative-base",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-logical-relative-base",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-last-physical",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-last-physical",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-logical-missing",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-logical-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-realpath-physical-requires-prefix",
+      "command": "realpath",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/realpath.json",
+      "case_id": "upstream-realpath-physical-requires-prefix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-separator-lines",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-separator-lines",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-nul-round-robin",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-nul-round-robin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-separator-line-bytes",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-separator-line-bytes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-separator-partition",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-separator-partition",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-separator-repeated",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-separator-repeated",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-conflicting-separators",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-conflicting-separators",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-empty-separator",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-empty-separator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-wide-separator",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-wide-separator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-verbose-extraction",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-verbose-extraction",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-verbose-filter",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-verbose-filter",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-split-unbuffered-outside-round-robin",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-unbuffered-outside-round-robin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-args-mixed-modes",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-args-mixed-modes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-inputs-before-args",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-inputs-before-args",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-filter-file-and-args",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-filter-file-and-args",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-file-bindings",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-file-bindings",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-empty-slurpfile",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-empty-slurpfile",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-first-binding-wins",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-first-binding-wins",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-reserved-args-binding",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-reserved-args-binding",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-missing-file-binding",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-missing-file-binding",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-malformed-slurpfile",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-malformed-slurpfile",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-invalid-json-position",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-invalid-json-position",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-literal-option-as-variable-value",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-literal-option-as-variable-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-binary-unbuffered",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-binary-unbuffered",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-binary-nul",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-binary-nul",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-no-arguments-object",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-no-arguments-object",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-arg-file",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-arg-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-arg-file-last",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-arg-file-last",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-arg-file-dash",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-arg-file-dash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-missing-arg-file",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-missing-arg-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-slot-reuse",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-slot-reuse",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-empty-slot",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-empty-slot",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-invalid-slot",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-invalid-slot",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-exit-oversized-batch",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-exit-oversized-batch",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-strict-without-group",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-strict-without-group",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-legacy-eof",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-legacy-eof",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-disable-eof",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-disable-eof",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-jq-unbuffered-open-stdin",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "upstream-jq-unbuffered-open-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:upstream-jq-unbuffered-open-stdin",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-jq-unbuffered-open-stdin",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-split-unbuffered-open-stdin",
+      "command": "split",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/split.json",
+      "case_id": "upstream-split-unbuffered-open-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:upstream-split-unbuffered-open-stdin",
+      "command": "split",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-split-unbuffered-open-stdin",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-xargs-arg-file-preserves-stdin",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-arg-file-preserves-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-xargs-input-dash-gives-child-eof",
+      "command": "xargs",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/xargs.json",
+      "case_id": "upstream-xargs-input-dash-gives-child-eof",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

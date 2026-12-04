@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "xargs",
-  "help": "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n{{help:delimiter:0}}\n{{help:interactive:0}}\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n{{help:P:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n{{help:delimiter:0}}\n{{help:interactive:0}}\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n{{help:P:0}}\n{{help:arg-file:0}}\n{{help:exit:0}}\n{{help:process-slot-var:0}}\n{{help:e:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "max-args",
     "max-lines",
@@ -13,9 +13,23 @@
     "replace",
     "verbose",
     "show-limits",
-    "interactive"
+    "interactive",
+    "arg-file",
+    "exit",
+    "process-slot-var",
+    "e"
   ],
-  "readme_options": ["0","max-args","P","replace","delimiter","no-run-if-empty","help","version"],
+  "readme_options": [
+    "0",
+    "max-args",
+    "P",
+    "replace",
+    "delimiter",
+    "no-run-if-empty",
+    "help",
+    "version",
+    "arg-file"
+  ],
   "options": [
     {
       "name": "0",
@@ -89,8 +103,7 @@
     {
       "name": "eof",
       "aliases": [
-        "-E",
-        "--eof"
+        "-E"
       ],
       "value": "required",
       "description": "Stop at the selected logical EOF in whitespace mode.",
@@ -204,6 +217,64 @@
       "allow_attached": false,
       "help_lines": [
         "      --version   display version and exit"
+      ]
+    },
+    {
+      "name": "arg-file",
+      "aliases": [
+        "-a",
+        "--arg-file"
+      ],
+      "value": "required",
+      "description": "Read items from FILE and pass standard input to the child. A dash reads items from stdin.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "a",
+      "help_lines": [
+        "  -a, --arg-file=FILE       read items from FILE and preserve child stdin"
+      ]
+    },
+    {
+      "name": "exit",
+      "aliases": [
+        "-x",
+        "--exit"
+      ],
+      "value": "none",
+      "description": "Fail if a requested argument batch exceeds the command size limit.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "x",
+      "help_lines": [
+        "  -x, --exit                fail if a requested batch exceeds -s"
+      ]
+    },
+    {
+      "name": "process-slot-var",
+      "aliases": [
+        "--process-slot-var"
+      ],
+      "value": "required",
+      "description": "Set a child environment variable to its reusable process slot number.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --process-slot-var=NAME  expose the process slot to each child"
+      ]
+    },
+    {
+      "name": "e",
+      "aliases": [
+        "-e",
+        "--eof"
+      ],
+      "value": "optional",
+      "description": "Set an attached logical EOF marker. Omit the marker to disable it.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "e",
+      "help_lines": [
+        "  -e[STRING], --eof[=STRING]  set or disable the logical end marker"
       ]
     }
   ],

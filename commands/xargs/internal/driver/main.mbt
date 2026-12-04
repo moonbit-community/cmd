@@ -182,6 +182,9 @@ pub async fn run_main() -> Unit {
   let mut interactive = false
   let mut run_empty = false
   let mut verbose = false
+  let mut argument_path = "-"
+  let mut slot_variable : String? = None
+  let mut strict_size = false
   let mut max_args = 0
   let mut max_lines = 0
   let mut max_bytes = DEFAULT_MAX_CHARS
@@ -198,7 +201,7 @@ pub async fn run_main() -> Unit {
       arg.length() > 2 &&
       arg.has_prefix("-") &&
       !arg.has_prefix("--") &&
-      arg[1] is ('0' | 'r' | 't' | 'p') {
+      arg[1] is ('0' | 'r' | 't' | 'p' | 'x') {
       args = args[:i].to_owned() +
         ["-" + arg[1:2].to_owned(), "-" + arg[2:].to_owned()] +
         args[i + 1:].to_owned()
@@ -208,6 +211,60 @@ pub async fn run_main() -> Unit {
       options = false
     } else if options && metadata_option_matches("0", arg) {
       delimiter = Some(0)
+    } else if options && metadata_option_matches("exit", arg) {
+      strict_size = true
+    } else if options &&
+      (
+        metadata_option_matches("arg-file", arg) ||
+        arg.has_prefix("-a") ||
+        arg.has_prefix("--arg-file=")
+      ) {
+      if arg.has_prefix("--arg-file=") {
+        argument_path = arg[11:].to_owned()
+      } else if arg.has_prefix("-a") && arg.length() > 2 {
+        argument_path = arg[2:].to_owned()
+      } else {
+        guard args.get(i + 1) is Some(path) else {
+          let detail = if arg == "-a" {
+            "option requires an argument -- 'a'"
+          } else {
+            "option '--arg-file' requires an argument"
+          }
+          @stdio.stderr.text.write(
+            "xargs: \{detail}\nTry 'xargs --help' for more information.\n",
+          )
+          @env.exit(1)
+          return
+        }
+        i += 1
+        argument_path = path
+      }
+    } else if options &&
+      (arg == "--process-slot-var" || arg.has_prefix("--process-slot-var=")) {
+      let name = if arg == "--process-slot-var" {
+        guard args.get(i + 1) is Some(name) else {
+          @stdio.stderr.text.write(
+            "xargs: option '--process-slot-var' requires an argument\nTry 'xargs --help' for more information.\n",
+          )
+          @env.exit(1)
+          return
+        }
+        i += 1
+        name
+      } else {
+        arg[19:].to_owned()
+      }
+      if name.is_empty() || name.contains("=") {
+        let message = if name.is_empty() {
+          "failed to unset environment variable : Invalid argument"
+        } else {
+          "option --process-slot-var may not be set to a value which includes `='"
+        }
+        @stdio.stderr.text.write("xargs: \{message}\n")
+        @env.exit(1)
+        return
+      }
+      slot_variable = Some(name)
     } else if options && metadata_option_matches("interactive", arg) {
       interactive = true
     } else if options && metadata_option_matches("delimiter", arg) {
@@ -275,6 +332,12 @@ pub async fn run_main() -> Unit {
       i += 1
       guard parse_positive_or_exit(args[i], "-P") is Some(value) else { return }
       max_procs = value
+    } else if options && (arg == "--eof" || arg.has_prefix("-e")) {
+      eof_string = if arg == "--eof" || arg == "-e" {
+        None
+      } else {
+        Some(arg[2:].to_owned())
+      }
     } else if options && metadata_option_matches("eof", arg) {
       if i + 1 >= args.length() {
         @stdio.stderr.text.write("xargs: option requires an argument: -E\n")
@@ -358,6 +421,9 @@ pub async fn run_main() -> Unit {
     }
     i += 1
   }
+  if eof_string == Some("") {
+    eof_string = None
+  }
   if delimiter is Some(_) && eof_string is Some(_) {
     @stdio.stderr.text.write(
       "xargs: warning: the -E option has no effect if -0 or -d is used.\n\n",
@@ -402,8 +468,36 @@ pub async fn run_main() -> Unit {
     Some(byte) => Delimited(if byte >= 128 { byte - 256 } else { byte })
     None => if replace is Some(_) || max_lines > 0 { Lines } else { Words }
   }
+  let argument_file = if argument_path == "-" {
+    None
+  } else {
+    Some(
+      @fs.open(argument_path, mode=ReadOnly) catch {
+        error => {
+          let reason = match error {
+            @os_error.OsError(NotFound, ..) => "No such file or directory"
+            @os_error.OsError(NotDirectory, ..) => "Not a directory"
+            @os_error.OsError(AccessDenied, ..) => "Permission denied"
+            _ => error.to_string()
+          }
+          let path = @quoting.locale_quote(@utf8.encode(argument_path)[:])
+          @stdio.stderr.text.write(
+            "xargs: Cannot open input file \{path}: \{reason}\n",
+          )
+          @env.exit(1)
+          return
+        }
+      },
+    )
+  }
+  defer (if argument_file is Some(file) { file.close() })
+  let reader : &@io.BinaryReader = match argument_file {
+    Some(file) => file as &@io.BinaryReader
+    None => @stdio.stdin as &@io.BinaryReader
+  }
   let batches : BatchReader = {
-    input: ItemReader::new(@stdio.stdin, mode, max_bytes),
+    input: ItemReader::new(reader, mode, max_bytes),
+    strict_size,
     program,
     prefix,
     prefix_bytes: @process.argument_bytes(program) +
@@ -424,6 +518,15 @@ pub async fn run_main() -> Unit {
     defer diagnostic_slot.release()
     @stdio.stderr.text.write(text)
   }
+  let child_stdin : @async_process.ProcessInput = if argument_file is Some(_) {
+    Inherit
+  } else {
+    let (input, writer) = @async_process.write_to_process()
+    writer.close()
+    Shared(input)
+  }
+  defer (if child_stdin is Shared(input) { input.close() })
+  let active_slots : Set[Int32] = Set([])
   let status = run_stream(
     batches,
     max_procs,
@@ -433,6 +536,23 @@ pub async fn run_main() -> Unit {
         arguments,
         context,
         verbose && confirmation is None,
+        launch=spec => {
+          guard slot_variable is Some(name) else {
+            return @process.run(spec, stdin=child_stdin)
+          }
+          let mut slot = 0
+          while active_slots.contains(slot) {
+            slot += 1
+          }
+          active_slots.insert(slot)
+          defer active_slots.remove(slot)
+          let env = spec.context.env.copy()
+          env[name] = slot.to_string()
+          @process.run(
+            { ..spec, context: { ..spec.context, env, }, },
+            stdin=child_stdin,
+          )
+        },
         diagnose~,
       )
     },

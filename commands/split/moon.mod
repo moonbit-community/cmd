@@ -1,6 +1,6 @@
 name = "cli/split"
 
-version = "0.1.15"
+version = "0.1.16"
 
 readme = "README.md"
 
