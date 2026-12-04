@@ -1,7 +1,7 @@
 ///|
 async fn tty_full_output(work : String, root : String) -> Unit {
   let argv = @harness.command_line(root, "tty", [])
-  for command in [["/usr/bin/tty"], argv] {
+  for command in [["tty"], argv] {
     let run = async fn(options : Array[String]) {
       @harness.run(
         "/bin/sh",
