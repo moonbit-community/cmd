@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.14",
+  "core_version": "0.11.15",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -1627,7 +1627,7 @@
     {
       "name": "xargs",
       "package_name": "cli/xargs",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [

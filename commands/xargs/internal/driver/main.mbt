@@ -497,7 +497,11 @@ pub async fn run_main() -> Unit {
         verbose && confirmation is None,
         launch=spec => {
           guard slot_variable is Some(name) else {
-            return @process.run(spec, stdin=child_stdin)
+            return @process.run(
+              spec,
+              stdin=child_stdin,
+              no_console_window=!open_tty,
+            )
           }
           let mut slot = 0
           while active_slots.contains(slot) {
@@ -510,6 +514,7 @@ pub async fn run_main() -> Unit {
           @process.run(
             { ..spec, context: { ..spec.context, env, }, },
             stdin=child_stdin,
+            no_console_window=!open_tty,
           )
         },
         diagnose~,

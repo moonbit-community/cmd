@@ -5,6 +5,7 @@ HTTP transport and command-language execution.
 The `procfs` package reads Linux kernel fields for system queries.
 `fsops.transfer_operands` resolves explicit target directories and preserves filesystem roots when stripping source slashes. `fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.
 The `terminal` package reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets.
+On Windows, `process.run` suppresses console creation by default. Pass `no_console_window=false` when a child needs to inherit its parent's console.
 
 ## Usage
 
