@@ -1,4 +1,8 @@
 ///|
+// Linux and macOS use errno 21 for EISDIR. OsError has no corresponding Kind.
+const EISDIR : Int32 = 21
+
+///|
 pub fn mode(text : String) -> Int32 raise {
   guard text.length() > 0 &&
     text.length() <= 4 &&
@@ -151,10 +155,14 @@ pub async fn file(
     create_mode=CreateNew,
     permission=0o600,
   ) catch {
-    error =>
-      raise Failure(
-        "cannot create regular file " + to + ": " + error_text(error),
-      )
+    error => {
+      let reason = match error {
+        @os_error.OsError(_, raw_code=EISDIR, ..) if dest.has_suffix("/") =>
+          "Not a directory"
+        _ => error_text(error)
+      }
+      raise Failure("cannot create regular file " + to + ": " + reason)
+    }
   }
   defer out.close()
   let buffer = FixedArray::make(65536, b'\x00')

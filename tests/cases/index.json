@@ -82476,6 +82476,17 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:upstream-install-multiple-sources-empty-target",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-multiple-sources-empty-target",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:upstream-install-target-leading-parents",
       "command": "install",
       "status": "supported",
@@ -82963,7 +82974,7 @@
       "case_id": "upstream-install-file-trailing-separator",
       "aliases": [],
       "platforms": [
-        "posix"
+        "linux"
       ],
       "oracle_profile": "pinned-oracle-v1"
     },
@@ -83042,6 +83053,19 @@
       "aliases": [],
       "platforms": [
         "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-install-file-trailing-separator-macos",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-file-trailing-separator-macos",
+      "aliases": [],
+      "platforms": [
+        "macos"
       ],
       "oracle_profile": ""
     }

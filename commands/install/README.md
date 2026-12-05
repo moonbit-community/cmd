@@ -35,8 +35,8 @@ moonx cli/install -d -m 700 private
 
 `-Z` and bare `--context` keep default labeling. The pinned GNU build emits a warning for each explicit `--context=CTX` and `--preserve-context` request and then installs the files.
 
-`-t DIR` installs each source under its basename. Add `-D` to create DIR and its parents. Directory operands may contain links followed by `..`. If two sources have the same basename, the first installed file is kept and the command reports the conflict.
+`-t DIR` installs each source under its basename. Add `-D` to create DIR and its parents. An empty directory name cannot be used as a target. Directory operands may contain links followed by `..`. If two sources have the same basename, the first installed file is kept and the command reports the conflict.
 
-`-T` treats the destination as a single file. On Linux and macOS, installing over a distinct regular file, hard link or symbolic link replaces that entry. Other names and link targets keep their contents. The command preserves the source entry and requires identifiable files in a caller-controlled destination tree. Windows permission application requires additional APIs.
+`-T` treats the destination as a single file. A trailing slash on a missing destination fails and leaves the source in place. On Linux and macOS, installing over a distinct regular file, hard link or symbolic link replaces that entry. Other names and link targets keep their contents. The command preserves the source entry and requires identifiable files in a caller-controlled destination tree. Windows permission application requires additional APIs.
 
 See the [compatibility guide](../../docs/compatibility.md).

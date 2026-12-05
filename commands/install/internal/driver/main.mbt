@@ -68,13 +68,24 @@ async fn select_destination(
   }
   // An implicit two-operand destination can be a new file. An explicit
   // directory, or the last of three or more operands, must be a directory.
-  let reason = try @fs.kind(dest) catch {
-    @os_error.OsError(NotFound, ..) if leading && target is Some(_) =>
-      return (sources, IntoDirectory(dest, create=true))
-    err => @copy.error_text(err)
-  } noraise {
-    Directory => return (sources, IntoDirectory(dest, create=false))
-    _ => "Not a directory"
+  let kind = if dest.is_empty() {
+    Ok(None)
+  } else {
+    Ok(Some(@fs.kind(dest))) catch {
+      @os_error.OsError(NotFound, ..) => Ok(None)
+      err => Err(err)
+    }
+  }
+  let reason = match kind {
+    Ok(Some(Directory)) => return (sources, IntoDirectory(dest, create=false))
+    Ok(Some(_)) => "Not a directory"
+    Ok(None) => {
+      if leading && target is Some(_) {
+        return (sources, IntoDirectory(dest, create=true))
+      }
+      "No such file or directory"
+    }
+    Err(err) => @copy.error_text(err)
   }
   if target is Some(_) || sources.length() > 1 {
     let label = if target is Some(_) { "failed to access " } else { "target " }

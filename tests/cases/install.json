@@ -278,7 +278,7 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/install@0.1.3 metadata contract"
+      "source_version": "workspace cli/install@0.1.4 metadata contract"
     },
     {
       "id": "fs-install-version",
@@ -293,13 +293,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.3\n",
+      "expected_stdout_text": "install 0.1.4\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/install@0.1.3 metadata contract"
+      "source_version": "workspace cli/install@0.1.4 metadata contract"
     },
     {
       "id": "fs-install-same-identity",
@@ -1263,7 +1263,7 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.3 metadata contract",
+      "source_version": "workspace cli/install@0.1.4 metadata contract",
       "expected_status": 0,
       "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
       "expected_stderr_text": ""
@@ -1286,7 +1286,7 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.3 metadata contract",
+      "source_version": "workspace cli/install@0.1.4 metadata contract",
       "expected_status": 0,
       "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
       "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
@@ -1309,9 +1309,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.3 metadata contract",
+      "source_version": "workspace cli/install@0.1.4 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.3\n",
+      "expected_stdout_text": "install 0.1.4\n",
       "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
     },
     {
@@ -1845,6 +1845,49 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "install: failed to access '': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-multiple-sources-empty-target",
+      "command": "install",
+      "args": [
+        "-D",
+        "alpha",
+        "beta",
+        ""
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "beta",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading"
+      ],
+      "expected_files": [
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "beta",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: target '': No such file or directory\n"
     },
     {
       "id": "upstream-install-target-leading-parents",
@@ -3532,7 +3575,7 @@
         "no-target-directory"
       ],
       "host_platforms": [
-        "posix"
+        "linux"
       ],
       "expected_files": [
         {
@@ -3546,7 +3589,7 @@
       ],
       "expected_status": 1,
       "expected_stdout_text": "'alpha' -> 'missing/'\n",
-      "expected_stderr_text": "install: cannot create regular file 'missing/': No such file or directory\n"
+      "expected_stderr_text": "install: cannot create regular file 'missing/': Not a directory\n"
     },
     {
       "id": "upstream-install-file-parent-is-regular",
@@ -3818,7 +3861,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/install@0.1.3 source entry protection",
+      "source_version": "workspace cli/install@0.1.4 source entry protection",
       "coverage": [
         "no-target-directory",
         "verbose"
@@ -3840,6 +3883,48 @@
       "expected_stdout_text": "",
       "expected_stderr_text": "install: 'link' and './link' are the same file\n",
       "expected_rejection": "are the same file"
+    },
+    {
+      "id": "upstream-install-file-trailing-separator-macos",
+      "command": "install",
+      "args": [
+        "-vT",
+        "alpha",
+        "missing/"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "GNU Coreutils 9.11 on macOS",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "macos"
+      ],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'alpha' -> 'missing/'\n",
+      "expected_stderr_text": "install: cannot create regular file 'missing/': No such file or directory\n"
     }
   ]
 }

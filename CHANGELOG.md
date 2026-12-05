@@ -14,7 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
-- Development `install` accepts GNU target-directory options, verbose output and the traditional `-c` flag. It replaces distinct hard links and symbolic links and preserves the first installed file when source basenames collide.
+- Development `install` accepts GNU target-directory options, verbose output and the traditional `-c` flag. It reports empty directory names and trailing slashes on missing file destinations with GNU diagnostics. It replaces distinct hard links and symbolic links and preserves the first installed file when source basenames collide.
 
 ## 2026-12-04
 
