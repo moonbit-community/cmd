@@ -15,6 +15,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 ## 2026-12-05
 
 - Development `gzip`, `gunzip` and `zcat` handle the GNU license action, option abbreviations and ordered argument errors.
+- Development `gzip`, `gunzip` and `zcat` pass uncompressed input through with `-f` and follow GNU header-error recovery with repeated force flags.
 
 - Development `tar` selects numbered occurrences, starts at a named member and processes operands in archive order.
 - Development `tar` excludes matching paths, backup files and version-control metadata during creation, listing and extraction.

@@ -1,6 +1,6 @@
 name = "cli/zcat"
 
-version = "0.1.15"
+version = "0.1.16"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "zcat command for MoonX."
 
 import {
-  "cli/core@0.11.46",
+  "cli/core@0.11.47",
 }

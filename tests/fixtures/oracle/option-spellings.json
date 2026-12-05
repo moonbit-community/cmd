@@ -1620,6 +1620,7 @@
         "-a",
         "-c",
         "-d",
+        "-f",
         "-h",
         "-k",
         "-l",
@@ -1636,6 +1637,7 @@
         "--name",
         "--test",
         "--ascii",
+        "--force",
         "--quiet",
         "--silent",
         "--stdout",
@@ -1650,8 +1652,6 @@
         "--uncompress"
       ],
       "unmapped": [
-        "-f",
-        "--force",
         "--rsyncable",
         "--synchronous"
       ]
@@ -1677,6 +1677,7 @@
         "-a",
         "-c",
         "-d",
+        "-f",
         "-h",
         "-k",
         "-l",
@@ -1693,6 +1694,7 @@
         "--name",
         "--test",
         "--ascii",
+        "--force",
         "--quiet",
         "--silent",
         "--stdout",
@@ -1707,8 +1709,6 @@
         "--uncompress"
       ],
       "unmapped": [
-        "-f",
-        "--force",
         "--rsyncable",
         "--synchronous"
       ]
@@ -4326,6 +4326,7 @@
         "-a",
         "-c",
         "-d",
+        "-f",
         "-h",
         "-k",
         "-l",
@@ -4342,6 +4343,7 @@
         "--name",
         "--test",
         "--ascii",
+        "--force",
         "--quiet",
         "--silent",
         "--stdout",
@@ -4356,8 +4358,6 @@
         "--uncompress"
       ],
       "unmapped": [
-        "-f",
-        "--force",
         "--rsyncable",
         "--synchronous"
       ]

@@ -40,26 +40,56 @@ pub(all) struct DecodeReport {
 }
 
 ///|
+pub(all) enum InputHandling {
+  GzipOnly
+  ForceStream
+  ForceList
+}
+
+///|
+pub(all) enum HeaderIssue {
+  UnknownMethod(Byte)
+  Encrypted
+  ReservedFlags(Byte)
+  HeaderCrc(stored~ : UInt32, computed~ : UInt32)
+}
+
+///|
 async fn gzip_header(
   bits : Bits,
   first : Byte,
   second : Byte,
   name_limit : Int32?,
   on_extra : (async (Int32) -> Unit)?,
+  on_issue : (async (HeaderIssue) -> Unit)?,
 ) -> Header {
   let start = bits.base + bits.position.to_int64() - 2L
   let header = FixedArray::make(12, b'\x00')
   header[0] = first
   header[1] = second
-  for index in 2..<10 {
-    header[index] = bits.take(8).to_byte()
-  }
+  header[2] = bits.take(8).to_byte()
   guard header[2] == b'\x08' else {
+    if on_issue is Some(report) {
+      report(UnknownMethod(header[2]))
+    }
     raise GzipError("unsupported compression method")
   }
+  header[3] = bits.take(8).to_byte()
   let flags = header[3].to_int()
-  guard (flags & 0xe0) == 0 else {
+  if (flags & 0x20) != 0 {
+    if on_issue is Some(report) {
+      report(Encrypted)
+    }
     raise GzipError("reserved gzip header flags")
+  }
+  if (flags & 0xc0) != 0 {
+    guard on_issue is Some(report) else {
+      raise GzipError("reserved gzip header flags")
+    }
+    report(ReservedFlags(header[3]))
+  }
+  for index in 4..<10 {
+    header[index] = bits.take(8).to_byte()
   }
   let mtime = header.unsafe_reinterpret_as_bytes().unsafe_read_uint32_le(4)
   guard (flags & 0x1e) != 0 else {
@@ -120,8 +150,15 @@ async fn gzip_header(
       }
     }
   }
-  if verify_crc && (crc & 0xffffU) != bits.take(16).reinterpret_as_uint() {
-    raise GzipError("header checksum mismatch")
+  if verify_crc {
+    let computed = crc & 0xffffU
+    let stored = bits.take(16).reinterpret_as_uint()
+    if stored != computed {
+      guard on_issue is Some(report) else {
+        raise GzipError("header checksum mismatch")
+      }
+      report(HeaderCrc(stored~, computed~))
+    }
   }
   {
     mtime,
@@ -155,6 +192,9 @@ pub async fn decode_reader(
 /// Capture the first member's optional filename only up to the supplied limit.
 /// The extra-field callback precedes its data. Each successful header callback
 /// precedes the member's decompressed bytes.
+/// ForceStream copies unrecognized input through EOF, including trailing bytes.
+/// ForceList diagnoses a short unrecognized prefix. A header issue callback
+/// may return to continue past reserved flags or a header CRC mismatch.
 pub async fn decode_report(
   input : &@io.BinaryReader,
   output : &@io.BinaryWriter,
@@ -162,6 +202,8 @@ pub async fn decode_report(
   name_limit? : Int32,
   on_header? : async (Header) -> Unit,
   on_extra? : async (Int32) -> Unit,
+  handling~ : InputHandling = GzipOnly,
+  on_issue? : async (HeaderIssue) -> Unit,
 ) -> DecodeReport {
   let bits = Bits::new(input)
   let mut members = 0
@@ -170,7 +212,7 @@ pub async fn decode_report(
   let mut crc = 0U
   let mut tail = Tail::End
   while bits.next_byte() is Some(first) {
-    if members > 0 && first == b'\x00' {
+    if members > 0 && first == b'\x00' && !(handling is ForceStream) {
       tail = Zeros
       while bits.next_byte() is Some(byte) {
         if byte != b'\x00' {
@@ -180,9 +222,33 @@ pub async fn decode_report(
       }
       break
     }
-    guard bits.next_byte() is Some(second) else {
+    let next = bits.next_byte()
+    if handling is ForceStream &&
+      !(first == b'\x1f' && next is Some(b'\x8b' | b'\x9e')) {
+      let copied = bits.copy_unrecognized(
+        first,
+        next,
+        output,
+        test_only,
+        first_member=members == 0,
+      )
+      return {
+        sizes: {
+          compressed: bits.base + bits.end.to_int64(),
+          uncompressed: uncompressed + copied,
+          overhead: 0L,
+        },
+        crc,
+        tail: End,
+      }
+    }
+    guard next is Some(second) else {
+      if handling is ForceList && members > 0 {
+        tail = Garbage
+        break
+      }
       raise GzipError(
-        if first == b'\x00' {
+        if first == b'\x00' || handling is ForceList {
           "not in gzip format"
         } else {
           "unexpected end of file"
@@ -206,6 +272,7 @@ pub async fn decode_report(
         None
       },
       on_extra,
+      on_issue,
     )
     if on_header is Some(visit) {
       visit(header)
@@ -231,7 +298,15 @@ pub async fn decode_report(
     crc = checksum
     members += 1
   }
-  guard members > 0 else { raise GzipError("unexpected end of file") }
+  guard members > 0 || handling is ForceStream else {
+    raise GzipError(
+      if handling is ForceList {
+        "not in gzip format"
+      } else {
+        "unexpected end of file"
+      },
+    )
+  }
   {
     sizes: {
       compressed: bits.base + bits.end.to_int64(),

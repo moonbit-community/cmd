@@ -21,6 +21,7 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 
 | Option | Description |
 | --- | --- |
+| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
@@ -38,6 +39,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 `-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
+
+`zcat -f` copies plain input and trailing raw bytes to standard output. `-tf` accepts plain input without writing it. `-ff` continues past reserved gzip flags or a header checksum mismatch and returns status 1. ZIP, pack, Unix compress and LZH inputs report their unsupported format.
 
 On Windows, `--ascii` expands LF to CRLF in decoded output. On POSIX it prints a warning unless quiet mode is active. With a named input, `-kv` reports `created stdout`.
 

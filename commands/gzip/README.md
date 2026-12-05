@@ -22,6 +22,7 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 | Option | Description |
 | --- | --- |
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
+| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
 | `-d`, `--decompress`, `--uncompress` | Decompress (default for gunzip and zcat). |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
@@ -44,6 +45,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 `-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
+
+`gzip -dcf` copies plain input and trailing raw bytes to standard output. `-tf` accepts plain input without writing it. `-ff` continues past reserved gzip flags or a header checksum mismatch and returns status 1. ZIP, pack, Unix compress and LZH inputs report their unsupported format. Named output still requires the filesystem metadata operations described below.
 
 On Windows, `--ascii` compresses CRLF as LF and stops reading at the first Ctrl-Z. It expands LF to CRLF when decompressing. On POSIX it prints a warning unless quiet mode is active.
 

@@ -1,4 +1,9 @@
 ///|
+priv suberror RejectedHeader {
+  RejectedHeader
+}
+
+///|
 async fn decode_input(
   input : &@io.BinaryReader,
   output : &@io.BinaryWriter,
@@ -11,7 +16,8 @@ async fn decode_input(
   kept~ : Bool,
   restore_name~ : Bool,
   windows~ : Bool,
-) -> Bool {
+  force~ : Int32,
+) -> Int32 {
   let verbose = verbosity is Verbose
   let mut name = b"stdout"
   let mut prefix_length = 0
@@ -37,11 +43,40 @@ async fn decode_input(
     None
   }
   let mut first = true
+  let mut header_error = false
   let report = @gzipops.decode_report(
     input,
     output,
     test_only~,
     name_limit?,
+    handling=if force == 0 {
+      GzipOnly
+    } else if listing is Some(_) {
+      ForceList
+    } else {
+      ForceStream
+    },
+    on_issue=issue => {
+      let diagnostic = match issue {
+        UnknownMethod(code) =>
+          ": unknown method " + code.to_int().to_string() + " -- not supported"
+        Encrypted => " is encrypted -- not supported"
+        ReservedFlags(flags) =>
+          " has flags 0x" +
+          flags.to_int().to_string(radix=16) +
+          " -- not supported"
+        HeaderCrc(stored~, computed~) =>
+          ": header checksum 0x" +
+          stored.to_string(radix=16).pad_start(4, '0') +
+          " != computed checksum 0x" +
+          computed.to_string(radix=16).pad_start(4, '0')
+      }
+      @stdio.stderr.text.write("gzip: " + label + diagnostic + "\n")
+      header_error = true
+      if force < 2 || issue is (UnknownMethod(_) | Encrypted) {
+        raise RejectedHeader
+      }
+    },
     on_extra=length => {
       if verbose {
         @stdio.stderr.text.write(
@@ -72,6 +107,12 @@ async fn decode_input(
       first = false
     },
   ) catch {
+    RejectedHeader as err => {
+      if first && file is None {
+        raise err
+      }
+      return 1
+    }
     @gzipops.GzipError(reason) as error => {
       if !first &&
         file is Some(_) &&
@@ -83,6 +124,9 @@ async fn decode_input(
       raise error
     }
     error => raise error
+  }
+  if first && verbose && listing is None && file is Some(_) {
+    @stdio.stderr.text.write("\{label}:\t")
   }
   let warning = report.tail is Garbage || (verbose && report.tail is Zeros)
   if warning && !(verbosity is Quiet) {
@@ -107,5 +151,11 @@ async fn decode_input(
       @stdio.stderr.text.write(ratio(report.sizes) + stdout_action(kept))
     }
   }
-  warning
+  if header_error {
+    1
+  } else if warning {
+    2
+  } else {
+    0
+  }
 }

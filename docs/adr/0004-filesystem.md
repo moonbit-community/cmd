@@ -331,6 +331,8 @@ Gzip reads the basename of each named operand and the modification time from its
 
 Keeping the input with `gzip -k` or `gunzip -k` still requires copying the input metadata to the new sibling. Until the public Wasm file API can set those attributes, the command reports the limitation and leaves both paths untouched. With `-c`, the caller owns the destination and the stream can be written directly.
 
+The same metadata boundary applies to overwriting a named destination with `-f`. Forced stream decompression can copy raw input directly to standard output without changing either named file.
+
 Readlink and realpath use the same component resolver. A resolved pathname
 answers canonicalization queries. Relative and dangling link text requires
 a binding that returns the bytes from the runtime. The released Preview 1

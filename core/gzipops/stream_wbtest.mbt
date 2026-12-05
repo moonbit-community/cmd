@@ -12,6 +12,29 @@ fn byte_feed(data : Bytes, chunk : Int32) -> @io.MemoryReader {
 }
 
 ///|
+async test "forced streams preserve an uncompressed suffix across input buffer boundaries" {
+  let tail = b"PK\x03x" + Bytes::make(140000, 0xff)
+  for chunk in [257, 65536] {
+    let input = byte_feed(abc + tail, chunk)
+    defer input.close()
+    let output = Collected::new()
+    let report = decode_report(
+      input,
+      output,
+      test_only=false,
+      handling=ForceStream,
+    )
+    assert_eq(Bytes::from_array(output.bytes), b"abc" + tail)
+    assert_eq(
+      report.sizes.compressed,
+      (abc.length() + tail.length()).to_int64(),
+    )
+    assert_eq(report.sizes.uncompressed, (3 + tail.length()).to_int64())
+    assert_eq(report.sizes.overhead, 0L)
+  }
+}
+
+///|
 async test "gzip Reader handles byte feeds through optional headers and members" {
   let header = b"\x1f\x8b\x08\x1f\x00\x00\x00\x00\x00\xff\x03\x00abcname\x00comment\x00"
   let gzip_member = header + b"\x76\x88" + abc[10:].to_owned()

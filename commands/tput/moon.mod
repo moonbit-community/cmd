@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "Query or expand a compiled terminal capability."
 
 import {
-  "cli/core@0.11.46",
+  "cli/core@0.11.47",
   "cstoooo/terminfo@0.1.0",
 }

@@ -22,6 +22,7 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 | Option | Description |
 | --- | --- |
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
+| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
@@ -40,6 +41,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 `-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
+
+`gunzip -cf` copies plain input and trailing raw bytes to standard output. `-tf` accepts plain input without writing it. `-ff` continues past reserved gzip flags or a header checksum mismatch and returns status 1. ZIP, pack, Unix compress and LZH inputs report their unsupported format. Named output still requires the filesystem metadata operations described below.
 
 On Windows, `--ascii` writes CRLF for every decoded LF. Integrity checks still use the original bytes in the archive. On POSIX the option warns unless quiet mode is active.
 

@@ -94,6 +94,7 @@ pub async fn run(
   }
   let level = gzip_level(parsed)
   let kept = parsed.contains("keep")
+  let force = parsed.occurrences.get("force").unwrap_or([]).length()
   let listing = if parsed.contains("list") {
     Some(Listing::new(verbosity))
   } else {
@@ -197,21 +198,22 @@ pub async fn run(
         None => (@stdio.stdin : &@io.BinaryReader)
       }
       if decompress {
-        if decode_input(
-            input,
-            output,
-            file,
-            label,
-            ending,
-            listing,
-            verbosity,
-            test_only~,
-            kept~,
-            restore_name=name_option == Some("name"),
-            windows~,
-          ) &&
-          status == 0 {
-          status = 2
+        let result = decode_input(
+          input,
+          output,
+          file,
+          label,
+          ending,
+          listing,
+          verbosity,
+          test_only~,
+          kept~,
+          restore_name=name_option == Some("name"),
+          windows~,
+          force~,
+        )
+        if result == 1 || status == 0 {
+          status = result
         }
         continue
       }
@@ -289,6 +291,7 @@ pub async fn run(
       err => {
         status = 1
         match @stream.transport_cause(err) {
+          RejectedHeader => return 1
           InputError(message) => @stdio.stderr.text.write("gzip: \{message}\n")
           @gzipops.GzipError(reason) => {
             for line in reason.split("\n") {
