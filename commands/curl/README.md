@@ -69,6 +69,8 @@ Use `--etag-compare cache --etag-save cache URL` to send a stored ETag and recor
 
 `-o`, `-O` and `--out-null` each select the output for one URL. `--remote-name-all` supplies the default for subsequent transfers. Repeat `-T` to upload once per URL. Remote names retain percent escapes. A trailing slash uses the last directory name or `curl_response` for the root.
 
+`--url @urls.txt`, a positional `@urls.txt`, and `@-` read one URL per line from a file or stdin. Blank lines and lines whose first nonblank character is `#` are skipped. Each listed URL uses its remote filename by default. Explicit output options still select successive transfers in order.
+
 Use `--output-dir downloads --create-dirs -O` to save a URL under `downloads/`. `--create-dirs` also creates parents for a separate `-D` header file. `--skip-existing` checks the local output name before the transfer, including the URL basename for `-OJ`. A server-selected filename is resolved under the same output directory.
 
 With `--no-clobber -o report`, an existing `report` is preserved. Curl creates the first available name from `report.1` through `report.99`. Retries reuse that file. `--clobber` allows replacing a filename supplied by the server through `-OJ`.

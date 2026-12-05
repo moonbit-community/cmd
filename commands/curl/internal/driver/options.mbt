@@ -20,6 +20,8 @@ fn http_failure(parsed : @cli.ParsedArgs) -> HttpFailure {
 ///|
 priv struct Options {
   urls : Array[String]
+  mut url_count : Int32
+  urls_from_file : Set[Int32]
   outputs : Array[OutputName]
   uploads : Array[String]
   mut output_dir : String?
@@ -180,6 +182,8 @@ fn parse_header(
 fn default_options() -> Options {
   {
     urls: [],
+    url_count: 0,
+    urls_from_file: Set([]),
     outputs: [],
     uploads: [],
     output_dir: None,
@@ -270,7 +274,9 @@ fn parse_options(
   }
   options.urls.append(parsed.operands)
   options.urls.append(parsed.values("url"))
-  options.outputs.append(transfer_outputs(parsed))
+  options.outputs.append(
+    transfer_outputs(parsed, from_list=options.urls_from_file),
+  )
   options.uploads.append(parsed.values("upload-file"))
   options.output_dir = parsed.last_value("output-dir")
   options.file_mode = match parsed.last_occurrence(["clobber", "no-clobber"]) {

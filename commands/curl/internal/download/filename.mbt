@@ -1,5 +1,8 @@
 ///|
 pub fn remote_filename(url : String) -> String? raise {
+  if url.iter().any(ch => ch <= ' ' || ch == '\u007f') {
+    raise invalid_url("Malformed input to a URL function")
+  }
   let path = if url.length() >= 5 && url[:5].to_lower() == "file:" {
     local_url_path(url).to_owned()
   } else {

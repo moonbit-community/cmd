@@ -308,12 +308,43 @@ async fn config_url(
       argument, "blank argument where content is expected",
     )
   }
-  if (options.etag_compare is Some(_) || options.etag_save is Some(_)) &&
-    @cli.parse(output, option_specs()).contains("url") {
-    reject_etag_urls(output, argument)
+  let source = value.strip_prefix("@")
+  async fn add(url : String) -> Unit {
+    if (options.etag_compare is Some(_) || options.etag_save is Some(_)) &&
+      options.url_count > 0 {
+      reject_etag_urls(output, argument)
+    }
+    if source is Some(_) {
+      options.urls_from_file.insert(options.url_count)
+    }
+    options.url_count += 1
+    output.append(["--url", url])
   }
-  // Positional and explicit URLs share one ordered list across config files.
-  output.append(["--url", value])
+  if source is Some(source) {
+    try {
+      if source == "-" {
+        read_url_list(@stdio.stdin, add)
+      } else {
+        let file = @fs.open(
+          @platform.normalize_input_separators(source.to_owned()),
+          mode=ReadOnly,
+        )
+        defer file.close()
+        read_url_list(file, add)
+      }
+    } catch {
+      @os_error.OSError(_)
+      | ConfigOptionError(_, _)
+      | BadUrlList
+      | @utf8.Malformed(_) =>
+        raise ConfigOptionError(
+          argument, "error encountered when reading a file",
+        )
+      error => raise error
+    }
+  } else {
+    add(value)
+  }
 }
 
 ///|
@@ -475,7 +506,7 @@ async fn expand_config_into(
         continue
       }
       if spec.name is ("etag-save" | "etag-compare") && value is Some(path) {
-        if @cli.parse(output, specs).values("url").length() > 1 {
+        if options.url_count > 1 {
           reject_etag_urls(output, arg)
         }
         if path.is_empty() {

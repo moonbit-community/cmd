@@ -3,6 +3,7 @@ priv enum OutputName {
   Stdout
   Discard
   Named(String)
+  RemoteAs(String)
   Remote
 }
 
@@ -68,9 +69,10 @@ async fn output_for(
   index : Int32,
 ) -> @download.TransferOutput? {
   let (name, disposition) = match options.outputs.get(index).unwrap_or(Stdout) {
-    Stdout => return Some(@download.StandardOutput)
+    Stdout | Named("-") => return Some(@download.StandardOutput)
     Discard => return Some(@download.DiscardOutput)
     Named(path) => (path, false)
+    RemoteAs(path) => (path, options.remote_header_name)
     Remote => {
       let name = @download.remote_filename(url) catch {
         @netops.TransferError(kind=UnsupportedProtocol, ..) =>
@@ -122,7 +124,10 @@ async fn output_for(
 }
 
 ///|
-fn transfer_outputs(parsed : @cli.ParsedArgs) -> Array[OutputName] {
+fn transfer_outputs(
+  parsed : @cli.ParsedArgs,
+  from_list~ : Set[Int32],
+) -> Array[OutputName] {
   let outputs : Array[OutputName] = []
   let files = parsed.values("output").iter()
   let mut remote_all = DEFAULT_REMOTE_NAME
@@ -145,6 +150,13 @@ fn transfer_outputs(parsed : @cli.ParsedArgs) -> Array[OutputName] {
       "no-remote-name-all" => remote_all = false
       "url" => {
         ensure_slot(url_index)
+        if from_list.contains(url_index) {
+          outputs[url_index] = match outputs[url_index] {
+            Stdout => Remote
+            Named(path) => RemoteAs(path)
+            other => other
+          }
+        }
         url_index += 1
       }
       "upload-file" => {
@@ -159,11 +171,7 @@ fn transfer_outputs(parsed : @cli.ParsedArgs) -> Array[OutputName] {
       | "no-out-null" => {
         ensure_slot(output_index)
         outputs[output_index] = match name {
-          "output" =>
-            match files.next().unwrap() {
-              "-" => Stdout
-              path => Named(path)
-            }
+          "output" => Named(files.next().unwrap())
           "remote-name" => Remote
           "no-remote-name" => Stdout
           _ => Discard

@@ -221,6 +221,8 @@ Curl accepts bytes or decimal fractions of binary units K through P with `--max-
 
 Curl accepts `--etag-compare` and `--etag-save` and their `--expand-` forms for a single URL. Comparison strips CR, LF and NUL bytes, then adds the condition after explicit request headers. Saving records nonempty ETags in 2xx and 3xx response headers and trailers as they arrive. A shorter replacement in a regular file exits with status 23 and preserves its contents because the released filesystem API cannot shorten an open handle.
 
+Curl reads UTF-8 URL lists from `--url @FILE`, a positional `@FILE` or `@-` on stdin. Listed URLs occupy ordinary transfer positions and select remote filenames by default. Errors while reading a list return status 26. Each line, including a terminating LF, can contain at most 8,091 bytes.
+
 Curl variables use case-sensitive ASCII names of 1 through 127 bytes. Byte ranges on files and inline values include both endpoints. Importing an existing environment variable uses its entire value. The `--expand-*` options accept colon-separated functions, preserve arbitrary non-NUL bytes in request bodies and variable assignments, and limit an expanded value to 9,999,999 bytes. Missing variable files produce curl exit 26. Text-valued URL and filename arguments require UTF-8.
 
 On Linux, a missing `/etc/localtime` with unset `TZ` selects UTC. Named zone files take precedence. For an inline daylight timezone without dates, a host with no `posixrules` file uses the GNU fallback transitions in March and November. An installed custom `posixrules` table used without a matching named zone still requires explicit transition dates.

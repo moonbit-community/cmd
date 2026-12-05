@@ -1,4 +1,20 @@
 ///|
+async test "URL lists skip non-UTF-8 comments and reject unrepresentable URLs" {
+  let reader = @io.MemoryReader(writer => {
+    writer.write(b"  #\xff\nhttp://example.test/\nhttp://example.test/\xff\n")
+  })
+  defer reader.close()
+  let urls : Array[String] = []
+  try read_url_list(reader, url => urls.push(url)) catch {
+    @utf8.Malformed(_) => ()
+    error => raise error
+  } noraise {
+    _ => fail("expected a non-UTF-8 URL to be rejected")
+  }
+  assert_eq(urls, ["http://example.test/"])
+}
+
+///|
 test "config quoting and separators preserve option values" {
   assert_eq(
     config_arguments(

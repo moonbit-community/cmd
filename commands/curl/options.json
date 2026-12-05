@@ -158,11 +158,11 @@
         "--url"
       ],
       "value": "required",
-      "description": "add a URL, including from a configuration file",
+      "description": "Add one URL or read a list of URLs from @FILE or @-.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "      --url <url>              add a URL, including in configuration files"
+        "      --url <url|@file>        add a URL or read one URL per line"
       ]
     },
     {
