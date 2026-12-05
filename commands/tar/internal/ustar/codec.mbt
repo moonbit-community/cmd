@@ -55,6 +55,7 @@ pub struct Entry {
 
 ///|
 pub(all) enum Record {
+  ReadNames(Int32)
   ChangeDirectory(Int32)
   Selected(Entry)
   OmittedDirectory(String)
@@ -86,6 +87,7 @@ pub fn scan(
   validate_tail~ : Bool = true,
   block_numbers~ : Bool = false,
   omitted_dirs~ : Bool = false,
+  stop_before_name? : Int32,
   emit : (Record) -> Unit,
 ) -> Unit raise {
   let mut offset = 0
@@ -141,7 +143,14 @@ pub fn scan(
       Some(selected) if selected.complete => ()
       Some(selected) => {
         let previous_directory = selected.directory
+        let gathered = selected.gathered
         let matched = selected.select(entry)
+        if selected.gathered != gathered {
+          if stop_before_name == Some(selected.gathered) {
+            return
+          }
+          emit(ReadNames(selected.gathered))
+        }
         if selected.directory != previous_directory {
           emit(ChangeDirectory(selected.directory))
         }

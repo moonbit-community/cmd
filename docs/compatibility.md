@@ -109,6 +109,10 @@ GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits v
 
 Tar accepts repeated `-X` and `--exclude-from` pattern files, including standard input. Each line retains leading whitespace and loses trailing whitespace. A fatal pattern file error during creation leaves any archive records already flushed. In archive-order selection, earlier requested members can be listed before a later pattern file error.
 
+Tar accepts `-T` and `--files-from` in create, list and extract modes. A list can name files, supply positional selection options or include another list. Each list uses the separator and verbatim setting in effect when it opens. `--null` selects NUL-separated literal names. `--no-null` restores newline and option processing. A newline list that encounters a NUL issues a warning and switches delimiters. Opening non-UTF-8 filesystem paths requires a byte-path API.
+
+With `-s`, an earlier extracted regular file can supply a subsequent `-T` member list or `-X` exclusion list. Extraction validates the selected paths before writing. Tar buffers the selection from standard input, so a producer must be able to finish the list before receiving archive output.
+
 GNU tar detects gzip compression in named input archives. A gzip stream read with `-f -` requires `-z`. An empty plain input reports an invalid archive.
 
 GNU tar records wildcard, anchoring, case and slash settings when each member name or exclusion appears. By default, an ordinary member name matches literally from the start of the path. Explicit wildcard selection accepts `*`, `?` and bracket expressions. The C locale counts UTF-8 bytes and UTF-8 locales count characters.

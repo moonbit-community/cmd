@@ -9,6 +9,7 @@ moonx cli/tar -czf files.tar.gz documents
 moonx cli/tar -tf files.tar
 moonx cli/tar -xOf files.tar notes.txt
 moonx cli/tar -xf source.tar --strip-components=1 -C output
+moonx cli/tar -cf files.tar --null -T names.list
 ```
 
 ## Common options
@@ -65,6 +66,11 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--no-quote-chars VALUE` | Remove bytes in STRING from the quoting set. |
 | `-X VALUE`, `--exclude-from VALUE` | Read one exclusion pattern per line from FILE or standard input. |
 | `--sort VALUE` | Select filesystem, name or inode ordering of directory entries during creation. |
+| `-T VALUE`, `--files-from VALUE` | Read member names and selection options from FILE or standard input. |
+| `--null` | Read subsequent file lists as NUL-separated verbatim names. |
+| `--no-null` | Resume newline-separated file lists and option processing. |
+| `--verbatim-files-from` | Treat subsequent list entries literally, including leading dashes. |
+| `--no-verbatim-files-from` | Resume interpreting options and escapes in subsequent file lists. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
@@ -76,6 +82,10 @@ To unpack selected members into different directories, use `tar -xf files.tar -C
 During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
+
+`-T FILE` inserts member names at its position on the command line. Use `-T -` to supply the list on standard input. Newline-separated lists can contain selection options such as `-C dir`, `--exclude=PATTERN` and nested `-T FILE`. Use `--verbatim-files-from` for literal names beginning with a dash or containing backslashes. Use `--null` for NUL-separated literal names, including names containing a newline.
+
+For an archive containing `next.list` followed by the members it names, `tar -xsf files.tar next.list -T next.list` extracts the list and then those members. File-list and exclusion-file paths are relative to the invocation directory.
 
 A regular file used as a parent component of a directory or exclusion-file path produces the diagnostic `Not a directory`, including on Windows.
 

@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "cut command for MoonX."
 
 import {
-  "cli/core@0.11.58",
+  "cli/core@0.11.59",
 }

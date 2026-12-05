@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn chop_slashes(Bytes) -> Bytes
+
 pub fn command_name(String, unquote~ : Bool) -> Bytes
 
 pub let default_options : MatchOptions
@@ -16,7 +18,9 @@ pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
-pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, (Record) -> Unit) -> Unit raise
+pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
+
+pub fn unquote_name(Bytes) -> Bytes
 
 pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Encoded raise
 
@@ -46,7 +50,7 @@ pub(all) struct MatchOptions {
 }
 
 pub(all) enum MissingMember {
-  ChangeDirectory(Int32)
+  ReadNames(Int32)
   NotFound(Bytes, warn~ : Bool)
   MissingOccurrence(Bytes, warn~ : Bool)
 }
@@ -57,7 +61,6 @@ pub(all) struct Operand {
   options : MatchOptions
   exclusions : Int32
 }
-pub fn Operand::new(String, MatchOptions, Int32, unquote~ : Bool, directory? : Int32) -> Self
 
 pub struct PathPattern {
   // private fields
@@ -68,6 +71,7 @@ pub fn PathPattern::from_exclusions(@fswalk.Exclusions, MatchOptions) -> Self
 pub fn PathPattern::vcs() -> Self
 
 pub(all) enum Record {
+  ReadNames(Int32)
   ChangeDirectory(Int32)
   Selected(Entry)
   OmittedDirectory(String)

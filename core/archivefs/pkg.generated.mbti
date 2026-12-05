@@ -13,7 +13,7 @@ pub const MAX_BYTES : Int32 = 67108864
 
 pub const MAX_ENTRIES : Int32 = 65535
 
-pub async fn collect(ArrayView[String], recursive~ : Bool, for_operand? : (Int32) -> WalkOptions, directory_for_operand? : (Int32) -> String, preserve_names? : Bool, order_children? : (Array[String]) -> Unit raise, missing? : async (Int32, String, @os_error.Kind) -> Unit) -> Array[Member]
+pub async fn collect(ArrayView[String], recursive~ : Bool, for_operand? : (Int32) -> WalkOptions, directory_for_operand? : (Int32) -> String, on_operand? : (Int32, Int32) -> Unit, preserve_names? : Bool, order_children? : (Array[String]) -> Unit raise, missing? : async (Int32, String, @os_error.Kind) -> Unit) -> Array[Member]
 
 pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
 

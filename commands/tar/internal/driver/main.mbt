@@ -1,7 +1,7 @@
 ///|
 fn parse_args(
   args : ArrayView[String],
-) -> (@cli.ParsedArgs, Array[Int32]) raise {
+) -> (@cli.ParsedArgs, Array[MemberArgument]) raise {
   let specs = option_specs()
   let tokens = if args is [first, ..] &&
     !first.is_empty() &&
@@ -25,17 +25,20 @@ fn parse_args(
   } else {
     args
   }
-  let positions = []
+  let members : Array[MemberArgument] = []
   let order = []
   let occurrences : Map[String, Array[String?]] = Map([])
   let operands = @cli.scan_gnu_options(
     tokens,
     specs,
     posix=false,
-    on_operand=_ => positions.push(order.length()),
+    on_operand=value => members.push(Name(@utf8.encode(value))),
     (name, value) => {
       order.push(name)
       occurrences.get_or_init(name, () => []).push(value)
+      if member_option(name) {
+        members.push(Option(name, value.map(v => @utf8.encode(v))))
+      }
       name is ("help" | "version")
     },
   ) catch {
@@ -45,12 +48,12 @@ fn parse_args(
       raise TarSyntax(message)
     }
   }
-  ({ order, occurrences, operands, }, positions)
+  ({ order, occurrences, operands, }, members)
 }
 
 ///|
 async fn tar(args : ArrayView[String]) -> Unit {
-  let (parsed, positions) = parse_args(args)
+  let (parsed, arguments) = parse_args(args)
   let settings = archive_options(parsed)
   for option in parsed.order {
     match option {
@@ -95,7 +98,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
   }
   let start = parsed.last_value("starting-file")
   let same_order = parsed.contains("same-order")
-  let has_operands = !parsed.operands.is_empty() || parsed.contains("add-file")
+  let has_operands = !parsed.operands.is_empty() ||
+    parsed.contains("add-file") ||
+    parsed.contains("files-from")
   if occurrence != 0UL && !has_operands {
     raise TarUsage("--occurrence is meaningless without a file list")
   }
@@ -154,16 +159,41 @@ async fn tar(args : ArrayView[String]) -> Unit {
       (@stdio.stderr : &@io.BinaryWriter)
     None => (@stdio.stdout : &@io.BinaryWriter)
   }
-  let members = member_options(
-    parsed,
-    positions,
+  let disk = mode == "extract" && !parsed.contains("to-stdout")
+  let archive_read : ArchiveRead = {
+    path,
+    gzip: parsed.contains("gzip"),
+    ignore_zeros: parsed.contains("ignore-zeros"),
+    same_order,
+    occurrence,
+    start,
+    strip,
+    bytes: None,
+  }
+  let ordered_inputs = disk &&
+    same_order &&
+    (parsed.contains("files-from") || parsed.contains("exclude-from"))
+  let members = MemberOptions::new(
     create=mode == "create",
     quoting~,
+    archive_stdin=mode != "create" && path == "-",
+    may_change_directory=ordered_inputs ||
+      parsed.contains("directory") ||
+      parsed.contains("files-from"),
+    planned_lists?=if ordered_inputs {
+      Some({ archive: archive_read, entries: Map([]), operand_count: 0, })
+    } else {
+      None
+    },
   )
-  if mode != "create" &&
-    members.fatal is Some(message) &&
-    (!same_order || members.names.is_empty()) {
-    raise TarBytes(message)
+  members.consume(arguments, None) catch {
+    TarBytes(message) =>
+      if mode == "create" {
+        members.fatal = Some(message)
+      } else {
+        members.actions.push((members.names.length(), Stop(message)))
+      }
+    error => raise error
   }
   if mode == "create" {
     let paths = members.names.map(operand => {
@@ -176,15 +206,28 @@ async fn tar(args : ArrayView[String]) -> Unit {
       }
     })
     let errors : Array[(Int32, Bytes)] = []
+    let mut missed = false
+    let mut notice = 0
+    fn append_notices(operand : Int32, position : Int32) {
+      while members.actions.get(notice) is Some((before, action)) &&
+            before <= operand {
+        if action is Report(message) {
+          errors.push((position, message))
+        }
+        notice += 1
+      }
+    }
     let collected = @archivefs.collect(
       paths,
       recursive=members.options.recursive,
       preserve_names=true,
+      on_operand=append_notices,
       directory_for_operand=i => {
         members.directories.0[members.names[i].directory].resolved.unwrap()
       },
       order_children=children => settings.order.apply(children),
       missing=(position, name, kind) => {
+        missed = true
         let before = if name.is_empty() {
           "tar: Substituting `.' for empty member name\n"
         } else {
@@ -215,6 +258,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
         { recursive: operand.options.recursive, exclude, }
       },
     )
+    append_notices(paths.length(), collected.length())
     let image = @ustar.write(collected, record_size~)
     let output = if members.fatal is Some(_) {
       image.bytes[:image.flushed_length]
@@ -274,81 +318,61 @@ async fn tar(args : ArrayView[String]) -> Unit {
         @stdio.stderr.text.write("tar: " + option + " has no effect\n")
       }
     }
-    if !errors.is_empty() || !members.trailing.is_empty() {
+    if missed || members.failed || !members.trailing.is_empty() {
       raise @archivefs.ArchiveError(
         "Exiting with failure status due to previous errors",
       )
     }
     return
   }
-  let input = @archivefs.read_archive(path)
-  let explicit_gzip = parsed.contains("gzip")
-  let gzip_header = input.has_prefix(b"\x1f\x8b")
-  if path == "-" && gzip_header && !explicit_gzip {
-    raise @archivefs.ArchiveError(
-      "Archive is compressed. Use -z option\ntar: Error is not recoverable: exiting now",
-    )
+  let mut action_index = 0
+  async fn read_options_through(operand : Int32, pending : Bool) -> Unit {
+    while members.actions.get(action_index) is Some((before, action)) &&
+          before <= operand {
+      action_index += 1
+      match action {
+        Report(message) => @stdio.stderr.write(message)
+        Stop(message) => raise TarBytes(message)
+        OpenDirectory(index) =>
+          if pending {
+            ignore(members.directories.open(index, quoting, pending~))
+          }
+      }
+    }
   }
-  if input.is_empty() && !explicit_gzip {
-    raise @archivefs.ArchiveError(
-      "This does not look like a tar archive\ntar: Exiting with failure status due to previous errors",
-    )
-  }
-  let bytes = if explicit_gzip || gzip_header {
-    @gzip.decompress(input, max_output_bytes=@archivefs.MAX_BYTES)
-  } else {
-    input
-  }
-  let selection = @ustar.Selection::new(
-    members.names,
-    occurrence~,
-    options=members.options,
-    rules=members.rules,
-    same_order~,
-    start?,
-    last_directory=members.directories.0.length() - 1,
+  read_options_through(
+    if same_order {
+      0
+    } else {
+      members.names.length()
+    },
+    false,
   )
-  let records : Array[@ustar.Record] = []
-  @ustar.scan(
-    bytes,
-    ignore_zeros=parsed.contains("ignore-zeros"),
-    selection~,
-    validate_tail=mode == "extract" && !parsed.contains("to-stdout"),
+  let (selection, records) = archive_read.scan(
+    members,
+    validate_tail=disk,
     block_numbers~,
     omitted_dirs=parsed.contains("show-omitted-dirs"),
-    record => records.push(record),
   )
   let show_transformed = parsed.contains("show-transformed-names")
   let targets = []
-  let disk = mode == "extract" && !parsed.contains("to-stdout")
   if disk {
-    let plan = @archivefs.ExtractionPlan::new(
+    members.plan_targets(
+      records,
+      strip~,
       skip_existing=parsed.contains("skip-old-files"),
+      (_, _, target) => targets.push(target),
     )
-    let mut directory = 0
-    for record in records {
-      match record {
-        ChangeDirectory(index) => directory = index
-        Selected(entry) => {
-          let name = entry.strip_name(strip)
-          if !name.is_empty() {
-            let prefix = members.directories.0[directory].destination
-            let target = plan.add(
-              { name, content: entry.content, },
-              directory=prefix,
-            )
-            targets.push(target.unwrap())
-          }
-        }
-        _ => ()
-      }
-    }
   }
   let output = targets.iter()
   let mut root = "."
   for record in records {
     let entry = match record {
       Selected(entry) => entry
+      ReadNames(position) => {
+        read_options_through(position, false)
+        continue
+      }
       ChangeDirectory(index) => {
         root = members.directories.open(index, quoting)
         continue
@@ -416,8 +440,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
   let mut missing_names = false
   for item in missing {
     let (name, warn, reason) = match item {
-      ChangeDirectory(index) => {
-        ignore(members.directories.open(index, quoting, pending=true))
+      ReadNames(position) => {
+        read_options_through(position, true)
         continue
       }
       NotFound(name, warn~) => (name, warn, ": Not found in archive\n")
@@ -434,10 +458,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
       b"tar: " + quoting.name(name, colon=true) + @utf8.encode(reason),
     )
   }
-  if members.fatal is Some(message) {
-    raise TarBytes(message)
-  }
-  if missing_names {
+  read_options_through(members.names.length(), true)
+  if missing_names || members.failed {
     raise @archivefs.ArchiveError(
       "Exiting with failure status due to previous errors",
     )

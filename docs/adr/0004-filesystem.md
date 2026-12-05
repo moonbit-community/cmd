@@ -392,3 +392,5 @@ separate contracts.
 Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.
 
 Listing and extraction apply the same filesystem limit if a matched member requires opening a non-UTF-8 `-C` directory. An unmatched operand can leave that directory unopened.
+
+Tar reads list contents as bytes and preserves them for member matching and diagnostics. Opening a named list or collecting a listed source still requires a UTF-8 filesystem path. Repeated list files are identified by the filesystem's opaque identity where available, with canonical paths as a fallback.

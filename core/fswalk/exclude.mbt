@@ -117,6 +117,33 @@ pub suberror ExcludeFileError {
 }
 
 ///|
+pub async fn Exclusions::read_patterns(
+  self : Exclusions,
+  reader : &@io.BinaryReader,
+  insensitive~ : Bool = false,
+  wildcards~ : Bool = true,
+  match_slash~ : Bool = true,
+) -> Unit {
+  let lines = @stream.LineScanner::from_binary(reader)
+  while lines.next() is Some(line) {
+    let data = line.data
+    let mut end = data.length()
+    while end > 0 && data[end - 1] is (b' ' | b'\t' | b'\r' | 11 | 12) {
+      end -= 1
+    }
+    if end > 0 {
+      let value = data[:end]
+      self.add(
+        value[:value.find(b"\x00").unwrap_or(end)],
+        insensitive~,
+        wildcards~,
+        match_slash~,
+      )
+    }
+  }
+}
+
+///|
 pub async fn Exclusions::read_file(
   self : Exclusions,
   path : String,
@@ -127,32 +154,13 @@ pub async fn Exclusions::read_file(
   if path.is_empty() {
     raise ExcludeFileError("No such file or directory")
   }
-  async fn consume(reader : &@io.BinaryReader) -> Unit {
-    let lines = @stream.LineScanner::from_binary(reader)
-    while lines.next() is Some(line) {
-      let data = line.data
-      let mut end = data.length()
-      while end > 0 && data[end - 1] is (b' ' | b'\t' | b'\r' | 11 | 12) {
-        end -= 1
-      }
-      if end > 0 {
-        let value = data[:end]
-        self.add(
-          value[:value.find(b"\x00").unwrap_or(end)],
-          insensitive~,
-          wildcards~,
-          match_slash~,
-        )
-      }
-    }
-  }
   try {
     if path == "-" {
-      consume(@stdio.stdin)
+      self.read_patterns(@stdio.stdin, insensitive~, wildcards~, match_slash~)
     } else {
       let file = @binary_fs.open(path, mode=ReadOnly)
       defer file.close()
-      consume(file)
+      self.read_patterns(file, insensitive~, wildcards~, match_slash~)
     }
   } catch {
     err => {

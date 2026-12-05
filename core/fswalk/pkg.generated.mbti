@@ -5,6 +5,7 @@ import {
   "cli/core/bytere",
   "cli/core/textwidth",
   "moonbitlang/async/fs",
+  "moonbitlang/core/async/io",
 }
 
 // Values
@@ -34,6 +35,7 @@ pub fn Exclusions::is_empty(Self) -> Bool
 pub fn Exclusions::matches(Self, String) -> Bool
 pub fn Exclusions::new() -> Self
 pub async fn Exclusions::read_file(Self, String, insensitive? : Bool, wildcards? : Bool, match_slash? : Bool) -> Unit raise ExcludeFileError
+pub async fn Exclusions::read_patterns(Self, &@io.BinaryReader, insensitive? : Bool, wildcards? : Bool, match_slash? : Bool) -> Unit
 
 pub enum Glob {
   Bytes(@bytere.Pattern)

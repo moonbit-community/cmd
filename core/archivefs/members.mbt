@@ -225,6 +225,7 @@ async fn walk_inputs(
   recursive~ : Bool,
   order_children~ : (Array[String]) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
+  on_operand? : (Int32) -> Unit,
   directory_for_operand? : (Int32) -> String,
   preserve_names~ : Bool,
   missing~ : (async (String, @os_error.Kind) -> Unit)?,
@@ -234,6 +235,9 @@ async fn walk_inputs(
   let mut count = 0
   let pending = []
   for index, path in paths {
+    if on_operand is Some(notify) {
+      notify(index)
+    }
     let options = match for_operand {
       Some(select) => select(index)
       None => { recursive, exclude: None, }
@@ -320,6 +324,7 @@ pub async fn collect(
   recursive~ : Bool,
   for_operand? : (Int32) -> WalkOptions,
   directory_for_operand? : (Int32) -> String,
+  on_operand? : (Int32, Int32) -> Unit,
   preserve_names~ : Bool = false,
   order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
@@ -338,6 +343,7 @@ pub async fn collect(
     order_children~,
     for_operand?,
     directory_for_operand?,
+    on_operand?=on_operand.map(notify => i => notify(i, members.length())),
     preserve_names~,
     missing=report,
     (source, name, kind) => {

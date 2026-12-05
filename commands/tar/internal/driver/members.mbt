@@ -1,177 +1,245 @@
 ///|
-priv struct MemberOptions {
-  names : Array[@ustar.Operand]
-  rules : Array[@ustar.PathPattern]
-  options : @ustar.MatchOptions
-  trailing : Array[String]
-  fatal : Bytes?
-  directories : Directories
+priv enum MemberArgument {
+  Name(Bytes)
+  Option(String, Bytes?)
 }
 
 ///|
-async fn member_options(
-  parsed : @cli.ParsedArgs,
-  positions : ArrayView[Int32],
+fn member_option(name : String) -> Bool {
+  match name {
+    "add-file"
+    | "directory"
+    | "files-from"
+    | "null"
+    | "no-null"
+    | "verbatim-files-from"
+    | "no-verbatim-files-from"
+    | "unquote"
+    | "no-unquote"
+    | "recursion"
+    | "no-recursion"
+    | "anchored"
+    | "no-anchored"
+    | "ignore-case"
+    | "no-ignore-case"
+    | "wildcards"
+    | "no-wildcards"
+    | "wildcards-match-slash"
+    | "no-wildcards-match-slash"
+    | "exclude-vcs"
+    | "exclude-backups"
+    | "exclude"
+    | "exclude-from" => true
+    _ => false
+  }
+}
+
+///|
+#derive(Eq)
+priv enum ListIdentity {
+  Physical(@xfs.FileIdentity)
+  Canonical(String)
+}
+
+///|
+priv enum MemberAction {
+  Report(Bytes)
+  OpenDirectory(Int32)
+  Stop(Bytes)
+}
+
+///|
+priv struct MemberOptions {
+  names : Array[@ustar.Operand]
+  rules : Array[@ustar.PathPattern]
+  mut options : @ustar.MatchOptions
+  trailing : Array[String]
+  mut fatal : Bytes?
+  directories : Directories
+  mut directory : Int32
+  mut unquote : Bool
+  mut nul : Bool
+  mut verbatim : Bool
+  mut stdin_owner : String?
+  seen : Array[(ListIdentity, String)]
+  planned_lists : PlannedLists?
+  actions : Array[(Int32, MemberAction)]
+  mut failed : Bool
+  create : Bool
+  quoting : NameQuoting
+}
+
+///|
+async fn MemberOptions::new(
   create~ : Bool,
   quoting~ : NameQuoting,
+  archive_stdin~ : Bool,
+  may_change_directory~ : Bool,
+  planned_lists? : PlannedLists,
 ) -> MemberOptions {
-  let names : Array[@ustar.Operand] = []
-  let rules = []
-  let trailing = []
-  let patterns = parsed.values("exclude").iter()
-  let pattern_files = parsed.values("exclude-from").iter()
-  let added = parsed.values("add-file").iter()
-  let changes = parsed.values("directory").iter()
-  let directories = Directories::new(
-    if parsed.contains("directory") {
-      @fs.realpath(".")
-    } else if !create {
-      "."
+  {
+    names: [],
+    rules: [],
+    options: @ustar.default_options,
+    trailing: [],
+    fatal: None,
+    directories: Directories::new(
+      if may_change_directory {
+        @fs.realpath(".")
+      } else if create {
+        ""
+      } else {
+        "."
+      },
+    ),
+    directory: 0,
+    unquote: true,
+    nul: false,
+    verbatim: false,
+    stdin_owner: if archive_stdin {
+      Some("-f")
     } else {
-      ""
+      None
     },
-  )
-  let mut directory = 0
-  let mut options = @ustar.default_options
-  let mut unquote = true
-  let mut index = 0
-  for i in 0..<=parsed.operands.length() {
-    let last = i == parsed.operands.length()
-    let stop = if last { parsed.order.length() } else { positions[i] }
-    while index < stop {
-      let option = parsed.order[index]
-      index += 1
-      let value = match option {
-        "add-file" => {
-          names.push(
-            @ustar.Operand::new(
-              added.next().unwrap(),
-              options,
-              rules.length(),
-              unquote~,
-              directory~,
-            ),
-          )
-          trailing.clear()
-          continue
-        }
-        "unquote" | "no-unquote" => {
-          unquote = option == "unquote"
-          None
-        }
-        "directory" => {
-          let arg = changes.next().unwrap()
-          directory = directories.add(arg, create~, unquote~)
-          if create {
-            ignore(directories.open(directory, quoting)) catch {
-              TarBytes(fatal) =>
-                return {
-                  names,
-                  rules,
-                  options,
-                  trailing: [],
-                  fatal: Some(fatal),
-                  directories,
-                }
-              error => raise error
-            }
-          }
-          Some(arg)
-        }
-        "recursion" | "no-recursion" => {
-          options = { ..options, recursive: option == "recursion", }
-          None
-        }
-        "anchored" | "no-anchored" => {
-          options = { ..options, anchored: Some(option == "anchored"), }
-          None
-        }
-        "ignore-case" | "no-ignore-case" => {
-          options = { ..options, insensitive: option == "ignore-case", }
-          None
-        }
-        "wildcards" | "no-wildcards" => {
-          options = {
-            ..options,
-            wildcards: if option == "wildcards" {
-              Enabled
-            } else {
-              Disabled
-            },
-          }
-          None
-        }
-        "wildcards-match-slash" | "no-wildcards-match-slash" => {
-          options = {
-            ..options,
-            match_slash: option == "wildcards-match-slash",
-          }
-          None
-        }
-        "exclude-vcs" => {
-          rules.push(@ustar.PathPattern::vcs())
-          None
-        }
-        "exclude-backups" => {
-          rules.push(@ustar.PathPattern::backups())
-          None
-        }
-        "exclude" => {
-          let pattern = patterns.next().unwrap()
-          rules.push(@ustar.PathPattern::exclude([pattern], options))
-          Some(pattern)
-        }
-        "exclude-from" => {
-          let path = pattern_files.next().unwrap()
-          let nameset = @fswalk.Exclusions::new()
-          nameset.read_file(
-            path,
-            insensitive=options.insensitive,
-            wildcards=options.wildcards != Disabled,
-            match_slash=options.match_slash,
-          ) catch {
-            @fswalk.ExcludeFileError(reason) => {
-              let fatal = quoting.name(@utf8.encode(path), colon=true) +
-                @utf8.encode(
-                  ": " + reason + "\ntar: Error is not recoverable: exiting now",
-                )
-              return {
-                names,
-                rules,
-                options,
-                trailing: [],
-                fatal: Some(fatal),
-                directories,
-              }
-            }
-          }
-          rules.push(@ustar.PathPattern::from_exclusions(nameset, options))
-          Some(path)
-        }
-        _ => continue
-      }
-      if create && last && !names.is_empty() {
-        trailing.push(
-          (if option == "directory" { "-C" } else { "--" + option }) +
-          (if value is Some(pattern) {
-            " " + @quoting.locale_word(pattern)
-          } else {
-            ""
-          }),
-        )
-      }
-    }
-    if !last {
-      names.push(
-        @ustar.Operand::new(
-          parsed.operands[i],
-          options,
-          rules.length(),
-          unquote~,
-          directory~,
-        ),
+    seen: [],
+    planned_lists,
+    actions: [],
+    failed: false,
+    create,
+    quoting,
+  }
+}
+
+///|
+fn MemberOptions::notice(
+  self : MemberOptions,
+  text : Bytes,
+  failed~ : Bool = false,
+) -> Unit {
+  self.actions.push((self.names.length(), Report(b"tar: " + text + b"\n")))
+  if failed {
+    self.failed = true
+  }
+}
+
+///|
+fn MemberOptions::filename(self : MemberOptions, value : Bytes) -> String raise {
+  @utf8.decode(value, ignore_bom=false) catch {
+    _ =>
+      raise TarBytes(
+        self.quoting.name(value, colon=true) +
+        b": non-UTF-8 filenames require a byte-path filesystem API",
       )
+  }
+}
+
+///|
+fn MemberOptions::add(self : MemberOptions, name : Bytes) -> Unit {
+  self.names.push({
+    name,
+    options: self.options,
+    exclusions: self.rules.length(),
+    directory: self.directory,
+  })
+  self.trailing.clear()
+}
+
+///|
+async fn MemberOptions::consume(
+  self : MemberOptions,
+  args : ArrayView[MemberArgument],
+  origin : String?,
+) -> Unit {
+  for argument in args {
+    match argument {
+      Name(raw) | Option("add-file", Some(raw)) => {
+        let name = @ustar.chop_slashes(raw)
+        self.add(if self.unquote { @ustar.unquote_name(name) } else { name })
+      }
+      Option("files-from", Some(raw)) => {
+        self.read_list(self.filename(raw), origin)
+        self.trailing.clear()
+      }
+      Option(option, value) => self.set_option(option, value)
     }
   }
-  { names, rules, options, trailing, fatal: None, directories, }
+}
+
+///|
+async fn MemberOptions::set_option(
+  self : MemberOptions,
+  option : String,
+  value : Bytes?,
+) -> Unit {
+  let options = self.options
+  match option {
+    "unquote" | "no-unquote" => self.unquote = option == "unquote"
+    "null" | "no-null" => {
+      self.nul = option == "null"
+      self.verbatim = self.nul
+    }
+    "verbatim-files-from" | "no-verbatim-files-from" =>
+      self.verbatim = option == "verbatim-files-from"
+    "directory" => {
+      let arg = self.filename(value.unwrap())
+      self.directory = self.directories.add(
+        arg,
+        create=self.create,
+        unquote=self.unquote,
+      )
+      if self.create {
+        ignore(self.directories.open(self.directory, self.quoting))
+      } else {
+        self.actions.push((self.names.length(), OpenDirectory(self.directory)))
+      }
+    }
+    "recursion" | "no-recursion" =>
+      self.options = { ..options, recursive: option == "recursion", }
+    "anchored" | "no-anchored" =>
+      self.options = { ..options, anchored: Some(option == "anchored"), }
+    "ignore-case" | "no-ignore-case" =>
+      self.options = { ..options, insensitive: option == "ignore-case", }
+    "wildcards" | "no-wildcards" =>
+      self.options = {
+        ..options,
+        wildcards: if option == "wildcards" {
+          Enabled
+        } else {
+          Disabled
+        },
+      }
+    "wildcards-match-slash" | "no-wildcards-match-slash" =>
+      self.options = {
+        ..options,
+        match_slash: option == "wildcards-match-slash",
+      }
+    "exclude-vcs" => self.rules.push(@ustar.PathPattern::vcs())
+    "exclude-backups" => self.rules.push(@ustar.PathPattern::backups())
+    "exclude" | "exclude-from" => {
+      let raw = value.unwrap()
+      let set = @fswalk.Exclusions::new()
+      if option == "exclude" {
+        set.add(
+          raw,
+          insensitive=options.insensitive,
+          wildcards=options.wildcards != Disabled,
+          match_slash=options.match_slash,
+        )
+      } else {
+        self.read_exclusions(set, raw)
+      }
+      self.rules.push(@ustar.PathPattern::from_exclusions(set, options))
+    }
+    _ => return
+  }
+  if self.create {
+    let display = if option == "directory" { "-C" } else { "--" + option }
+    self.trailing.push(
+      if value is Some(raw) {
+        display + " " + @quoting.locale_word(@utf8.decode_lossy(raw))
+      } else {
+        display
+      },
+    )
+  }
 }
