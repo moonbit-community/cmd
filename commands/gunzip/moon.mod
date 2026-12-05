@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "gunzip command for MoonX."
 
 import {
-  "cli/core@0.11.39",
+  "cli/core@0.11.40",
 }

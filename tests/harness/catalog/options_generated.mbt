@@ -79,6 +79,7 @@ fn command_options(name : String) -> Array[String] {
         "new-file", "unidirectional-new-file", "ignore-tab-expansion", "expand-tabs",
         "initial-tab", "suppress-blank-empty", "tabsize", "normal", "minimal", "horizon-lines",
         "ed", "rcs", "exclude", "exclude-from", "starting-file", "from-file", "to-file",
+        "ignore-file-name-case", "no-ignore-file-name-case",
       ]
     "dirname" => ["zero"]
     "du" =>

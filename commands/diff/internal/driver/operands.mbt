@@ -5,11 +5,18 @@ priv struct InputPath {
 }
 
 ///|
+priv enum LookupDirectory {
+  WorkingDirectory
+  OpenDirectory(String)
+  ClosedDirectory
+}
+
+///|
 // A directory opened for a top-level file/directory comparison remains the
 // lookup directory for that side's later operands in GNU diffutils 3.12.
-fn InputPath::operand(name : String, directory : String?) -> InputPath {
+fn InputPath::operand(name : String, directory : LookupDirectory) -> InputPath {
   let path = match directory {
-    Some(dir) if name != "-" && !name.is_empty() => {
+    OpenDirectory(dir) if name != "-" && !name.is_empty() => {
       let mut end = name.length()
       while end > 0 && separator(name[end - 1]) {
         end -= 1
@@ -44,8 +51,8 @@ fn InputPath::child(self : InputPath, child : String) -> InputPath {
 
 ///|
 priv struct OperandBatch {
-  mut left_dir : String?
-  mut right_dir : String?
+  mut left_dir : LookupDirectory
+  mut right_dir : LookupDirectory
   mut stdin_closed : Bool
 }
 
@@ -122,6 +129,18 @@ async fn file_status(path : String) -> InputStatus {
 }
 
 ///|
+async fn LookupDirectory::status(
+  self : LookupDirectory,
+  input : InputPath,
+) -> InputStatus {
+  if self is ClosedDirectory && input.name != "-" && !input.name.is_empty() {
+    Unavailable("Bad file descriptor")
+  } else {
+    file_status(input.path)
+  }
+}
+
+///|
 async fn OperandBatch::compare(
   self : OperandBatch,
   left_name : String,
@@ -142,7 +161,7 @@ async fn OperandBatch::compare(
     // GNU reports a failed stat and, if neither input reopened fd 0, a
     // separate error from closing it at the end of this comparison.
     @stdio.stderr.text.write("diff: -: Bad file descriptor\n")
-    let right_info = file_status(right.path)
+    let right_info = self.right_dir.status(right)
     if right_info.problem(settings.new_file) is Some(reason) {
       report_input_error(right_name, reason)
     }
@@ -151,7 +170,22 @@ async fn OperandBatch::compare(
     }
     return 2
   }
-  let mut left_info = file_status(left.path)
+  let mut left_info = self.left_dir.status(left)
+  if left_name == right_name {
+    match left_info {
+      Absent(_) if settings.new_file || settings.unidirectional => {
+        @stdio.stderr.text.write(
+          "diff: " + @quoting.shell_name(left_name) + "\n",
+        )
+        return 2
+      }
+      Absent(reason) | Unavailable(reason) => {
+        report_input_error(left_name, reason)
+        return 2
+      }
+      _ => ()
+    }
+  }
   // After diff closes stdin, opening the next left-hand file can give it
   // descriptor zero. A following right-hand '-' then refers to that file.
   if closed && right_name == "-" {
@@ -165,10 +199,11 @@ async fn OperandBatch::compare(
     }
     right = { name: right_name, path: left.path, }
   }
-  let mut right_info = if right.path == left.path {
+  let mut right_info = if left_name == right_name ||
+    (closed && right_name == "-") {
     left_info
   } else {
-    file_status(right.path)
+    self.right_dir.status(right)
   }
   if left_info is Found(Directory) &&
     right_info is Found(kind) &&
@@ -176,8 +211,12 @@ async fn OperandBatch::compare(
     if right_name == "-" {
       raise DiffError("cannot compare '-' to a directory")
     }
-    self.left_dir = Some(left.path)
-    left = left.child(path_parts(right_name).1)
+    let (child, directory) = left.file_in_directory(
+      path_parts(right_name).1,
+      settings,
+    )
+    self.left_dir = directory
+    left = child
     left_info = file_status(left.path)
   } else if right_info is Found(Directory) &&
     left_info is Found(kind) &&
@@ -185,8 +224,12 @@ async fn OperandBatch::compare(
     if left_name == "-" || closed {
       raise DiffError("cannot compare '-' to a directory")
     }
-    self.right_dir = Some(right.path)
-    right = right.child(path_parts(left_name).1)
+    let (child, directory) = right.file_in_directory(
+      path_parts(left_name).1,
+      settings,
+    )
+    self.right_dir = directory
+    right = child
     right_info = file_status(right.path)
   }
   let pending : Array[Comparison] = [

@@ -3,10 +3,13 @@ package "cli/core/fswalk"
 
 import {
   "cli/core/bytere",
+  "cli/core/textwidth",
   "moonbitlang/async/fs",
 }
 
 // Values
+pub fn fold_name(String, @textwidth.Profile) -> String
+
 pub async fn read_directory(String, include_hidden? : Bool) -> Array[String]
 
 // Errors
@@ -26,11 +29,11 @@ pub async fn Entry::regular_size(Self, SizeSource) -> Int64?
 pub struct Exclusions {
   // private fields
 }
-pub fn Exclusions::add(Self, BytesView) -> Unit
+pub fn Exclusions::add(Self, BytesView, insensitive? : Bool) -> Unit
 pub fn Exclusions::is_empty(Self) -> Bool
 pub fn Exclusions::matches(Self, String) -> Bool
 pub fn Exclusions::new() -> Self
-pub async fn Exclusions::read_file(Self, String) -> Unit raise ExcludeFileError
+pub async fn Exclusions::read_file(Self, String, insensitive? : Bool) -> Unit raise ExcludeFileError
 
 pub enum Glob {
   Bytes(@bytere.Pattern)

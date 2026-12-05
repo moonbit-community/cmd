@@ -1,32 +1,63 @@
 ///|
 pub struct Exclusions {
   priv literals : Set[String]
+  priv folded_literals : Set[String]
+  priv profile : @textwidth.Profile
   priv patterns : Array[Glob]
 }
 
 ///|
 pub fn Exclusions::new() -> Exclusions {
-  { literals: Set([]), patterns: [], }
+  {
+    literals: Set([]),
+    folded_literals: Set([]),
+    profile: @textwidth.current(),
+    patterns: [],
+  }
 }
 
 ///|
 pub fn Exclusions::is_empty(self : Exclusions) -> Bool {
-  self.literals.is_empty() && self.patterns.is_empty()
+  self.literals.is_empty() &&
+  self.folded_literals.is_empty() &&
+  self.patterns.is_empty()
+}
+
+///|
+/// Fold filesystem names one scalar at a time for comparison in the active locale profile.
+pub fn fold_name(name : String, profile : @textwidth.Profile) -> String {
+  if profile is CBytes {
+    return name.to_lower()
+  }
+  let result = StringBuilder(capacity=name.length())
+  for ch in name {
+    result.write_char(@unicode.to_simple_lowercase(ch))
+  }
+  result.to_string()
 }
 
 ///|
 pub fn Exclusions::matches(self : Exclusions, path : String) -> Bool {
-  self.literals.contains(path) || self.patterns.any(p => p.matches(path))
+  self.literals.contains(path) ||
+  (
+    !self.folded_literals.is_empty() &&
+    self.folded_literals.contains(fold_name(path, self.profile))
+  ) ||
+  self.patterns.any(p => p.matches(path))
 }
 
 ///|
-pub fn Exclusions::add(self : Exclusions, pattern : BytesView) -> Unit {
+pub fn Exclusions::add(
+  self : Exclusions,
+  pattern : BytesView,
+  insensitive~ : Bool = false,
+) -> Unit {
   let mut i = 0
   let mut escaped = false
   while i < pattern.length() {
     match pattern[i] {
       b'*' | b'?' | b'[' => {
-        self.patterns.push(Glob::from_bytes(pattern))
+        self.patterns.push(Glob::from_bytes(pattern, insensitive~))
         return
       }
       b'\\' if i + 1 < pattern.length() => {
@@ -54,7 +85,12 @@ pub fn Exclusions::add(self : Exclusions, pattern : BytesView) -> Unit {
   try @utf8.decode(literal, ignore_bom=false) catch {
     _ => ()
   } noraise {
-    name => self.literals.insert(name)
+    name =>
+      if insensitive {
+        self.folded_literals.insert(fold_name(name, self.profile))
+      } else {
+        self.literals.insert(name)
+      }
   }
 }
 
@@ -67,6 +103,7 @@ pub suberror ExcludeFileError {
 pub async fn Exclusions::read_file(
   self : Exclusions,
   path : String,
+  insensitive~ : Bool = false,
 ) -> Unit raise ExcludeFileError {
   if path.is_empty() {
     raise ExcludeFileError("No such file or directory")
@@ -81,7 +118,7 @@ pub async fn Exclusions::read_file(
       }
       if end > 0 {
         let value = data[:end]
-        self.add(value[:value.find(b"\x00").unwrap_or(end)])
+        self.add(value[:value.find(b"\x00").unwrap_or(end)], insensitive~)
       }
     }
   }

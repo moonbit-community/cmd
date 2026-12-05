@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "diff",
-  "help": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:minimal:0}}\n{{help:horizon-lines:0}}\n{{help:ed:0}}\n{{help:rcs:0}}\n{{help:recursive:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:from-file:0}}\n{{help:to-file:0}}\n{{help:starting-file:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:minimal:0}}\n{{help:horizon-lines:0}}\n{{help:ed:0}}\n{{help:rcs:0}}\n{{help:recursive:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:from-file:0}}\n{{help:to-file:0}}\n{{help:ignore-file-name-case:0}}\n{{help:no-ignore-file-name-case:0}}\n{{help:starting-file:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "brief",
     "report-identical-files",
@@ -34,7 +34,9 @@
     "exclude-from",
     "starting-file",
     "from-file",
-    "to-file"
+    "to-file",
+    "ignore-file-name-case",
+    "no-ignore-file-name-case"
   ],
   "readme_options": [
     "unified",
@@ -59,7 +61,9 @@
     "exclude-from",
     "starting-file",
     "from-file",
-    "to-file"
+    "to-file",
+    "ignore-file-name-case",
+    "no-ignore-file-name-case"
   ],
   "options": [
     {
@@ -515,6 +519,32 @@
       "help_lines": [
         "      --to-file=FILE  Compare each operand to this file or directory."
       ]
+    },
+    {
+      "name": "ignore-file-name-case",
+      "aliases": [
+        "--ignore-file-name-case"
+      ],
+      "value": "none",
+      "description": "Ignore case when comparing directory entry names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --ignore-file-name-case  Ignore case when comparing directory entry names."
+      ]
+    },
+    {
+      "name": "no-ignore-file-name-case",
+      "aliases": [
+        "--no-ignore-file-name-case"
+      ],
+      "value": "none",
+      "description": "Compare directory entry names case-sensitively.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-ignore-file-name-case  Compare directory entry names case-sensitively."
+      ]
     }
   ],
   "tables": [
@@ -555,7 +585,9 @@
         "exclude-from",
         "starting-file",
         "from-file",
-        "to-file"
+        "to-file",
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
       ]
     }
   ]

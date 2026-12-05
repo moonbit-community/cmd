@@ -45,6 +45,7 @@ priv struct DiffSettings {
   labels : Array[String]
   recursive : Bool
   exclusions : @fswalk.Exclusions
+  name_case : @textwidth.Profile?
   starting_file : Bytes?
   new_file : Bool
   unidirectional : Bool
@@ -388,6 +389,21 @@ async fn compare_path(
     }
     return compare_files(task, settings, left is None, right is None)
   }
+  let left_real = if left is Some(_) {
+    Some(@fs.realpath(task.left.path))
+  } else {
+    None
+  }
+  let right_real = if right is None {
+    None
+  } else if task.left.path == task.right.path {
+    left_real
+  } else {
+    Some(@fs.realpath(task.right.path))
+  }
+  if left_real is Some(real) && right_real == Some(real) {
+    return 0
+  }
   if task.nested && !settings.recursive {
     @stdio.stdout.text.write(
       "Common subdirectories: " +
@@ -400,8 +416,7 @@ async fn compare_path(
   }
   let left_ancestors = task.left_ancestors.copy()
   let right_ancestors = task.right_ancestors.copy()
-  if left is Some(_) {
-    let real = @fs.realpath(task.left.path)
+  if left_real is Some(real) {
     if left_ancestors.contains(real) {
       raise DiffError(
         @quoting.shell_name(task.left.name) + ": recursive directory loop",
@@ -409,8 +424,7 @@ async fn compare_path(
     }
     left_ancestors.push(real)
   }
-  if right is Some(_) {
-    let real = @fs.realpath(task.right.path)
+  if right_real is Some(real) {
     if right_ancestors.contains(real) {
       raise DiffError(
         @quoting.shell_name(task.right.name) + ": recursive directory loop",
@@ -418,39 +432,30 @@ async fn compare_path(
     }
     right_ancestors.push(real)
   }
-  let names : Map[String, Int32] = Map([])
-  if left is Some(_) {
-    for name in @fs.readdir(task.left.path) {
-      names[name] = 1
-    }
+  let start = if task.nested { None } else { settings.starting_file }
+  let left_names = if left is Some(_) {
+    directory_names(task.left.path, settings, start)
+  } else {
+    []
   }
-  if right is Some(_) {
-    for name in @fs.readdir(task.right.path) {
-      names[name] = names.get(name).unwrap_or(0) | 2
-    }
+  let right_names = if right is Some(_) {
+    directory_names(task.right.path, settings, start)
+  } else {
+    []
   }
-  let ordered : Array[(String, Bytes)] = []
-  for name in names.keys() {
-    let bytes = @utf8.encode(name)
-    if !task.nested &&
-      settings.starting_file is Some(start) &&
-      bytes.lexical_compare(start) < 0 {
-      continue
+  let pairs = match_directory_names(left_names, right_names)
+  for pair in pairs.rev_iter() {
+    let (left_name, right_name, left_present, right_present) = match pair {
+      Both(a, b) => (a, b, true, true)
+      Left(a) => (a, a, true, false)
+      Right(b) => (b, b, false, true)
     }
-    if !settings.exclusions.matches(name) {
-      ordered.push((name, bytes))
-    }
-  }
-  ordered.sort_by((a, b) => a.1.lexical_compare(b.1))
-  for i = ordered.length() - 1; i >= 0; i = i - 1 {
-    let name = ordered[i].0
-    let sides = names[name]
     pending.push({
-      left: task.left.child(name),
-      right: task.right.child(name),
+      left: task.left.child(left_name),
+      right: task.right.child(right_name),
       nested: true,
-      left_present: (sides & 1) != 0,
-      right_present: (sides & 2) != 0,
+      left_present,
+      right_present,
       left_ancestors,
       right_ancestors,
     })
@@ -518,6 +523,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let to_values = parsed.values("to-file").iter()
   let fixed : Map[String, String] = Map([])
   let exclusions = @fswalk.Exclusions::new()
+  let profile = @textwidth.current()
+  let mut name_case : @textwidth.Profile? = None
   let mut starting_file : String? = None
   let tab_values = parsed.values("tabsize").iter()
   let horizon_values = parsed.values("horizon-lines").iter()
@@ -557,13 +564,24 @@ async fn run(args : ArrayView[String]) -> Int32 {
         horizon = horizon.max(n.min(2147483647L).to_int())
         continue
       }
+      "ignore-file-name-case" | "no-ignore-file-name-case" => {
+        name_case = if mode == "ignore-file-name-case" {
+          Some(profile)
+        } else {
+          None
+        }
+        continue
+      }
       "exclude" => {
-        exclusions.add(@utf8.encode(excludes.next().unwrap()))
+        exclusions.add(
+          @utf8.encode(excludes.next().unwrap()),
+          insensitive=name_case is Some(_),
+        )
         continue
       }
       "exclude-from" => {
         let path = exclude_files.next().unwrap()
-        exclusions.read_file(path) catch {
+        exclusions.read_file(path, insensitive=name_case is Some(_)) catch {
           @fswalk.ExcludeFileError(reason) =>
             raise DiffError(path + ": " + reason)
         }
@@ -657,7 +675,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
     labels,
     recursive: parsed.contains("recursive"),
     exclusions,
-    starting_file: starting_file.map(s => @utf8.encode(s)),
+    name_case,
+    starting_file: starting_file.map(s => name_key(s, name_case)),
     new_file: parsed.contains("new-file"),
     unidirectional: parsed.contains("unidirectional-new-file"),
     command: command_prefix(args),
@@ -684,8 +703,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       }
   }
   let batch : OperandBatch = {
-    left_dir: None,
-    right_dir: None,
+    left_dir: WorkingDirectory,
+    right_dir: WorkingDirectory,
     stdin_closed: false,
   }
   let mut status = 0

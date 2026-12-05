@@ -1151,9 +1151,11 @@
         "--ignore-space-change",
         "--ignore-tab-expansion",
         "--suppress-blank-empty",
+        "--ignore-file-name-case",
         "--ignore-trailing-space",
         "--report-identical-files",
-        "--unidirectional-new-file"
+        "--unidirectional-new-file",
+        "--no-ignore-file-name-case"
       ],
       "unmapped": [
         "-D",
@@ -1180,12 +1182,10 @@
         "--speed-large-files",
         "--show-function-line",
         "--changed-group-format",
-        "--ignore-file-name-case",
         "--ignore-matching-lines",
         "--suppress-common-lines",
         "--unchanged-line-format",
-        "--unchanged-group-format",
-        "--no-ignore-file-name-case"
+        "--unchanged-group-format"
       ]
     },
     "dirname": {

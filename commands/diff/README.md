@@ -44,6 +44,8 @@ Produce normal, unified or context differences, an ed script with `-e`, or RCS c
 | `-S VALUE`, `--starting-file VALUE` | Start the top-level directory comparison at this filename. |
 | `--from-file VALUE` | Compare this file or directory to each operand. |
 | `--to-file VALUE` | Compare each operand to this file or directory. |
+| `--ignore-file-name-case` | Ignore case when comparing directory entry names. |
+| `--no-ignore-file-name-case` | Compare directory entry names case-sensitively. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -55,6 +57,8 @@ Use `--help` for the complete option list.
 GNU diffutils 3.12 retains the lookup directory for that side after matching a directory operand to a file's basename. It closes stdin after the first pair that uses `-`. Use a named file when the same input must be read for several comparisons.
 
 Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. An empty list filename reports a missing file. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
+
+`--ignore-file-name-case` pairs directory entries such as `Src/File` and `src/file` and preserves each name in the output. It also finds matching basenames when comparing a directory to a file. `-S` uses the final name comparison setting. Each `-x` or `-X` pattern keeps the case setting in effect when it was supplied. `--no-ignore-file-name-case` restores case-sensitive matching.
 
 `-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.
 

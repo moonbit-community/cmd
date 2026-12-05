@@ -7,6 +7,7 @@ import {
   "cli/core/fswalk",
   "cli/core/bytere",
   "cli/core/time_zone",
+  "cli/core/textwidth",
   "cli/core/quoting",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/async",

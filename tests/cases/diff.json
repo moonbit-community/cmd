@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.13 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.14 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.13 metadata contract",
-      "expected_stdout_text": "diff 0.2.13\n",
+      "source_version": "workspace cli/diff@0.2.14 metadata contract",
+      "expected_stdout_text": "diff 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.13 metadata contract",
+      "source_version": "workspace cli/diff@0.2.14 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.13\n",
+      "expected_stdout_text": "diff 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -14234,6 +14234,5247 @@
       "coverage": [
         "to-file"
       ]
+    },
+    {
+      "id": "upstream-diff-name-case-fold-equal",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files left/Alpha and right/alpha are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fold-difference",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "diff --ignore-file-name-case left/Alpha right/alpha\n1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fold-mixed",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "B\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "left/middle",
+          "content_text": "left\n"
+        },
+        {
+          "path": "right/MOST",
+          "content_text": "right\n"
+        },
+        {
+          "path": "left/z",
+          "content_text": "z\n"
+        },
+        {
+          "path": "right/Z",
+          "content_text": "z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/Alpha and right/alpha are identical\nFiles left/BETA and right/beta differ\nOnly in left: middle\nOnly in right: MOST\nFiles left/z and right/Z are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fold-recursive",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-r",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nFiles left/Src/Inner/HEADER and right/src/INNER/header differ\nOnly in right/src/INNER: other\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fold-top-only",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nCommon subdirectories: left/Src and right/src\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fold-new-both",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-rN",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ONLY-R and right/ONLY-R differ\nFiles left/Src/Inner/HEADER and right/src/INNER/header differ\nFiles left/Src/Inner/other and right/src/INNER/other differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-explicit-sensitive-equal",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in right: alpha\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-explicit-sensitive-difference",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in right: alpha\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-explicit-sensitive-mixed",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "B\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "left/middle",
+          "content_text": "left\n"
+        },
+        {
+          "path": "right/MOST",
+          "content_text": "right\n"
+        },
+        {
+          "path": "left/z",
+          "content_text": "z\n"
+        },
+        {
+          "path": "right/Z",
+          "content_text": "z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in left: BETA\nOnly in right: MOST\nOnly in right: Z\nOnly in right: alpha\nOnly in right: beta\nOnly in left: middle\nOnly in left: z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-explicit-sensitive-recursive",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "-r",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nOnly in left: Src\nOnly in right: src\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-explicit-sensitive-top-only",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nOnly in left: Src\nOnly in right: src\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-explicit-sensitive-new-both",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "-rN",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ONLY-R and right/ONLY-R differ\nFiles left/Src/Inner/HEADER and right/Src/Inner/HEADER differ\nFiles left/src/INNER/header and right/src/INNER/header differ\nFiles left/src/INNER/other and right/src/INNER/other differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-off-equal",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in right: alpha\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-off-difference",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in right: alpha\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-off-mixed",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "B\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "left/middle",
+          "content_text": "left\n"
+        },
+        {
+          "path": "right/MOST",
+          "content_text": "right\n"
+        },
+        {
+          "path": "left/z",
+          "content_text": "z\n"
+        },
+        {
+          "path": "right/Z",
+          "content_text": "z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in left: BETA\nOnly in right: MOST\nOnly in right: Z\nOnly in right: alpha\nOnly in right: beta\nOnly in left: middle\nOnly in left: z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-off-recursive",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "-r",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nOnly in left: Src\nOnly in right: src\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-off-top-only",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nOnly in left: Src\nOnly in right: src\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-off-new-both",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "-rN",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ONLY-R and right/ONLY-R differ\nFiles left/Src/Inner/HEADER and right/Src/Inner/HEADER differ\nFiles left/src/INNER/header and right/src/INNER/header differ\nFiles left/src/INNER/other and right/src/INNER/other differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-on-equal",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files left/Alpha and right/alpha are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-on-difference",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "diff --no-ignore-file-name-case --ignore-file-name-case left/Alpha right/alpha\n1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-on-mixed",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--ignore-file-name-case",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "B\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "left/middle",
+          "content_text": "left\n"
+        },
+        {
+          "path": "right/MOST",
+          "content_text": "right\n"
+        },
+        {
+          "path": "left/z",
+          "content_text": "z\n"
+        },
+        {
+          "path": "right/Z",
+          "content_text": "z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/Alpha and right/alpha are identical\nFiles left/BETA and right/beta differ\nOnly in left: middle\nOnly in right: MOST\nFiles left/z and right/Z are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-on-recursive",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--ignore-file-name-case",
+        "-r",
+        "-q",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nFiles left/Src/Inner/HEADER and right/src/INNER/header differ\nOnly in right/src/INNER: other\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-on-top-only",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nCommon subdirectories: left/Src and right/src\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-toggle-on-new-both",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--ignore-file-name-case",
+        "-rN",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ONLY-R and right/ONLY-R differ\nFiles left/Src/Inner/HEADER and right/src/INNER/header differ\nFiles left/Src/Inner/other and right/src/INNER/other differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-binary",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Bin",
+          "content_text": "x\u0000a"
+        },
+        {
+          "path": "right/bIN",
+          "content_text": "x\u0000b"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Binary files left/Bin and right/bIN differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-text-case-independent",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-i",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Ab",
+          "content_text": "Same\n"
+        },
+        {
+          "path": "right/aB",
+          "content_text": "sAME\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files left/Ab and right/aB are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-only-text-case",
+      "command": "diff",
+      "args": [
+        "-i",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: Alpha\nOnly in right: alpha\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-ed",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-e",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "diff --ignore-file-name-case -e left/Alpha right/alpha\n1c\ntwo\n.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-rcs",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-n",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "diff --ignore-file-name-case -n left/Alpha right/alpha\nd1 1\na1 1\ntwo\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-unified-labels",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-U0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "two\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "diff --ignore-file-name-case -U0 --label old --label new old new\n--- old\n+++ new\n@@ -1 +1 @@\n-one\n+two\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-quote-paths",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/X one",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/x ONE",
+          "content_text": "same\n"
+        },
+        {
+          "path": "left/A'b",
+          "content_text": "unique\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: \"A'b\"\nFiles 'left/X one' and 'right/x ONE' are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-punctuation-order",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "one\n"
+        },
+        {
+          "path": "left/[",
+          "content_text": "root\n"
+        },
+        {
+          "path": "right/_",
+          "content_text": "root\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: '['\nOnly in right: _\nFiles left/Alpha and right/alpha are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-start-first",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-S",
+        "ALPHA",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ALPHA and right/alpha differ\nFiles left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-start-equivalent",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-S",
+        "beta",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-start-between",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-S",
+        "be",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-start-after",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-S",
+        "d",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-sensitive-start",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "-S",
+        "beta",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in right: beta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-last-flag-start",
+      "command": "diff",
+      "args": [
+        "-S",
+        "beta",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-start-keeps-subtree",
+      "command": "diff",
+      "args": [
+        "-r",
+        "--ignore-file-name-case",
+        "-S",
+        "src",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/Src/Inner/HEADER and right/src/INNER/header differ\nOnly in right/src/INNER: other\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-fold-literal",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "AlPhA",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-before-fold-literal",
+      "command": "diff",
+      "args": [
+        "-x",
+        "AlPhA",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ALPHA and right/alpha differ\nFiles left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-stays-folded-literal",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "AlPhA",
+        "--no-ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: BETA\nOnly in right: Cat\nOnly in right: beta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-fold-wildcard",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "a??h*",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-before-fold-wildcard",
+      "command": "diff",
+      "args": [
+        "-x",
+        "a??h*",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ALPHA\nFiles left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-stays-folded-wildcard",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "a??h*",
+        "--no-ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: BETA\nOnly in right: Cat\nOnly in right: beta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-fold-bracket",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "[A]l*",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-before-fold-bracket",
+      "command": "diff",
+      "args": [
+        "-x",
+        "[A]l*",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ALPHA and right/alpha differ\nFiles left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-stays-folded-bracket",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "[A]l*",
+        "--no-ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: BETA\nOnly in right: Cat\nOnly in right: beta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-fold-negated",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "[!z]eta",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ALPHA and right/alpha differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-before-fold-negated",
+      "command": "diff",
+      "args": [
+        "-x",
+        "[!z]eta",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ALPHA and right/alpha differ\nOnly in left: BETA\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-stays-folded-negated",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "[!z]eta",
+        "--no-ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ALPHA\nOnly in right: Cat\nOnly in right: alpha\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-fold-escaped",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "A\\LPHA",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-before-fold-escaped",
+      "command": "diff",
+      "args": [
+        "-x",
+        "A\\LPHA",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in right: alpha\nFiles left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-stays-folded-escaped",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "A\\LPHA",
+        "--no-ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: BETA\nOnly in right: Cat\nOnly in right: beta\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-mixed-flags",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "aLphA",
+        "--no-ignore-file-name-case",
+        "-x",
+        "BeTa",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-file",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-X",
+        "patterns",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        },
+        {
+          "path": "patterns",
+          "content_text": "aLpHa\nb?tA\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-stdin-before-mode",
+      "command": "diff",
+      "args": [
+        "-X",
+        "-",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/ALPHA",
+          "content_text": "a\n"
+        },
+        {
+          "path": "right/alpha",
+          "content_text": "aa\n"
+        },
+        {
+          "path": "left/BETA",
+          "content_text": "b\n"
+        },
+        {
+          "path": "right/beta",
+          "content_text": "bb\n"
+        },
+        {
+          "path": "right/Cat",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "aLpHa\nb?tA\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/ALPHA and right/alpha differ\nFiles left/BETA and right/beta differ\nOnly in right: Cat\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-exclude-directory",
+      "command": "diff",
+      "args": [
+        "-r",
+        "--ignore-file-name-case",
+        "-x",
+        "sRC",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-bytes-unicode",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Жname",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/жNAME",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ''$'\\320\\226''name'\nOnly in right: ''$'\\320\\266''NAME'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-bytes-unicode-exclude",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "жname",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Жname",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/жNAME",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ''$'\\320\\226''name'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-bytes-unicode-bracket",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "ж*",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Жname",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/жNAME",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ''$'\\320\\226''name'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-utf8-unicode",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Жname",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/жNAME",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files left/Жname and right/жNAME are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-utf8-unicode-exclude",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "жname",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Жname",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/жNAME",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-utf8-unicode-bracket",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "ж*",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Жname",
+          "content_text": "same\n"
+        },
+        {
+          "path": "right/жNAME",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-dir-file-exact",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "tree",
+        "work"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "work",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/work",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files tree/work and work differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-file-dir-exact",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "work",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "work",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/work",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files work and tree/work differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-directory-exact",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--from-file=tree",
+        "-q",
+        "work",
+        "work"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "work",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/work",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files tree/work and work differ\n",
+      "expected_stderr_text": "diff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-dir-file-folded",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "tree",
+        "work"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "work",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/WoRk",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files tree/WoRk and work differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-file-dir-folded",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "work",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "work",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/WoRk",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files work and tree/WoRk differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-directory-folded",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--from-file=tree",
+        "-q",
+        "work",
+        "work"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "work",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/WoRk",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files tree/WoRk and work differ\n",
+      "expected_stderr_text": "diff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-dir-file-absent",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "tree",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "absent",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: tree/absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-diff-name-case-file-dir-absent",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "absent",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "absent",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: tree/absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-directory-absent",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--from-file=tree",
+        "-q",
+        "absent",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "absent",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/file",
+          "content_text": "b\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: tree/absent: No such file or directory\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-nested-file-dir",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--ignore-file-name-case",
+        "a/File",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "kind": "directory"
+        },
+        {
+          "path": "b",
+          "kind": "directory"
+        },
+        {
+          "path": "a/File",
+          "content_text": "left\n"
+        },
+        {
+          "path": "b/FILE",
+          "content_text": "right\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files a/File and b/FILE differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-nested-dir-file",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--ignore-file-name-case",
+        "b",
+        "a/File"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "kind": "directory"
+        },
+        {
+          "path": "b",
+          "kind": "directory"
+        },
+        {
+          "path": "a/File",
+          "content_text": "left\n"
+        },
+        {
+          "path": "b/FILE",
+          "content_text": "right\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files b/FILE and a/File differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-collision-exact-lower",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/a",
+          "content_text": "lower\n"
+        },
+        {
+          "path": "left/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/a",
+          "content_text": "lower\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/a and right/a are identical\nOnly in left: A\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-collision-exact-lower-swapped",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "right",
+        "left"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/a",
+          "content_text": "lower\n"
+        },
+        {
+          "path": "left/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/a",
+          "content_text": "lower\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files right/a and left/a are identical\nOnly in left: A\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-collision-both-spellings",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/a",
+          "content_text": "lower\n"
+        },
+        {
+          "path": "left/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/a",
+          "content_text": "lower\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-collision-dir-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-s",
+        "left",
+        "right/A"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/a",
+          "content_text": "lower\n"
+        },
+        {
+          "path": "left/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/a",
+          "content_text": "lower\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files left/A and right/A are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-dir-lookup-excluded-folded",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "FiLe",
+        "-s",
+        "b",
+        "a/File"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "kind": "directory"
+        },
+        {
+          "path": "b",
+          "kind": "directory"
+        },
+        {
+          "path": "a/File",
+          "content_text": "left\n"
+        },
+        {
+          "path": "b/FILE",
+          "content_text": "right\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: b/File: No such file or directory\n"
+    },
+    {
+      "id": "upstream-diff-name-case-dir-lookup-includes-exact",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "FILE",
+        "-s",
+        "right",
+        "left/A"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/a",
+          "content_text": "lower\n"
+        },
+        {
+          "path": "left/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/a",
+          "content_text": "lower\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files right/A and left/A are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-dir-lookup-exact-even-if-excluded",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-x",
+        "A",
+        "-s",
+        "right",
+        "left/A"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/a",
+          "content_text": "lower\n"
+        },
+        {
+          "path": "left/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/A",
+          "content_text": "upper\n"
+        },
+        {
+          "path": "right/a",
+          "content_text": "lower\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Files right/A and left/A are identical\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-nested-unidirectional",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-r",
+        "--unidirectional-new-file",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in left: ONLY-R\nFiles left/Src/Inner/HEADER and right/src/INNER/header differ\nFiles left/Src/Inner/other and right/src/INNER/other differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-empty-left",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-r",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "right/Only",
+          "kind": "directory"
+        },
+        {
+          "path": "right/Only/child",
+          "content_text": "r"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Only in right: Only\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-empty-right",
+      "command": "diff",
+      "args": [
+        "-rN",
+        "--ignore-file-name-case",
+        "-q",
+        "left",
+        "right"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Only",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Only/child",
+          "content_text": "l"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Files left/Only/child and right/Only/child differ\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-left-closed-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--from-file=tree",
+        "a",
+        "b",
+        "missing",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files tree/A and a differ\n",
+      "expected_stderr_text": "diff: tree: Bad file descriptor\ndiff: tree: Bad file descriptor\ndiff: missing: No such file or directory\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-left-closed-varying",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--from-file=a",
+        "tree",
+        "b",
+        "a",
+        "",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files a and tree/A differ\nFiles a and a are identical\n",
+      "expected_stderr_text": "diff: b: Bad file descriptor\ndiff: '': No such file or directory\ndiff: missing: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-left-missing-before-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--from-file=tree",
+        "missing",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files tree/A and a differ\n",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-left-stdin-after-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--from-file=tree",
+        "a",
+        "-",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "source\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files tree/A and a differ\n",
+      "expected_stderr_text": "diff: tree: Bad file descriptor\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-left-case-lookup-disabled",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "-qs",
+        "--from-file=tree",
+        "a",
+        "b",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: tree/a: No such file or directory\ndiff: tree: No such file or directory\ndiff: tree: No such file or directory\ndiff: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-right-closed-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--to-file=tree",
+        "a",
+        "b",
+        "missing",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files a and tree/A differ\n",
+      "expected_stderr_text": "diff: tree: Bad file descriptor\ndiff: missing: No such file or directory\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-right-closed-varying",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--to-file=a",
+        "tree",
+        "b",
+        "a",
+        "",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files tree/A and a differ\n",
+      "expected_stderr_text": "diff: b: Bad file descriptor\ndiff: a: Bad file descriptor\ndiff: '': No such file or directory\ndiff: missing: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-right-missing-before-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--to-file=tree",
+        "missing",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files a and tree/A differ\n",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-right-stdin-after-lookup",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-qs",
+        "--to-file=tree",
+        "a",
+        "-",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "source\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "Files a and tree/A differ\n",
+      "expected_stderr_text": "diff: tree: Bad file descriptor\ndiff: tree: Bad file descriptor\n"
+    },
+    {
+      "id": "upstream-diff-name-case-fixed-right-case-lookup-disabled",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "--no-ignore-file-name-case",
+        "-qs",
+        "--to-file=tree",
+        "a",
+        "b",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/A",
+          "content_text": "first\n"
+        },
+        {
+          "path": "a",
+          "content_text": "second\n"
+        },
+        {
+          "path": "b",
+          "content_text": "third\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case",
+        "no-ignore-file-name-case"
+      ],
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: tree/a: No such file or directory\ndiff: tree: No such file or directory\ndiff: missing: No such file or directory\ndiff: tree: No such file or directory\n"
+    },
+    {
+      "id": "upstream-diff-name-case-repeated-missing",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "missing",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-diff-name-case-repeated-missing-as-new",
+      "command": "diff",
+      "args": [
+        "--ignore-file-name-case",
+        "-N",
+        "not here",
+        "not here"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: 'not here'\n"
+    },
+    {
+      "id": "upstream-diff-name-case-repeated-missing-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-ignore-file-name-case",
+        "--unidirectional-new-file",
+        "not here",
+        "not here"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-ignore-file-name-case"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: 'not here'\n"
+    },
+    {
+      "id": "upstream-diff-name-case-same-directory",
+      "command": "diff",
+      "args": [
+        "-s",
+        "--ignore-file-name-case",
+        "left",
+        "left"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-diff-name-case-same-directory-alias",
+      "command": "diff",
+      "args": [
+        "-rs",
+        "--ignore-file-name-case",
+        "left/",
+        "./left"
+      ],
+      "files": [
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner",
+          "kind": "directory"
+        },
+        {
+          "path": "right/src/INNER",
+          "kind": "directory"
+        },
+        {
+          "path": "left/Src/Inner/HEADER",
+          "content_text": "one\n"
+        },
+        {
+          "path": "right/src/INNER/header",
+          "content_text": "two\n"
+        },
+        {
+          "path": "right/src/INNER/other",
+          "content_text": "insert\n"
+        },
+        {
+          "path": "left/ONLY-R",
+          "content_text": "left\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "ignore-file-name-case"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
     }
   ]
 }
