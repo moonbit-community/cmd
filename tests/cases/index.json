@@ -2035,7 +2035,7 @@
       "platforms": [
         "posix"
       ],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:fs-truncate-reference",
@@ -82326,6 +82326,724 @@
         "posix"
       ],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-short",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-short",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-attached-mode",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-attached-mode",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-long-after-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-long-after-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-abbreviated",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-abbreviated",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-trailing-slash",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-trailing-slash",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-subdirectory-basename",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-subdirectory-basename",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-option-after-posix-operand",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-option-after-posix-operand",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-explicit-file",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-explicit-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-explicit-absent",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-explicit-absent",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-before-invalid-mode",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-before-invalid-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-invalid-mode",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-invalid-mode",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-empty-name",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-empty-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-parents",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-parents",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-missing-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-missing-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-dangling-directory",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-dangling-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-through-directory-link",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-through-directory-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-through-physical-parent",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-through-physical-parent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-implicit-missing",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-implicit-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-implicit-file",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-implicit-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-file-then-directory",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-file-then-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-colliding-basenames",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-colliding-basenames",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-repeated-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-repeated-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-file",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-file",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-directory-leaf",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-directory-leaf",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-link-to-directory",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-link-to-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-link-to-file",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-link-to-file",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-dangling-link",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-dangling-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-existing-hardlinked-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-existing-hardlinked-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-quoted-operands",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-quoted-operands",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-open-failure",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-open-failure",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-leading-missing-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-leading-missing-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-shared-directory-parents",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-shared-directory-parents",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-directory-link",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-directory-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-continue-directory-error",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-continue-directory-error",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-copy-compatibility-cluster",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-copy-compatibility-cluster",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-option-conflict",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-option-conflict",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-options-without-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-options-without-source",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-duplicates-before-help",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-duplicates-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-duplicate-after-warning",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-duplicate-after-warning",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-directory-mode-conflict",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-directory-mode-conflict",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-extra-operand",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-extra-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-directory-no-target-pair",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-directory-no-target-pair",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-directory-no-target-extra",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-directory-no-target-extra",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-missing-short-argument",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-missing-short-argument",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-missing-long-argument",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-missing-long-argument",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-no-target-spurious-value",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-no-target-spurious-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-verbose-ambiguous-version",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-verbose-ambiguous-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-no-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-no-source",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-empty-name",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-empty-name",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-leading-trailing-separators",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-leading-trailing-separators",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-target-reuses-parent-mode",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-target-reuses-parent-mode",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-file-trailing-separator",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-file-trailing-separator",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-file-parent-is-regular",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-file-parent-is-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-hardlink-to-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-hardlink-to-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-hardlink-in-other-parent",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-hardlink-in-other-parent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-same-entry-through-parent-link",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-same-entry-through-parent-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-source-link-to-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-source-link-to-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:install-preserves-source-symlink-entry",
+      "command": "install",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "install-preserves-source-symlink-entry",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
     }
   ]
 }

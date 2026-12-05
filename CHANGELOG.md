@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-05
+
+- Development `install` accepts GNU target-directory options, verbose output and the traditional `-c` flag. It replaces distinct hard links and symbolic links and preserves the first installed file when source basenames collide.
+
 ## 2026-12-04
 
 - Development `cp` and `mv` diagnose invalid multi-source targets before changing files. `mv --exchange` supports overwrite decisions and reports the missing atomic operation when a swap is required.

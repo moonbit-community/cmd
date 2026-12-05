@@ -8,6 +8,7 @@ import {
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",
   "moonbitlang/core/env",
+  "moonbitlang/x/fs" @xfs,
   "moonbitlang/x/path",
   "moonbitlang/x/path/win32",
 }

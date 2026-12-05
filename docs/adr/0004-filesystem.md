@@ -338,9 +338,9 @@ Preview 2 filesystem interfaces require a different host import namespace.
 Hard-link creation and changing owners or groups also lack released callable
 operations on the supported MoonX host.
 
-Install uses exclusive file creation after unlinking any distinct regular destination. The opened source and target identities must be available and different. It sets POSIX modes in a
-caller-controlled destination tree. Input or metadata failures may leave a
-partially installed file. Truncate can open a path with truncation to zero.
+Install opens the regular source before detaching an existing destination and creates the replacement exclusively. A directory link can be followed as a target directory or replaced as a leaf under `-T`. For regular files with matching identities, install and cp compare the containing directories and entry names before detaching a distinct hard link. Install refuses to detach the source symlink itself. Multiple sources cannot overwrite a destination installed earlier in the same invocation. POSIX mode setting and replacement require a caller-controlled destination tree. Input or metadata failures may leave a partially installed file.
+
+Truncate can open a path with truncation to zero.
 A positioned last-byte write extends a regular file when the caller controls
 concurrent writers. Arbitrary shrinking, or zeroing an already-checked handle
 after a relative-size calculation, needs a handle resize operation.

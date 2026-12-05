@@ -2,7 +2,14 @@
 priv enum ParseAction {
   Help
   Version
-  Invalid(String)
+  Invalid(Failure)
+}
+
+///|
+priv enum Destination {
+  Directories
+  File(String)
+  IntoDirectory(String, create~ : Bool)
 }
 
 ///|
@@ -11,14 +18,69 @@ fn usage(message : String) -> Failure {
 }
 
 ///|
-async fn report(path : String, error : Error) -> Unit {
+async fn report(error : Error) -> Unit {
   let message = match error {
     Failure(reason) => reason
     other => other.to_string()
   }
-  @stdio.stderr.text.write(
-    "install: " + (if path == "" { "" } else { path + ": " }) + message + "\n",
-  )
+  @stdio.stderr.text.write("install: " + message + "\n")
+}
+
+///|
+async fn select_destination(
+  operands : Array[String],
+  target : String?,
+  directory~ : Bool,
+  no_target~ : Bool,
+  leading~ : Bool,
+) -> (ArrayView[String], Destination) {
+  if directory && target is Some(_) {
+    raise Failure("target directory not allowed when installing a directory")
+  }
+  match operands {
+    [] => raise usage("missing file operand")
+    [src] if !directory && target is None =>
+      raise usage(
+        "missing destination file operand after " +
+        @quoting.shell_name(src, force=true),
+      )
+    _ => ()
+  }
+  if no_target {
+    if target is Some(_) {
+      raise Failure(
+        "cannot combine --target-directory (-t) and --no-target-directory (-T)",
+      )
+    }
+    if operands.get(2) is Some(extra) {
+      raise usage("extra operand " + @quoting.shell_name(extra, force=true))
+    }
+  }
+  if directory {
+    return (operands[:], Directories)
+  }
+  let (sources, dest) = match target {
+    Some(path) => (operands[:], path)
+    None => (operands[:operands.length() - 1], operands.last().unwrap())
+  }
+  if no_target {
+    return (sources, File(dest))
+  }
+  // An implicit two-operand destination can be a new file. An explicit
+  // directory, or the last of three or more operands, must be a directory.
+  let reason = try @fs.kind(dest) catch {
+    @os_error.OsError(NotFound, ..) if leading && target is Some(_) =>
+      return (sources, IntoDirectory(dest, create=true))
+    err => @copy.error_text(err)
+  } noraise {
+    Directory => return (sources, IntoDirectory(dest, create=false))
+    _ => "Not a directory"
+  }
+  if target is Some(_) || sources.length() > 1 {
+    let label = if target is Some(_) { "failed to access " } else { "target " }
+    raise Failure(label + @quoting.shell_name(dest, force=true) + ": " + reason)
+  }
+  (sources, File(dest))
 }
 
 ///|
@@ -26,6 +88,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut mode = "755"
   let mut directory = false
   let mut leading = false
+  let mut target = None
+  let mut no_target = false
+  let mut verbose = false
   let mut action = None
   let warnings = []
   let operands = @cli.scan_gnu_options(
@@ -38,6 +103,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
         "version" => action = Some(Version)
         "directory" => directory = true
         "leading" => leading = true
+        "target-directory" if target is Some(_) =>
+          action = Some(
+            Invalid(Failure("multiple target directories specified")),
+          )
+        "target-directory" => target = value
+        "no-target-directory" => no_target = true
+        "verbose" => verbose = true
         "mode" => mode = value.unwrap()
         "context" if value is Some(_) =>
           warnings.push(
@@ -53,7 +125,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     },
   ) catch {
     @cli.CliError(message~, ..) => {
-      action = Some(Invalid(message))
+      action = Some(Invalid(usage(message)))
       []
     }
   }
@@ -69,17 +141,16 @@ async fn run(args : ArrayView[String]) -> Int32 {
       @stdio.stdout.text.write("install \{MODULE_VERSION}\n")
       return 0
     }
-    Some(Invalid(message)) => raise usage(message)
+    Some(Invalid(error)) => raise error
     None => ()
   }
-  match operands {
-    [] => raise usage("missing file operand")
-    [source] if !directory =>
-      raise usage(
-        "missing destination file operand after " + @quoting.locale_word(source),
-      )
-    _ => ()
-  }
+  let (sources, destination) = select_destination(
+    operands,
+    target,
+    directory~,
+    no_target~,
+    leading~,
+  )
   guard @platform.permission_mutation_supported() else {
     raise Failure("POSIX permission setting is unavailable on this host")
   }
@@ -88,35 +159,53 @@ async fn run(args : ArrayView[String]) -> Int32 {
     err => raise err
   }
   let mut status = 0
-  if directory {
-    for path in operands {
-      @copy.directory(path, permission) catch {
-        error => {
-          report(path, error)
-          status = 1
+  match destination {
+    Directories =>
+      for path in sources {
+        @copy.directory(path, permission, verbose~) catch {
+          error => {
+            report(error)
+            status = 1
+          }
         }
       }
+    File(dest) => {
+      if leading {
+        @copy.directory(
+          @fsops.dirname(dest),
+          0o755,
+          set_existing=false,
+          verbose~,
+        )
+      }
+      @copy.file(sources[0], dest, permission, verbose~)
     }
-  } else {
-    let dest = operands.last().unwrap()
-    let directory = @copy.destination_is_directory(dest)
-    guard directory || operands.length() == 2 else {
-      raise Failure("multiple sources require a destination directory")
-    }
-    for src in operands[:operands.length() - 1] {
-      @copy.file(
-        src,
-        if directory {
-          @fsops.destination_in(dest, src)
-        } else {
-          dest
-        },
-        permission,
-        leading~,
-      ) catch {
-        error => {
-          report(src, error)
-          status = 1
+    IntoDirectory(path, create~) => {
+      let prefix = path.trim_end(chars="/")
+      let dir = if prefix.is_empty() { path } else { prefix.to_owned() }
+      if create {
+        if dir.is_empty() {
+          raise Failure(
+            "cannot open " +
+            @quoting.shell_name(@fsops.basename(sources[0]), force=true) +
+            ": No such file or directory",
+          )
+        }
+        @copy.directory(dir, 0o755, set_existing=false, verbose~)
+      }
+      let installed = if sources.length() > 1 { Some(Map([])) } else { None }
+      for src in sources {
+        @copy.file(
+          src,
+          @fsops.destination_in(dir, src),
+          permission,
+          verbose~,
+          installed?,
+        ) catch {
+          error => {
+            report(error)
+            status = 1
+          }
         }
       }
     }
@@ -128,7 +217,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
     error => {
-      report("", error)
+      report(error)
       1
     }
   }

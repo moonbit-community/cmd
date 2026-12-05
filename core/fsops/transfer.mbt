@@ -1,4 +1,27 @@
 ///|
+/// Distinguish existing directory entries when their file identities match.
+pub async fn distinct_entries(source : String, destination : String) -> Bool {
+  let src_parent = dirname(source)
+  let dst_parent = dirname(destination)
+  guard @xfs.identity(src_parent) is Some(left) &&
+    @xfs.identity(dst_parent) is Some(right) else {
+    raise FsOpError("cannot identify the containing directories")
+  }
+  if left != right {
+    return true
+  }
+  let src_name = basename(source)
+  let dst_name = basename(destination)
+  if src_name == dst_name {
+    return false
+  }
+  // Case-folding and Unicode normalization can map different spellings to one
+  // entry. Require both names in the parent before detaching a hard-link alias.
+  let names = @fs.readdir(src_parent, include_hidden=true)
+  names.contains(src_name) && names.contains(dst_name)
+}
+
+///|
 async fn require_transfer_directory(
   path : String,
   label : String,

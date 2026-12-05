@@ -20,6 +20,8 @@ pub fn destination_in(String, String) -> String
 
 pub fn dirname(String) -> String
 
+pub async fn distinct_entries(String, String) -> Bool
+
 pub async fn ensure_not_nested_destination(String, String) -> Unit
 
 pub fn join(String, String) -> String

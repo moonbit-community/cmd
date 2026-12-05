@@ -3,7 +3,9 @@ import {
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/string",
+  "moonbitlang/core/async/stdio",
   "cli/core/fsops",
+  "cli/core/quoting",
 }
 
 supported_targets = "wasm"

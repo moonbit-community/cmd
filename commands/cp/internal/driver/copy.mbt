@@ -77,28 +77,6 @@ async fn copy_new_file(
 }
 
 ///|
-async fn distinct_entries(source : String, destination : String) -> Bool {
-  let src_parent = @fsops.dirname(source)
-  let dst_parent = @fsops.dirname(destination)
-  guard @xfs.identity(src_parent) is Some(left) &&
-    @xfs.identity(dst_parent) is Some(right) else {
-    raise @fsops.FsOpError("cannot identify the containing directories")
-  }
-  if left != right {
-    return true
-  }
-  let src_name = @fsops.basename(source)
-  let dst_name = @fsops.basename(destination)
-  if src_name == dst_name {
-    return false
-  }
-  // Case-folding and Unicode normalization can map different spellings to one
-  // entry. Require both names in the parent before detaching a hard-link alias.
-  let names = @fs.readdir(src_parent, include_hidden=true)
-  names.contains(src_name) && names.contains(dst_name)
-}
-
-///|
 async fn copy_removing_destination(
   source : String,
   destination : String,
@@ -125,7 +103,7 @@ async fn copy_removing_destination(
       if src_id == dst_id &&
         (
           @fs.kind(source, follow_symlink=false) is SymLink ||
-          !distinct_entries(source, destination)
+          !@fsops.distinct_entries(source, destination)
         ) {
         raise CopyDiagnostic(
           "'\{source}' and '\{destination}' are the same file",

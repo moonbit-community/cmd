@@ -272,13 +272,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/install@0.1.2 metadata contract"
+      "source_version": "workspace cli/install@0.1.3 metadata contract"
     },
     {
       "id": "fs-install-version",
@@ -293,13 +293,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.2\n",
+      "expected_stdout_text": "install 0.1.3\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/install@0.1.2 metadata contract"
+      "source_version": "workspace cli/install@0.1.3 metadata contract"
     },
     {
       "id": "fs-install-same-identity",
@@ -321,7 +321,7 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "install: sample: source and destination share a file identity: sample\n",
+      "expected_stderr_text": "install: 'sample' and 'sample' are the same file\n",
       "comparison": "contract",
       "coverage": [],
       "host_platforms": [
@@ -332,7 +332,9 @@
           "path": "sample",
           "content_hex": "610062ff"
         }
-      ]
+      ],
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "upstream-install-context-short",
@@ -1261,9 +1263,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.2 metadata contract",
+      "source_version": "workspace cli/install@0.1.3 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1284,9 +1286,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.2 metadata contract",
+      "source_version": "workspace cli/install@0.1.3 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
       "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
     },
     {
@@ -1307,10 +1309,2537 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.2 metadata contract",
+      "source_version": "workspace cli/install@0.1.3 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.2\n",
+      "expected_stdout_text": "install 0.1.3\n",
       "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
+    },
+    {
+      "id": "upstream-install-target-short",
+      "command": "install",
+      "args": [
+        "-t",
+        "out",
+        "alpha",
+        "second file"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "out/second file",
+          "content_text": "second\n",
+          "mode": 493
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "second file",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-attached-mode",
+      "command": "install",
+      "args": [
+        "-cm640",
+        "-vtout",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "copy",
+        "mode",
+        "verbose",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 416
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'alpha' -> 'out/alpha'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-long-after-source",
+      "command": "install",
+      "args": [
+        "alpha",
+        "--target-directory=out",
+        "second file",
+        "--verb"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "out/second file",
+          "content_text": "second\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'alpha' -> 'out/alpha'\n'second file' -> 'out/second file'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-abbreviated",
+      "command": "install",
+      "args": [
+        "--targ",
+        "out",
+        "--",
+        "-input"
+      ],
+      "files": [
+        {
+          "path": "-input",
+          "content_text": "dash"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/-input",
+          "content_text": "dash",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-trailing-slash",
+      "command": "install",
+      "args": [
+        "-vt",
+        "out/",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'alpha' -> 'out/alpha'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-subdirectory-basename",
+      "command": "install",
+      "args": [
+        "-t",
+        "out",
+        "source/child"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "kind": "directory"
+        },
+        {
+          "path": "source/child",
+          "content_text": "abc"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/child",
+          "content_text": "abc",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-option-after-posix-operand",
+      "command": "install",
+      "args": [
+        "alpha",
+        "-t",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot stat '-t': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-explicit-file",
+      "command": "install",
+      "args": [
+        "-Dt",
+        "dest",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "dest",
+          "content_text": "keep"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "dest",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: failed to access 'dest': Not a directory\n"
+    },
+    {
+      "id": "upstream-install-target-explicit-absent",
+      "command": "install",
+      "args": [
+        "--target-directory=absent",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "absent",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: failed to access 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-before-invalid-mode",
+      "command": "install",
+      "args": [
+        "-mbad",
+        "-t",
+        "missing",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory",
+        "mode"
+      ],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: failed to access 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-leading-invalid-mode",
+      "command": "install",
+      "args": [
+        "-D",
+        "-mbad",
+        "-t",
+        "missing",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory",
+        "leading",
+        "mode"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'bad'\n"
+    },
+    {
+      "id": "upstream-install-target-empty-name",
+      "command": "install",
+      "args": [
+        "-t",
+        "",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: failed to access '': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-leading-parents",
+      "command": "install",
+      "args": [
+        "-vD",
+        "-t",
+        "build/nested",
+        "alpha",
+        "second file"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "leading",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "build",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "build/nested",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "build/nested/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "build/nested/second file",
+          "content_text": "second\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'build'\ninstall: creating directory 'build/nested'\n'alpha' -> 'build/nested/alpha'\n'second file' -> 'build/nested/second file'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-leading-missing-source",
+      "command": "install",
+      "args": [
+        "-Dvt",
+        "build/nested",
+        "missing",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "build/nested",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "build/nested/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "build/nested/missing",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "install: creating directory 'build'\ninstall: creating directory 'build/nested'\n'alpha' -> 'build/nested/alpha'\n",
+      "expected_stderr_text": "install: cannot stat 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-leading-dangling-directory",
+      "command": "install",
+      "args": [
+        "-Dvt",
+        "link",
+        "alpha",
+        "second file"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "unchanged": true
+        },
+        {
+          "path": "missing",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "second file",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot create directory 'link': File exists\n"
+    },
+    {
+      "id": "upstream-install-target-through-directory-link",
+      "command": "install",
+      "args": [
+        "-t",
+        "alias",
+        "-v",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "out"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "unchanged": true
+        },
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'alpha' -> 'alias/alpha'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-leading-through-physical-parent",
+      "command": "install",
+      "args": [
+        "-Dvt",
+        "alias/../new",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "physical",
+          "kind": "directory"
+        },
+        {
+          "path": "physical/deep",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "physical/deep"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "leading",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "unchanged": true
+        },
+        {
+          "path": "physical/new/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "new",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'alias/../new'\n'alpha' -> 'alias/../new/alpha'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-implicit-missing",
+      "command": "install",
+      "args": [
+        "-D",
+        "alpha",
+        "second file",
+        "nowhere"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading"
+      ],
+      "expected_files": [
+        {
+          "path": "nowhere",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "second file",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: target 'nowhere': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-implicit-file",
+      "command": "install",
+      "args": [
+        "alpha",
+        "second file",
+        "dest"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        },
+        {
+          "path": "dest",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "dest",
+          "unchanged": true
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "second file",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: target 'dest': Not a directory\n"
+    },
+    {
+      "id": "upstream-install-target-file-then-directory",
+      "command": "install",
+      "args": [
+        "-vt",
+        "out",
+        "alpha",
+        "bad",
+        "second file"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "second file",
+          "content_text": "second\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "bad",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "out/second file",
+          "content_text": "second\n",
+          "mode": 493
+        },
+        {
+          "path": "out/bad",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'alpha' -> 'out/alpha'\n'second file' -> 'out/second file'\n",
+      "expected_stderr_text": "install: omitting directory 'bad'\n"
+    },
+    {
+      "id": "upstream-install-target-colliding-basenames",
+      "command": "install",
+      "args": [
+        "-vt",
+        "out",
+        "left/data",
+        "right/data",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "directory"
+        },
+        {
+          "path": "right",
+          "kind": "directory"
+        },
+        {
+          "path": "left/data",
+          "content_text": "one"
+        },
+        {
+          "path": "right/data",
+          "content_text": "two"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/data",
+          "content_text": "one",
+          "mode": 493
+        },
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "left/data",
+          "unchanged": true
+        },
+        {
+          "path": "right/data",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'left/data' -> 'out/data'\n'alpha' -> 'out/alpha'\n",
+      "expected_stderr_text": "install: will not overwrite just-created 'out/data' with 'right/data'\n"
+    },
+    {
+      "id": "upstream-install-target-repeated-source",
+      "command": "install",
+      "args": [
+        "-t",
+        "out",
+        "alpha",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: will not overwrite just-created 'out/alpha' with 'alpha'\n"
+    },
+    {
+      "id": "upstream-install-no-target-file",
+      "command": "install",
+      "args": [
+        "--no-target-directory",
+        "--verbose",
+        "alpha",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'alpha' -> 'new'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-no-target-directory-leaf",
+      "command": "install",
+      "args": [
+        "-vT",
+        "alpha",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot overwrite directory 'out' with non-directory 'alpha'\n"
+    },
+    {
+      "id": "upstream-install-no-target-link-to-directory",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "alpha",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "out"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "out/alpha",
+          "exists": false
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'alias'\n'alpha' -> 'alias'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-no-target-link-to-file",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "alpha",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "old",
+          "content_text": "old"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "old",
+          "unchanged": true
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'alias'\n'alpha' -> 'alias'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-no-target-dangling-link",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "alpha",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'link'\n'alpha' -> 'link'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-verbose-existing-hardlinked-destination",
+      "command": "install",
+      "args": [
+        "-cvT",
+        "alpha",
+        "dest"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "dest",
+          "content_text": "old"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "dest"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "copy",
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dest",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "alias",
+          "content_text": "old"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'dest'\n'alpha' -> 'dest'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-verbose-quoted-operands",
+      "command": "install",
+      "args": [
+        "-vc",
+        "it's here",
+        "new name"
+      ],
+      "files": [
+        {
+          "path": "it's here",
+          "content_text": "yes"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "copy"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new name",
+          "content_text": "yes",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"it's here\" -> 'new name'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-verbose-open-failure",
+      "command": "install",
+      "args": [
+        "-vc",
+        "alpha",
+        "missing/out"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "copy",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'alpha' -> 'missing/out'\n",
+      "expected_stderr_text": "install: cannot create regular file 'missing/out': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-verbose-leading-missing-source",
+      "command": "install",
+      "args": [
+        "-vD",
+        "missing",
+        "new/sub/file"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new/sub",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "new/sub/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "install: creating directory 'new'\ninstall: creating directory 'new/sub'\n",
+      "expected_stderr_text": "install: cannot stat 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-verbose-shared-directory-parents",
+      "command": "install",
+      "args": [
+        "-cdv",
+        "-m700",
+        "./a//leaf/",
+        "./a",
+        "./a/leaf/next"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "copy",
+        "verbose",
+        "directory",
+        "mode"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "a",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "a/leaf",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "a/leaf/next",
+          "kind": "directory",
+          "mode": 448
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory './a'\ninstall: creating directory './a//leaf/'\ninstall: creating directory './a/leaf/next'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-verbose-directory-link",
+      "command": "install",
+      "args": [
+        "-dv",
+        "-m700",
+        "link",
+        "link/sub"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "out"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "directory",
+        "mode"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "out/sub",
+          "kind": "directory",
+          "mode": 448
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'link/sub'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-verbose-continue-directory-error",
+      "command": "install",
+      "args": [
+        "-dv",
+        "file",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "keep"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "unchanged": true
+        },
+        {
+          "path": "new",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "install: creating directory 'new'\n",
+      "expected_stderr_text": "install: cannot create directory 'file': File exists\n"
+    },
+    {
+      "id": "upstream-install-copy-compatibility-cluster",
+      "command": "install",
+      "args": [
+        "-cc",
+        "alpha",
+        "new"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "copy"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new",
+          "content_text": "first\n",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-option-conflict",
+      "command": "install",
+      "args": [
+        "-Tt",
+        "out",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory",
+        "no-target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "out/alpha",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot combine --target-directory (-t) and --no-target-directory (-T)\n"
+    },
+    {
+      "id": "upstream-install-target-options-without-source",
+      "command": "install",
+      "args": [
+        "-Tt",
+        "out"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory",
+        "no-target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: missing file operand\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-target-duplicates-before-help",
+      "command": "install",
+      "args": [
+        "-t",
+        "a",
+        "-tb",
+        "--help"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: multiple target directories specified\n"
+    },
+    {
+      "id": "upstream-install-target-duplicate-after-warning",
+      "command": "install",
+      "args": [
+        "-t",
+        "a",
+        "--context=x",
+        "--target-directory=b",
+        "--unknown"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory",
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\ninstall: multiple target directories specified\n"
+    },
+    {
+      "id": "upstream-install-target-directory-mode-conflict",
+      "command": "install",
+      "args": [
+        "-dt",
+        "out"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "directory",
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: target directory not allowed when installing a directory\n"
+    },
+    {
+      "id": "upstream-install-no-target-extra-operand",
+      "command": "install",
+      "args": [
+        "-T",
+        "a",
+        "b",
+        "c d"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: extra operand 'c d'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-directory-no-target-pair",
+      "command": "install",
+      "args": [
+        "-Td",
+        "one",
+        "two"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "directory",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "one",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "two",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-directory-no-target-extra",
+      "command": "install",
+      "args": [
+        "-dT",
+        "one",
+        "two",
+        "three"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "directory",
+        "no-target-directory"
+      ],
+      "expected_files": [
+        {
+          "path": "one",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: extra operand 'three'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-target-missing-short-argument",
+      "command": "install",
+      "args": [
+        "-cvt"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "copy",
+        "verbose",
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option requires an argument -- 't'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-target-missing-long-argument",
+      "command": "install",
+      "args": [
+        "--targ"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--target-directory' requires an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-no-target-spurious-value",
+      "command": "install",
+      "args": [
+        "--no-target-directory=bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--no-target-directory' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-verbose-ambiguous-version",
+      "command": "install",
+      "args": [
+        "--ver"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--ver' is ambiguous; possibilities: '--verbose' '--version'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-target-no-source",
+      "command": "install",
+      "args": [
+        "--target-directory=out"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: missing file operand\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-target-leading-empty-name",
+      "command": "install",
+      "args": [
+        "-Dvt",
+        "",
+        "sub/a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "sub",
+          "kind": "directory"
+        },
+        {
+          "path": "sub/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "bbb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "sub/a",
+          "unchanged": true
+        },
+        {
+          "path": "b",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot open 'a': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-target-leading-trailing-separators",
+      "command": "install",
+      "args": [
+        "-vDt",
+        "build/sub///",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "build/sub/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "build/sub",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'build'\ninstall: creating directory 'build/sub'\n'alpha' -> 'build/sub/alpha'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-target-reuses-parent-mode",
+      "command": "install",
+      "args": [
+        "-vDt",
+        "out",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory",
+          "mode": 448
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "leading",
+        "target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "out",
+          "kind": "directory",
+          "mode": 448
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'alpha' -> 'out/alpha'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-file-trailing-separator",
+      "command": "install",
+      "args": [
+        "-vT",
+        "alpha",
+        "missing/"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'alpha' -> 'missing/'\n",
+      "expected_stderr_text": "install: cannot create regular file 'missing/': No such file or directory\n"
+    },
+    {
+      "id": "upstream-install-file-parent-is-regular",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "alpha",
+        "ordinary/child"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "ordinary",
+          "content_text": "keep"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "ordinary",
+          "unchanged": true
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot stat 'ordinary/child': Not a directory\n"
+    },
+    {
+      "id": "upstream-install-hardlink-to-source",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "alpha",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "alpha"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "different_identity_as": "alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'alias'\n'alpha' -> 'alias'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-hardlink-in-other-parent",
+      "command": "install",
+      "args": [
+        "-t",
+        "out",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "out/alpha",
+          "kind": "hardlink",
+          "target": "alpha"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/alpha",
+          "different_identity_as": "alpha",
+          "content_text": "first\n",
+          "mode": 493
+        },
+        {
+          "path": "alpha",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-install-same-entry-through-parent-link",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "real/data",
+        "link/data"
+      ],
+      "files": [
+        {
+          "path": "real",
+          "kind": "directory"
+        },
+        {
+          "path": "real/data",
+          "content_text": "keep"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "real"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "real/data",
+          "unchanged": true
+        },
+        {
+          "path": "link",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: 'real/data' and 'link/data' are the same file\n"
+    },
+    {
+      "id": "upstream-install-source-link-to-destination",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "alias",
+        "alpha"
+      ],
+      "files": [
+        {
+          "path": "alpha",
+          "content_text": "first\n"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "alpha"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "verbose",
+        "no-target-directory"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "alpha",
+          "unchanged": true
+        },
+        {
+          "path": "alias",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: 'alias' and 'alpha' are the same file\n"
+    },
+    {
+      "id": "install-preserves-source-symlink-entry",
+      "command": "install",
+      "args": [
+        "-Tv",
+        "link",
+        "./link"
+      ],
+      "files": [
+        {
+          "path": "original",
+          "content_text": "keep"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "original"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/install@0.1.3 source entry protection",
+      "coverage": [
+        "no-target-directory",
+        "verbose"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "original",
+          "unchanged": true
+        },
+        {
+          "path": "link",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: 'link' and './link' are the same file\n",
+      "expected_rejection": "are the same file"
     }
   ]
 }
