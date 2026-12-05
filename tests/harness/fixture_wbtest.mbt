@@ -226,3 +226,29 @@ test "Windows link observer rejects missing or unrecognized reparse properties" 
     }
   }
 }
+
+///|
+test "pagination normalization preserves body timestamps, header spacing and invalid dates" {
+  let stamp = "2026-12-05 15:04"
+  let body = stamp + "  diff -l a b  Page 2\n"
+  let page = "\n\n" +
+    stamp +
+    "    diff -l a b  Page 1\n\n\n" +
+    body +
+    "\n".repeat(60)
+  let two = page + "\n\nDec  5 15:04 2026   diff -l a b  Page 2\n\n\n"
+  assert_eq(
+    normalize_page_times(two),
+    "\n\n<ISO minute>    diff -l a b  Page 1\n\n\n" +
+    body +
+    "\n".repeat(60) +
+    "\n\n<POSIX minute>   diff -l a b  Page 2\n\n\n",
+  )
+  for
+    date in [
+      "2025-02-29 12:00", "2026-11-31 00:00", "2026-02-01 00:60", "Foo  1 00:00 2026",
+    ] {
+    let text = "\n\n" + date + " diff -l a b Page 1\n\n\n"
+    assert_eq(normalize_page_times(text), text)
+  }
+}

@@ -48,6 +48,7 @@ priv struct DiffSettings {
   function_pattern : @compare.LinePattern?
   merge : @compare.MergeFormats?
   mut colors : ColorRequest
+  output : OutputMode
   width : Int64
   common : @compare.CommonLines
   labels : Array[String]
@@ -190,7 +191,7 @@ async fn compare_files(
     .unwrap_or_else(() => @quoting.shell_name(task.right.name))
   async fn identical_status() -> Int32 {
     if settings.report_identical {
-      @stdio.stdout.text.write(
+      settings.output.message(
         "Files \{display_left} and \{display_right} are identical\n",
       )
     }
@@ -268,7 +269,7 @@ async fn compare_files(
   }
   if settings.brief || binary {
     let word = if settings.brief { "Files" } else { "Binary files" }
-    @stdio.stdout.text.write(
+    settings.output.message(
       "\{word} \{display_left} and \{display_right} differ\n",
     )
     return 1
@@ -280,18 +281,8 @@ async fn compare_files(
   } else {
     settings.output_colors()
   }
-  if task.parent is Some(_) {
-    @stdio.stdout.text.write(
-      settings.command +
-      " " +
-      @quoting.c_name(settings.labels.get(0).unwrap_or(task.left.name)) +
-      " " +
-      @quoting.c_name(settings.labels.get(1).unwrap_or(task.right.name)) +
-      "\n",
-    )
-  }
   let context_format = settings.style is Context
-  if settings.style is (Unified | Context) {
+  let patch = if settings.style is (Unified | Context) {
     let left_header = match settings.labels.get(0) {
       Some(label) => label
       None => header(task.left, context_format, missing=missing_left)
@@ -300,59 +291,47 @@ async fn compare_files(
       Some(label) => label
       None => header(task.right, context_format, missing=missing_right)
     }
-    @stdio.stdout.write(
-      @compare.unified(
-        changes,
-        settings.context,
-        @bytere.argument(left_header),
-        @bytere.argument(right_header),
-        function_lines?=settings.function_pattern.map(pattern => (left, pattern)),
-        context_format~,
-        colors?,
-        options=settings.comparison,
-        offset=script.prefix,
-      ),
+    @compare.unified(
+      changes,
+      settings.context,
+      @bytere.argument(left_header),
+      @bytere.argument(right_header),
+      function_lines?=settings.function_pattern.map(pattern => (left, pattern)),
+      context_format~,
+      colors?,
+      options=settings.comparison,
+      offset=script.prefix,
     )
   } else if settings.merge is Some(formats) {
-    @stdio.stdout.write(
-      formats.render(left, right, script, options=settings.comparison),
-    )
-    if !differs {
-      return identical_status()
-    }
+    formats.render(left, right, script, options=settings.comparison)
   } else if settings.style is SideBySide {
-    @stdio.stdout.write(
-      @compare.side_by_side(
-        left,
-        right,
-        script,
-        width=settings.width,
-        colors?,
-        common=settings.common,
-        options=settings.comparison,
-      ),
+    @compare.side_by_side(
+      left,
+      right,
+      script,
+      width=settings.width,
+      colors?,
+      common=settings.common,
+      options=settings.comparison,
     )
-    if !differs {
-      return identical_status()
-    }
   } else if settings.style is Script(format) {
-    @stdio.stdout.write(
-      @compare.script_output(
-        changes,
-        format,
-        options=settings.comparison,
-        offset=script.prefix,
-      ),
+    @compare.script_output(
+      changes,
+      format,
+      options=settings.comparison,
+      offset=script.prefix,
     )
   } else {
-    @stdio.stdout.write(
-      @compare.normal(
-        changes,
-        colors?,
-        options=settings.comparison,
-        offset=script.prefix,
-      ),
+    @compare.normal(
+      changes,
+      colors?,
+      options=settings.comparison,
+      offset=script.prefix,
     )
+  }
+  settings.write_patch(task, patch)
+  if !differs {
+    return identical_status()
   }
   if incomplete {
     newline_errors()
@@ -374,7 +353,7 @@ async fn report_types(
   let display_right = settings.labels
     .get(1)
     .unwrap_or_else(() => @quoting.shell_name(task.right.name))
-  @stdio.stdout.text.write(
+  settings.output.message(
     "File \{display_left} is \{kind_name(left)} while file \{display_right} is \{kind_name(right)}\n",
   )
   1
@@ -402,7 +381,7 @@ async fn compare_path(
         task.left.name
       },
     )
-    @stdio.stdout.text.write(
+    settings.output.message(
       "Only in " +
       @quoting.shell_name(parent) +
       ": " +
@@ -480,7 +459,7 @@ async fn compare_path(
     raise DiffError("-D option not supported with directories")
   }
   if task.parent is Some(_) && !settings.recursive {
-    @stdio.stdout.text.write(
+    settings.output.message(
       "Common subdirectories: " +
       @quoting.shell_name(task.left.name) +
       " and " +
@@ -845,6 +824,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       None
     },
     labels,
+    output: if parsed.contains("paginate") {
+      Paginated([])
+    } else {
+      Direct
+    },
     colors: if use_color {
       Requested(parsed.last_value("palette").unwrap_or(""))
     } else {
@@ -888,6 +872,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
   for (left, right) in pairs {
     let result = batch.compare(left, right, settings)
     status = status.max(result)
+  }
+  if settings.output is Paginated(messages) {
+    for message in messages {
+      @stdio.stdout.text.write(message)
+    }
   }
   status
 }

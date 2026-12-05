@@ -65,11 +65,14 @@ Use `-y -W 80` to compare files side by side in 80 columns. Other output formats
 | `--speed-large-files` | Use long matching runs to partition large comparisons with scattered changes. |
 | `--color[=VALUE]` | Color output always, never or automatically on a verified terminal. |
 | `--palette VALUE` | Set the color escape sequences used for headers, ranges and lines. |
+| `-l`, `--paginate` | Print each file comparison in pages with a timestamp, title and page number. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`diff -l old new` prints dated, numbered pages. Each page fits 56 lines of comparison output. When comparing directories, each changed file starts on page one and file-status messages follow the paginated output.
 
 `diff --color=always -u old new` emits ANSI colors even through a pipe. `--palette='hd=1:ln=36:de=31:ad=32'` sets the header, line number, deletion and addition colors. A bare `--color` selects `auto`. MoonX currently emits plain output in automatic mode because it cannot identify a terminal on stdout.
 

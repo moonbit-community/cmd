@@ -44,6 +44,8 @@ collisions and all six integer/fractional/spill controls. See the
 
 ## Diff and patch: bytes, keys and edit scripts
 
+Pagination scans the rendered patch once and writes slices from its original byte buffer. A page holds 56 body lines. Input form feeds advance the page and can consume the following newline. Deferred file-status messages use memory proportional to their combined length. [Page rendering](../../commands/diff/internal/driver/pagination.mbt) · [Process tests](../../tests/cases/diff.json)
+
 [Diff comparison](../../commands/diff/internal/compare/compare.mbt) separates original records
 from comparison keys. Byte equality and delimiter scans avoid text round trips.
 Identical outer records can leave the active search domain while retaining

@@ -211,6 +211,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+GNU diff pagination uses 66-line pages with a date, comparison title and page number. Each file pair starts a new sequence and honors embedded form feeds. Directory, binary and identical-file messages appear after paginated patches. MoonX renders the pages directly.
+
 GNU diff’s `--color=always` and `--palette` select byte sequences for normal, context, unified and side-by-side output. Scripts and merged text preserve their file contents. Automatic color stays off on MoonX until the runtime can identify terminal stdout. Redirected automatic output matches GNU diff.
 
 GNU `ls` and `diff` both preserve the literal question mark after the DEL byte in a `^?` palette escape. The `\?` escape produces the DEL byte alone.

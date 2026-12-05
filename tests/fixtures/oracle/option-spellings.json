@@ -1116,6 +1116,7 @@
         "-d",
         "-e",
         "-i",
+        "-l",
         "-n",
         "-p",
         "-q",
@@ -1146,6 +1147,7 @@
         "--unified",
         "--version",
         "--new-file",
+        "--paginate",
         "--from-file",
         "--recursive",
         "--expand-tabs",
@@ -1182,8 +1184,6 @@
         "--no-ignore-file-name-case"
       ],
       "unmapped": [
-        "-l",
-        "--paginate",
         "--no-dereference"
       ]
     },

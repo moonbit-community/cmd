@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.21 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n      --color[=WHEN]     Use always, never or auto. A bare option selects auto.\n      --palette=PALETTE  Set colon-separated color capabilities.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.22 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -l, --paginate       Paginate each comparison using GNU pr page layout.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n      --color[=WHEN]     Use always, never or auto. A bare option selects auto.\n      --palette=PALETTE  Set colon-separated color capabilities.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.21 metadata contract",
-      "expected_stdout_text": "diff 0.2.21\n",
+      "source_version": "workspace cli/diff@0.2.22 metadata contract",
+      "expected_stdout_text": "diff 0.2.22\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.21 metadata contract",
+      "source_version": "workspace cli/diff@0.2.22 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.21\n",
+      "expected_stdout_text": "diff 0.2.22\n",
       "expected_stderr_text": ""
     },
     {
@@ -61882,6 +61882,5683 @@
       "expected_status": 1,
       "expected_stderr_text": "",
       "expected_stdout_text": "\u001b[1m--- one\u001b[0m\n\u001b[1m+++ two\u001b[0m\n\u001b[36m@@ -1 +1 @@\u001b[0m\n\u001b[31m-x\u001b[0m\n\u001b[32m+y\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                   diff -l a b                    Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05               diff --paginate a b                Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05              diff -l --paginate a b              Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' a b Page 1\n\n\n<36>2c2<0>\n<31>< old<0>\n---\n<32>> new<0>\n<36>4d3<0>\n<31>< del<0>\n<36>5a5<0>\n<32>> add<0>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-normal-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-normal-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                   diff -l a b                    Page 1\n\n\n1c1\n< xx\n\\ No newline at end of file\n---\n> yy\n\\ No newline at end of file\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-normal-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                   diff -l a b                    Page 1\n\n\n1c1,2\n< a\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                   diff -l a b                    Page 2\n\n\nb\n---\n> X\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                   diff -l a b                    Page 3\n\n\n> Y\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05         diff -l -U1 -Lold -Lnew old new          Page 1\n\n\n--- old\n+++ new\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05     diff --paginate -U1 -Lold -Lnew old new      Page 1\n\n\n--- old\n+++ new\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05    diff -l --paginate -U1 -Lold -Lnew old new    Page 1\n\n\n--- old\n+++ new\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' -U1 -Lold -Lnew old new Page 1\n\n\n<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1,5 +1,5 @@<0>\n one\n<31>-old<0>\n<32>+new<0>\n keep\n<31>-del<0>\n end\n<32>+add<0>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-unified-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-unified-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05         diff -l -U1 -Lold -Lnew old new          Page 1\n\n\n--- old\n+++ new\n@@ -1 +1 @@\n-xx\n\\ No newline at end of file\n+yy\n\\ No newline at end of file\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-unified-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-U1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05         diff -l -U1 -Lold -Lnew old new          Page 1\n\n\n--- old\n+++ new\n@@ -1 +1,2 @@\n-a\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05         diff -l -U1 -Lold -Lnew old new          Page 2\n\n\nb\n+X\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05         diff -l -U1 -Lold -Lnew old new          Page 3\n\n\n+Y\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05         diff -l -C1 -Lold -Lnew old new          Page 1\n\n\n*** old\n--- new\n***************\n*** 1,5 ****\n  one\n! old\n  keep\n- del\n  end\n--- 1,5 ----\n  one\n! new\n  keep\n  end\n+ add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05     diff --paginate -C1 -Lold -Lnew old new      Page 1\n\n\n*** old\n--- new\n***************\n*** 1,5 ****\n  one\n! old\n  keep\n- del\n  end\n--- 1,5 ----\n  one\n! new\n  keep\n  end\n+ add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05    diff -l --paginate -C1 -Lold -Lnew old new    Page 1\n\n\n*** old\n--- new\n***************\n*** 1,5 ****\n  one\n! old\n  keep\n- del\n  end\n--- 1,5 ----\n  one\n! new\n  keep\n  end\n+ add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' -C1 -Lold -Lnew old new Page 1\n\n\n<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1,5 ****<0>\n<31>  one<0>\n<31>! old<0>\n<31>  keep<0>\n<31>- del<0>\n<31>  end<0>\n<36>--- 1,5 ----<0>\n<32>  one<0>\n<32>! new<0>\n<32>  keep<0>\n<32>  end<0>\n<32>+ add<0>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-context-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-context-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05         diff -l -C1 -Lold -Lnew old new          Page 1\n\n\n*** old\n--- new\n***************\n*** 1 ****\n! xx\n\\ No newline at end of file\n--- 1 ----\n! yy\n\\ No newline at end of file\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-context-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-C1",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05         diff -l -C1 -Lold -Lnew old new          Page 1\n\n\n*** old\n--- new\n***************\n*** 1 ****\n! a\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05         diff -l -C1 -Lold -Lnew old new          Page 2\n\n\nb\n--- 1,2 ----\n! X\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05         diff -l -C1 -Lold -Lnew old new          Page 3\n\n\n! Y\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                diff -l -yW24 a b                 Page 1\n\n\none\t\tone\nold\t   |\tnew\nkeep\t\tkeep\ndel\t   <\nend\t\tend\n\t   >\tadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05            diff --paginate -yW24 a b             Page 1\n\n\none\t\tone\nold\t   |\tnew\nkeep\t\tkeep\ndel\t   <\nend\t\tend\n\t   >\tadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05           diff -l --paginate -yW24 a b           Page 1\n\n\none\t\tone\nold\t   |\tnew\nkeep\t\tkeep\ndel\t   <\nend\t\tend\n\t   >\tadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' -yW24 a b Page 1\n\n\none\t\tone\nold\t   |\tnew\nkeep\t\tkeep\n<31>del\t   <\n<0>end\t\tend\n<32>\t   >\tadd\n<0>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-side-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                diff -l -yW24 a b                 Page 1\n\n\nx\t\tx\ny\t\ty\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                diff -l -yW24 a b                 Page 1\n\n\nxx\t   |\tyy\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-side-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-yW24",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                diff -l -yW24 a b                 Page 1\n\n\na\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                diff -l -yW24 a b                 Page 2\n\n\nb\t   |\tX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                diff -l -yW24 a b                 Page 3\n\n\n\t   >\tY\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                  diff -l -e a b                  Page 1\n\n\n5a\nadd\n.\n4d\n2c\nnew\n.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05              diff --paginate -e a b              Page 1\n\n\n5a\nadd\n.\n4d\n2c\nnew\n.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05            diff -l --paginate -e a b             Page 1\n\n\n5a\nadd\n.\n4d\n2c\nnew\n.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' -e a b Page 1\n\n\n5a\nadd\n.\n4d\n2c\nnew\n.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-ed-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-ed-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: a: No newline at end of file\n\ndiff: b: No newline at end of file\n\n",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                  diff -l -e a b                  Page 1\n\n\n1c\nyy\n.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-ed-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                  diff -l -e a b                  Page 1\n\n\n1c\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                  diff -l -e a b                  Page 2\n\n\nY\n.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                  diff -l -n a b                  Page 1\n\n\nd2 1\na2 1\nnew\nd4 1\na5 1\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05              diff --paginate -n a b              Page 1\n\n\nd2 1\na2 1\nnew\nd4 1\na5 1\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05            diff -l --paginate -n a b             Page 1\n\n\nd2 1\na2 1\nnew\nd4 1\na5 1\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' -n a b Page 1\n\n\nd2 1\na2 1\nnew\nd4 1\na5 1\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-rcs-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-rcs-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                  diff -l -n a b                  Page 1\n\n\nd1 1\na1 1\nyy\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-rcs-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                  diff -l -n a b                  Page 1\n\n\nd1 1\na1 2\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                  diff -l -n a b                  Page 2\n\n\nY\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                 diff -l -DX a b                  Page 1\n\n\none\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\ndel\n#endif /* ! X */\nend\n#ifdef X\nadd\n#endif /* X */\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05             diff --paginate -DX a b              Page 1\n\n\none\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\ndel\n#endif /* ! X */\nend\n#ifdef X\nadd\n#endif /* X */\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05            diff -l --paginate -DX a b            Page 1\n\n\none\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\ndel\n#endif /* ! X */\nend\n#ifdef X\nadd\n#endif /* X */\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05 diff -l '--color=always' '--palette=lc=<:rc=>' -DX a b Page 1\n\n\none\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\ndel\n#endif /* ! X */\nend\n#ifdef X\nadd\n#endif /* X */\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-merge-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                 diff -l -DX a b                  Page 1\n\n\nx\ny\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                 diff -l -DX a b                  Page 1\n\n\n#ifndef X\nxx\n#else /* X */\nyy\n#endif /* X */\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-merge-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:05                 diff -l -DX a b                  Page 1\n\n\n#ifndef X\na\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                 diff -l -DX a b                  Page 2\n\n\nb\n#else /* X */\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:05                 diff -l -DX a b                  Page 3\n\n\nY\n#endif /* X */\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%l\n' a b          Page 1\n\n\none\nold\nnew\nkeep\ndel\nend\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%l\n' a b      Page 1\n\n\none\nold\nnew\nkeep\ndel\nend\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06    diff -l --paginate '--line-format=%l\n' a b     Page 1\n\n\none\nold\nnew\nkeep\ndel\nend\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l '--color=always' '--palette=lc=<:rc=>' '--line-format=%l\n' a b Page 1\n\n\none\nold\nnew\nkeep\ndel\nend\nadd\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-format-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%l\n' a b          Page 1\n\n\nx\ny\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%l\n' a b          Page 1\n\n\nxx\nyy\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-format-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%l\n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%l\n' a b          Page 1\n\n\na\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%l\n' a b          Page 2\n\n\nb\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%l\n' a b          Page 3\n\n\nY\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-short",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-long",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-both",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--paginate",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-color",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-empty",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-brief-equal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\ny\n"
+        },
+        {
+          "path": "b",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-brief-binary",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-unterminated",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "xx"
+        },
+        {
+          "path": "b",
+          "content_text": "yy"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-brief-formfeed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\fb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-1",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-2",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-53",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-54",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-55",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-56",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-57",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-58",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-110",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-111",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-112",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-113",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 3\n\n\nrow\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-168",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 3\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-body-505",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "row\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 1\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 2\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 3\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 4\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 5\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 6\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 7\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 8\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06          diff -l '--line-format=%L' a b          Page 9\n\n\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\nrow\n\n\n\n\n\n\n\n2026-12-05 15:06         diff -l '--line-format=%L' a b          Page 10\n\n\nrow\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-first",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "\fX\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-last",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "X\n\f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-solo",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "\f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-multiple",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "\f\f\f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 3\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-separated",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "\f\n\f\nX"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 3\n\n\nX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-inline",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\fy\f\nz"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\nx\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\ny\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 3\n\n\nz\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-with-tabs",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": " \tx\nY\rZ\bX\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\n \tx\nY\rZ\bX\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-full-edge-55",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "X\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\n\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\nY\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-full-edge-56",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "X\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\n\f\nY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\nY\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-full-edge-more",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "X\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\n\f\fY\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\nX\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 3\n\n\nY\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-blank",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "\n\n\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-control-no-lf",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "--line-format=%L",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "ending"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06      diff --paginate '--line-format=%L' a b      Page 1\n\n\nending\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-quoted-c",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-Lold name",
+        "-Lname'2",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l '-Lold name' \"-Lname'2\" -u \"old name\" name'2 Page 1\n\n\n--- old name\n+++ name'2\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-quoted-utf8",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-Lold name",
+        "-Lname'2",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l '-Lold name' \"-Lname'2\" -u \"old name\" name'2 Page 1\n\n\n--- old name\n+++ name'2\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-wide-c",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-L快猫",
+        "-L新",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l -L快猫 -L新 -u \"\\345\\277\\253\\347\\214\\253\" \"\\346\\226\\260\" Page 1\n\n\n--- 快猫\n+++ 新\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-wide-utf8",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-L快猫",
+        "-L新",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l -L快猫 -L新 -u 快猫 新          Page 1\n\n\n--- 快猫\n+++ 新\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-accent-c",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-Lcafé",
+        "-Lé",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l -Lcafé -Lé -u \"caf\\303\\251\" \"e\\314\\201\" Page 1\n\n\n--- café\n+++ é\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-accent-utf8",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-Lcafé",
+        "-Lé",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06           diff -l -Lcafé -Lé -u café é           Page 1\n\n\n--- café\n+++ é\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-long-c",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-Lleft-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "-Lright-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l -Lleft-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -Lright-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy -u left-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx right-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy Page 1\n\n\n--- left-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n+++ right-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-long-utf8",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-Lleft-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "-Lright-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff -l -Lleft-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -Lright-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy -u left-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx right-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy Page 1\n\n\n--- left-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n+++ right-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-dash-c",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-La",
+        "-Lb",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06              diff -l -La -Lb -u a b              Page 1\n\n\n--- a\n+++ b\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-header-dash-utf8",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-La",
+        "-Lb",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06              diff -l -La -Lb -u a b              Page 1\n\n\n--- a\n+++ b\n@@ -1,5 +1,5 @@\n one\n-old\n+new\n keep\n-del\n end\n+add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-tree-top",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "e/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "d/aonly",
+          "content_text": "x\n"
+        },
+        {
+          "path": "e/bonly",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/m",
+          "content_text": "1\n"
+        },
+        {
+          "path": "e/m",
+          "content_text": "2\n"
+        },
+        {
+          "path": "d/n",
+          "content_text": "same"
+        },
+        {
+          "path": "e/n",
+          "content_text": "same"
+        },
+        {
+          "path": "d/sub/z",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/sub/z",
+          "content_text": "Z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06             diff --paginate d/m e/m              Page 1\n\n\n1c1\n< 1\n---\n> 2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOnly in d: aonly\nOnly in e: bonly\nCommon subdirectories: d/sub and e/sub\n"
+    },
+    {
+      "id": "upstream-diff-pages-tree-recursive",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-r",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "e/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "d/aonly",
+          "content_text": "x\n"
+        },
+        {
+          "path": "e/bonly",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/m",
+          "content_text": "1\n"
+        },
+        {
+          "path": "e/m",
+          "content_text": "2\n"
+        },
+        {
+          "path": "d/n",
+          "content_text": "same"
+        },
+        {
+          "path": "e/n",
+          "content_text": "same"
+        },
+        {
+          "path": "d/sub/z",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/sub/z",
+          "content_text": "Z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06            diff --paginate -r d/m e/m            Page 1\n\n\n1c1\n< 1\n---\n> 2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06        diff --paginate -r d/sub/z e/sub/z        Page 1\n\n\n1c1\n< A\n---\n> Z\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOnly in d: aonly\nOnly in e: bonly\n"
+    },
+    {
+      "id": "upstream-diff-pages-tree-identical",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-rs",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "e/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "d/aonly",
+          "content_text": "x\n"
+        },
+        {
+          "path": "e/bonly",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/m",
+          "content_text": "1\n"
+        },
+        {
+          "path": "e/m",
+          "content_text": "2\n"
+        },
+        {
+          "path": "d/n",
+          "content_text": "same"
+        },
+        {
+          "path": "e/n",
+          "content_text": "same"
+        },
+        {
+          "path": "d/sub/z",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/sub/z",
+          "content_text": "Z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06           diff --paginate -rs d/m e/m            Page 1\n\n\n1c1\n< 1\n---\n> 2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06       diff --paginate -rs d/sub/z e/sub/z        Page 1\n\n\n1c1\n< A\n---\n> Z\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOnly in d: aonly\nOnly in e: bonly\nFiles d/n and e/n are identical\n"
+    },
+    {
+      "id": "upstream-diff-pages-tree-brief",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-rqs",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "e/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "d/aonly",
+          "content_text": "x\n"
+        },
+        {
+          "path": "e/bonly",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/m",
+          "content_text": "1\n"
+        },
+        {
+          "path": "e/m",
+          "content_text": "2\n"
+        },
+        {
+          "path": "d/n",
+          "content_text": "same"
+        },
+        {
+          "path": "e/n",
+          "content_text": "same"
+        },
+        {
+          "path": "d/sub/z",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/sub/z",
+          "content_text": "Z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Only in d: aonly\nOnly in e: bonly\nFiles d/m and e/m differ\nFiles d/n and e/n are identical\nFiles d/sub/z and e/sub/z differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-tree-colored",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-r",
+        "--color=always",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "e/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "d/aonly",
+          "content_text": "x\n"
+        },
+        {
+          "path": "e/bonly",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/m",
+          "content_text": "1\n"
+        },
+        {
+          "path": "e/m",
+          "content_text": "2\n"
+        },
+        {
+          "path": "d/n",
+          "content_text": "same"
+        },
+        {
+          "path": "e/n",
+          "content_text": "same"
+        },
+        {
+          "path": "d/sub/z",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/sub/z",
+          "content_text": "Z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06   diff --paginate -r '--color=always' d/m e/m    Page 1\n\n\n\u001b[36m1c1\u001b[0m\n\u001b[31m< 1\u001b[0m\n---\n\u001b[32m> 2\u001b[0m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06 diff --paginate -r '--color=always' d/sub/z e/sub/z Page 1\n\n\n\u001b[36m1c1\u001b[0m\n\u001b[31m< A\u001b[0m\n---\n\u001b[32m> Z\u001b[0m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOnly in d: aonly\nOnly in e: bonly\n"
+    },
+    {
+      "id": "upstream-diff-pages-tree-labelled",
+      "command": "diff",
+      "args": [
+        "--paginate",
+        "-r",
+        "-Lleft",
+        "-Lright",
+        "-u",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "e/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "d/aonly",
+          "content_text": "x\n"
+        },
+        {
+          "path": "e/bonly",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/m",
+          "content_text": "1\n"
+        },
+        {
+          "path": "e/m",
+          "content_text": "2\n"
+        },
+        {
+          "path": "d/n",
+          "content_text": "same"
+        },
+        {
+          "path": "e/n",
+          "content_text": "same"
+        },
+        {
+          "path": "d/sub/z",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/sub/z",
+          "content_text": "Z\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06 diff --paginate -r -Lleft -Lright -u left right  Page 1\n\n\n--- left\n+++ right\n@@ -1 +1 @@\n-1\n+2\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n2026-12-05 15:06 diff --paginate -r -Lleft -Lright -u left right  Page 1\n\n\n--- left\n+++ right\n@@ -1 +1 @@\n-A\n+Z\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOnly in d: aonly\nOnly in e: bonly\n"
+    },
+    {
+      "id": "upstream-diff-pages-operands-fixed",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--from-file=a",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06           diff -l '--from-file=a' a b            Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-operands-identical",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-s",
+        "--from-file=a",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06          diff -l -s '--from-file=a' a b          Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFiles a and a are identical\n"
+    },
+    {
+      "id": "upstream-diff-pages-operands-brief",
+      "command": "diff",
+      "args": [
+        "-l",
+        "-q",
+        "--from-file=a",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-pages-operands-literal",
+      "command": "diff",
+      "args": [
+        "-l",
+        "--",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06                  diff -l -- a b                  Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-time-posix",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\nDec  5 15:06 2026                   diff -l a b                   Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-time-posix-utf8",
+      "command": "diff",
+      "args": [
+        "-l",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\n\n2026-12-05 15:06                   diff -l a b                    Page 1\n\n\n2c2\n< old\n---\n> new\n4d3\n< del\n5a5\n> add\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "id": "upstream-diff-pages-invalid",
+      "command": "diff",
+      "args": [
+        "--paginate=yes",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\nkeep\ndel\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\nkeep\nend\nadd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option '--paginate' doesn't allow an argument\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-pages-no-operand",
+      "command": "diff",
+      "args": [
+        "-l"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "pr-page-time",
+          "comment": "The page header prints the local wall-clock minute when each pair is compared."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "paginate"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing operand after '-l'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
     }
   ]
 }

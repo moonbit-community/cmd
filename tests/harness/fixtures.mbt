@@ -590,6 +590,7 @@ pub fn normalize_text(
   for rule in rules {
     if rule.field == field {
       match rule.rule {
+        "pr-page-time" => text = normalize_page_times(text)
         "temporary-path" =>
           text = text.replace_all(old=temporary_root, new="<TMP>")
         "path-separator" => text = text.replace_all(old="\\", new="/")
