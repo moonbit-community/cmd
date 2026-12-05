@@ -39,9 +39,12 @@ Read a script operand, -e expressions or -f files. Print pattern space by defaul
 | `-s`, `--separate` | Restart line numbers, ranges and hold space for each input file. |
 | `-z`, `--null-data` | Use NUL to delimit records, including multiline pattern and hold spaces. |
 | `-l VALUE`, `--line-length VALUE` | Set the default line width of the l command. Zero disables wrapping. |
+| `--sandbox` | Reject commands that read or write other files or execute commands. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Use `--sandbox` to reject `e`, `r`, `R`, `w`, `W` and the `e` and `w` substitution flags while compiling a script. A rejection names the expression and byte position, or the script file and line. It exits with status 1 before processing input or creating a script-requested output file. Named input files and `-f` script files remain available.
 
 `-u` reads one byte at a time and flushes output before reading more input. With `q`, a second program sharing the same input can read the remaining records. `--follow-symlinks` applies to in-place editing. `-i[SUFFIX]` and `--in-place[=SUFFIX]` report the missing ownership and mode operations before opening a file.
 

@@ -1,6 +1,6 @@
 name = "cli/sed"
 
-version = "0.2.10"
+version = "0.2.11"
 
 readme = "README.md"
 

@@ -2890,6 +2890,7 @@
         "--help",
         "--quiet",
         "--silent",
+        "--sandbox",
         "--version",
         "--in-place",
         "--separate",
@@ -2902,8 +2903,7 @@
       ],
       "unmapped": [
         "--debug",
-        "--posix",
-        "--sandbox"
+        "--posix"
       ]
     },
     "seq": {

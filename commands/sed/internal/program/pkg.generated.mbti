@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn compile(String, Bool, list_width? : Int32) -> Array[Command] raise
+pub fn compile(String, Bool, list_width? : Int32, sandbox_from? : Int32, complete? : Bool) -> Array[Command] raise
 
 pub fn substitute(@bytere.Pattern, String, String, Bool, Int32) -> (String, Bool) raise
 

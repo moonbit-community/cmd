@@ -275,7 +275,7 @@ fn command_options(name : String) -> Array[String] {
     "sed" =>
       [
         "expression", "file", "extended-regexp", "quiet", "silent", "in-place", "follow-symlinks",
-        "unbuffered", "separate", "null-data", "line-length",
+        "unbuffered", "separate", "null-data", "line-length", "sandbox",
       ]
     "seq" => ["equal-width", "format", "separator", "version"]
     "serve" => ["host", "port"]
