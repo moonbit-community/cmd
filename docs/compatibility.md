@@ -211,6 +211,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+GNU diff and the workspace select function headings from the original left file before the hunk’s leading context. `-p` selects context output when no format was given. `-F RE` supplies a basic regular expression for context or unified headers and can be repeated. The 40-byte excerpt preserves source bytes even at a multibyte boundary.
+
 GNU diff and the workspace apply `-I` to whole groups of changed lines. Matched changes can still appear inside the context of a nearby visible change. Repeated expressions form a single GNU basic regular expression, with byte matching in C and character matching in UTF-8 locales.
 
 GNU diff side-by-side output honors the total width, tab stops and character display widths in the C and UTF-8 profiles. The gutter distinguishes insertions, deletions, replacements and unequal final newlines. Common-line filtering and case or whitespace comparison preserve the input bytes displayed on each side.

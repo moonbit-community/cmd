@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.16 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.17 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.16 metadata contract",
-      "expected_stdout_text": "diff 0.2.16\n",
+      "source_version": "workspace cli/diff@0.2.17 metadata contract",
+      "expected_stdout_text": "diff 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.16 metadata contract",
+      "source_version": "workspace cli/diff@0.2.17 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.16\n",
+      "expected_stdout_text": "diff 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -36344,6 +36344,6200 @@
       "expected_status": 0,
       "expected_stderr_text": "",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-builtin-default",
+      "command": "diff",
+      "args": [
+        "-p",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-unified",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-u",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-context",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-c",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-zero",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-U0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-one",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-C1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 5,7 ****\n    three\n!   old\n  }\n--- 5,7 ----\n    three\n!   new\n  }\n*************** int function_two()\n*** 13,15 ****\n    c\n!   x\n  }\n--- 13,15 ----\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-wide",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-U4",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2,14 +2,14 @@ int function_one()\n {\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n {\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-normal",
+      "command": "diff",
+      "args": [
+        "-p",
+        "--normal",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-brief",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-ed",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-e",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "14c\n  y\n.\n6c\n  new\n.\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-rcs",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-n",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d6 1\na6 1\n  new\nd14 1\na14 1\n  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-side",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-yW30",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "int function_\tint function_\n{\t\t{\n  one\t\t  one\n  two\t\t  two\n  three\t\t  three\n  old\t      |\t  new\n}\t\t}\n\nint function_\tint function_\n{\t\t{\n  a\t\t  a\n  b\t\t  b\n  c\t\t  c\n  x\t      |\t  y\n}\t\t}\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-default",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-unified",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-u",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-context",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-c",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-zero",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-U0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-one",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-C1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 5,7 ****\n    three\n!   old\n  }\n--- 5,7 ----\n    three\n!   new\n  }\n*************** int function_two()\n*** 13,15 ****\n    c\n!   x\n  }\n--- 13,15 ----\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-wide",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-U4",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2,14 +2,14 @@ int function_one()\n {\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n {\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-normal",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "--normal",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-brief",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-ed",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-e",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "14c\n  y\n.\n6c\n  new\n.\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-rcs",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-n",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d6 1\na6 1\n  new\nd14 1\na14 1\n  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-long-side",
+      "command": "diff",
+      "args": [
+        "--show-c-function",
+        "-yW30",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "int function_\tint function_\n{\t\t{\n  one\t\t  one\n  two\t\t  two\n  three\t\t  three\n  old\t      |\t  new\n}\t\t}\n\nint function_\tint function_\n{\t\t{\n  a\t\t  a\n  b\t\t  b\n  c\t\t  c\n  x\t      |\t  y\n}\t\t}\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-default",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-unified",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-u",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-context",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-c",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-zero",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-U0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-one",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-C1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 5,7 ****\n    three\n!   old\n  }\n--- 5,7 ----\n    three\n!   new\n  }\n*************** int function_two()\n*** 13,15 ****\n    c\n!   x\n  }\n--- 13,15 ----\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-wide",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-U4",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2,14 +2,14 @@ int function_one()\n {\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n {\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-normal",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "--normal",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-brief",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-ed",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-e",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "14c\n  y\n.\n6c\n  new\n.\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-rcs",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-n",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d6 1\na6 1\n  new\nd14 1\na14 1\n  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-custom-side",
+      "command": "diff",
+      "args": [
+        "-F",
+        "^int ",
+        "-yW30",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "int function_\tint function_\n{\t\t{\n  one\t\t  one\n  two\t\t  two\n  three\t\t  three\n  old\t      |\t  new\n}\t\t}\n\nint function_\tint function_\n{\t\t{\n  a\t\t  a\n  b\t\t  b\n  c\t\t  c\n  x\t      |\t  y\n}\t\t}\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-default",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-unified",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-u",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-context",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-c",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-zero",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-U0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-one",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-C1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** int function_one()\n*** 5,7 ****\n    three\n!   old\n  }\n--- 5,7 ----\n    three\n!   new\n  }\n*************** int function_two()\n*** 13,15 ****\n    c\n!   x\n  }\n--- 13,15 ----\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-wide",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-U4",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2,14 +2,14 @@ int function_one()\n {\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n {\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-normal",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "--normal",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-brief",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-ed",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-e",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "14c\n  y\n.\n6c\n  new\n.\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-rcs",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-n",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d6 1\na6 1\n  new\nd14 1\na14 1\n  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-side",
+      "command": "diff",
+      "args": [
+        "--show-function-line=^int",
+        "-yW30",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "int function_\tint function_\n{\t\t{\n  one\t\t  one\n  two\t\t  two\n  three\t\t  three\n  old\t      |\t  new\n}\t\t}\n\nint function_\tint function_\n{\t\t{\n  a\t\t  a\n  b\t\t  b\n  c\t\t  c\n  x\t      |\t  y\n}\t\t}\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-default",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** {\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** {\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-unified",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-u",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3,7 +3,7 @@ {\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ {\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-context",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-c",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** {\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** {\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-zero",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-U0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ {\n-  old\n+  new\n@@ -14 +14 @@ {\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-one",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-C1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** {\n*** 5,7 ****\n    three\n!   old\n  }\n--- 5,7 ----\n    three\n!   new\n  }\n*************** {\n*** 13,15 ****\n    c\n!   x\n  }\n--- 13,15 ----\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-wide",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-U4",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2,14 +2,14 @@ int function_one()\n {\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n {\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-normal",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "--normal",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "6c6\n<   old\n---\n>   new\n14c14\n<   x\n---\n>   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-brief",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-ed",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-e",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "14c\n  y\n.\n6c\n  new\n.\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-rcs",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-n",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d6 1\na6 1\n  new\nd14 1\na14 1\n  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-combined-side",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F",
+        "^{",
+        "-yW30",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function",
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "int function_\tint function_\n{\t\t{\n  one\t\t  one\n  two\t\t  two\n  three\t\t  three\n  old\t      |\t  new\n}\t\t}\n\nint function_\tint function_\n{\t\t{\n  a\t\t  a\n  b\t\t  b\n  c\t\t  c\n  x\t      |\t  y\n}\t\t}\n"
+    },
+    {
+      "id": "upstream-diff-functions-indented-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FFUNC",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "   \t  FUNC long name \t \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "   \t  FUNC long name \t \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ FUNC long name\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-indented-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FFUNC",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "   \t  FUNC long name \t \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "   \t  FUNC long name \t \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** FUNC long name\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-leading-tab-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "\tHEAD\tinner\t  \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "\tHEAD\tinner\t  \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ HEAD\tinner\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-leading-tab-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "\tHEAD\tinner\t  \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "\tHEAD\tinner\t  \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** HEAD\tinner\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-trailing-cr-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "HEAD\r\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "HEAD\r\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ HEAD\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-trailing-cr-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "HEAD\r\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "HEAD\r\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** HEAD\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-clip-40-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "HEADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "HEADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ HEADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-clip-40-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "HEADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "HEADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** HEADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-trim-after-clip-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^A",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "Axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx     tail ......\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "Axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx     tail ......\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ Axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-trim-after-clip-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^A",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "Axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx     tail ......\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "Axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx     tail ......\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** Axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-nothing-matches-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^zzz",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "foo\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "foo\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-nothing-matches-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^zzz",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "foo\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "foo\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n***************\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-empty-matches-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^$",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ \n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-empty-matches-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^$",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** \n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-space-only-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^ ",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": " \t \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": " \t \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ known\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-space-only-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^ ",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": " \t \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": " \t \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** \n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-ansi-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "HEAD\u001b[31m x\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "HEAD\u001b[31m x\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ HEAD\u001b[31m x\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-ansi-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FHEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "HEAD\u001b[31m x\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "HEAD\u001b[31m x\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** HEAD\u001b[31m x\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-dollar-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^\\$",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "$generated()\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "$generated()\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ $generated()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-dollar-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^\\$",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "$generated()\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "$generated()\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** $generated()\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-underscore-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^_",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "_under()\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "_under()\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ _under()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-underscore-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^_",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "_under()\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "_under()\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** _under()\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-digit-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123()\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "123()\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ 123()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-digit-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123()\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "123()\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** 123()\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-wide-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^猫",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "2d2d2d206f6c640a2b2b2b206e65770a4040202d33202b3320404020e78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe70a2d2020780a2b2020790a"
+    },
+    {
+      "id": "upstream-diff-functions-wide-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^猫",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "2a2a2a206f6c640a2d2d2d206e65770a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a20e78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe78cabe70a2a2a2a20322c33202a2a2a2a0a202020206b6e6f776e0a21202020780a2d2d2d20322c33202d2d2d2d0a202020206b6e6f776e0a21202020790a"
+    },
+    {
+      "id": "upstream-diff-functions-combining-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^a",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "áááááááááááááááááá\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "áááááááááááááááááá\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ áááááááááááááa\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-combining-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^a",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "áááááááááááááááááá\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "áááááááááááááááááá\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** áááááááááááááa\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-embedded-nul-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FBB",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "AA\u0000BB\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "AA\u0000BB\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ AA\u0000BB\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-embedded-nul-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FBB",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "AA\u0000BB\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "AA\u0000BB\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** AA\u0000BB\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-plain-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F^[[:alpha:]$_]",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "char declaration(int i)\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "char declaration(int i)\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ char declaration(int i)\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-plain-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-F^[[:alpha:]$_]",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "char declaration(int i)\n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "char declaration(int i)\n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** char declaration(int i)\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-indent-unified",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-FSection",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": " \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \tSection-Original         \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": " \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \tSection-Original         \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3 +3 @@ Section-Original\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-long-indent-context",
+      "command": "diff",
+      "args": [
+        "-aC1",
+        "-FSection",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": " \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \tSection-Original         \n  known\n  x\n"
+        },
+        {
+          "path": "b",
+          "content_text": " \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \t \tSection-Original         \n  known\n  y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n*************** Section-Original\n*** 2,3 ****\n    known\n!   x\n--- 2,3 ----\n    known\n!   y\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-ascii-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "fn()\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "fn()\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ fn()\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-ascii-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "fn()\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "fn()\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ fn()\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-upper-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN name\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN name\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ FN name\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-upper-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN name\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN name\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ FN name\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-digit-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123 fn\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "123 fn\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-digit-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "123 fn\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "123 fn\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-space-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": " fn name\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": " fn name\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-space-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": " fn name\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": " fn name\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-dollar-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "$fn\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "$fn\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ $fn\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-dollar-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "$fn\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "$fn\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ $fn\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-underscore-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "_var\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "_var\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ _var\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-underscore-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "_var\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "_var\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ _var\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-punctuation-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "!value\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "!value\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-punctuation-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "!value\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "!value\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-latin-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "École\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "École\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-latin-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "École\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "École\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ École\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-cjk-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "猫()\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "猫()\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-cjk-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "猫()\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "猫()\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ 猫()\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-unicode-space-c",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "　name\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "　name\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-unicode-space-utf8",
+      "command": "diff",
+      "args": [
+        "-pU0",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "　name\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "　name\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-multiple",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F^int",
+        "-F^  c",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ c\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-second-empty",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F^int",
+        "-F",
+        "",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ three\n-  old\n+  new\n@@ -14 +14 @@ c\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-multiple-c",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-p",
+        "-p",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-groups",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^\\(int\\|static\\)",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-newline",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^never\n^int",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-reference",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^\\(int\\) \\1",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@\n-  old\n+  new\n@@ -14 +14 @@\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-before",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F^int",
+        "-p",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-after",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-p",
+        "-F^int",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-unchanged",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-records-empty-left",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "ins\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -0,0 +1 @@\n+ins\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-empty-right",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "rm\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1 +0,0 @@\n-rm\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-only-first",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "X\nrest\n"
+        },
+        {
+          "path": "b",
+          "content_text": "Y\nrest\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1 +1 @@\n-X\n+Y\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-insertion",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FUNC\nbody\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FUNC\nnew\nbody\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,0 +2 @@ FUNC\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-deletion",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FUNC\nx\nbody\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FUNC\nbody\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +1,0 @@ FUNC\n-x\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-final-incomplete",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FUNC\nold"
+        },
+        {
+          "path": "b",
+          "content_text": "FUNC\nnew"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ FUNC\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-header-removed",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FUNC old\nx\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FUNC new\ny\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,2 +1,2 @@\n-FUNC old\n-x\n+FUNC new\n+y\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-multiple-hunks",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN one\n  a\n  b\n  c\n  d\n  e\n  f\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN one\n  X\n  b\n  c\n  d\n  e\n  Y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ FN one\n-  a\n+  X\n@@ -7 +7 @@ FN one\n-  f\n+  Y\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-new-header-only",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "orig\n  a\n  b\n  c\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FUNC ADD\n  a\n  b\n  c\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1 +1 @@\n-orig\n+FUNC ADD\n@@ -5 +5 @@\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-records-old-header-only",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-F",
+        "^F",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FUNC ORIGINAL\n  a\n  b\n  c\n  old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "change\n  a\n  b\n  c\n  new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1 +1 @@\n-FUNC ORIGINAL\n+change\n@@ -5 +5 @@ FUNC ORIGINAL\n-  old\n+  new\n"
+    },
+    {
+      "id": "upstream-diff-functions-suppress-first",
+      "command": "diff",
+      "args": [
+        "-U1",
+        "-I^#",
+        "-F^FN",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\tfoo\r\n# A\nx\nq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\tfoo\r\n# B\nx\nq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n FN\tfoo\r\n-# A\n+# B\n x\n q\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-builtin-ignore",
+      "command": "diff",
+      "args": [
+        "-U1",
+        "-p",
+        "-I^#",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\tfoo\r\n# A\nx\nq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\tfoo\r\n# B\nx\nq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n FN\tfoo\r\n-# A\n+# B\n x\n q\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-fold-keeps-heading",
+      "command": "diff",
+      "args": [
+        "-U1",
+        "-i",
+        "-F^fn",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\tfoo\r\n# A\nx\nq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\tfoo\r\n# B\nx\nq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n FN\tfoo\r\n-# A\n+# B\n x\n q\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-ignore-whitespace",
+      "command": "diff",
+      "args": [
+        "-U1",
+        "-w",
+        "-F^FN",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\tfoo\r\n# A\nx\nq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\tfoo\r\n# B\nx\nq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n FN\tfoo\r\n-# A\n+# B\n x\n q\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-tabs",
+      "command": "diff",
+      "args": [
+        "-U1",
+        "-t",
+        "-F^FN",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\tfoo\r\n# A\nx\nq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\tfoo\r\n# B\nx\nq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n FN      foo\r\n-# A\n+# B\n x\n q\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-strip",
+      "command": "diff",
+      "args": [
+        "-U1",
+        "--strip-trailing-cr",
+        "-F^FN",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\tfoo\r\n# A\nx\nq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\tfoo\r\n# B\nx\nq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,5 +1,5 @@\n FN\tfoo\n-# A\n+# B\n x\n q\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-invalid-short",
+      "command": "diff",
+      "args": [
+        "-F",
+        "[",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: '[': Invalid regular expression\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-invalid-long",
+      "command": "diff",
+      "args": [
+        "--show-function-line=\\9",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: '\\9': Invalid back reference\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-absent-short",
+      "command": "diff",
+      "args": [
+        "-uF"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option requires an argument -- 'F'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-absent-long",
+      "command": "diff",
+      "args": [
+        "--show-function-line"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option '--show-function-line' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-invalid-list",
+      "command": "diff",
+      "args": [
+        "-F\\(a\\)",
+        "-F\\(.\\)\\1$",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: '\\(a\\)\\|\\(.\\)\\1$': Invalid back reference\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-order-pattern-first",
+      "command": "diff",
+      "args": [
+        "-F[",
+        "--normal",
+        "-y",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: '[': Invalid regular expression\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-order-style-first",
+      "command": "diff",
+      "args": [
+        "--normal",
+        "-y",
+        "-F[",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-mixed-invalid",
+      "command": "diff",
+      "args": [
+        "-p",
+        "-F\\(.\\)\\1",
+        "-I[",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: '[': Invalid regular expression\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-functions-stdin",
+      "command": "diff",
+      "args": [
+        "-up",
+        "-F^int",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "-",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "b",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-directories",
+      "command": "diff",
+      "args": [
+        "-rup",
+        "-F",
+        "^int",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "A",
+        "B"
+      ],
+      "files": [
+        {
+          "path": "A",
+          "kind": "directory"
+        },
+        {
+          "path": "B",
+          "kind": "directory"
+        },
+        {
+          "path": "A/src",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "B/src",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "diff -rup -F '^int' --label old --label new old new\n--- old\n+++ new\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-binary",
+      "command": "diff",
+      "args": [
+        "-up",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "FN\n\u0000a"
+        },
+        {
+          "path": "b",
+          "content_text": "FN\n\u0000b"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-functions-invalid-header-bytes",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^HEAD",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_hex": "48454144ff800a780a"
+        },
+        {
+          "path": "b",
+          "content_hex": "48454144ff800a790a"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "2d2d2d206f6c640a2b2b2b206e65770a4040202d32202b322040402048454144ff800a2d780a2b790a"
+    },
+    {
+      "id": "upstream-diff-functions-timestamps-default",
+      "command": "diff",
+      "args": [
+        "-p",
+        "old source",
+        "new source"
+      ],
+      "files": [
+        {
+          "path": "old source",
+          "mtime": "202603040506.07",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "new source",
+          "mtime": "202611121314.15",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** \"old source\"\tWed Mar  4 05:06:07 2026\n--- \"new source\"\tThu Nov 12 13:14:15 2026\n*************** int function_one()\n*** 3,9 ****\n    one\n    two\n    three\n!   old\n  }\n  \n  int function_two()\n--- 3,9 ----\n    one\n    two\n    three\n!   new\n  }\n  \n  int function_two()\n*************** int function_two()\n*** 11,15 ****\n    a\n    b\n    c\n!   x\n  }\n--- 11,15 ----\n    a\n    b\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-timestamps-unified",
+      "command": "diff",
+      "args": [
+        "-up",
+        "old source",
+        "new source"
+      ],
+      "files": [
+        {
+          "path": "old source",
+          "mtime": "202603040506.07",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "new source",
+          "mtime": "202611121314.15",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- \"old source\"\t2026-03-04 05:06:07.000000000 +0000\n+++ \"new source\"\t2026-11-12 13:14:15.000000000 +0000\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-timestamps-context",
+      "command": "diff",
+      "args": [
+        "-C1",
+        "-F^int",
+        "old source",
+        "new source"
+      ],
+      "files": [
+        {
+          "path": "old source",
+          "mtime": "202603040506.07",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "new source",
+          "mtime": "202611121314.15",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** \"old source\"\tWed Mar  4 05:06:07 2026\n--- \"new source\"\tThu Nov 12 13:14:15 2026\n*************** int function_one()\n*** 5,7 ****\n    three\n!   old\n  }\n--- 5,7 ----\n    three\n!   new\n  }\n*************** int function_two()\n*** 13,15 ****\n    c\n!   x\n  }\n--- 13,15 ----\n    c\n!   y\n  }\n"
+    },
+    {
+      "id": "upstream-diff-functions-timestamps-single-label",
+      "command": "diff",
+      "args": [
+        "-U0",
+        "-p",
+        "--label",
+        "left label",
+        "old source",
+        "new source"
+      ],
+      "files": [
+        {
+          "path": "old source",
+          "mtime": "202603040506.07",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "new source",
+          "mtime": "202611121314.15",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-c-function"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- left label\n+++ \"new source\"\t2026-11-12 13:14:15.000000000 +0000\n@@ -6 +6 @@ int function_one()\n-  old\n+  new\n@@ -14 +14 @@ int function_two()\n-  x\n+  y\n"
+    },
+    {
+      "id": "upstream-diff-functions-timestamps-repeated-headings",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-F^int",
+        "-F^  ",
+        "old source",
+        "new source"
+      ],
+      "files": [
+        {
+          "path": "old source",
+          "mtime": "202603040506.07",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "new source",
+          "mtime": "202611121314.15",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- \"old source\"\t2026-03-04 05:06:07.000000000 +0000\n+++ \"new source\"\t2026-11-12 13:14:15.000000000 +0000\n@@ -3,7 +3,7 @@ int function_one()\n   one\n   two\n   three\n-  old\n+  new\n }\n \n int function_two()\n@@ -11,5 +11,5 @@ int function_two()\n   a\n   b\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-timestamps-ascii-range",
+      "command": "diff",
+      "args": [
+        "-pU1",
+        "-F",
+        "^[a-z]",
+        "old source",
+        "new source"
+      ],
+      "files": [
+        {
+          "path": "old source",
+          "mtime": "202603040506.07",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  old\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  x\n}\n"
+        },
+        {
+          "path": "new source",
+          "mtime": "202611121314.15",
+          "content_text": "int function_one()\n{\n  one\n  two\n  three\n  new\n}\n\nint function_two()\n{\n  a\n  b\n  c\n  y\n}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- \"old source\"\t2026-03-04 05:06:07.000000000 +0000\n+++ \"new source\"\t2026-11-12 13:14:15.000000000 +0000\n@@ -5,3 +5,3 @@ int function_one()\n   three\n-  old\n+  new\n }\n@@ -13,3 +13,3 @@ int function_two()\n   c\n-  x\n+  y\n }\n"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-split-byte",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^é",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "ééééééééééééééééééé猫\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "ééééééééééééééééééé猫\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "2d2d2d206f6c640a2b2b2b206e65770a4040202d32202b3220404020c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9e78c0a2d6f6c640a2b6e65770a"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-only-space",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^ *$",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "  \nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "  \nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ \n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-bare-return",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^\r$",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "\r\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "\r\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ \n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-exact-forty",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-forty-one",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^q",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-internal-tab",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^X",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "X\t Y\u000b Z\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\t Y\u000b Z\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ X\t Y\u000b Z\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-functions-excerpt-suffix-trim",
+      "command": "diff",
+      "args": [
+        "-aU0",
+        "-F",
+        "^X",
+        "--label",
+        "old",
+        "--label",
+        "new",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "X\u000b\f\t\r\nold\n"
+        },
+        {
+          "path": "b",
+          "content_text": "X\u000b\f\t\r\nnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "show-function-line"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -2 +2 @@ X\n-old\n+new\n"
     }
   ]
 }

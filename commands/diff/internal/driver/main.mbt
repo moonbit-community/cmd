@@ -43,6 +43,7 @@ priv struct DiffSettings {
   horizon : Int32
   minimal : Bool
   context : Int32
+  function_pattern : @compare.LinePattern?
   width : Int64
   common : @compare.CommonLines
   labels : Array[String]
@@ -74,6 +75,7 @@ fn option_takes_next(arg : String) -> Bool {
       | "--tabsize"
       | "--width"
       | "--ignore-matching-lines"
+      | "--show-function-line"
       | "--horizon-lines"
       | "--exclude"
       | "--exclude-from"
@@ -83,7 +85,7 @@ fn option_takes_next(arg : String) -> Bool {
   }
   if arg.has_prefix("-") {
     for i in 1..<arg.length() {
-      if arg[i] is ('U' | 'C' | 'I' | 'W' | 'x' | 'X' | 'S') {
+      if arg[i] is ('U' | 'C' | 'F' | 'I' | 'W' | 'x' | 'X' | 'S') {
         return i + 1 == arg.length()
       }
     }
@@ -270,24 +272,21 @@ async fn compare_files(
   }
   let context_format = settings.style is Context
   if settings.style is (Unified | Context) {
-    let left = settings.labels.get(0).unwrap_or_else(() => "")
-    let right = settings.labels.get(1).unwrap_or_else(() => "")
-    let left = if settings.labels.length() > 0 {
-      left
-    } else {
-      header(task.left, context_format, missing=missing_left)
+    let left_header = match settings.labels.get(0) {
+      Some(label) => label
+      None => header(task.left, context_format, missing=missing_left)
     }
-    let right = if settings.labels.length() > 1 {
-      right
-    } else {
-      header(task.right, context_format, missing=missing_right)
+    let right_header = match settings.labels.get(1) {
+      Some(label) => label
+      None => header(task.right, context_format, missing=missing_right)
     }
     @stdio.stdout.write(
       @compare.unified(
         changes,
         settings.context,
-        @bytere.argument(left),
-        @bytere.argument(right),
+        @bytere.argument(left_header),
+        @bytere.argument(right_header),
+        function_lines?=settings.function_pattern.map(pattern => (left, pattern)),
         context_format~,
         options=settings.comparison,
         offset=script.prefix,
@@ -553,7 +552,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       | "exclude-from"
       | "starting-file"
       | "width"
-      | "ignore-matching-lines") => {
+      | "ignore-matching-lines"
+      | "show-function-line") => {
       let arg = normalized.last().unwrap()
       if arg.has_prefix("--") {
         raise usage_error("option '\{arg}' requires an argument")
@@ -578,9 +578,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut starting_file : String? = None
   let tab_values = parsed.values("tabsize").iter()
   let widths = parsed.values("width").iter()
-  let ignore_sources = parsed.values("ignore-matching-lines")
-  let patterns = ignore_sources.iter()
-  let mut ignored : @compare.LinePattern? = None
+  let ignore_values = parsed.values("ignore-matching-lines").iter()
+  let function_values = parsed.values("show-function-line").iter()
+  let ignored = LinePatterns::new(profile)
+  let functions = LinePatterns::new(profile)
   let horizon_values = parsed.values("horizon-lines").iter()
   let mut tabsize : Int64? = None
   let mut width : Int64? = None
@@ -589,7 +590,15 @@ async fn run(args : ArrayView[String]) -> Int32 {
   for mode in parsed.order {
     let next : Style = match mode {
       "ignore-matching-lines" => {
-        ignored = Some(line_pattern(patterns.next().unwrap(), profile))
+        ignored.add(ignore_values.next().unwrap())
+        continue
+      }
+      "show-function-line" => {
+        functions.add(function_values.next().unwrap())
+        continue
+      }
+      "show-c-function" => {
+        functions.add("^[[:alpha:]$_]")
         continue
       }
       "help" => {
@@ -698,10 +707,15 @@ async fn run(args : ArrayView[String]) -> Int32 {
     style = Some(next)
   }
   let names = parsed.operands
-  if ignore_sources.length() > 1 {
-    ignored = Some(line_pattern(ignore_sources.join("\\|"), profile))
-  }
-  let style = style.unwrap_or(Normal)
+  let function_pattern = functions.combined()
+  let ignored = ignored.combined()
+  let style = style.unwrap_or(
+    if parsed.contains("show-c-function") {
+      Context
+    } else {
+      Normal
+    },
+  )
   let labels = parsed.values("label")
   if labels.length() > 2 {
     fail("too many labels")
@@ -755,6 +769,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       Both
     },
     context,
+    function_pattern,
     labels,
     recursive: parsed.contains("recursive"),
     exclusions,

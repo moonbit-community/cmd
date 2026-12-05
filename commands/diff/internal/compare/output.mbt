@@ -26,3 +26,18 @@ fn PatchOutput::new() -> PatchOutput {
 fn PatchOutput::write_string(self : PatchOutput, text : String) -> Unit {
   self.bytes.write_bytesview(@bytere.bytes(text))
 }
+
+///|
+fn PatchOutput::function_heading(self : PatchOutput, line : BytesView) -> Unit {
+  let mut first = 0
+  while first < line.length() && whitespace(line[first]) {
+    first += 1
+  }
+  // The GNU header limit counts original bytes and can split a UTF-8 character.
+  let mut end = first + (line.length() - first).min(40)
+  while end > first && whitespace(line[end - 1]) {
+    end -= 1
+  }
+  self.bytes.write_byte(b' ')
+  self.bytes.write_bytesview(line[first:end])
+}

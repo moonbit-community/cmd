@@ -22,7 +22,7 @@ pub fn script_output(Array[Edit], ScriptFormat, options? : CompareOptions, offse
 
 pub fn side_by_side(Array[Line], Array[Line], EditScript, width~ : Int64, common~ : CommonLines, options~ : CompareOptions) -> Bytes
 
-pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, options? : CompareOptions, offset? : Int32) -> Bytes
+pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, function_lines? : (Array[Line], LinePattern), options? : CompareOptions, offset? : Int32) -> Bytes
 
 // Errors
 

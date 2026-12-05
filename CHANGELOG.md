@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `diff` adds GNU C function and custom regular-expression headings in context and unified output.
+
 - Development `diff` supports GNU `-I` and `--ignore-matching-lines` across output styles and preserves nearby ignored changes according to the requested context.
 
 - Development `diff` adds GNU side-by-side output with configurable width, tab alignment, common-line selection and incomplete final lines.

@@ -51,11 +51,15 @@ Use `-y -W 80` to compare files side by side in 80 columns. Other output formats
 | `--left-column` | Display only the left side of common lines. |
 | `--suppress-common-lines` | Omit common lines in side-by-side output. |
 | `-I VALUE`, `--ignore-matching-lines VALUE` | Ignore changes in which every affected line matches a supplied basic regular expression. |
+| `-p`, `--show-c-function` | Show the preceding C function in each context or unified hunk header. |
+| `-F VALUE`, `--show-function-line VALUE` | Use a basic regular expression to select preceding lines for hunk headers. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-p` shows the most recent preceding line beginning with a letter, `_` or `$` in each hunk header. It selects context output by default. `diff -U0 -F '^section ' old new` labels each unified hunk with a matching line from the old file. Repeated `-F` expressions can be combined with `-p`. Headers show up to 40 bytes after leading whitespace.
 
 `-I PATTERN` ignores a change when every inserted or deleted line in that change matches a supplied basic regular expression. Repeat `-I` for alternatives. One line that fails to match keeps the whole change visible. `-B` also permits blank lines. The expressions match the original line text with case preserved, including when `-i` controls line comparison.
 

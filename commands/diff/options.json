@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "diff",
-  "help": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:minimal:0}}\n{{help:horizon-lines:0}}\n{{help:side-by-side:0}}\n{{help:width:0}}\n{{help:left-column:0}}\n{{help:suppress-common-lines:0}}\n{{help:ignore-matching-lines:0}}\n{{help:ed:0}}\n{{help:rcs:0}}\n{{help:recursive:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:from-file:0}}\n{{help:to-file:0}}\n{{help:ignore-file-name-case:0}}\n{{help:no-ignore-file-name-case:0}}\n{{help:starting-file:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:normal:0}}\n{{help:minimal:0}}\n{{help:horizon-lines:0}}\n{{help:side-by-side:0}}\n{{help:width:0}}\n{{help:left-column:0}}\n{{help:suppress-common-lines:0}}\n{{help:ignore-matching-lines:0}}\n{{help:show-c-function:0}}\n{{help:show-function-line:0}}\n{{help:ed:0}}\n{{help:rcs:0}}\n{{help:recursive:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:from-file:0}}\n{{help:to-file:0}}\n{{help:ignore-file-name-case:0}}\n{{help:no-ignore-file-name-case:0}}\n{{help:starting-file:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "brief",
     "report-identical-files",
@@ -41,7 +41,9 @@
     "width",
     "left-column",
     "suppress-common-lines",
-    "ignore-matching-lines"
+    "ignore-matching-lines",
+    "show-c-function",
+    "show-function-line"
   ],
   "readme_options": [
     "unified",
@@ -73,7 +75,9 @@
     "width",
     "left-column",
     "suppress-common-lines",
-    "ignore-matching-lines"
+    "ignore-matching-lines",
+    "show-c-function",
+    "show-function-line"
   ],
   "options": [
     {
@@ -626,6 +630,36 @@
       "help_lines": [
         "  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE."
       ]
+    },
+    {
+      "name": "show-c-function",
+      "aliases": [
+        "-p",
+        "--show-c-function"
+      ],
+      "value": "none",
+      "description": "Show the preceding C function in each context or unified hunk header.",
+      "short": "p",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -p, --show-c-function  Show the preceding C function in a hunk header."
+      ]
+    },
+    {
+      "name": "show-function-line",
+      "aliases": [
+        "-F",
+        "--show-function-line"
+      ],
+      "value": "required",
+      "description": "Use a basic regular expression to select preceding lines for hunk headers.",
+      "short": "F",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -F, --show-function-line=RE  Show the most recent preceding line matching RE."
+      ]
     }
   ],
   "tables": [
@@ -673,7 +707,9 @@
         "width",
         "left-column",
         "suppress-common-lines",
-        "ignore-matching-lines"
+        "ignore-matching-lines",
+        "show-c-function",
+        "show-function-line"
       ]
     }
   ]

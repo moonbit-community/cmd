@@ -86,7 +86,8 @@ fn command_options(name : String) -> Array[String] {
         "initial-tab", "suppress-blank-empty", "tabsize", "normal", "minimal", "horizon-lines",
         "ed", "rcs", "exclude", "exclude-from", "starting-file", "from-file", "to-file",
         "ignore-file-name-case", "no-ignore-file-name-case", "side-by-side", "width",
-        "left-column", "suppress-common-lines", "ignore-matching-lines",
+        "left-column", "suppress-common-lines", "ignore-matching-lines", "show-c-function",
+        "show-function-line",
       ]
     "dirname" => ["zero"]
     "du" =>

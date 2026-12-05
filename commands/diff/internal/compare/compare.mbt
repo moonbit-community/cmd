@@ -660,6 +660,7 @@ pub fn unified(
   label_a : String,
   label_b : String,
   context_format~ : Bool = false,
+  function_lines? : (Array[Line], LinePattern),
   options~ : CompareOptions = compare_options(),
   offset~ : Int32 = 0,
 ) -> Bytes {
@@ -697,6 +698,8 @@ pub fn unified(
     groups.push((first, i, visible))
   }
   let mut group = 0
+  let mut searched = 0
+  let mut heading : BytesView? = None
   while group < groups.length() {
     let (first, last, significant) = groups[group]
     let mut last = last
@@ -721,8 +724,33 @@ pub fn unified(
     let old_start = old_positions[start]
     let new_start = new_positions[start]
     if context_format {
+      output.write_string("***************")
+    } else {
       output.write_string(
-        "***************\n*** " +
+        "@@ -" +
+        range(old_start, old_positions[end] - old_start, true) +
+        " +" +
+        range(new_start, new_positions[end] - new_start, true) +
+        " @@",
+      )
+    }
+    if function_lines is Some((original, pattern)) {
+      for i = old_start - 1; i >= searched; i = i - 1 {
+        let value = original[i].output_value(options)
+        if pattern.matches(value) {
+          heading = Some(value)
+          break
+        }
+      }
+      searched = old_start
+      if heading is Some(line) {
+        output.function_heading(line)
+      }
+    }
+    output.bytes.write_byte(b'\n')
+    if context_format {
+      output.write_string(
+        "*** " +
         range(old_start, old_positions[end] - old_start, false) +
         " ****\n",
       )
@@ -734,13 +762,6 @@ pub fn unified(
       )
       context_side(output, changes[start:end], false, options)
     } else {
-      output.write_string(
-        "@@ -" +
-        range(old_start, old_positions[end] - old_start, true) +
-        " +" +
-        range(new_start, new_positions[end] - new_start, true) +
-        " @@\n",
-      )
       for j in start..<end {
         match changes[j] {
           Equal(line) => record(output, " ", line, options~)

@@ -1,4 +1,31 @@
 ///|
+priv struct LinePatterns {
+  sources : Array[String]
+  mut latest : @compare.LinePattern?
+  profile : @textwidth.Profile
+}
+
+///|
+fn LinePatterns::new(profile : @textwidth.Profile) -> LinePatterns {
+  { sources: [], latest: None, profile, }
+}
+
+///|
+fn LinePatterns::add(self : LinePatterns, source : String) -> Unit raise {
+  self.latest = Some(line_pattern(source, self.profile))
+  self.sources.push(source)
+}
+
+///|
+fn LinePatterns::combined(self : LinePatterns) -> @compare.LinePattern? raise {
+  if self.sources.length() < 2 {
+    self.latest
+  } else {
+    Some(line_pattern(self.sources.join("\\|"), self.profile))
+  }
+}
+
+///|
 fn line_pattern(
   source : String,
   profile : @textwidth.Profile,

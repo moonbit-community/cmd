@@ -56,6 +56,8 @@ Side-by-side output walks the edit script and indexes the original records on ea
 
 For `-I`, diff compiles the supplied expressions before reading operands. It tests changed records until it finds a visible line in each group. Context output records each group's position and visibility, then joins groups according to their distance. An ignored group joins a preceding hunk when it falls inside its trailing context. Group storage is linear in the number of contiguous changes. [Line patterns](../../commands/diff/internal/compare/line_pattern.mbt) · [Hunk construction](../../commands/diff/internal/compare/compare.mbt)
 
+For function headings, each hunk scans backward in the original left file and reuses the previous heading when there is no newer match. The search stops at the preceding hunk’s search boundary, so each eligible record is tested at most once. The renderer keeps a view of the selected record. [Header rendering](../../commands/diff/internal/compare/output.mbt)
+
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain
 additional allocations, and difficult edit structure still affects work.
