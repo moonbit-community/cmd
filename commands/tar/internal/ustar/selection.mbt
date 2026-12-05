@@ -10,6 +10,7 @@ priv struct Wanted {
 ///|
 pub(all) struct Operand {
   name : Bytes
+  directory : String
   options : MatchOptions
   exclusions : Int32
 }
@@ -46,6 +47,7 @@ pub fn Operand::new(
   options : MatchOptions,
   exclusions : Int32,
   unquote~ : Bool,
+  directory~ : String = "",
 ) -> Operand {
   let trimmed = raw.trim_end(chars="/")
   let bytes = @utf8.encode(
@@ -60,7 +62,7 @@ pub fn Operand::new(
   } else {
     bytes
   }
-  { name, options, exclusions, }
+  { name, directory, options, exclusions, }
 }
 
 ///|

@@ -26,7 +26,7 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `-O`, `--to-stdout` | Extract file contents to stdout. |
 | `--help`, `-?` | Show help. |
 | `--version` | Show the version. |
-| `-C VALUE`, `--directory VALUE` | Choose an existing extraction directory. |
+| `-C VALUE`, `--directory VALUE` | Change the source directory for following creation operands or select the extraction directory. |
 | `-v`, `--verbose` | List processed members; repeat for stored metadata. |
 | `--recursion` | Descend into selected directories. |
 | `--no-recursion` | Select directory entries without their descendants. |
@@ -68,6 +68,8 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+For creation, `tar -cf output.tar -C first a -C ../second b` stores `a` and `b` from their respective directories. Each relative `-C` starts from the preceding source directory. Archive, index and exclusion-file paths use the invocation directory.
 
 During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
 

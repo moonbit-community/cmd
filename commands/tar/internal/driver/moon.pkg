@@ -13,6 +13,7 @@ import {
   "cli/core/quoting",
   "cli/core/archivefs",
   "cli/core/time_zone",
+  "moonbitlang/x/path",
   "cli/tar/internal/ustar",
 }
 

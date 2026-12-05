@@ -50,10 +50,11 @@ pub(all) enum MissingMember {
 
 pub(all) struct Operand {
   name : Bytes
+  directory : String
   options : MatchOptions
   exclusions : Int32
 }
-pub fn Operand::new(String, MatchOptions, Int32, unquote~ : Bool) -> Self
+pub fn Operand::new(String, MatchOptions, Int32, unquote~ : Bool, directory? : String) -> Self
 
 pub struct PathPattern {
   // private fields

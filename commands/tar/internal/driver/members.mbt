@@ -20,6 +20,12 @@ async fn member_options(
   let patterns = parsed.values("exclude").iter()
   let pattern_files = parsed.values("exclude-from").iter()
   let added = parsed.values("add-file").iter()
+  let directories = parsed.values("directory").iter()
+  let mut directory = if create && parsed.contains("directory") {
+    @fs.realpath(".")
+  } else {
+    ""
+  }
   let mut options = @ustar.default_options
   let mut unquote = true
   let mut index = 0
@@ -37,6 +43,7 @@ async fn member_options(
               options,
               rules.length(),
               unquote~,
+              directory~,
             ),
           )
           trailing.clear()
@@ -45,6 +52,39 @@ async fn member_options(
         "unquote" | "no-unquote" => {
           unquote = option == "unquote"
           None
+        }
+        "directory" if create => {
+          let arg = directories.next().unwrap()
+          let source = if arg.is_empty() || @path.Path(arg).is_absolute() {
+            arg
+          } else {
+            directory + "/" + arg
+          }
+          let failure = try {
+            if arg.is_empty() {
+              Some("No such file or directory")
+            } else if @fs.kind(source, follow_symlink=true) is Directory {
+              directory = @fs.realpath(source)
+              None
+            } else {
+              Some("Not a directory")
+            }
+          } catch {
+            @os_error.OsError(NotFound, ..) => Some("No such file or directory")
+            @os_error.OsError(NotDirectory, ..) => Some("Not a directory")
+            @os_error.OsError(AccessDenied, ..) => Some("Permission denied")
+            error => Some(error.to_string())
+          }
+          if failure is Some(reason) {
+            let fatal = quoting.name(@utf8.encode(arg), colon=true) +
+              @utf8.encode(
+                ": Cannot open: " +
+                reason +
+                "\ntar: Error is not recoverable: exiting now",
+              )
+            return { names, rules, options, trailing: [], fatal: Some(fatal), }
+          }
+          Some(arg)
         }
         "recursion" | "no-recursion" => {
           options = { ..options, recursive: option == "recursion", }
@@ -119,8 +159,7 @@ async fn member_options(
       }
       if create && last && !names.is_empty() {
         trailing.push(
-          "--" +
-          option +
+          (if option == "directory" { "-C" } else { "--" + option }) +
           (if value is Some(pattern) {
             " " + @quoting.locale_word(pattern)
           } else {
@@ -136,6 +175,7 @@ async fn member_options(
           options,
           rules.length(),
           unquote~,
+          directory~,
         ),
       )
     }

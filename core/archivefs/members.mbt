@@ -123,6 +123,7 @@ async fn input_root(
   path : String,
   missing : (async (String, @os_error.Kind) -> Unit)?,
   host_names~ : Bool,
+  base~ : String,
 ) -> String? {
   if path.is_empty() && missing is Some(report) {
     report(path, NotFound)
@@ -155,9 +156,13 @@ async fn input_root(
     }
     (parts, None)
   }
-  let mut name = ""
+  let mut name = base
   for i, part in parts {
-    name = if name == "" { part } else { name + "/" + part }
+    name = if name == "" || name.has_suffix("/") {
+      name + part
+    } else {
+      name + "/" + part
+    }
     if i + 1 < parts.length() || literal_leaf is Some(_) {
       guard input_kind(name, path, missing) is Some(kind) else { return None }
       if !(kind is Directory) {
@@ -220,6 +225,7 @@ async fn walk_inputs(
   recursive~ : Bool,
   order_children~ : (Array[String]) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
+  directory_for_operand? : (Int32) -> String,
   preserve_names~ : Bool,
   missing~ : (async (String, @os_error.Kind) -> Unit)?,
   visit : async (String, String, @fs.FileKind) -> Unit,
@@ -235,7 +241,13 @@ async fn walk_inputs(
     if options.exclude is Some(exclude) && exclude(path) {
       continue
     }
-    guard input_root(path, missing, host_names=preserve_names) is Some(root) else {
+    let base = if directory_for_operand is Some(directory) {
+      directory(index)
+    } else {
+      ""
+    }
+    guard input_root(path, missing, host_names=preserve_names, base~)
+      is Some(root) else {
       continue
     }
     let require_directory = path.has_suffix("/") || path.has_suffix("/.")
@@ -307,6 +319,7 @@ pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
   for_operand? : (Int32) -> WalkOptions,
+  directory_for_operand? : (Int32) -> String,
   preserve_names~ : Bool = false,
   order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
@@ -324,6 +337,7 @@ pub async fn collect(
     recursive~,
     order_children~,
     for_operand?,
+    directory_for_operand?,
     preserve_names~,
     missing=report,
     (source, name, kind) => {

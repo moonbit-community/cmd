@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `tar` applies repeated `-C` options in order during creation and retains member names across changes of source directory.
 - Development `tar` uses filesystem order by default and supports GNU name sorting during recursive creation. Multi-entry inode sorting reports the filesystem API limit.
 - Development `tar` reads positional GNU exclusion files and standard input with `-X` and `--exclude-from`.
 - Development `tar` implements GNU file name quoting styles and character selection for listings, link targets and diagnostics.

@@ -77,8 +77,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if parsed.contains("to-stdout") && mode != "extract" {
     raise @archivefs.ArchiveError("-O requires -x")
   }
-  if parsed.contains("directory") && mode != "extract" {
-    raise @archivefs.ArchiveError("-C requires -x")
+  if parsed.contains("directory") && mode == "list" {
+    raise @archivefs.ArchiveError("-C requires creation or extraction")
   }
   let utc = parsed.contains("utc")
   let verbosity = if utc {
@@ -183,6 +183,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       paths,
       recursive=members.options.recursive,
       preserve_names=true,
+      directory_for_operand=i => members.names[i].directory,
       order_children=children => settings.order.apply(children),
       missing=(position, name, kind) => {
         let before = if name.is_empty() {

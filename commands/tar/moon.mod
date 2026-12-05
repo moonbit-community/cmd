@@ -1,6 +1,6 @@
 name = "cli/tar"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 
@@ -15,5 +15,6 @@ preferred_target = "wasm"
 description = "Create, list and extract uncompressed or gzip-compressed ustar archives."
 
 import {
-  "cli/core@0.11.55",
+  "cli/core@0.11.56",
+  "moonbitlang/x@0.5.9",
 }

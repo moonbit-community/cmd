@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.10\n",
+      "expected_stdout_text": "tar 0.1.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -316,7 +316,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change the directory for creation or extraction.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
       "expected_stderr_text": ""
     },
     {
@@ -52846,6 +52846,6142 @@
       "expected_files": [
         {
           "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-single",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "one",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-long",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--directory=one",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-long-separate",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--directory",
+        "two",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "second\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "second",
+              "content_hex": "74776f"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-attached",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-retain-raw",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "./inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "./inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "./inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-path-with-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "deep/leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/leaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-dir-operand",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "-Cone",
+        "deep"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/\ndeep/folder/\ndeep/folder/k\ndeep/leaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/",
+              "content_hex": ""
+            },
+            {
+              "path": "deep/folder/",
+              "content_hex": ""
+            },
+            {
+              "path": "deep/folder/k",
+              "content_hex": "6b"
+            },
+            {
+              "path": "deep/leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-root-operand",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "-Cone",
+        "./"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "./\n./common\n./deep/\n./deep/folder/\n./deep/folder/k\n./deep/leaf\n./inner\n./own.rules\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "./",
+              "content_hex": ""
+            },
+            {
+              "path": "./common",
+              "content_hex": "6f6e652076616c7565"
+            },
+            {
+              "path": "./deep/",
+              "content_hex": ""
+            },
+            {
+              "path": "./deep/folder/",
+              "content_hex": ""
+            },
+            {
+              "path": "./deep/folder/k",
+              "content_hex": "6b"
+            },
+            {
+              "path": "./deep/leaf",
+              "content_hex": "64656570"
+            },
+            {
+              "path": "./inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "./own.rules",
+              "content_hex": "636f6d6d6f6e0a"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-dir-slash",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "-Cone",
+        "deep/"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/\ndeep/folder/\ndeep/folder/k\ndeep/leaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/",
+              "content_hex": ""
+            },
+            {
+              "path": "deep/folder/",
+              "content_hex": ""
+            },
+            {
+              "path": "deep/folder/k",
+              "content_hex": "6b"
+            },
+            {
+              "path": "deep/leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-no-recursion",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "--no-recursion",
+        "deep"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/",
+              "content_hex": ""
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-multi",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cone",
+        "inner",
+        "-C../two",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\ninner\nsecond\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            },
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "second",
+              "content_hex": "74776f"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-back",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "inner",
+        "-C..",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\nfirst\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-sub",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "inner",
+        "-Cdeep",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\nleaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-back-two",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "-Cdeep",
+        "leaf",
+        "-C../..",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "leaf\nfirst\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "leaf",
+              "content_hex": "64656570"
+            },
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-move-first",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-C",
+        "one/deep",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\nleaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            },
+            {
+              "path": "leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-slash-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "one/",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-dot",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C.",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-repeated-dot",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C.",
+        "-C.",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-dot-slashes",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "./one///",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-two-roots",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "one",
+        "inner",
+        "-C",
+        "../spaced dir",
+        "solo"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\nsolo\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "solo",
+              "content_hex": "77697468207370616365"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-long-space",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--directory=spaced dir",
+        "solo"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "solo\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "solo",
+              "content_hex": "77697468207370616365"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-id-option",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "one",
+        "--add-file=inner",
+        "-C../two",
+        "--add-file=second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\nsecond\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "second",
+              "content_hex": "74776f"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-after-add",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--add-file=first",
+        "-Cone",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\ninner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            },
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-no-recurse-restored",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "--no-recursion",
+        "deep",
+        "--recursion",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/\ninner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/",
+              "content_hex": ""
+            },
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-trailing",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cone"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: -C 'one' has no effect\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-two-trailing",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cone",
+        "-Cdeep"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: -C 'one' has no effect\ntar: -C 'deep' has no effect\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-trailing-dot",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-C."
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: -C '.' has no effect\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-trailing-options",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "--no-recursion",
+        "-Cone"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --no-recursion has no effect\ntar: -C 'one' has no effect\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-resume",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cone",
+        "--no-recursion",
+        "--add-file=inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\ninner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            },
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-no-file",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-empty-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: : Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-bad-initial",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "missing",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-bad-middle",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cmissing",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-bad-parent",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "-C",
+        "inner/missing",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: inner/missing: Cannot open: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-not-directory",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "first",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: first: Cannot open: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-bad-trailing",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-C",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-after-missing",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "unknown",
+        "-Cone",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "tar: unknown: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-missing-in-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "unknown",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "tar: unknown: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-missing-after-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "-Cdeep",
+        "none",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "leaf\n",
+      "expected_stderr_text": "tar: none: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-missing-dir-no-files",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cmissing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-bad-before-next-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cmissing",
+        "-C.",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-quoted-dir-error",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cnot here",
+        "--quoting-style=c"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "\"first\"\n",
+      "expected_stderr_text": "tar: \"not here\": Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-quoted-file",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--quoting-style=c",
+        "-Cone",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"inner\"\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-exclude-before",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--exclude=i*",
+        "-Cone",
+        "inner",
+        "common"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "common\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "common",
+              "content_hex": "6f6e652076616c7565"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-exclude-after",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "--exclude=i*",
+        "inner",
+        "common"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "common\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "common",
+              "content_hex": "6f6e652076616c7565"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-rules-from-original",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "-X",
+        "rules.lst",
+        "inner",
+        "common"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "common\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "common",
+              "content_hex": "6f6e652076616c7565"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-rules-only-in-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "-X",
+        "own.rules",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: own.rules: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-exfile-after-first",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cone",
+        "-X",
+        "absent",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: absent: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-chdir-then-exclude-fail",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cmissing",
+        "-X",
+        "absent",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-exclude-then-chdir-fail",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-X",
+        "absent",
+        "-Cmissing",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: absent: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-block-1",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-b1",
+        "first",
+        "-Cmissing",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "512"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-block-2",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-b2",
+        "first",
+        "-Cmissing",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-block-numbers",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-R",
+        "first",
+        "-Cone",
+        "inner",
+        "-Cdeep",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "block 0: first\nblock 2: inner\nblock 4: leaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            },
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-sort-name",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "-Cone",
+        "deep",
+        "-C..",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/\ndeep/folder/\ndeep/folder/k\ndeep/leaf\nfirst\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/",
+              "content_hex": ""
+            },
+            {
+              "path": "deep/folder/",
+              "content_hex": ""
+            },
+            {
+              "path": "deep/folder/k",
+              "content_hex": "6b"
+            },
+            {
+              "path": "deep/leaf",
+              "content_hex": "64656570"
+            },
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-inode-no-rec",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=inode",
+        "-Cone",
+        "--no-recursion",
+        "deep"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "deep/\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "deep/",
+              "content_hex": ""
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-archive-at-original",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-C",
+        "one/deep",
+        "leaf",
+        "--add-file=folder/k"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "leaf\nfolder/k\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "leaf",
+              "content_hex": "64656570"
+            },
+            {
+              "path": "folder/k",
+              "content_hex": "6b"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-file-after-marker",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "--",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-number-invalid-before",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cmissing",
+        "--occurrence=no",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: no: Invalid number\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-mode-conflict",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cmissing",
+        "--occurrence",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: '--occurrence' cannot be used with '-c'\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-old-arg-option",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--directory=one",
+        "--add-file=inner",
+        "--add-file=deep/leaf"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\ndeep/leaf\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            },
+            {
+              "path": "deep/leaf",
+              "content_hex": "64656570"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-duplicate-different",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "common",
+        "-C../two",
+        "common"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "common\ncommon\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-duplicate-all",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "common",
+        "-Cone",
+        "common",
+        "-C../two",
+        "common"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "common\ncommon\ncommon\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-duplicate-revisit",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "common",
+        "-C../two",
+        "second",
+        "-C../one",
+        "common"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "common\nsecond\ncommon\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-old-cvfC",
+      "command": "tar",
+      "args": [
+        "cvfC",
+        "out.tar",
+        "one",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-old-cCvf",
+      "command": "tar",
+      "args": [
+        "cCvf",
+        "one",
+        "out.tar",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "inner\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-old-cfC",
+      "command": "tar",
+      "args": [
+        "cfC",
+        "out.tar",
+        "one",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-index",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--index-file=listing",
+        "first",
+        "-Cone",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "first",
+              "content_hex": "6f75746572"
+            },
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "listing",
+          "content_text": "first\ninner\n"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-index-after",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "-Cone",
+        "--index-file=listing",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "inner",
+              "content_hex": "66726f6d206f6e65"
+            }
+          ]
+        },
+        {
+          "path": "listing",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-create-directory-index-fatal",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "first",
+        "-Cmissing",
+        "--index-file=listing",
+        "inner"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "outer"
+        },
+        {
+          "path": "common",
+          "content_text": "root value"
+        },
+        {
+          "path": "rules.lst",
+          "content_text": "inner\n"
+        },
+        {
+          "path": "one/inner",
+          "content_text": "from one"
+        },
+        {
+          "path": "one/common",
+          "content_text": "one value"
+        },
+        {
+          "path": "one/own.rules",
+          "content_text": "common\n"
+        },
+        {
+          "path": "one/deep/leaf",
+          "content_text": "deep"
+        },
+        {
+          "path": "one/deep/folder/k",
+          "content_text": "k"
+        },
+        {
+          "path": "two/second",
+          "content_text": "two"
+        },
+        {
+          "path": "two/common",
+          "content_text": "two value"
+        },
+        {
+          "path": "spaced dir/solo",
+          "content_text": "with space"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "coverage": [
+        "create",
+        "directory"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "0"
+        },
+        {
+          "path": "listing",
+          "content_text": "first\n"
+        },
+        {
+          "path": "one/out.tar",
           "exists": false
         }
       ]
