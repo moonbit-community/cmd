@@ -141,7 +141,7 @@ pub fn options(
 ///|
 #derive(Debug)
 pub(all) enum TransferEvent {
-  ResponseHeader(Bytes)
+  ResponseHeader(Bytes, status~ : Int32)
   ResponseStarted(
     url~ : String,
     status~ : Int32,

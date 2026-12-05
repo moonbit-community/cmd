@@ -291,6 +291,32 @@ async fn warn_method_conflict(requested : String, earlier : String) -> Unit {
 }
 
 ///|
+async fn reject_etag_urls(output : Array[String], argument : String) -> Unit {
+  config_report(output, "The etag options only work on a single URL")
+  raise ConfigOptionError(argument, "is badly used here")
+}
+
+///|
+async fn config_url(
+  output : Array[String],
+  options : Options,
+  argument : String,
+  value : String,
+) -> Unit {
+  if value.is_empty() {
+    raise ConfigOptionError(
+      argument, "blank argument where content is expected",
+    )
+  }
+  if (options.etag_compare is Some(_) || options.etag_save is Some(_)) &&
+    @cli.parse(output, option_specs()).contains("url") {
+    reject_etag_urls(output, argument)
+  }
+  // Positional and explicit URLs share one ordered list across config files.
+  output.append(["--url", value])
+}
+
+///|
 async fn expand_config_into(
   output : Array[String],
   args : ArrayView[String],
@@ -308,7 +334,7 @@ async fn expand_config_into(
     index += 1
     if arg == "--" {
       for value in args[index:] {
-        output.append(["--url", value])
+        config_url(output, options, value, value)
       }
       break
     }
@@ -340,8 +366,7 @@ async fn expand_config_into(
         tokens.push((name, None))
       }
     } else {
-      // Keeping URLs as options preserves their order across included files.
-      output.append(["--url", arg])
+      config_url(output, options, arg, arg)
       continue
     }
     for (spelling, attached) in tokens {
@@ -445,6 +470,27 @@ async fn expand_config_into(
         value
       }
       let current = if value is Some(value) { [name, value] } else { [name] }
+      if spec.name == "url" && value is Some(url) {
+        config_url(output, options, arg, url)
+        continue
+      }
+      if spec.name is ("etag-save" | "etag-compare") && value is Some(path) {
+        if @cli.parse(output, specs).values("url").length() > 1 {
+          reject_etag_urls(output, arg)
+        }
+        if path.is_empty() {
+          raise ConfigOptionError(
+            arg, "blank argument where content is expected",
+          )
+        }
+        if spec.name == "etag-save" {
+          options.etag_save = Some(path)
+        } else {
+          options.etag_compare = Some(path)
+        }
+        output.append(current)
+        continue
+      }
       ignore(@cli.parse(current, specs)) catch {
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")

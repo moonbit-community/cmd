@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `curl` sends file-backed ETag conditions and records ETags from HTTP headers and trailers. Shortening an existing regular ETag file requires open-file truncation.
 - Development `chmod` supports `-f`, `--silent` and `--quiet`, continues after failed file operands, and follows directory symlink operands during numeric recursion.
 - Development `chmod -R --preserve-root` protects the filesystem root and its aliases by directory identity.
 - Development `chmod` follows GNU link traversal, dereference precedence and cycle handling for `-H`, `-L`, `-P`, `-h` and `--dereference`.

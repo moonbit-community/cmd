@@ -55,11 +55,15 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--clobber` | Allow overwriting, including a filename from Content-Disposition. |
 | `--max-filesize VALUE` | Limit downloaded body bytes. A binary unit accepts a decimal fraction, and zero disables the limit. |
 | `--ignore-content-length` | Read HTTP bodies through the terminating chunk or connection close, ignoring the advertised length. |
+| `--etag-compare VALUE` | Read an ETag from a file and send it in If-None-Match for one URL. |
+| `--etag-save VALUE` | Save HTTP response ETags in a file, or write them to stdout with -. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+Use `--etag-compare cache --etag-save cache URL` to send a stored ETag and record the server’s reply. A missing or empty input sends `If-None-Match: ""`. Only a 2xx or 3xx HTTP response with a nonempty ETag updates the file. `--etag-save -` writes each tag to stdout in response order. A shorter replacement in a regular file requires open-file truncation and exits with status 23, preserving the previous value.
 
 `-0` and `--http1.0` use HTTP/1.0 for each request. `--http1.1` selects HTTP/1.1. The last version setting applies to all URLs and redirects. An attached value on a command-line flag is ignored, so `--http1.0=anything` still selects HTTP/1.0. HTTP/1.0 can upload a named file of known size. Uploading from a pipe with `-T -` exits with status 25.
 

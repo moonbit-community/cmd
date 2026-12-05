@@ -43,6 +43,8 @@ priv struct Options {
   mut head : Bool
   mut show_headers : Bool
   mut dump_header : String?
+  mut etag_compare : String?
+  mut etag_save : String?
   mut request_method : @netops.HttpMethod?
   mut http_version : @netops.HttpVersion
   mut path_as_is : Bool
@@ -205,6 +207,8 @@ fn default_options() -> Options {
     head: DEFAULT_HEAD,
     show_headers: DEFAULT_HEAD,
     dump_header: None,
+    etag_compare: None,
+    etag_save: None,
     request_method: None,
     http_version: Http11,
     path_as_is: false,
@@ -316,6 +320,8 @@ fn parse_options(
     ])
     is Some("head" | "include" | "show-headers")
   options.dump_header = parsed.last_value("dump-header")
+  options.etag_compare = parsed.last_value("etag-compare")
+  options.etag_save = parsed.last_value("etag-save")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.retry_all_errors = enabled(parsed, "retry-all-errors")
   options.insecure = enabled(parsed, "insecure")

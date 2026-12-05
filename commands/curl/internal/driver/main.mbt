@@ -117,14 +117,19 @@ async fn observe_transfer(
   interactive : Bool,
   event : @download.TransferEvent,
   silent~ : Bool,
+  etag? : EntityTagOutput,
 ) -> Unit {
   match event {
     @download.OutputWarning(message) if !silent =>
       config_diagnostic(message, prefix=b"Warning: ")
-    @download.ResponseHeader(bytes) =>
+    @download.ResponseHeader(bytes, status~) => {
       if dump is Some(dump) {
         dump.write(bytes)
       }
+      if etag is Some(output) && status >= 200 && status < 400 {
+        output.header(bytes)
+      }
+    }
     @download.ResponseStarted(..) =>
       if show_progress {
         @stdio.stderr.write(
@@ -293,6 +298,7 @@ async fn transfer_one(
   index : Int32,
   jar : @download.CookieJar?,
   dump? : HeaderDump,
+  etag? : EntityTagOutput,
 ) -> Int32 {
   guard output_for(options, url, index) is Some(output) else { return 0 }
   let upload = match options.uploads.get(index) {
@@ -509,6 +515,7 @@ async fn transfer_one(
             stderr_terminal,
             event,
             silent=options.silent,
+            etag?,
           )
         },
       )
@@ -624,9 +631,32 @@ async fn run(options : Options) -> Int32 {
     return 0
   }
   if options.urls.is_empty() {
-    @stdio.stderr.write("curl: try 'curl --help' for more information\n")
+    if @env.args().length() > 1 {
+      @stdio.stderr.write("curl: (2) no URL specified\n")
+    }
+    @stdio.stderr.write(
+      "curl: try 'curl --help' or 'curl --manual' for more information\n",
+    )
     return 2
   }
+  if options.etag_compare is Some(path) {
+    if etag_condition(path, options.silent) is Some(header) {
+      options.headers.push(header)
+    }
+  }
+  let etag = match options.etag_save {
+    None => None
+    Some(path) => {
+      guard EntityTagOutput::open(path, options) is Some(output) else {
+        if !options.silent || options.show_error {
+          config_diagnostic("no transfer performed")
+        }
+        return 26
+      }
+      Some(output)
+    }
+  }
+  defer (if etag is Some(output) { output.close() })
   let dump = match options.dump_header {
     Some(path) => Some(HeaderDump::open(path, options.create_dirs))
     None => None
@@ -639,7 +669,7 @@ async fn run(options : Options) -> Int32 {
   }
   let mut status = 0
   for index, url in options.urls {
-    status = transfer_one(options, url, index, jar, dump?)
+    status = transfer_one(options, url, index, jar, dump?, etag?)
     if options.cookie_jar is Some(path) && jar is Some(jar) {
       jar.save(path) catch {
         // Like curl, cookie-jar persistence does not change transfer status.

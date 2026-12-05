@@ -350,6 +350,9 @@ Truncate can open a path with truncation to zero.
 A positioned last-byte write extends a regular file when the caller controls
 concurrent writers. Arbitrary shrinking, or zeroing an already-checked handle
 after a relative-size calculation, needs a handle resize operation.
+
+Curl holds a named ETag output open across redirects and trailers. A positioned write overwrites or extends the same regular file even after a rename. A shorter tag requires truncation of that handle. Curl rejects this write with status 23 before changing the file. Revisit when the public filesystem API can truncate an open file.
+
 GNU cp checks source metadata before removing the destination, then opens the
 source and creates the destination exclusively. Distinct hard links can be
 detached. When both names resolve to the same regular inode, the parent

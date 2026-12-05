@@ -158,7 +158,7 @@ pub async fn transfer(
     let transport = transport_for(options, started)
     let block : HeaderBlock = { code: 0, pending: None, length: None, }
     async fn on_line(raw : Bytes, field : HttpHeader?) -> Unit {
-      emit(observer, ResponseHeader(raw))
+      emit(observer, ResponseHeader(raw, status=block.code))
       if included is Some(headers) {
         headers.line(raw, field, block.code, observer)
       }
@@ -338,7 +338,7 @@ pub async fn transfer(
         let trailer : (async (Bytes) -> Unit)? = if observer is Some(_) ||
           options.show_headers {
           Some(raw => {
-            emit(observer, ResponseHeader(raw))
+            emit(observer, ResponseHeader(raw, status=head.code))
             if options.show_headers && !(output is DiscardOutput) {
               sink.write_header(raw, observer)
             }

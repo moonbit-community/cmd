@@ -59,6 +59,40 @@ fn transfer_fixture_response(
   let fixed = "HTTP/1.1 200 OK\r\nConnection: close\r\n"
   let chunked = fixed + "Transfer-Encoding: chunked\r\n\r\n"
   match path {
+    "/transfer-etag-tagged" =>
+      Some(fixed + "ETag: W/\"current\"\r\nContent-Length: 5\r\n\r\nhello")
+    "/transfer-etag-repeated" =>
+      Some(
+        fixed +
+        "eTaG:\t\"first-longer\" \t\r\nETag: \t\r\nETAG: W/\"v2\"\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-etag-empty" =>
+      Some(fixed + "ETag: \t\r\nContent-Length: 0\r\n\r\n")
+    "/transfer-etag-interim" =>
+      Some(
+        "HTTP/1.1 103 Early Hints\r\nETag: \"early\"\r\n\r\n" +
+        fixed +
+        "ETag: \"final\"\r\nContent-Length: 0\r\n\r\n",
+      )
+    "/transfer-etag-redirect" =>
+      Some(
+        "HTTP/1.1 302 Found\r\nETag: \"redirect\"\r\nLocation: /transfer-etag-tagged\r\nContent-Length: 0\r\n\r\n",
+      )
+    "/transfer-etag-unchanged" =>
+      Some("HTTP/1.1 304 Not Modified\r\nETag: \"unchanged\"\r\n\r\n")
+    "/transfer-etag-error" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nETag: \"error\"\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-etag-trailer" =>
+      Some(
+        fixed +
+        "ETag: \"initial\"\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\nETag: \"trailer\"\r\n\r\n",
+      )
+    "/transfer-etag-partial" =>
+      Some(fixed + "ETag: \"kept\"\r\nContent-Length: 9\r\n\r\nhello")
+    "/transfer-etag-invalid-length" =>
+      Some(fixed + "ETag: \"kept\"\r\nContent-Length: wrong\r\n\r\n")
     "/transfer-cd-extended" =>
       Some(
         fixed +
@@ -343,7 +377,17 @@ pub async fn serve_transfer_fixture(
   let upload = request.path == "/transfer-stdin-retry" ||
     request.path == "/transfer-stdin-redirect" ||
     request.path == "/transfer-stdin-replayed"
-  let response = if transfer_retry_fixture_response(request.path, requests)
+  let response = if request.path == "/transfer-etag-condition" {
+    let condition = request.headers.get("If-None-Match").unwrap_or("<absent>")
+    if condition == "W/\"current\"" {
+      Some("HTTP/1.1 304 Not Modified\r\nETag: W/\"current\"\r\n\r\n")
+    } else {
+      Some(
+        "HTTP/1.1 200 OK\r\nETag: W/\"current\"\r\nContent-Length: \{@utf8.encode(condition).length()}\r\n\r\n" +
+        condition,
+      )
+    }
+  } else if transfer_retry_fixture_response(request.path, requests)
     is Some(response) {
     Some(response)
   } else {

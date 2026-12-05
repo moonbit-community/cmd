@@ -63,6 +63,7 @@ fn command_options(name : String) -> Array[String] {
         "include", "no-include", "no-show-headers", "dump-header", "output-dir",
         "create-dirs", "no-create-dirs", "skip-existing", "no-skip-existing", "no-clobber",
         "clobber", "max-filesize", "ignore-content-length", "no-ignore-content-length",
+        "etag-compare", "etag-save",
       ]
     "cut" =>
       [

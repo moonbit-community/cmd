@@ -807,8 +807,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/curl@0.2.23 metadata contract",
-      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n  -r, --range RANGE            request byte ranges or select local file bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n      --[no-]out-null          discard one URL's output\n      --[no-]remote-name-all   use remote names by default for subsequent URLs\n      --[no-]path-as-is        preserve dot segments in the initial URL path\n  -o, --output <file>          write to file instead of stdout\n      --output-dir DIR         write named outputs under DIR\n      --[no-]create-dirs       create parent directories for output and header files\n      --[no-]skip-existing     skip a transfer whose local output exists\n      --no-clobber             save to the first unused name through FILE.99\n      --clobber                allow overwriting a server-selected filename\n      --max-filesize <size>    limit download size in bytes or binary units\n      --ignore-content-length   ignore the HTTP Content-Length for framing\n      --no-ignore-content-length  use the advertised HTTP length\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -i, --[no-]show-headers      include response headers with the body\n      --[no-]include           alias for --[no-]show-headers\n  -D, --dump-header FILE       write response headers to FILE, - or %\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nBy default an existing server-selected name exits 23. Retries reuse the opened file.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+      "source_version": "workspace cli/curl@0.2.24 metadata contract",
+      "expected_stdout_text": "Usage: curl [options...] <url>\n      --data-ascii DATA  Send form data as with -d.\n  -A, --user-agent NAME  Set the HTTP User-Agent header.\n  -G, --get  Send data fields in the URL query string.\n      --fail-early  Stop after the first transfer error.\n      --variable NAME=TEXT|NAME@FILE  Define a command-line variable.\n      --expand-OPTION VALUE  Expand variables in a supported option argument.\n  -0, --http1.0                use HTTP/1.0 for requests\n      --http1.1                use HTTP/1.1 for requests\n      --json DATA              send JSON data, using @FILE or @- to read bytes\n  -r, --range RANGE            request byte ranges or select local file bytes\n      --url-query FIELD        append an encoded field to the URL query\n  -e, --referer URL[;auto]     set the Referer for HTTP requests\n      --post301                keep POST when following HTTP 301\n      --post302                keep POST when following HTTP 302\n      --post303                keep POST when following HTTP 303\n      --fail-with-body         keep HTTP error bodies and return status 22\n      --[no-]progress-meter    enable or suppress transfer progress\n  -h, --help  Display help and exit.\n  -V, --version  Display the version and exit.\n  -s, --silent                 silent mode\n  -S, --show-error             show errors with --silent\n  -f, --fail                   fail on HTTP response codes >= 400\n      --[no-]out-null          discard one URL's output\n      --[no-]remote-name-all   use remote names by default for subsequent URLs\n      --[no-]path-as-is        preserve dot segments in the initial URL path\n  -o, --output <file>          write to file instead of stdout\n      --output-dir DIR         write named outputs under DIR\n      --[no-]create-dirs       create parent directories for output and header files\n      --[no-]skip-existing     skip a transfer whose local output exists\n      --no-clobber             save to the first unused name through FILE.99\n      --clobber                allow overwriting a server-selected filename\n      --etag-compare <file>    read the conditional request ETag from a file\n      --etag-save <file>       save the response ETag or use - for stdout\n      --max-filesize <size>    limit download size in bytes or binary units\n      --ignore-content-length   ignore the HTTP Content-Length for framing\n      --no-ignore-content-length  use the advertised HTTP length\n  -O, --remote-name            use the remote file name\n  -J, --remote-header-name     use Content-Disposition with -O\n  -L, --location               follow redirects\n      --max-redirs <num>       maximum redirects (default 50)\n  -i, --[no-]show-headers      include response headers with the body\n      --[no-]include           alias for --[no-]show-headers\n  -D, --dump-header FILE       write response headers to FILE, - or %\n  -I, --head                   show response headers only\n  -H, --header <header>        send custom fields in order, retaining repeats\n  -K, --config <file>          read options from a file; - reads stdin\n  -q, --disable                skip default configuration when used first\n      --url <url>              add a URL, including in configuration files\n  -u, --user <user:password>   HTTP Basic authentication\n  -b, --cookie <data|file>     send cookies or load a Netscape jar\n  -c, --cookie-jar <file>      write a Netscape cookie jar\n      -H 'Cookie: ...'       send a separate field after stored jar cookies\n  -X, --request <method>       specify a supported HTTP method\n  -d, --data <data>            HTTP POST data\n      --data-raw <data>        HTTP POST data without @ expansion\n      --data-binary <data>     HTTP POST data without conversion\n      --data-urlencode <data>  URL-encode HTTP POST data\n  -T, --upload-file <file>     stream file as an upload\n      --retry <num>            retry transient failures\n      --retry-delay <seconds>  wait between retries\n      --retry-max-time <secs>  maximum time spent retrying\n      --retry-connrefused      retry connection refused failures\n      --retry-all-errors       retry all transfer errors\n      --connect-timeout <secs> maximum connection setup time\n  -m, --max-time <seconds>     maximum time for one transfer\n      --idle-timeout <seconds> extension: inactivity timeout\n  -k, --insecure               allow insecure TLS connections\n  -x, --proxy <url>            use this proxy\n      --noproxy <list>         bypass proxy for matching hosts\n      --remove-on-error        remove opened output after final failure\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n-H @file reads header lines; -H @- reads stdin. Host/Transfer-Encoding stay managed.\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n-c saves after each URL, including fixed-header jar output for -c -.\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n-O -J creates valid Content-Disposition filenames exclusively for 2xx/3xx.\nBy default an existing server-selected name exits 23. Retries reuse the opened file.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-64"
@@ -831,8 +831,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/curl@0.2.23 metadata contract",
-      "expected_stdout_text": "curl 0.2.23\n",
+      "source_version": "workspace cli/curl@0.2.24 metadata contract",
+      "expected_stdout_text": "curl 0.2.24\n",
       "expected_stderr_text": ""
     },
     {
@@ -1715,7 +1715,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "curl 0.2.23\n",
+      "expected_stdout_text": "curl 0.2.24\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -24370,6 +24370,2939 @@
         {
           "path": "source",
           "content_text": "abcdefgh"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-absent",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": "Warning: Failed to open cache: No such file or directory\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-empty",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-blank",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": " \t"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<absent>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-only-line-endings",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "\r\n\u0000"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<absent>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-weak-match",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-strong",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "\"other\"\r\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"other\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-fragments",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\r\n\u0000\"old\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "W/\"old\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-spaces",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": " left\t \r\nright "
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": " left\t right ",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-utf8",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "\"café\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"café\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-custom-first",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-H",
+        "If-None-Match: extra",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "extra,W/\"current\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-suppress-custom",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-H",
+        "If-None-Match:",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-empty-custom",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-H",
+        "If-None-Match;",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": ",W/\"current\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-flag-before-custom",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "-H",
+        "If-None-Match: extra",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "\"mine\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "extra,\"mine\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-directory",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-not-directory",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "regular/x",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": "Warning: Failed to open regular/x: Not a directory\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-dash-is-filename",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "-",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "-",
+          "content_text": "\"literal\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"literal\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-last",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "absent",
+        "--etag-compare",
+        "real",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "real",
+          "content_text": "\"last\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"last\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-silent",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-s",
+        "--etag-compare",
+        "missing",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-silent-show-error",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-sS",
+        "--etag-compare",
+        "missing",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-compare-reenabled-warning",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-s",
+        "--no-silent",
+        "--etag-compare",
+        "missing",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": "Warning: Failed to open missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-file-transfer",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "missing",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "local body\n",
+      "expected_stderr_text": "Warning: Failed to open missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-head",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-I",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 304 Not Modified\r\nETag: W/\"current\"\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-file-tagged",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-tagged",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "W/\"current\"\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-file-empty",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-empty"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-empty",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-empty"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-file-interim",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-interim"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"final\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-interim",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-interim"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"final\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-file-unchanged",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-unchanged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"unchanged\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-unchanged",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-unchanged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"unchanged\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-file-error",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-error"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-error",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-error"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-file-partial",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-partial"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "curl: (18) end of response with 4 bytes missing\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"kept\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-partial",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-partial"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "\"kept\"\nhello",
+      "expected_stderr_text": "curl: (18) end of response with 4 bytes missing\n"
+    },
+    {
+      "id": "upstream-curl-etag-save-file-invalid-length",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-invalid-length"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (8) Invalid Content-Length: value\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"kept\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-stdout-invalid-length",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-invalid-length"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "\"kept\"\n",
+      "expected_stderr_text": "curl: (8) Invalid Content-Length: value\n"
+    },
+    {
+      "id": "upstream-curl-etag-no-tag-keeps-existing",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-fixed-complete"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "retained marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "retained marker\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-empty-field-keeps-existing",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-empty"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "retained marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "retained marker\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-error-tag-keeps-existing",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--fail-with-body",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-error"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "retained marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 22,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "curl: (22) The requested URL returned error: 404\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "retained marker\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-replaces-same-size",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"old-tag\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-grows-existing",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-shrink-refusal",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "this previous ETag is longer\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "workspace cli/curl@0.2.24 open-file resize boundary",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) cannot shorten ETag output: open-file truncation is unavailable\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "this previous ETag is longer\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-repeated-stdout",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-repeated"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"first-longer\"\nW/\"v2\"\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-repeated-shorter-refusal",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-repeated"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "workspace cli/curl@0.2.24 open-file resize boundary",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) cannot shorten ETag output: open-file truncation is unavailable\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"first-longer\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-trailer-file",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-trailer"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"trailer\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-trailer-stdout",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-trailer"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"initial\"\nhello\"trailer\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-dump-include",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-i",
+        "-D",
+        "-",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-repeated"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nHTTP/1.1 200 OK\r\nConnection: close\r\nConnection: close\r\neTaG:\t\"first-longer\" \t\r\n\"first-longer\"\neTaG:\t\"first-longer\" \t\r\nETag: \t\r\nETag: \t\r\nETAG: W/\"v2\"\r\nW/\"v2\"\nETAG: W/\"v2\"\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\n\r\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-dump-trailer",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-D",
+        "-",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-trailer"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nETag: \"initial\"\r\n\"initial\"\nTransfer-Encoding: chunked\r\n\r\nhelloETag: \"trailer\"\r\n\"trailer\"\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-head",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-I",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "HTTP/1.1 200 OK\r\nConnection: close\r\nW/\"current\"\nETag: W/\"current\"\r\nContent-Length: 5\r\n\r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-redirect",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "\"redirect\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-follow-redirect",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-L",
+        "--etag-save",
+        "-",
+        "${HTTP_BASE}/transfer-etag-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"redirect\"\nW/\"current\"\nhello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-save-follow-redirect-file",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-L",
+        "--etag-save",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-missing-parent",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "absent/cache",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 26,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Failed creating file for saving etags: \"absent/cache\". Skip this \nWarning: transfer\ncurl: no transfer performed\n",
+      "expected_files": [
+        {
+          "path": "absent",
+          "exists": false
+        },
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-silent-missing-parent",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-s",
+        "--etag-save",
+        "absent/cache",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 26,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "absent",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-show-error-missing-parent",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-sS",
+        "--etag-save",
+        "absent/cache",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 26,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: no transfer performed\n",
+      "expected_files": [
+        {
+          "path": "absent",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-directory",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        },
+        {
+          "path": "cache",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 26,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Failed creating file for saving etags: \"cache\". Skip this transfer\ncurl: no transfer performed\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "kind": "directory"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-create-parents",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--create-dirs",
+        "--etag-save",
+        "sub/cache",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "sub",
+          "kind": "directory"
+        },
+        {
+          "path": "sub/cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-percent-is-filename",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "%",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "%",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-local-creates",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "local body\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-local-retains",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        },
+        {
+          "path": "cache",
+          "content_text": "old"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "local body\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "old"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-failing-transfer",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-s",
+        "--etag-save",
+        "cache",
+        "file:///${WORK}/missing"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 37,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-before-header-dump",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "-D",
+        "missing/dump",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: Failed to open missing/dump\ncurl: (23) Failed writing received data to disk/application\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": ""
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-no-transfer-before-output",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "missing/cache",
+        "-o",
+        "body",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 26,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Failed creating file for saving etags: \"missing/cache\". Skip this \nWarning: transfer\ncurl: no transfer performed\n",
+      "expected_files": [
+        {
+          "path": "body",
+          "exists": false
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-last-save-path",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "first",
+        "--etag-save",
+        "second",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "first",
+          "exists": false
+        },
+        {
+          "path": "second",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-same-file-read-before-save",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "\"old\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare",
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"old\"",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-missing-both-paths",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "--etag-compare",
+        "cache",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare",
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"\"",
+      "expected_stderr_text": "Warning: Failed to open cache: No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-separate-condition-and-save",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "input",
+        "--etag-save",
+        "output",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "W/\"current\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare",
+        "etag-save"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "W/\"current\""
+        },
+        {
+          "path": "output",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-warning-before-save-failure",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "missing/cache",
+        "--etag-compare",
+        "absent",
+        "file:///${WORK}/source"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "local body\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare",
+        "etag-save"
+      ],
+      "expected_status": 26,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Warning: Failed to open absent: No such file or directory\nWarning: Failed creating file for saving etags: \"missing/cache\". Skip this \nWarning: transfer\ncurl: no transfer performed\n"
+    },
+    {
+      "id": "upstream-curl-etag-expand-save",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--variable",
+        "p=cache",
+        "--expand-etag-save",
+        "{{p}}",
+        "${HTTP_BASE}/transfer-etag-tagged"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "expand-parameters"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-expand-compare",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--variable",
+        "p=cache",
+        "--expand-etag-compare",
+        "{{p}}",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "cache",
+          "content_text": "\"expanded\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "expand-parameters"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"expanded\"",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-curl-etag-default-config-order",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-K",
+        "opts",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "opts",
+          "content_text": "etag-save = stored\netag-compare = cache\n"
+        },
+        {
+          "path": "cache",
+          "content_text": "\"input\""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "config"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"input\"",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "stored",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-config-expansion",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-K",
+        "opts",
+        "${HTTP_BASE}/transfer-etag-condition"
+      ],
+      "files": [
+        {
+          "path": "opts",
+          "content_text": "variable = p=cache\nexpand-etag-save = {{p}}\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "config"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<absent>",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "cache",
+          "content_text": "W/\"current\"\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-second-positional",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "file:///a",
+        "file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-after-both",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "file:///a",
+        "file:///b",
+        "--etag-save",
+        "cache"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option --etag-save: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-between",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--url",
+        "file:///a",
+        "--etag-save",
+        "cache",
+        "--url=file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option --url=file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-after-delimiter",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache",
+        "--",
+        "file:///a",
+        "file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-save-silent-conflict",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-s",
+        "--etag-save",
+        "cache",
+        "file:///a",
+        "file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-etag-save-empty-attached",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save=",
+        "file:///a"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --etag-save=: blank argument where content is expected\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-etag-save-missing-value",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --etag-save: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-etag-save-no-url",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-save",
+        "cache"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-save"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (2) no URL specified\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-second-positional",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "file:///a",
+        "file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-after-both",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "file:///a",
+        "file:///b",
+        "--etag-compare",
+        "cache"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option --etag-compare: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-between",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--url",
+        "file:///a",
+        "--etag-compare",
+        "cache",
+        "--url=file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option --url=file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-after-delimiter",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache",
+        "--",
+        "file:///a",
+        "file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: The etag options only work on a single URL\ncurl: option file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-curl-etag-compare-silent-conflict",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "-s",
+        "--etag-compare",
+        "cache",
+        "file:///a",
+        "file:///b"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option file:///b: is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-empty-attached",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare=",
+        "file:///a"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --etag-compare=: blank argument where content is expected\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-missing-value",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: option --etag-compare: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information\n"
+    },
+    {
+      "id": "upstream-curl-etag-compare-no-url",
+      "command": "curl",
+      "args": [
+        "-q",
+        "--no-progress-meter",
+        "--etag-compare",
+        "cache"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "curl 8.22.0",
+      "coverage": [
+        "etag-compare"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (2) no URL specified\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
+      "expected_files": [
+        {
+          "path": "cache",
+          "exists": false
         }
       ]
     }

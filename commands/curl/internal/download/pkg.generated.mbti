@@ -81,7 +81,7 @@ type StoredCookie
 
 #derive(@debug.Debug)
 pub(all) enum TransferEvent {
-  ResponseHeader(Bytes)
+  ResponseHeader(Bytes, status~ : Int32)
   ResponseStarted(url~ : String, status~ : Int32, reason~ : String, headers~ : Array[@netops.HttpHeader], content_length~ : Int64?)
   Redirected(status~ : Int32, from~ : String, to~ : String)
   OutputStarted(path~ : String?, response_offset~ : Int64)
