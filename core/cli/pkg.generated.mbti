@@ -21,7 +21,7 @@ pub fn parse_gnu_flags(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, 
 
 pub fn parse_idle_timeout(String) -> Int32 raise CliError
 
-pub fn scan_gnu_options(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, exact_only? : ArrayView[String], (String, String?) -> Bool raise CliError) -> Array[String] raise CliError
+pub fn scan_gnu_options(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, exact_only? : ArrayView[String], ignore_invalid? : Bool, (String, String?) -> Bool raise CliError) -> Array[String] raise CliError
 
 // Errors
 #derive(Eq, @debug.Debug)

@@ -135,13 +135,13 @@ fn command_options(name : String) -> Array[String] {
       [
         "stdout", "rsyncable", "synchronous", "force", "decompress", "ascii", "keep",
         "list", "license", "verbose", "test", "no-name", "quiet", "fast", "2", "3",
-        "4", "5", "6", "7", "8", "best", "name", "suffix", "recursive",
+        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive",
       ]
     "gzip" =>
       [
         "stdout", "rsyncable", "synchronous", "force", "decompress", "ascii", "keep",
         "list", "license", "verbose", "test", "no-name", "quiet", "fast", "2", "3",
-        "4", "5", "6", "7", "8", "best", "name", "suffix", "recursive",
+        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive",
       ]
     "head" => ["bytes", "lines", "quiet", "verbose", "zero-terminated"]
     "hexdump" =>
@@ -418,7 +418,7 @@ fn command_options(name : String) -> Array[String] {
       [
         "stdout", "rsyncable", "synchronous", "force", "decompress", "ascii", "keep",
         "list", "license", "verbose", "test", "no-name", "quiet", "fast", "2", "3",
-        "4", "5", "6", "7", "8", "best", "name", "suffix", "recursive",
+        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive",
       ]
     "zip" =>
       [

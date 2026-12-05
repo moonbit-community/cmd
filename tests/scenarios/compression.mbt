@@ -185,6 +185,19 @@ async fn gzip_rsyncable_edits(
     assert_eq(result.stderr, b"")
     result.stdout
   })
+  let defaults = "--rsync -L -Sbad/ -9"
+  let from_env = scenario_run(
+    work,
+    root,
+    "gzip",
+    ["-cn6"],
+    stdin=edited,
+    cwd=work,
+    extra_env=Map([("GZIP", defaults)]),
+  )
+  assert_eq(from_env.status, 0)
+  assert_eq(from_env.stderr, b"")
+  assert_true(from_env.stdout == product)
   if oracle_image is Some(image) {
     async fn reference(
       label : String,
@@ -194,6 +207,10 @@ async fn gzip_rsyncable_edits(
       gnu_gzip(work, image, label, args, input)
     }
     let original = check(reference)
+    assert_true(
+      gnu_gzip(work, image, "environment", ["-cn6"], edited, defaults~) ==
+      original,
+    )
     let decoded = scenario_run(
       work,
       root,
@@ -216,10 +233,15 @@ async fn gnu_gzip(
   label : String,
   args : Array[String],
   input : Bytes,
+  defaults? : String,
 ) -> Bytes {
+  let env = match defaults {
+    Some(value) => ["-e", "GZIP=" + value]
+    None => []
+  }
   let result = @harness.run_oracle_with_deadline(
     "docker",
-    ["run", "--rm", "-i", image, "/oracle/bin/gzip", ..args],
+    ["run", "--rm", "-i", ..env, image, "/oracle/bin/gzip", ..args],
     30000,
     evidence_dir=work + "/gnu-" + label,
     stdin=input,

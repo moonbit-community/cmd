@@ -39,12 +39,15 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 | `--version`, `-V` | Show the version. |
 | `-1`, `--fast` | Same as -1. |
 | `-9`, `--best` | Same as -9. |
+| `-b VALUE`, `--bits VALUE` | Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level. |
 | `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`GZIP='--rsyncable -9'` sets compression defaults. An explicit level such as `gzip -1` takes precedence. The variable also accepts `--synchronous`.
 
 `gzip -cn --rsyncable FILE` creates a gzip stream whose compressed blocks can be reused by rsync after localized edits. Any gzip reader can decompress it.
 

@@ -33,12 +33,15 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 | `-t`, `--test` | Validate compressed input without output. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `--version`, `-V` | Show the version. |
+| `-b VALUE`, `--bits VALUE` | Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level. |
 | `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`GZIP=--synchronous` enables synchronous output. Decompression and listing modes are selected on the command line.
 
 `zcat` accepts `--rsyncable` and writes the ordinary decompressed contents of rsyncable gzip streams.
 

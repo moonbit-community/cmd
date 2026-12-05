@@ -41,11 +41,14 @@ fn gnu_long_option(
 /// scanning immediately. A required value can be the next argument even when
 /// it starts with '-'. Optional values must be attached. Project aliases in
 /// `exact_only` keep their full spellings without changing GNU abbreviations.
+/// With `ignore_invalid`, malformed options are skipped and scanning resumes
+/// at the next option, including the next letter of a short cluster.
 pub fn scan_gnu_options(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
   posix~ : Bool,
   exact_only~ : ArrayView[String] = [],
+  ignore_invalid~ : Bool = false,
   visit : (String, String?) -> Bool raise CliError,
 ) -> Array[String] raise CliError {
   let longs : Array[(String, OptionSpec)] = []
@@ -80,9 +83,13 @@ pub fn scan_gnu_options(
         arg[:equals.unwrap_or(arg.length())],
         longs,
         exact_only,
-      )
+      ) catch {
+        _ if ignore_invalid => continue
+        error => raise error
+      }
       let value = match equals {
         Some(offset) if spec.takes_value => Some(arg[offset + 1:].to_owned())
+        Some(_) if ignore_invalid => continue
         Some(_) =>
           raise CliError(
             kind=UnexpectedOptionValue,
@@ -91,6 +98,9 @@ pub fn scan_gnu_options(
           )
         None if spec.takes_value && !spec.attached_only => {
           guard index < args.length() else {
+            if ignore_invalid {
+              continue
+            }
             raise CliError(
               kind=MissingOptionValue,
               option=spelling,
@@ -108,6 +118,9 @@ pub fn scan_gnu_options(
     } else {
       for offset, c in arg[1:] {
         guard short_spec(specs, c) is Some(spec) else {
+          if ignore_invalid {
+            continue
+          }
           raise CliError(
             kind=UnknownOption,
             option=c.to_string(),
@@ -122,6 +135,9 @@ pub fn scan_gnu_options(
           None
         } else {
           guard index < args.length() else {
+            if ignore_invalid {
+              break
+            }
             raise CliError(
               kind=MissingOptionValue,
               option=c.to_string(),

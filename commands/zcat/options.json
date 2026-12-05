@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zcat",
-  "help": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:rsyncable:0}}\n{{help:synchronous:0}}\n{{help:force:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:license:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+  "help": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:rsyncable:0}}\n{{help:synchronous:0}}\n{{help:force:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:license:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:bits:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
   "catalog_options": [
     "stdout",
     "rsyncable",
@@ -25,11 +25,13 @@
     "7",
     "8",
     "best",
+    "bits",
     "name",
     "suffix",
     "recursive"
   ],
   "readme_options": [
+    "bits",
     "rsyncable",
     "synchronous",
     "force",
@@ -334,6 +336,21 @@
       "short": "9",
       "help_lines": [
         "      --best         Same as -9."
+      ]
+    },
+    {
+      "name": "bits",
+      "aliases": [
+        "-b",
+        "--bits"
+      ],
+      "short": "b",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "description": "Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level.",
+      "help_lines": [
+        "  -b, --bits=BITS    Accept a legacy LZW code width."
       ]
     },
     {

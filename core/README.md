@@ -42,6 +42,8 @@ The gzip encoder accepts an original filename, a 32-bit modification time and th
 
 The gzip command driver processes short clusters and unambiguous long options in argument order. Its license action emits the reference gzip notice before opening an input.
 
+The driver reads compression levels, rsyncable encoding and synchronous output from `GZIP` before scanning the command line. Its environment parser skips invalid options and keeps the original boundaries of option arguments.
+
 `gzipops.encode` accepts `rsyncable=true` to emit byte-aligned DEFLATE blocks at positions selected from the input content.
 
 The gzip decoder can copy unrecognized bytes to the output after any complete gzip members. Its header-issue callback reports the stored and computed header CRC or the unsupported method and flags. A caller can continue past reserved flags and header CRC errors.

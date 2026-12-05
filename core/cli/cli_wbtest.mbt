@@ -133,3 +133,34 @@ test "operand positions count option occurrences and preserve literal arguments"
   assert_eq(positions, [("first", 0), ("middle", 3), ("-v", 3)])
   assert_eq(args.order, ["verbose", "verbose", "output"])
 }
+
+///|
+test "permissive GNU option scanning resumes after malformed options and keeps required values" {
+  let seen = []
+  let specs = [flag("fast", short='1'), option("suffix", short='S')]
+  let operands = scan_gnu_options(
+    ["--absent", "-Q1", "--fast=x", "--suf", "-1", "name", "--fa", "-S"],
+    specs,
+    posix=false,
+    ignore_invalid=true,
+    (name, value) => {
+      seen.push((name, value))
+      false
+    },
+  )
+  assert_eq(operands, ["name"])
+  assert_eq(seen, [("fast", None), ("suffix", Some("-1")), ("fast", None)])
+  try
+    scan_gnu_options(["--fast"], specs, posix=false, ignore_invalid=true, (_, _) => {
+      raise CliError(
+        kind=InvalidValue,
+        option="fast",
+        message="visitor rejected option",
+      )
+    })
+  catch {
+    CliError(message~, ..) => assert_eq(message, "visitor rejected option")
+  } noraise {
+    _ => fail("expected visitor error")
+  }
+}

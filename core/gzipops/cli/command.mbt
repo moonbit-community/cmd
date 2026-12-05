@@ -1,17 +1,16 @@
 ///|
+let gzip_levels : Array[String] = [
+  "fast", "2", "3", "4", "5", "6", "7", "8", "best",
+]
+
+///|
 fn gzip_level(parsed : @args.ParsedArgs) -> Int32 {
-  match
-    parsed.last_occurrence(["fast", "2", "3", "4", "5", "6", "7", "8", "best"]) {
-    Some("fast") => 1
-    Some("2") => 2
-    Some("3") => 3
-    Some("4") => 4
-    Some("5") => 5
-    Some("7") => 7
-    Some("8") => 8
-    Some("best") => 9
-    _ => 6
+  for i = parsed.order.length() - 1; i >= 0; i = i - 1 {
+    if gzip_levels.search(parsed.order[i]) is Some(index) {
+      return index + 1
+    }
   }
+  6
 }
 
 ///|
@@ -23,16 +22,47 @@ pub async fn run(
   let occurrences : Map[String, Array[String?]] = Map([])
   let order = []
   let mut suffix = ".gz"
+  fn record(option : String, value : String?) {
+    order.push(option)
+    occurrences.get_or_init(option, () => []).push(value)
+  }
+  let posix = @env.get_env_var("POSIXLY_CORRECT") is Some(_)
   let specs = compression_options()
   // The pinned build recognizes -Z even though it cannot create LZW data.
   specs.push(@args.flag("lzw", short='Z'))
-  let operands = @args.scan_gnu_options(
-    args,
-    specs,
-    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
-    (option, value) => {
-      order.push(option)
-      occurrences.get_or_init(option, () => []).push(value)
+  let operands = try {
+    if @env.get_env_var("GZIP") is Some(defaults) && !defaults.is_empty() {
+      let words = defaults
+        .replace_all(old="\t", new=" ")
+        .split(" ")
+        .filter(word => !word.is_empty())
+        .map(word => word.to_owned())
+        .collect()
+      ignore(
+        @args.scan_gnu_options(words[:], specs, posix~, ignore_invalid=true, (
+          option,
+          value,
+        ) => {
+          if gzip_levels.contains(option) ||
+            option == "synchronous" ||
+            option == "rsyncable" {
+            record(option, value)
+          }
+          false
+        }),
+      )
+    }
+    @args.scan_gnu_options(args, specs, posix~, (option, value) => {
+      if option == "bits" &&
+        value is Some(bits) &&
+        bits.iter().any(c => c < '0' || c > '9') {
+        raise @args.CliError(
+          kind=InvalidValue,
+          option="bits",
+          message="-b operand is not an integer",
+        )
+      }
+      record(option, value)
       if option == "suffix" && value is Some(s) {
         suffix = s
       }
@@ -41,8 +71,8 @@ pub async fn run(
       option == "license" ||
       option == "lzw" ||
       (option == "suffix" && suffix.contains("/"))
-    },
-  ) catch {
+    })
+  } catch {
     @args.CliError(message~, ..) => {
       @stdio.stderr.text.write(
         "gzip: " + message + "\nTry `gzip --help' for more information.\n",
@@ -76,6 +106,9 @@ pub async fn run(
     _ => ()
   }
   let parsed : @args.ParsedArgs = { occurrences, operands, order, }
+  let level = gzip_level(parsed)
+  let synchronous = parsed.contains("synchronous")
+  let rsyncable = parsed.contains("rsyncable")
   let verbosity : Verbosity = match
     parsed.last_occurrence(["quiet", "verbose"]) {
     Some("quiet") => Quiet
@@ -92,8 +125,6 @@ pub async fn run(
     @stdio.stderr.text.write("gzip: invalid suffix '\{suffix}'\n")
     return 1
   }
-  let level = gzip_level(parsed)
-  let rsyncable = parsed.contains("rsyncable")
   let kept = parsed.contains("keep")
   let force = parsed.occurrences.get("force").unwrap_or([]).length()
   let listing = if parsed.contains("list") {
@@ -111,7 +142,6 @@ pub async fn run(
     report_named_output(command, kept)
     return 2
   }
-  let synchronous = parsed.contains("synchronous")
   if synchronous && windows {
     @stdio.stderr.text.write(
       "\{command}: cannot synchronize inherited standard output on Windows\n",

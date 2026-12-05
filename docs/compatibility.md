@@ -240,6 +240,8 @@ Gzip, gunzip and zcat support `--synchronous` for streams on Linux and macOS. A 
 
 `gzip --rsyncable` produces a standard gzip member with byte-aligned, content-dependent DEFLATE blocks. Localized edits can leave long runs of compressed bytes intact. The MoonBit and GNU encoders can choose different block ends and compressed representations. Gunzip and zcat accept the option during decompression.
 
+The `GZIP` environment variable supplies default compression levels, `--rsyncable` and `--synchronous` to all three commands. Spaces and tabs delimit its words. Other options and operands are ignored, including their option arguments. Command-line levels take precedence. The legacy `-b BITS` and `--bits=BITS` accept decimal digits. Gzip members continue to use DEFLATE.
+
 On POSIX, `-a` and `--ascii` process binary data and warn unless quiet mode is active. On Windows, text compression maps CRLF to LF, preserves a lone CR and ends at Ctrl-Z. Text decompression expands each LF to CRLF after decoding. Checksums and sizes describe the uncompressed bytes in the gzip member. [Microsoft CRT text-mode translation](https://learn.microsoft.com/en-us/cpp/c-runtime-library/file-translation-constants?view=msvc-170)
 
 With `--keep`, verbose output for a named input streamed to stdout says `created stdout`. Creating a sibling file with `gzip -k FILE` or `gunzip -k FILE.gz` requires copying permissions, ownership and timestamps. Both commands report that limitation before creating the destination.
