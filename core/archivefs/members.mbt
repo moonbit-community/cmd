@@ -13,6 +13,7 @@ pub const MAX_ENTRIES : Int32 = 65535
 pub(all) enum Content {
   Regular(BytesView)
   Directory
+  HardLink(String)
   Special
 }
 
@@ -58,13 +59,23 @@ pub async fn write_archive(path : String, bytes : BytesView) -> Unit {
 }
 
 ///|
-fn components(name : String) -> Array[String] raise ArchiveError {
-  guard !name.is_empty() && !name.has_prefix("/") && !name.contains("\\") else {
+fn components(
+  name : String,
+  host_names~ : Bool = false,
+) -> Array[String] raise ArchiveError {
+  guard !name.is_empty() && !name.has_prefix("/") && !name.contains("\u0000") else {
     raise ArchiveError("invalid archive member: " + name)
   }
   let parts = []
   for part in name.split("/") {
     if part == "" || part == "." {
+      continue
+    }
+    guard part != ".." else {
+      raise ArchiveError("invalid archive member: " + name)
+    }
+    if host_names && !@platform.is_windows() {
+      parts.push(part.to_owned())
       continue
     }
     let stem = part.split(".").next().unwrap().trim_end().to_lower()
@@ -75,7 +86,7 @@ fn components(name : String) -> Array[String] raise ArchiveError {
       _ => false
     }
     guard !device &&
-      part != ".." &&
+      !part.contains("\\") &&
       !part.has_suffix(".") &&
       !part.has_suffix(" ") else {
       raise ArchiveError("invalid archive member: " + name)
@@ -94,12 +105,13 @@ fn components(name : String) -> Array[String] raise ArchiveError {
 async fn input_kind(
   path : String,
   operand : String,
-  missing : (async (String) -> Unit)?,
+  missing : (async (String, @os_error.Kind) -> Unit)?,
 ) -> @fs.FileKind? {
   Some(@fs.kind(path, follow_symlink=false)) catch {
-    @os_error.OsError(NotFound, ..) as error => {
+    @os_error.OsError(kind, ..) as error if kind == NotFound ||
+      kind == NotDirectory => {
       guard missing is Some(report) else { raise error }
-      report(operand)
+      report(operand, kind)
       None
     }
     error => raise error
@@ -109,9 +121,16 @@ async fn input_kind(
 ///|
 async fn input_root(
   path : String,
-  missing : (async (String) -> Unit)?,
+  missing : (async (String, @os_error.Kind) -> Unit)?,
+  host_names~ : Bool,
 ) -> String? {
-  let (parts, literal_leaf) = if path.has_suffix(" ") && missing is Some(_) {
+  if path.is_empty() && missing is Some(report) {
+    report(path, NotFound)
+    return None
+  }
+  let (parts, literal_leaf) = if path.has_suffix(" ") &&
+    missing is Some(_) &&
+    !host_names {
     match path.rev_find("/") {
       Some(0) => raise ArchiveError("invalid archive member: " + path)
       Some(i) =>
@@ -119,7 +138,22 @@ async fn input_root(
       None => ([], Some(path))
     }
   } else {
-    (components(path), None)
+    let parts = components(path, host_names~) catch {
+      ArchiveError(_) as error => {
+        // Windows cannot address these literal POSIX component names. Keep
+        // them out of Win32 path resolution, including device and drive names.
+        guard host_names &&
+          @platform.is_windows() &&
+          !path.has_prefix("/") &&
+          !path.split("/").any(part => part == "..") &&
+          missing is Some(report) else {
+          raise error
+        }
+        report(path, NotFound)
+        return None
+      }
+    }
+    (parts, None)
   }
   let mut name = ""
   for i, part in parts {
@@ -128,7 +162,7 @@ async fn input_root(
       guard input_kind(name, path, missing) is Some(kind) else { return None }
       if !(kind is Directory) {
         if kind is Regular && missing is Some(report) {
-          report(path)
+          report(path, NotDirectory)
           return None
         }
         raise ArchiveError("not a directory: " + name)
@@ -143,7 +177,7 @@ async fn input_root(
     if children.contains(leaf) {
       raise ArchiveError("invalid archive member: " + path)
     }
-    report(path)
+    report(path, NotFound)
     return None
   }
   Some(root)
@@ -165,7 +199,33 @@ pub async fn walk(
   missing? : async (String) -> Unit,
   visit : async (String, @fs.FileKind) -> Unit,
 ) -> Unit {
+  let on_missing : (async (String, @os_error.Kind) -> Unit)? = match missing {
+    Some(report) => Some((path, _) => report(path))
+    None => None
+  }
+  walk_inputs(
+    paths,
+    recursive~,
+    sort_children~,
+    for_operand?,
+    preserve_names=false,
+    missing=on_missing,
+    (source, _, kind) => visit(source, kind),
+  )
+}
+
+///|
+async fn walk_inputs(
+  paths : ArrayView[String],
+  recursive~ : Bool,
+  sort_children~ : Bool,
+  for_operand? : (Int32) -> WalkOptions,
+  preserve_names~ : Bool,
+  missing~ : (async (String, @os_error.Kind) -> Unit)?,
+  visit : async (String, String, @fs.FileKind) -> Unit,
+) -> Unit {
   let seen : Set[String] = Set([])
+  let mut count = 0
   let pending = []
   for index, path in paths {
     let options = match for_operand {
@@ -175,44 +235,57 @@ pub async fn walk(
     if options.exclude is Some(exclude) && exclude(path) {
       continue
     }
-    guard input_root(path, missing) is Some(root) else { continue }
+    guard input_root(path, missing, host_names=preserve_names) is Some(root) else {
+      continue
+    }
     let require_directory = path.has_suffix("/") || path.has_suffix("/.")
-    pending.push(root)
-    while pending.pop() is Some(name) {
-      let operand = if name == root { path } else { name }
-      guard input_kind(name, operand, missing) is Some(kind) else { continue }
-      if name == root && require_directory && !(kind is Directory) {
+    pending.push((root, if preserve_names { path } else { root }))
+    while pending.pop() is Some((source, name)) {
+      let operand = if source == root { path } else { name }
+      guard input_kind(source, operand, missing) is Some(kind) else { continue }
+      if source == root && require_directory && !(kind is Directory) {
         if kind is Regular && missing is Some(report) {
-          report(path)
+          report(path, NotDirectory)
           continue
         }
-        raise ArchiveError("not a directory: " + name)
+        raise ArchiveError("not a directory: " + source)
       }
-      if seen.contains(name) {
-        continue
+      if !preserve_names {
+        if seen.contains(source) {
+          continue
+        }
+        seen.insert(source)
       }
-      guard seen.length() < MAX_ENTRIES else {
+      guard count < MAX_ENTRIES else {
         raise ArchiveError("too many archive members")
       }
-      seen.insert(name)
+      count += 1
       match kind {
-        Regular => visit(name, kind)
+        Regular => visit(source, name, kind)
         Directory => {
-          visit(name, kind)
+          visit(source, name, kind)
           if options.recursive {
             let children = @fs.readdir(
-              name,
+              source,
               include_hidden=true,
               sort=sort_children,
             )
             for i = children.length() - 1; i >= 0; i = i - 1 {
               let child = children[i]
-              let path = if name == "." { child } else { name + "/" + child }
+              let path = if name == "." && !preserve_names {
+                child
+              } else if name.has_suffix("/") {
+                name + child
+              } else {
+                name + "/" + child
+              }
               if options.exclude is Some(exclude) && exclude(path) {
                 continue
               }
-              ignore(components(child))
-              pending.push(path)
+              ignore(components(child, host_names=preserve_names))
+              pending.push(
+                (if source == "." { child } else { source + "/" + child }, path),
+              )
             }
           }
         }
@@ -237,20 +310,50 @@ pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
   for_operand? : (Int32) -> WalkOptions,
+  preserve_names~ : Bool = false,
+  missing? : async (Int32, String, @os_error.Kind) -> Unit,
 ) -> Array[Member] {
   let members = []
   let mut remaining = MAX_BYTES
-  walk(paths, recursive~, for_operand?, (name, kind) => {
-    if kind is Directory {
-      members.push({ name: name + "/", content: Directory, })
-    } else {
-      let file = open_regular(name)
-      defer file.close()
-      let data = read_bounded(file, remaining)
-      remaining -= data.length()
-      members.push({ name, content: Regular(data[:]), })
-    }
-  })
+  let first_names : Map[String, String] = Map([])
+  let report : (async (String, @os_error.Kind) -> Unit)? = match missing {
+    Some(on_missing) =>
+      Some((path, kind) => on_missing(members.length(), path, kind))
+    None => None
+  }
+  walk_inputs(
+    paths,
+    recursive~,
+    sort_children=true,
+    for_operand?,
+    preserve_names~,
+    missing=report,
+    (source, name, kind) => {
+      if kind is Directory {
+        members.push({
+          name: if name.has_suffix("/") {
+            name
+          } else {
+            name + "/"
+          },
+          content: Directory,
+        })
+      } else {
+        if preserve_names && first_names.get(source) is Some(first) {
+          members.push({ name, content: HardLink(first), })
+          return
+        }
+        let file = open_regular(source)
+        defer file.close()
+        let data = read_bounded(file, remaining)
+        remaining -= data.length()
+        if preserve_names {
+          first_names[source] = name
+        }
+        members.push({ name, content: Regular(data[:]), })
+      }
+    },
+  )
   members
 }
 
@@ -294,7 +397,7 @@ pub async fn extract(
   for index, entry in members {
     let full = components(entry.name)
     match entry.content {
-      Special =>
+      HardLink(_) | Special =>
         raise ArchiveError("unsupported archive member type: " + entry.name)
       Regular(_) if full.is_empty() => raise ArchiveError("empty file name")
       _ => ()

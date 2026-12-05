@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/archive/zip",
   "moonbitlang/core/buffer",
+  "cli/core/platform",
 }
 
 supported_targets = "wasm"

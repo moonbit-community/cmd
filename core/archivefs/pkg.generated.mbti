@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/archive/zip",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
 }
 
 // Values
@@ -12,7 +13,7 @@ pub const MAX_BYTES : Int32 = 67108864
 
 pub const MAX_ENTRIES : Int32 = 65535
 
-pub async fn collect(ArrayView[String], recursive~ : Bool, for_operand? : (Int32) -> WalkOptions) -> Array[Member]
+pub async fn collect(ArrayView[String], recursive~ : Bool, for_operand? : (Int32) -> WalkOptions, preserve_names? : Bool, missing? : async (Int32, String, @os_error.Kind) -> Unit) -> Array[Member]
 
 pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
 
@@ -37,6 +38,7 @@ pub(all) suberror ArchiveError {
 pub(all) enum Content {
   Regular(BytesView)
   Directory
+  HardLink(String)
   Special
 }
 

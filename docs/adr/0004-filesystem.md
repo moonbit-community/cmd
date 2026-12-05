@@ -377,3 +377,5 @@ opens are separate operations. Files completed before a subsequent I/O error
 remain present. Handle-relative no-follow opens would allow extraction in a
 concurrently modified tree. Safe replacement and metadata restoration require
 separate contracts.
+
+Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.

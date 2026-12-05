@@ -9,7 +9,7 @@ priv struct Wanted {
 
 ///|
 pub(all) struct Operand {
-  name : String
+  name : Bytes
   options : MatchOptions
   exclusions : Int32
 }
@@ -41,7 +41,12 @@ pub(all) enum MissingMember {
 }
 
 ///|
-fn operand_bytes(raw : String) -> Bytes {
+pub fn Operand::new(
+  raw : String,
+  options : MatchOptions,
+  exclusions : Int32,
+  unquote~ : Bool,
+) -> Operand {
   let trimmed = raw.trim_end(chars="/")
   let bytes = @utf8.encode(
     if trimmed.is_empty() && !raw.is_empty() {
@@ -50,9 +55,16 @@ fn operand_bytes(raw : String) -> Bytes {
       trimmed
     },
   )
-  if bytes.find(b"\\") is None {
-    return bytes
+  let name = if unquote && bytes.find(b"\\") is Some(_) {
+    unquote_name(bytes)
+  } else {
+    bytes
   }
+  { name, options, exclusions, }
+}
+
+///|
+fn unquote_name(bytes : Bytes) -> Bytes {
   let out = Buffer()
   for i = 0; i < bytes.length(); {
     let byte = bytes[i]
@@ -115,7 +127,7 @@ pub fn Selection::new(
     })
   }
   for operand in names {
-    let name = operand_bytes(operand.name)
+    let name = operand.name
     wanted.push({
       name,
       options: operand.options,

@@ -58,7 +58,7 @@ fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32, UInt64) raise {
           Some(arg) => {
             guard number(arg[:]) is Some(n) else {
               raise @archivefs.ArchiveError(
-                diagnostic_name(@utf8.encode(arg)) +
+                quote_name(@utf8.encode(arg), colon=true) +
                 ": Invalid number\ntar: Error is not recoverable: exiting now",
               )
             }

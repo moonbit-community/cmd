@@ -37,8 +37,9 @@ fn parse_args(
           "option requires an argument -- 'K'"
         },
       )
-    @cli.CliError(kind=MissingOptionValue, option="exclude", ..) =>
-      raise TarSyntax("option '--exclude' requires an argument")
+    @cli.CliError(kind=MissingOptionValue, option~, ..) if option == "exclude" ||
+      option == "add-file" =>
+      raise TarSyntax("option '--" + option + "' requires an argument")
     @cli.CliError(kind=UnexpectedOptionValue, option~, ..) =>
       raise TarSyntax("option '--" + option + "' doesn't allow an argument")
     error => raise error
@@ -89,7 +90,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
   let (record_size, strip, occurrence) = record_options(parsed)
   let start = parsed.last_value("starting-file")
   let same_order = parsed.contains("same-order")
-  if occurrence != 0UL && parsed.operands.is_empty() {
+  let members = member_options(parsed, positions, create=mode == "create")
+  if occurrence != 0UL && members.names.is_empty() {
     raise TarUsage("--occurrence is meaningless without a file list")
   }
   if mode == "create" {
@@ -105,11 +107,10 @@ async fn tar(args : ArrayView[String]) -> Unit {
     if conflict is Some(option) {
       raise TarUsage("'" + option + "' cannot be used with '-c'")
     }
-    if parsed.operands.is_empty() {
+    if members.names.is_empty() {
       raise TarUsage("Cowardly refusing to create an empty archive")
     }
   }
-  let members = member_options(parsed, positions, create=mode == "create")
   let index = match parsed.last_value("index-file") {
     Some(path) =>
       Some(
@@ -147,9 +148,43 @@ async fn tar(args : ArrayView[String]) -> Unit {
     None => (@stdio.stdout : &@io.BinaryWriter)
   }
   if mode == "create" {
+    let paths = members.names.map(operand => {
+      @utf8.decode(operand.name, ignore_bom=false) catch {
+        _ =>
+          raise @archivefs.ArchiveError(
+            quote_name(operand.name, colon=true) +
+            ": non-UTF-8 filenames require a byte-path filesystem API",
+          )
+      }
+    })
+    let errors : Array[(Int32, String)] = []
     let collected = @archivefs.collect(
-      parsed.operands,
+      paths,
       recursive=members.options.recursive,
+      preserve_names=true,
+      missing=(position, name, kind) => {
+        let before = if name.is_empty() {
+          "tar: Substituting `.' for empty member name\n"
+        } else {
+          ""
+        }
+        let reason = if kind == NotDirectory {
+          "Not a directory"
+        } else {
+          "No such file or directory"
+        }
+        errors.push(
+          (
+            position,
+            before +
+            "tar: " +
+            quote_name(@utf8.encode(name), colon=true) +
+            ": Cannot stat: " +
+            reason +
+            "\n",
+          ),
+        )
+      },
       for_operand=i => {
         let operand = members.names[i]
         let exclude = if operand.exclusions == 0 {
@@ -171,25 +206,36 @@ async fn tar(args : ArrayView[String]) -> Unit {
       raise @archivefs.ArchiveError("archive size limit exceeded")
     }
     @archivefs.write_archive(path, archive)
-    if verbosity > 0 {
-      if zone is Some(_) || block_numbers {
-        for entry in @ustar.read(bytes) {
-          let line = if zone is Some(zone) {
-            entry.describe(zone, numeric_owner~, full_time~)
-          } else {
-            entry.name
-          }
-          let prefix = if block_numbers {
-            "block \{entry.header_block}: "
-          } else {
-            ""
-          }
-          listing.write(@utf8.encode(prefix + line + "\n"))
-        }
+    if verbosity > 0 || !errors.is_empty() {
+      let headers = if verbosity > 0 && (zone is Some(_) || block_numbers) {
+        @ustar.read(bytes)
       } else {
-        for entry in collected {
-          listing.write(@utf8.encode(entry.name + "\n"))
+        []
+      }
+      let mut pending = 0
+      for i in 0..<=collected.length() {
+        while errors.get(pending) is Some((position, message)) && position == i {
+          @stdio.stderr.text.write(message)
+          pending += 1
         }
+        guard verbosity > 0 && collected.get(i) is Some(item) else { continue }
+        let display = quote_name(@utf8.encode(item.name))
+        let line = if zone is Some(zone) {
+          headers[i].describe(
+            zone,
+            numeric_owner~,
+            full_time~,
+            display_name=display,
+          )
+        } else {
+          display
+        }
+        let prefix = if block_numbers {
+          "block \{headers[i].header_block}: "
+        } else {
+          ""
+        }
+        listing.write(@utf8.encode(prefix + line + "\n"))
       }
     }
     if !members.trailing.is_empty() {
@@ -199,6 +245,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
       for option in members.trailing {
         @stdio.stderr.text.write("tar: " + option + " has no effect\n")
       }
+    }
+    if !errors.is_empty() || !members.trailing.is_empty() {
       raise @archivefs.ArchiveError(
         "Exiting with failure status due to previous errors",
       )
@@ -243,7 +291,10 @@ async fn tar(args : ArrayView[String]) -> Unit {
         continue
       }
       OmittedDirectory(name) => {
-        let path = diagnostic_name(@utf8.encode(name.trim_end(chars="/")))
+        let path = quote_name(
+          @utf8.encode(name.trim_end(chars="/")),
+          colon=true,
+        )
         @stdio.stderr.text.write("tar: " + path + ": Omitting\n")
         continue
       }
@@ -253,13 +304,14 @@ async fn tar(args : ArrayView[String]) -> Unit {
       continue
     }
     if verbosity > 0 {
-      let display = if !show_transformed {
+      let raw_display = if !show_transformed {
         entry.name
       } else if stripped.is_empty() && entry.name.has_suffix("/") {
         "/"
       } else {
         stripped
       }
+      let display = quote_name(@utf8.encode(raw_display))
       let line = match zone {
         Some(zone) =>
           entry.describe(zone, numeric_owner~, full_time~, display_name=display)
@@ -277,7 +329,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       if parsed.contains("to-stdout") {
         match entry.content {
           Regular(payload) => @stdio.stdout.write(payload)
-          Directory | Special => ()
+          Directory | HardLink(_) | Special => ()
         }
       } else {
         extraction.push({ name: stripped, content: entry.content, })
@@ -304,7 +356,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
         "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
       )
     }
-    @stdio.stderr.text.write("tar: " + diagnostic_name(name) + reason)
+    @stdio.stderr.text.write("tar: " + quote_name(name, colon=true) + reason)
   }
   if !missing.is_empty() {
     raise @archivefs.ArchiveError(

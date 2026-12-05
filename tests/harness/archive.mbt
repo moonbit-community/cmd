@@ -44,8 +44,17 @@ async fn read_archive_members(
     }
     names.insert(name)
     let plain = row.strip_suffix("/").unwrap_or(row).to_owned()
-    guard safe_relative_path(plain) &&
-      !plain.has_prefix("-") &&
+    let lookup = if zip {
+      plain
+    } else {
+      plain.split("/").filter(part => part != "" && part != ".").join("/")
+    }
+    guard !plain.has_prefix("/") &&
+      (
+        safe_relative_path(lookup) ||
+        (!zip && row.has_suffix("/") && lookup.is_empty())
+      ) &&
+      (!zip || !plain.has_prefix("-")) &&
       !plain.iter().any(c => c is ('*' | '?' | '[' | '\\')) else {
       fail(
         "archive observation requires a literal portable member name: " + name,

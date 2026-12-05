@@ -1,6 +1,6 @@
 name = "cli/tar"
 
-version = "0.1.6"
+version = "0.1.7"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Create, list and extract uncompressed or gzip-compressed ustar archives."
 
 import {
-  "cli/core@0.11.44",
+  "cli/core@0.11.45",
 }

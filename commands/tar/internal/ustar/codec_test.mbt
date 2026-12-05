@@ -26,3 +26,21 @@ test "ustar rejects corrupt checksum and incomplete final records" {
     }
   }
 }
+
+///|
+test "a ustar hard-link header names its first member and has no data blocks" {
+  let archive = @ustar.write([
+    { name: "a", content: Regular(b"payload"), },
+    { name: "./a", content: HardLink("a"), },
+    { name: "b", content: Regular(b"next"), },
+  ])
+  let rows = @ustar.read(archive)
+  assert_eq(rows.map(row => (row.name, row.header_block)), [
+    ("a", 0),
+    ("./a", 2),
+    ("b", 3),
+  ])
+  assert_eq(archive[1024 + 156], b'1')
+  assert_eq(archive[1024 + 157:1024 + 159], b"a\x00")
+  assert_eq(archive[1024 + 124:1024 + 136], b"00000000000\x00")
+}

@@ -16,7 +16,9 @@ fn member_options(
   let rules = []
   let trailing = []
   let patterns = parsed.values("exclude").iter()
+  let added = parsed.values("add-file").iter()
   let mut options = @ustar.default_options
+  let mut unquote = true
   let mut index = 0
   for i in 0..<=parsed.operands.length() {
     let last = i == parsed.operands.length()
@@ -25,6 +27,22 @@ fn member_options(
       let option = parsed.order[index]
       index += 1
       let value = match option {
+        "add-file" => {
+          names.push(
+            @ustar.Operand::new(
+              added.next().unwrap(),
+              options,
+              rules.length(),
+              unquote~,
+            ),
+          )
+          trailing.clear()
+          continue
+        }
+        "unquote" | "no-unquote" => {
+          unquote = option == "unquote"
+          None
+        }
         "recursion" | "no-recursion" => {
           options = { ..options, recursive: option == "recursion", }
           None
@@ -83,11 +101,14 @@ fn member_options(
       }
     }
     if !last {
-      names.push({
-        name: parsed.operands[i],
-        options,
-        exclusions: rules.length(),
-      })
+      names.push(
+        @ustar.Operand::new(
+          parsed.operands[i],
+          options,
+          rules.length(),
+          unquote~,
+        ),
+      )
     }
   }
   { names, rules, options, trailing, }

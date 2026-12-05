@@ -57,9 +57,14 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--no-wildcards-match-slash` | Keep each wildcard within one path component. |
 | `-R`, `--block-number` | Print archive block numbers with listings and end markers. |
 | `--show-omitted-dirs` | Report directories skipped by member selection or exclusions. |
+| `--add-file VALUE` | Insert FILE at this position, including names beginning with a dash. |
+| `--unquote` | Decode escape sequences in subsequent file names. |
+| `--no-unquote` | Preserve backslashes in subsequent file names. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Use `tar -cf files.tar --add-file=-notes` to archive a file whose name begins with a dash. `--add-file` also selects members for listing and extraction. Names accept backslash escapes such as `\040` for a space. `--no-unquote` keeps subsequent backslashes literal and `--unquote` resumes decoding. Creation keeps readable inputs in the archive and exits with status 2 when a named file is missing.
 
 Use `tar -xOf archive.tar --occurrence=2 name` to read the second copy of a named member. A bare `--occurrence` selects the first. `-K MEMBER` starts matching at that member, and `-s` processes the requested names in archive order. A missing name or requested occurrence exits with status 2 after reporting the matches already found.
 
@@ -75,6 +80,6 @@ Member operands match the original archive names. `--strip-components=N` removes
 
 The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 
-Archives contain regular files and directories with UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
+Archives use UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. Creation stores repeated references to the same regular-file path as hard-link headers. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md).

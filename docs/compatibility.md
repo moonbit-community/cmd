@@ -99,6 +99,8 @@ GNU tar records wildcard, anchoring, case and slash settings when each member na
 
 GNU tar `-R` counts 512-byte blocks in the uncompressed archive. Listing and verbose creation report the header block. Verbose extraction reports the block immediately after the header. `--utc` enables detailed listings even without `-v`. `--show-omitted-dirs` reports each directory skipped during listing or extraction.
 
+GNU tar accepts ordinary operands and `--add-file=NAME` in command-line order. The current `--unquote` setting controls octal and C escapes in each name. Archives retain relative path spelling, including `./`. A missing input produces a diagnostic and exit 2 after readable inputs have been archived. File creation needs a UTF-8 host path. The command can match decoded bytes against member names without opening a host path.
+
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
 necessarily mean its requested operation is available. The limits below

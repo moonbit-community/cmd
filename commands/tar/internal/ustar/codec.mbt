@@ -122,7 +122,8 @@ pub fn scan(
     let content : @archivefs.Content = match header[156] {
       b'0' | b'\x00' => Regular(bytes[offset:offset + length])
       b'5' if length == 0 => Directory
-      b'1' | b'2' | b'3' | b'4' | b'6' if length == 0 => Special
+      b'1' if length == 0 => HardLink(text(header, 157, 100))
+      b'2' | b'3' | b'4' | b'6' if length == 0 => Special
       _ => raise @archivefs.ArchiveError("unsupported ustar header: " + name)
     }
     guard count < @archivefs.MAX_ENTRIES else {
@@ -212,6 +213,16 @@ pub fn write(
     let payload : BytesView = match entry.content {
       Regular(bytes) => bytes
       Directory => b""
+      HardLink(target) => {
+        let bytes = @utf8.encode(target)
+        guard bytes.length() <= 100 else {
+          raise @archivefs.ArchiveError(
+            "link target exceeds ustar field: " + target,
+          )
+        }
+        put(header, 157, bytes)
+        b""
+      }
       Special =>
         raise @archivefs.ArchiveError(
           "unsupported archive member: " + entry.name,
@@ -236,7 +247,11 @@ pub fn write(
     octal(header, 116, 7, 0)
     octal(header, 124, 11, payload.length())
     octal(header, 136, 11, 0)
-    header[156] = if entry.content is Directory { b'5' } else { b'0' }
+    header[156] = match entry.content {
+      Directory => b'5'
+      HardLink(_) => b'1'
+      _ => b'0'
+    }
     put(header, 257, b"ustar\x0000")
     octal(header, 148, 6, checksum(Bytes::from_array(header)))
     header[155] = b' '
