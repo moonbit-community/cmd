@@ -114,7 +114,7 @@ async fn output_for(
   Some(
     @download.FileOutput(
       path~,
-      mode=@download.Truncate,
+      mode=options.file_mode,
       content_disposition=disposition,
       remove_on_error=options.remove_on_error,
     ),

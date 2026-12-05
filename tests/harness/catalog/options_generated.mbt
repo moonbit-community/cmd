@@ -56,7 +56,8 @@ fn command_options(name : String) -> Array[String] {
         "no-progress-meter", "http1.0", "http1.1", "range", "out-null", "no-out-null",
         "remote-name-all", "no-remote-name-all", "path-as-is", "no-path-as-is", "show-headers",
         "include", "no-include", "no-show-headers", "dump-header", "output-dir",
-        "create-dirs", "no-create-dirs", "skip-existing", "no-skip-existing",
+        "create-dirs", "no-create-dirs", "skip-existing", "no-skip-existing", "no-clobber",
+        "clobber",
       ]
     "cut" =>
       [

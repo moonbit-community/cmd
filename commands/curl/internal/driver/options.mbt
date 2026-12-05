@@ -23,6 +23,7 @@ priv struct Options {
   outputs : Array[OutputName]
   uploads : Array[String]
   mut output_dir : String?
+  mut file_mode : @download.TransferFileMode
   mut create_dirs : Bool
   mut skip_existing : Bool
   mut remote_header_name : Bool
@@ -178,6 +179,7 @@ fn default_options() -> Options {
     outputs: [],
     uploads: [],
     output_dir: None,
+    file_mode: @download.Truncate,
     create_dirs: false,
     skip_existing: false,
     remote_header_name: DEFAULT_REMOTE_HEADER_NAME,
@@ -257,6 +259,11 @@ fn parse_options(
   options.outputs.append(transfer_outputs(parsed))
   options.uploads.append(parsed.values("upload-file"))
   options.output_dir = parsed.last_value("output-dir")
+  options.file_mode = match parsed.last_occurrence(["clobber", "no-clobber"]) {
+    Some("clobber") => @download.Clobber
+    Some("no-clobber") => @download.Numbered
+    _ => @download.Truncate
+  }
   options.create_dirs = enabled(parsed, "create-dirs")
   options.skip_existing = enabled(parsed, "skip-existing")
   options.remote_header_name = enabled(parsed, "remote-header-name")

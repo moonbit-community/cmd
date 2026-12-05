@@ -43,6 +43,41 @@ fn retry_options() -> Options {
 }
 
 ///|
+async test "no-clobber retries reuse the numbered file opened by the first attempt" {
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      let dir = @fs.tmpdir(prefix="curl-numbered-retry")
+      defer @async.protect_from_cancel(() => @fs.rmdir(dir, recursive=true))
+      let path = dir + "/body"
+      @fs.write_file(path, b"original")
+      let before : Array[Bytes?] = []
+      let server = output_retry_fixture(
+        group,
+        [
+          "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nhello", "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok",
+        ],
+        path + ".1",
+        before,
+      )
+      let options = retry_options()
+      options.file_mode = @download.Numbered
+      options.outputs.push(Named(path))
+      let status = transfer_one(
+        options,
+        "http://127.0.0.1:\{server.addr.port()}/body",
+        0,
+        None,
+      )
+      assert_eq(status, 0)
+      assert_eq(before, [None, Some(b"")])
+      assert_eq(@fs.read_file(path).binary(), b"original")
+      assert_eq(@fs.read_file(path + ".1").binary(), b"ok")
+      assert_false(@fs.exists(path + ".2"))
+    })
+  })
+}
+
+///|
 async test "accepted retries reset opened files before a later empty failure" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {

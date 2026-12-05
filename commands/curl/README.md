@@ -51,6 +51,8 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--output-dir VALUE` | Place named download outputs in the selected directory. |
 | `--create-dirs` | Create missing parent directories for output files and header dumps. |
 | `--skip-existing` | Skip the transfer when its local output path already exists. |
+| `--no-clobber` | Create a numbered output when the requested name already exists. |
+| `--clobber` | Allow overwriting, including a filename from Content-Disposition. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -62,6 +64,8 @@ Use `--help` for the complete option list.
 `-o`, `-O` and `--out-null` each select the output for one URL. `--remote-name-all` supplies the default for subsequent transfers. Repeat `-T` to upload once per URL. Remote names retain percent escapes. A trailing slash uses the last directory name or `curl_response` for the root.
 
 Use `--output-dir downloads --create-dirs -O` to save a URL under `downloads/`. `--create-dirs` also creates parents for a separate `-D` header file. `--skip-existing` checks the local output name before the transfer, including the URL basename for `-OJ`. A server-selected filename is resolved under the same output directory.
+
+With `--no-clobber -o report`, an existing `report` is preserved. Curl creates the first available name from `report.1` through `report.99`. Retries reuse that file. `--clobber` allows replacing a filename supplied by the server through `-OJ`.
 
 HTTP removes `.` and `..` path components, including their percent-encoded forms. `--path-as-is` preserves them in the initial URL and absolute redirects. Request paths use uppercase hex for valid percent escapes. Relative redirects resolve against the current URL.
 

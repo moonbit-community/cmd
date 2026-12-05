@@ -201,6 +201,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 Curl applies `--output-dir` to named downloads, including names selected by `Content-Disposition`. `--create-dirs` creates missing output and header-dump directories with POSIX mode `0750` before umask. The header dump uses its own supplied path. `--skip-existing` follows local symlinks and skips existing files and directories before sending a request. With `-OJ`, the pre-transfer check uses the name derived from the URL.
 
+Curl 8.22.0 and the workspace both try `FILE.1` through `FILE.99` when `--no-clobber` encounters an existing output. Concurrent transfers reserve each filename exclusively. Retries and `--remove-on-error` use the selected path. `--clobber` also permits overwriting a server-selected filename.
+
 Curl variables use case-sensitive ASCII names of 1 through 127 bytes. Byte ranges on files and inline values include both endpoints. Importing an existing environment variable uses its entire value. The `--expand-*` options accept colon-separated functions, preserve arbitrary non-NUL bytes in request bodies and variable assignments, and limit an expanded value to 9,999,999 bytes. Missing variable files produce curl exit 26. Text-valued URL and filename arguments require UTF-8.
 
 On Linux, a missing `/etc/localtime` with unset `TZ` selects UTC. Named zone files take precedence. For an inline daylight timezone without dates, a host with no `posixrules` file uses the GNU fallback transitions in March and November. An installed custom `posixrules` table used without a matching named zone still requires explicit transition dates.

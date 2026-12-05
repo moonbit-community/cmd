@@ -33,6 +33,30 @@ async test "temporary cleanup is idempotent and refuses directories" {
 }
 
 ///|
+async test "concurrent numbered outputs reserve distinct files without replacing the original" {
+  let dir = @fs.tmpdir(prefix="curl-numbered")
+  defer @async.protect_from_cancel(() => @fs.rmdir(dir, recursive=true))
+  let base = @fsops.join(dir, "report")
+  @fs.write_file(base, "original")
+  @async.with_task_group(group => {
+    for i in 1..<=4 {
+      group.spawn_bg(() => {
+        let (_, file) = open_numbered(base).unwrap()
+        defer file.close()
+        file.write(i.to_string())
+      })
+    }
+  })
+  let values = []
+  for i in 1..<=4 {
+    values.push(@fs.read_file(base + ".\{i}").text())
+  }
+  values.sort()
+  assert_eq(values, ["1", "2", "3", "4"])
+  assert_eq(@fs.read_file(base).text(), "original")
+}
+
+///|
 async test "file ranges cross read buffers without skipping or repeating bytes" {
   let root = @fs.tmpdir(prefix="curl-file-range")
   defer (@fs.rmdir(root, recursive=true) catch { _ => () })

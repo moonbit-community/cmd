@@ -25,6 +25,8 @@ pub(all) enum RedirectPolicy {
 #derive(Eq, Debug)
 pub(all) enum TransferFileMode {
   Truncate
+  Clobber
+  Numbered
   Append
 }
 

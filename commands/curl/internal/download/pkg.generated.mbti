@@ -92,6 +92,8 @@ pub fn TransferEvent::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug)
 pub(all) enum TransferFileMode {
   Truncate
+  Clobber
+  Numbered
   Append
 }
 pub fn TransferFileMode::equal(Self, Self) -> Bool

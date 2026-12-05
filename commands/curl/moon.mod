@@ -1,6 +1,6 @@
 name = "cli/curl"
 
-version = "0.2.21"
+version = "0.2.22"
 
 readme = "README.md"
 

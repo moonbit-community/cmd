@@ -37,12 +37,12 @@ async fn TransferSink::new(
     output
   }
   let buffered = output is FileOutput(..)
-  let exclusive = output is FileOutput(content_disposition=true, ..) &&
+  let name_selected = output is FileOutput(content_disposition=true, ..) &&
     filename is Some(filename) &&
     filename != "" &&
     @fsops.basename(filename) != "." &&
     @fsops.basename(filename) != ".."
-  let deferred_open = buffered && !exclusive
+  let deferred_open = buffered && !name_selected
   {
     output,
     filename,
@@ -51,7 +51,15 @@ async fn TransferSink::new(
     sink: if deferred_open {
       None
     } else {
-      Some(open_sink(output, filename, exclusive~, observer?, opening_bytes?))
+      Some(
+        open_sink(
+          output,
+          filename,
+          selected_name=name_selected,
+          observer?,
+          opening_bytes?,
+        ),
+      )
     },
     started: false,
     pending: [],
@@ -197,7 +205,7 @@ priv enum OutputSink {
 async fn open_sink(
   output : TransferOutput,
   filename : String?,
-  exclusive~ : Bool = false,
+  selected_name~ : Bool = false,
   observer? : async (TransferEvent) -> Unit,
   opening_bytes? : Int32,
 ) -> OutputSink {
@@ -207,13 +215,13 @@ async fn open_sink(
     FileOutput(mode~, remove_on_error~, ..) => {
       let path = output_path(output, filename).unwrap()
       let opened = try {
-        if exclusive {
-          (path, @fsops.open_output(path, CreateNew))
-        } else {
-          match mode {
-            Truncate => (path, @fsops.open_output(path, CreateOrTruncate))
-            Append => (path, @fsops.open_output(path, AppendOrCreate))
-          }
+        match mode {
+          Numbered => open_numbered(path)
+          Truncate | Append if selected_name =>
+            Some((path, @fsops.open_output(path, CreateNew)))
+          Truncate | Clobber =>
+            Some((path, @fsops.open_output(path, CreateOrTruncate)))
+          Append => Some((path, @fsops.open_output(path, AppendOrCreate)))
         }
       } catch {
         err => {
@@ -226,23 +234,29 @@ async fn open_sink(
             // EISDIR on the supported Linux and macOS hosts.
             @os_error.OSError(21, ..) if !(@async.platform is Windows) =>
               "Is a directory"
+            @os_error.OSError(code, ..) if (code, @async.platform)
+              is ((36, Linux) | (63, MacOS) | (206, Windows)) =>
+              "File name too long"
             _ => err.to_string()
           }
           emit(
             observer,
             OutputWarning("Failed to open the file \{path}: \{reason}"),
           )
-          raise transfer_error(
-            OutputFailure,
-            match opening_bytes {
-              Some(n) => "client returned ERROR on write of \{n} bytes"
-              // A post-transfer open failure returns 23 with only its warning.
-              None => ""
-            },
-          )
+          None
         }
       }
-      FileSink(opened.0, opened.1, remove_on_error)
+      guard opened is Some((chosen, file)) else {
+        raise transfer_error(
+          OutputFailure,
+          match opening_bytes {
+            Some(n) => "client returned ERROR on write of \{n} bytes"
+            // A post-transfer open failure returns 23 with only its warning.
+            None => ""
+          },
+        )
+      }
+      FileSink(chosen, file, remove_on_error)
     }
   }
 }
