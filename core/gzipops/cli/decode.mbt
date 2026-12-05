@@ -1,12 +1,14 @@
 ///|
 async fn decode_input(
   input : &@io.BinaryReader,
+  output : &@io.BinaryWriter,
   file : @fs.File?,
   label : String,
   ending : String?,
   listing : Listing?,
   verbosity : Verbosity,
   test_only~ : Bool,
+  kept~ : Bool,
   restore_name~ : Bool,
   windows~ : Bool,
 ) -> Bool {
@@ -37,7 +39,7 @@ async fn decode_input(
   let mut first = true
   let report = @gzipops.decode_report(
     input,
-    @stdio.stdout,
+    output,
     test_only~,
     name_limit?,
     on_extra=length => {
@@ -102,9 +104,7 @@ async fn decode_input(
     if test_only {
       @stdio.stderr.text.write(" OK\n")
     } else if file is Some(_) {
-      @stdio.stderr.text.write(
-        ratio(report.sizes) + " -- replaced with stdout\n",
-      )
+      @stdio.stderr.text.write(ratio(report.sizes) + stdout_action(kept))
     }
   }
   warning

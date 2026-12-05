@@ -24,6 +24,8 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
 | `-d`, `--decompress`, `--uncompress` | Decompress (default for gunzip and zcat). |
 | `-t`, `--test` | Validate compressed input without output. |
+| `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
+| `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `-n`, `--no-name` | Omit name/time metadata when compressing. |
@@ -39,6 +41,10 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 Use `--help` for the complete option list.
 
 ## Notes
+
+On Windows, `--ascii` compresses CRLF as LF and stops reading at the first Ctrl-Z. It expands LF to CRLF when decompressing. On POSIX it prints a warning unless quiet mode is active.
+
+`-kvc FILE` keeps the input and reports `created stdout`. Writing a named sibling with `-k FILE` requires filesystem metadata operations. Use `-kc FILE > FILE.gz` to choose the destination yourself.
 
 `-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
 

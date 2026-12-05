@@ -150,8 +150,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/zcat@0.1.13 metadata contract",
-      "expected_stdout_text": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+      "source_version": "workspace cli/zcat@0.1.14 metadata contract",
+      "expected_stdout_text": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
       "expected_stderr_text": ""
     },
     {
@@ -169,8 +169,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/zcat@0.1.13 metadata contract",
-      "expected_stdout_text": "zcat 0.1.13\n",
+      "source_version": "workspace cli/zcat@0.1.14 metadata contract",
+      "expected_stdout_text": "zcat 0.1.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -432,7 +432,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "zcat 0.1.13\n",
+      "expected_stdout_text": "zcat 0.1.14\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -1556,6 +1556,944 @@
       "expected_status": 2,
       "expected_stderr_text": "gzip: dir/notes: unknown suffix -- ignored\n",
       "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 12:34                  23                   3 -66.7% dir/one.tar\n"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-dc",
+      "command": "zcat",
+      "args": [
+        "-adc"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-quiet",
+      "command": "zcat",
+      "args": [
+        "--quiet",
+        "--ascii",
+        "-dc"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "abc"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-repeat",
+      "command": "zcat",
+      "args": [
+        "-aa",
+        "--ascii",
+        "-dc",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-quiet-last",
+      "command": "zcat",
+      "args": [
+        "-avqc",
+        "-d",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "abc"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-verbose-last",
+      "command": "zcat",
+      "args": [
+        "-qavdc",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\npayload.gz:\t-66.7% -- replaced with stdout\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-test",
+      "command": "zcat",
+      "args": [
+        "-at",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-list",
+      "command": "zcat",
+      "args": [
+        "--ascii",
+        "-l",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% payload\n"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-list-quiet",
+      "command": "zcat",
+      "args": [
+        "-alq",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "                 23                   3 -66.7% payload\n"
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-bad-stream",
+      "command": "zcat",
+      "args": [
+        "-at"
+      ],
+      "files": [],
+      "stdin_hex": "626164",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\n\ngzip: stdin: not in gzip format\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-before-bad-suffix",
+      "command": "zcat",
+      "args": [
+        "--ascii",
+        "-S",
+        "",
+        "-t"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\ngzip: invalid suffix ''\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-after-bad-suffix",
+      "command": "zcat",
+      "args": [
+        "-S",
+        "/",
+        "--ascii",
+        "-t"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: suffix contains '/'\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-ascii-missing-input",
+      "command": "zcat",
+      "args": [
+        "-adc",
+        "missing"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\ngzip: missing.gz: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-file-to-stdout",
+      "command": "zcat",
+      "args": [
+        "-kdc",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-verbose-decode",
+      "command": "zcat",
+      "args": [
+        "--keep",
+        "-dvc",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "payload.gz:\t-66.7% -- created stdout\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-verbose-stdin",
+      "command": "zcat",
+      "args": [
+        "-kdvc"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-integrity",
+      "command": "zcat",
+      "args": [
+        "--keep",
+        "-tv",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "payload.gz:\t OK\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-list",
+      "command": "zcat",
+      "args": [
+        "-kl",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% payload\n"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-repeat-quiet",
+      "command": "zcat",
+      "args": [
+        "-kkqvc",
+        "-d",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "payload.gz:\t-66.7% -- created stdout\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-multiple",
+      "command": "zcat",
+      "args": [
+        "-kdvc",
+        "payload.gz",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "payload.gz:\t-66.7% -- created stdout\npayload.gz:\t-66.7% -- created stdout\n",
+      "expected_stdout_hex": "00ff0a00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-stdin-between",
+      "command": "zcat",
+      "args": [
+        "-kdvc",
+        "payload.gz",
+        "-",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "payload.gz:\t-66.7% -- created stdout\npayload.gz:\t-66.7% -- created stdout\n",
+      "expected_stdout_hex": "00ff0a61626300ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-missing-and-valid",
+      "command": "zcat",
+      "args": [
+        "-kdc",
+        "missing",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: missing.gz: No such file or directory\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-ascii-verbose",
+      "command": "zcat",
+      "args": [
+        "-akdvc",
+        "payload.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "ascii",
+        "keep"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "payload.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: option --ascii ignored on this system\npayload.gz:\t-66.7% -- created stdout\n",
+      "expected_stdout_hex": "00ff0a"
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-bad-checksum",
+      "command": "zcat",
+      "args": [
+        "-kdt",
+        "bad.gz"
+      ],
+      "files": [
+        {
+          "path": "bad.gz",
+          "content_hex": "1f8b08000000000000034b4c4a06000141243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "bad.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "\ngzip: bad.gz: invalid compressed data--crc error\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-zcat-text-keep-keep-recursive-list",
+      "command": "zcat",
+      "args": [
+        "-rklt",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "dir/raw",
+          "content_hex": "4142"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "keep"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "dir/raw",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% dir/a\n"
+    },
+    {
+      "id": "zcat-ascii-windows-stdin",
+      "args": [
+        "--ascii",
+        "-dc"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b080000000000000373e4e572e27296facf0000b4d6811309000000",
+      "environment": {},
+      "expected_stdout_hex": "410d0d0a420d0a431aff00",
+      "expected_stderr_text": "",
+      "expected_status": 0,
+      "expected_files": [],
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "GNU gzip 1.14 gzip.c native text streams and tailor.h Win32 OS code with Microsoft CRT text-mode translation.",
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "command": "zcat"
+    },
+    {
+      "id": "zcat-ascii-windows-named",
+      "args": [
+        "-adc",
+        "data.gz"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_hex": "1f8b080000000000000373e4e572e27296facf0000b4d6811309000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {},
+      "expected_stdout_hex": "410d0d0a420d0a431aff00",
+      "expected_stderr_text": "",
+      "expected_status": 0,
+      "expected_files": [
+        {
+          "path": "data.gz",
+          "unchanged": true
+        }
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "GNU gzip 1.14 gzip.c native text streams and tailor.h Win32 OS code with Microsoft CRT text-mode translation.",
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "command": "zcat"
+    },
+    {
+      "id": "zcat-ascii-windows-multiple-members",
+      "args": [
+        "-adc"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b080000000000000373e4e572e27296facf0000b4d68113090000001f8b080000000000000373e4e572e27296facf0000b4d6811309000000",
+      "environment": {},
+      "expected_stdout_hex": "410d0d0a420d0a431aff00410d0d0a420d0a431aff00",
+      "expected_stderr_text": "",
+      "expected_status": 0,
+      "expected_files": [],
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "GNU gzip 1.14 gzip.c native text streams and tailor.h Win32 OS code with Microsoft CRT text-mode translation.",
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "command": "zcat"
+    },
+    {
+      "id": "zcat-ascii-windows-integrity",
+      "args": [
+        "-at"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b080000000000000373e4e572e27296facf0000b4d6811309000000",
+      "environment": {},
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "",
+      "expected_status": 0,
+      "expected_files": [],
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "source_version": "GNU gzip 1.14 gzip.c native text streams and tailor.h Win32 OS code with Microsoft CRT text-mode translation.",
+      "coverage": [
+        "ascii"
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "command": "zcat"
     }
   ]
 }

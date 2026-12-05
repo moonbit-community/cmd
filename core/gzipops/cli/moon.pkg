@@ -8,10 +8,15 @@ import {
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/buffer",
   "cli/core/gzipops",
   "cli/core/cli" @args,
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/stdio",
 }
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
 
 supported_targets = "wasm"

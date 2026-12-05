@@ -329,6 +329,8 @@ Capacity requires a public filesystem-statistics operation. Updating the times o
 
 Gzip reads the basename of each named operand and the modification time from its open regular-file handle. Linux and macOS can also inspect a redirected stdin descriptor. Windows has no public operation that gives the timestamp of the inherited input descriptor. MoonX does not expose the Preview 1 `fd_filestat_get` import. Default compression stores zero there and an explicit `-N` on stdin reports the limitation. Verbose stdin listings there use the selected stored time when present, otherwise the last available time, initially zero. Recursive gzip traversal reads names from each open directory and closes it before visiting the children. A named-file replacement also needs permission bits, ownership and a timestamp setter. An eligible recursive input reports that boundary before creating an output or removing the source.
 
+Keeping the input with `gzip -k` or `gunzip -k` still requires copying the input metadata to the new sibling. Until the public Wasm file API can set those attributes, the command reports the limitation and leaves both paths untouched. With `-c`, the caller owns the destination and the stream can be written directly.
+
 Readlink and realpath use the same component resolver. A resolved pathname
 answers canonicalization queries. Relative and dangling link text requires
 a binding that returns the bytes from the runtime. The released Preview 1

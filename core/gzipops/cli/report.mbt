@@ -6,6 +6,25 @@ priv enum Verbosity {
 }
 
 ///|
+fn stdout_action(kept : Bool) -> String {
+  if kept {
+    " -- created stdout\n"
+  } else {
+    " -- replaced with stdout\n"
+  }
+}
+
+///|
+async fn report_named_output(command : String, kept : Bool) -> Unit {
+  let reason = if kept {
+    "cannot preserve file metadata for named output"
+  } else {
+    "in-place replacement is unsupported"
+  }
+  @stdio.stderr.text.write("\{command}: \{reason}; use -c\n")
+}
+
+///|
 fn ratio(sizes : @gzipops.Sizes) -> String {
   let percent = if sizes.uncompressed == 0L {
     0.0

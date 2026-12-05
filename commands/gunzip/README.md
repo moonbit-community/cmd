@@ -23,6 +23,8 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 | --- | --- |
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
 | `-t`, `--test` | Validate compressed input without output. |
+| `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
+| `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `-q`, `--quiet`, `--silent` | Suppress warnings about trailing data, directories and timestamps. |
@@ -35,6 +37,10 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 Use `--help` for the complete option list.
 
 ## Notes
+
+On Windows, `--ascii` writes CRLF for every decoded LF. Integrity checks still use the original bytes in the archive. On POSIX the option warns unless quiet mode is active.
+
+`gunzip -kvc FILE.gz` keeps the input and reports `created stdout`. Use `gunzip -kc FILE.gz > FILE` to choose the output path. Automatic creation of a named sibling requires filesystem metadata operations.
 
 `-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
 

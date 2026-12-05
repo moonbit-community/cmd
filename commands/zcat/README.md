@@ -22,6 +22,8 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 | Option | Description |
 | --- | --- |
 | `-t`, `--test` | Validate compressed input without output. |
+| `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
+| `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `--help`, `-h`, `-H` | Show help. |
@@ -33,6 +35,8 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 Use `--help` for the complete option list.
 
 ## Notes
+
+On Windows, `--ascii` expands LF to CRLF in decoded output. On POSIX it prints a warning unless quiet mode is active. With a named input, `-kv` reports `created stdout`.
 
 `-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
 

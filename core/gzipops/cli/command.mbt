@@ -61,17 +61,24 @@ pub async fn run(
       _ => ()
     }
   }
-  if suffix.is_empty() || @utf8.encode(suffix).length() > 30 {
-    @stdio.stderr.text.write("gzip: invalid suffix '\{suffix}'\n")
-    return 1
-  }
-  let level = gzip_level(parsed)
   let verbosity : Verbosity = match
     parsed.last_occurrence(["quiet", "verbose"]) {
     Some("quiet") => Quiet
     Some("verbose") => Verbose
     _ => Normal
   }
+  let quiet = verbosity is Quiet
+  let windows = @platform.is_windows()
+  let ascii = parsed.contains("ascii")
+  if ascii && !windows && !quiet {
+    @stdio.stderr.text.write("gzip: option --ascii ignored on this system\n")
+  }
+  if suffix.is_empty() || @utf8.encode(suffix).length() > 30 {
+    @stdio.stderr.text.write("gzip: invalid suffix '\{suffix}'\n")
+    return 1
+  }
+  let level = gzip_level(parsed)
+  let kept = parsed.contains("keep")
   let listing = if parsed.contains("list") {
     Some(Listing::new(verbosity))
   } else {
@@ -84,15 +91,23 @@ pub async fn run(
   let recursive = parsed.contains("recursive")
   let in_place = !test_only && command != "zcat" && !parsed.contains("stdout")
   if in_place && !recursive && parsed.operands.any(path => path != "-") {
-    @stdio.stderr.text.write(
-      "\{command}: in-place replacement is unsupported; use -c\n",
-    )
+    report_named_output(command, kept)
     return 2
   }
   let name_option = parsed.last_occurrence(["name", "no-name"])
   let save_metadata = name_option != Some("no-name")
-  let quiet = verbosity is Quiet
-  let windows = @platform.is_windows()
+  let output : &@io.BinaryWriter = if windows &&
+    ascii &&
+    decompress &&
+    !test_only {
+    (
+      WindowsTextOutput::{
+        sink: @stdio.stdout,
+        controller: @io.BinaryWriterController(),
+      } : &@io.BinaryWriter)
+  } else {
+    @stdio.stdout
+  }
   let paths : Array[InputPath] = if parsed.operands.is_empty() {
     [Operand("-")]
   } else {
@@ -158,9 +173,7 @@ pub async fn run(
           continue
         }
         if in_place {
-          @stdio.stderr.text.write(
-            "\{command}: in-place replacement is unsupported; use -c\n",
-          )
+          report_named_output(command, kept)
           return 2
         }
       }
@@ -171,12 +184,14 @@ pub async fn run(
       if decompress {
         if decode_input(
             input,
+            output,
             file,
             label,
             ending,
             listing,
             verbosity,
             test_only~,
+            kept~,
             restore_name=name_option == Some("name"),
             windows~,
           ) &&
@@ -228,8 +243,17 @@ pub async fn run(
           0U
         }
       }
+      let translated = if windows && ascii {
+        Some(@io.MemoryReader(writer => read_windows_text(input, writer)))
+      } else {
+        None
+      }
+      defer (if translated is Some(reader) { reader.close() })
       @gzipops.encode(
-        input,
+        match translated {
+          Some(reader) => (reader : &@io.BinaryReader)
+          None => input
+        },
         @stdio.stdout,
         level~,
         original_name?,
@@ -238,7 +262,7 @@ pub async fn run(
         on_sizes=sizes => {
           if verbosity is Verbose {
             let ending = if file is Some(_) {
-              " -- replaced with stdout\n"
+              stdout_action(kept)
             } else {
               "\n"
             }

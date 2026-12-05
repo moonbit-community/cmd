@@ -87130,6 +87130,1182 @@
         "posix"
       ],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-dc",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-dc",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-quiet",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-repeat",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-repeat",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-quiet-last",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-quiet-last",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-verbose-last",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-verbose-last",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-test",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-test",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-list",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-list",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-list-quiet",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-list-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-bad-stream",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-bad-stream",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-before-bad-suffix",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-before-bad-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-after-bad-suffix",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-after-bad-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-missing-input",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-missing-input",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-file-to-stdout",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-file-to-stdout",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-verbose-decode",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-verbose-decode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-verbose-stdin",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-verbose-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-integrity",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-integrity",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-list",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-repeat-quiet",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-repeat-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-multiple",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-multiple",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-stdin-between",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-stdin-between",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-missing-and-valid",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-missing-and-valid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-ascii-verbose",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-ascii-verbose",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-bad-checksum",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-bad-checksum",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-recursive-list",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-recursive-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-compress-stdin",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-compress-stdin",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-compress-file",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-compress-file",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-compress-file",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-compress-file",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-compress-stdin",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-compress-stdin",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-compress-empty",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-compress-empty",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-keep-mixed-compression",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-keep-mixed-compression",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-text-keep-ascii-keep-compression",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-text-keep-ascii-keep-compression",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-dc",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-dc",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-quiet",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-repeat",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-repeat",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-quiet-last",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-quiet-last",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-verbose-last",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-verbose-last",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-test",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-test",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-list",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-list",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-list-quiet",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-list-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-bad-stream",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-bad-stream",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-before-bad-suffix",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-before-bad-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-after-bad-suffix",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-after-bad-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-ascii-missing-input",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-ascii-missing-input",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-file-to-stdout",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-file-to-stdout",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-verbose-decode",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-verbose-decode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-verbose-stdin",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-verbose-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-integrity",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-integrity",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-list",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-repeat-quiet",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-repeat-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-multiple",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-multiple",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-stdin-between",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-stdin-between",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-missing-and-valid",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-missing-and-valid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-ascii-verbose",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-ascii-verbose",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-bad-checksum",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-bad-checksum",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-text-keep-keep-recursive-list",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-text-keep-keep-recursive-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-dc",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-dc",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-quiet",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-repeat",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-repeat",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-quiet-last",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-quiet-last",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-verbose-last",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-verbose-last",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-test",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-test",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-list",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-list",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-list-quiet",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-list-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-bad-stream",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-bad-stream",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-before-bad-suffix",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-before-bad-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-after-bad-suffix",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-after-bad-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-ascii-missing-input",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-ascii-missing-input",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-file-to-stdout",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-file-to-stdout",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-verbose-decode",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-verbose-decode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-verbose-stdin",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-verbose-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-integrity",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-integrity",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-list",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-repeat-quiet",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-repeat-quiet",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-multiple",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-multiple",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-stdin-between",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-stdin-between",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-missing-and-valid",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-missing-and-valid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-ascii-verbose",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-ascii-verbose",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-bad-checksum",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-bad-checksum",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-text-keep-keep-recursive-list",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-text-keep-keep-recursive-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-stdin",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-stdin",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-named",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-named",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-multiple-members",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-multiple-members",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-integrity",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-integrity",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-compress-stdin",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-compress-stdin",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-compress-file",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-compress-file",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-ascii-windows-compress-leading-control-z",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-ascii-windows-compress-leading-control-z",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-keep-named-metadata-boundary",
+      "command": "gzip",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-keep-named-metadata-boundary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gunzip-ascii-windows-stdin",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gunzip-ascii-windows-stdin",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gunzip-ascii-windows-named",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gunzip-ascii-windows-named",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gunzip-ascii-windows-multiple-members",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gunzip-ascii-windows-multiple-members",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gunzip-ascii-windows-integrity",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gunzip-ascii-windows-integrity",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gunzip-keep-named-metadata-boundary",
+      "command": "gunzip",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gunzip-keep-named-metadata-boundary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:zcat-ascii-windows-stdin",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "zcat-ascii-windows-stdin",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:zcat-ascii-windows-named",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "zcat-ascii-windows-named",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:zcat-ascii-windows-multiple-members",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "zcat-ascii-windows-multiple-members",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:zcat-ascii-windows-integrity",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "zcat-ascii-windows-integrity",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-keep-recursive-metadata-boundary",
+      "command": "gzip",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-keep-recursive-metadata-boundary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gunzip-keep-recursive-metadata-boundary",
+      "command": "gunzip",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gunzip-keep-recursive-metadata-boundary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

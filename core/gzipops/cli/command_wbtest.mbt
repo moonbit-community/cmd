@@ -52,3 +52,35 @@ test "gzip level parsing rejects zero and unsupported long numeric forms" {
     }
   }
 }
+
+///|
+async test "Windows text input handles CRLF across reads and stops at control Z" {
+  let prefix = Bytes::make(@stream.chunk_size - 1, b'a')
+  let source = @io.MemoryReader(writer => {
+    writer.write(prefix + b"\r")
+    writer.write(b"\n\r\r\n\x00\xff\r\x1aafter")
+  })
+  defer source.close()
+  let result = @io.MemoryReader(writer => read_windows_text(source, writer))
+  defer result.close()
+  assert_eq(result.read_all(), prefix + b"\n\r\n\x00\xff\r")
+  let source = @io.MemoryReader(writer => writer.write(b"text\r"))
+  defer source.close()
+  let result = @io.MemoryReader(writer => read_windows_text(source, writer))
+  defer result.close()
+  assert_eq(result.read_all(), b"text\r")
+}
+
+///|
+async test "Windows text output expands each LF and preserves other bytes" {
+  let output = @io.MemoryReader(sink => {
+    let writer : &@io.BinaryWriter = WindowsTextOutput::{
+      sink,
+      controller: @io.BinaryWriterController(),
+    }
+    writer.write(b"\x00\x1a\xff\r")
+    writer.write(b"\n\r\n\n")
+  })
+  defer output.close()
+  assert_eq(output.read_all(), b"\x00\x1a\xff\r\r\n\r\r\n\r\n")
+}
