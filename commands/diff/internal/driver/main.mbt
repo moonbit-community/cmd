@@ -30,6 +30,7 @@ priv enum Style {
   Unified
   Context
   SideBySide
+  Merged
   Script(@compare.ScriptFormat)
 }
 
@@ -44,6 +45,7 @@ priv struct DiffSettings {
   minimal : Bool
   context : Int32
   function_pattern : @compare.LinePattern?
+  merge : @compare.MergeFormats?
   width : Int64
   common : @compare.CommonLines
   labels : Array[String]
@@ -54,6 +56,14 @@ priv struct DiffSettings {
   new_file : Bool
   unidirectional : Bool
   command : String
+}
+
+///|
+fn DiffSettings::shows_common(self : DiffSettings) -> Bool {
+  match self.merge {
+    Some(formats) => formats.shows_common
+    None => self.style is SideBySide && self.common != Omit
+  }
 }
 
 ///|
@@ -70,7 +80,8 @@ priv struct Comparison {
 ///|
 fn option_takes_next(arg : String) -> Bool {
   if arg.has_prefix("--") {
-    return arg
+    return merge_option(arg[2:]) ||
+      arg
       is ("--label"
       | "--tabsize"
       | "--width"
@@ -85,7 +96,7 @@ fn option_takes_next(arg : String) -> Bool {
   }
   if arg.has_prefix("-") {
     for i in 1..<arg.length() {
-      if arg[i] is ('U' | 'C' | 'F' | 'I' | 'W' | 'x' | 'X' | 'S') {
+      if arg[i] is ('U' | 'C' | 'D' | 'F' | 'I' | 'W' | 'x' | 'X' | 'S') {
         return i + 1 == arg.length()
       }
     }
@@ -185,9 +196,7 @@ async fn compare_files(
   let same_path = task.left.path == task.right.path &&
     !missing_left &&
     !missing_right
-  let show_common = settings.style is SideBySide &&
-    settings.common != Omit &&
-    !settings.brief
+  let show_common = settings.shows_common() && !settings.brief
   if same_path && !show_common {
     return identical_status()
   }
@@ -292,6 +301,13 @@ async fn compare_files(
         offset=script.prefix,
       ),
     )
+  } else if settings.merge is Some(formats) {
+    @stdio.stdout.write(
+      formats.render(left, right, script, options=settings.comparison),
+    )
+    if !differs {
+      return identical_status()
+    }
   } else if settings.style is SideBySide {
     @stdio.stdout.write(
       @compare.side_by_side(
@@ -443,8 +459,11 @@ async fn compare_path(
   }
   if left_real is Some(real) &&
     right_real == Some(real) &&
-    !(settings.style is SideBySide && settings.common != Omit) {
+    !settings.shows_common() {
     return 0
+  }
+  if settings.merge is Some(_) {
+    raise DiffError("-D option not supported with directories")
   }
   if task.parent is Some(_) && !settings.recursive {
     @stdio.stdout.text.write(
@@ -553,7 +572,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       | "starting-file"
       | "width"
       | "ignore-matching-lines"
-      | "show-function-line") => {
+      | "show-function-line") ||
+      merge_option(option[:]) => {
       let arg = normalized.last().unwrap()
       if arg.has_prefix("--") {
         raise usage_error("option '\{arg}' requires an argument")
@@ -582,6 +602,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let function_values = parsed.values("show-function-line").iter()
   let ignored = LinePatterns::new(profile)
   let functions = LinePatterns::new(profile)
+  let formats : Map[String, String] = Map([])
+  let format_values : Map[String, Iter[String]] = Map([])
+  for name, _ in parsed.occurrences {
+    if merge_option(name[:]) {
+      format_values[name] = parsed.values(name).iter()
+    }
+  }
   let horizon_values = parsed.values("horizon-lines").iter()
   let mut tabsize : Int64? = None
   let mut width : Int64? = None
@@ -589,6 +616,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut style : Style? = None
   for mode in parsed.order {
     let next : Style = match mode {
+      name if merge_option(name[:]) => {
+        set_format(formats, name, format_values[name].next().unwrap())
+        Merged
+      }
       "ignore-matching-lines" => {
         ignored.add(ignore_values.next().unwrap())
         continue
@@ -770,6 +801,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
     },
     context,
     function_pattern,
+    merge: if style is Merged {
+      Some(@compare.MergeFormats::new(formats))
+    } else {
+      None
+    },
     labels,
     recursive: parsed.contains("recursive"),
     exclusions,

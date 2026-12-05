@@ -211,6 +211,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+GNU diff’s `-D` and custom line and group formats merge file inputs. They support old and new line numbers, widths and precisions, decimal, octal and hexadecimal values, byte literals and conditional text. `%L` preserves an incomplete final line. The default line format adds a newline. Comparing two different directories in this mode reports exit status 2.
+
 GNU diff and the workspace select function headings from the original left file before the hunk’s leading context. `-p` selects context output when no format was given. `-F RE` supplies a basic regular expression for context or unified headers and can be repeated. The 40-byte excerpt preserves source bytes even at a multibyte boundary.
 
 GNU diff and the workspace apply `-I` to whole groups of changed lines. Matched changes can still appear inside the context of a nearby visible change. Repeated expressions form a single GNU basic regular expression, with byte matching in C and character matching in UTF-8 locales.

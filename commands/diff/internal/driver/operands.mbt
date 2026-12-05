@@ -205,6 +205,14 @@ async fn OperandBatch::compare(
   } else {
     self.right_dir.status(right)
   }
+  // With a missing first operand GNU skips the second stat. Reading an
+  // existing directory as the second file then fails, even with -rN.
+  if left_info is Absent(_) &&
+    right_info is Found(Directory) &&
+    (settings.new_file || settings.unidirectional) {
+    report_input_error(right.name, "Is a directory")
+    return 2
+  }
   if left_info is Found(Directory) &&
     right_info is Found(kind) &&
     kind != Directory {

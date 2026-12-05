@@ -79,6 +79,13 @@ pub enum LinePattern {
 }
 pub fn LinePattern::compile(String, @textwidth.Profile) -> Self raise
 
+pub struct MergeFormats {
+  shows_common : Bool
+  // private fields
+}
+pub fn MergeFormats::new(Map[String, String]) -> Self
+pub fn MergeFormats::render(Self, Array[Line], Array[Line], EditScript, options~ : CompareOptions) -> Bytes
+
 #derive(Eq)
 pub(all) enum ScriptFormat {
   Ed

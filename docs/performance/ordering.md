@@ -58,6 +58,8 @@ For `-I`, diff compiles the supplied expressions before reading operands. It tes
 
 For function headings, each hunk scans backward in the original left file and reuses the previous heading when there is no newer match. The search stops at the preceding hunk’s search boundary, so each eligible record is tested at most once. The renderer keeps a view of the selected record. [Header rendering](../../commands/diff/internal/compare/output.mbt)
 
+Merged output compiles its group and line formats once per invocation. Conditional branches use forward jumps, and literals borrow slices of the encoded format. The renderer traverses the same original record ranges as side-by-side output. Runtime depends on the format instructions visited and bytes written. Repeating a line placeholder intentionally repeats that part of the output. [Format parsing](../../commands/diff/internal/compare/format_program.mbt) · [Merge rendering](../../commands/diff/internal/compare/merge_format.mbt)
+
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain
 additional allocations, and difficult edit structure still affects work.

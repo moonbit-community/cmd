@@ -53,11 +53,22 @@ Use `-y -W 80` to compare files side by side in 80 columns. Other output formats
 | `-I VALUE`, `--ignore-matching-lines VALUE` | Ignore changes in which every affected line matches a supplied basic regular expression. |
 | `-p`, `--show-c-function` | Show the preceding C function in each context or unified hunk header. |
 | `-F VALUE`, `--show-function-line VALUE` | Use a basic regular expression to select preceding lines for hunk headers. |
+| `-D VALUE`, `--ifdef VALUE` | Merge files with C preprocessor directives for the supplied name. |
+| `--line-format VALUE` | Set the output format for every line. |
+| `--old-line-format VALUE` | Set the format for lines from the old file. |
+| `--new-line-format VALUE` | Set the format for lines from the new file. |
+| `--unchanged-line-format VALUE` | Set the format for lines common to both inputs. |
+| `--old-group-format VALUE` | Set the output format for deleted groups. |
+| `--new-group-format VALUE` | Set the output format for inserted groups. |
+| `--changed-group-format VALUE` | Set the output format for changed groups. |
+| `--unchanged-group-format VALUE` | Set the output format for common groups. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`diff -D FEATURE old new` merges two files with C preprocessor directives. For custom output, each group can emit its old lines (`%<`), new lines (`%>`) or common lines (`%=`). In a line format, `%dn` is the line number, `%l` is the text, and `%L` includes the original line terminator. For example, `diff --unchanged-group-format='' --new-line-format='added %dn: %L' old new` hides common groups and labels inserted lines.
 
 `-p` shows the most recent preceding line beginning with a letter, `_` or `$` in each hunk header. It selects context output by default. `diff -U0 -F '^section ' old new` labels each unified hunk with a matching line from the old file. Repeated `-F` expressions can be combined with `-p`. Headers show up to 40 bytes after leading whitespace.
 

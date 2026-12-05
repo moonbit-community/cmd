@@ -207,38 +207,16 @@ pub fn side_by_side(
     options,
     profile: @textwidth.current(),
   }
-  let mut a = script.prefix
-  let mut b = a
-  let mut shown_a = 0
-  let mut shown_b = 0
-  let mut i = 0
-  while i < script.changes.length() {
-    if script.changes[i] is Equal(_) {
-      a += 1
-      b += 1
-      i += 1
-      continue
-    }
-    let first_a = a
-    let first_b = b
-    let mut changed = false
-    while i < script.changes.length() {
-      let edit = script.changes[i]
-      match edit {
-        Equal(_) => break
-        Remove(_) => a += 1
-        Add(_) => b += 1
-      }
-      changed = changed || meaningful(edit, options)
-      i += 1
-    }
-    if changed {
-      columns.group(left[shown_a:first_a], right[shown_b:first_b], Some(common))
-      columns.group(left[first_a:a], right[first_b:b], None)
-      shown_a = a
-      shown_b = b
-    }
-  }
-  columns.group(left[shown_a:], right[shown_b:], Some(common))
+  script.each_group(left.length(), right.length(), options, (kind, range) => {
+    columns.group(
+      left[range.old_start:range.old_end],
+      right[range.new_start:range.new_end],
+      if kind is Unchanged {
+        Some(common)
+      } else {
+        None
+      },
+    )
+  })
   columns.out.to_bytes()
 }
