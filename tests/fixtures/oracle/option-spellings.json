@@ -1613,6 +1613,7 @@
         "-8",
         "-9",
         "-H",
+        "-L",
         "-N",
         "-S",
         "-V",
@@ -1639,6 +1640,7 @@
         "--silent",
         "--stdout",
         "--suffix",
+        "--license",
         "--no-name",
         "--verbose",
         "--version",
@@ -1648,10 +1650,8 @@
         "--uncompress"
       ],
       "unmapped": [
-        "-L",
         "-f",
         "--force",
-        "--license",
         "--rsyncable",
         "--synchronous"
       ]
@@ -1670,6 +1670,7 @@
         "-8",
         "-9",
         "-H",
+        "-L",
         "-N",
         "-S",
         "-V",
@@ -1696,6 +1697,7 @@
         "--silent",
         "--stdout",
         "--suffix",
+        "--license",
         "--no-name",
         "--verbose",
         "--version",
@@ -1705,10 +1707,8 @@
         "--uncompress"
       ],
       "unmapped": [
-        "-L",
         "-f",
         "--force",
-        "--license",
         "--rsyncable",
         "--synchronous"
       ]
@@ -4319,6 +4319,7 @@
         "-8",
         "-9",
         "-H",
+        "-L",
         "-N",
         "-S",
         "-V",
@@ -4345,6 +4346,7 @@
         "--silent",
         "--stdout",
         "--suffix",
+        "--license",
         "--no-name",
         "--verbose",
         "--version",
@@ -4354,10 +4356,8 @@
         "--uncompress"
       ],
       "unmapped": [
-        "-L",
         "-f",
         "--force",
-        "--license",
         "--rsyncable",
         "--synchronous"
       ]

@@ -27,6 +27,7 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
+| `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `-n`, `--no-name` | Omit name/time metadata when compressing. |
 | `-1`, `--fast` | Same as -1. |
@@ -41,6 +42,8 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
 
 On Windows, `--ascii` compresses CRLF as LF and stops reading at the first Ctrl-Z. It expands LF to CRLF when decompressing. On POSIX it prints a warning unless quiet mode is active.
 

@@ -232,6 +232,8 @@ format diagnostics give the command, operand and cause, such as
 
 Gzip, gunzip and zcat validate the complete stream for `--list`. The size columns include all members. A verbose listing uses the last CRC-32 and the input file's modification time. `-N` selects the first member's stored basename and the last nonzero stored timestamp. Multiple file operands can produce totals. Names are emitted as bytes. On Windows a verbose stdin listing uses a stored time when selected, or the last available time, initially the Unix epoch. Set `TZ` when a local timezone database is unavailable.
 
+All three commands accept GNU gzip’s `-L` and `--license` action. It prints the GNU gzip 1.14 notice and exits at that position. Invalid options and suffixes encountered earlier retain their diagnostics. The MoonBit command modules use Apache-2.0.
+
 On POSIX, `-a` and `--ascii` process binary data and warn unless quiet mode is active. On Windows, text compression maps CRLF to LF, preserves a lone CR and ends at Ctrl-Z. Text decompression expands each LF to CRLF after decoding. Checksums and sizes describe the uncompressed bytes in the gzip member. [Microsoft CRT text-mode translation](https://learn.microsoft.com/en-us/cpp/c-runtime-library/file-translation-constants?view=msvc-170)
 
 With `--keep`, verbose output for a named input streamed to stdout says `created stdout`. Creating a sibling file with `gzip -k FILE` or `gunzip -k FILE.gz` requires copying permissions, ownership and timestamps. Both commands report that limitation before creating the destination.

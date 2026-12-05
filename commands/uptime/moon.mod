@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print elapsed Linux system uptime."
 
 import {
-  "cli/core@0.11.45",
+  "cli/core@0.11.46",
 }

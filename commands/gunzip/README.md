@@ -26,6 +26,7 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
+| `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `-q`, `--quiet`, `--silent` | Suppress warnings about trailing data, directories and timestamps. |
 | `--help`, `-h`, `-H` | Show help. |
@@ -37,6 +38,8 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
 
 On Windows, `--ascii` writes CRLF for every decoded LF. Integrity checks still use the original bytes in the archive. On POSIX the option warns unless quiet mode is active.
 

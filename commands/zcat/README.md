@@ -25,6 +25,7 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
+| `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
@@ -35,6 +36,8 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
 
 On Windows, `--ascii` expands LF to CRLF in decoded output. On POSIX it prints a warning unless quiet mode is active. With a named input, `-kv` reports `created stdout`.
 

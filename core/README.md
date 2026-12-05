@@ -39,6 +39,8 @@ gzip codecs accept standard binary readers and writers. SHA-1 streams through
 `cc06b/mooncry`. The checksum and gzip packages share `justjavac/crc32`
 for IEEE CRC-32. The POSIX checksum also folds the byte count into its result.
 The gzip encoder accepts an original filename, a 32-bit modification time and the gzip operating-system byte for each member. Its optional callback receives the final byte counts. `gzipops.decode_report` validates concatenated members, counts compressed and uncompressed bytes, and reports the last CRC-32 and trailing data. Callers can inspect headers and bound the raw filename they request. The terminal package can read a regular stdin timestamp on Linux and macOS.
+
+The gzip command driver processes short clusters and unambiguous long options in argument order. Its license action emits the reference gzip notice before opening an input.
 The gzip codec raises `GzipError` for malformed input and propagates errors
 from the supplied reader or writer.
 

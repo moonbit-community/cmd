@@ -150,8 +150,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/zcat@0.1.14 metadata contract",
-      "expected_stdout_text": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+      "source_version": "workspace cli/zcat@0.1.15 metadata contract",
+      "expected_stdout_text": "Usage: zcat [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -L, --license      Print the GNU gzip license notice.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
       "expected_stderr_text": ""
     },
     {
@@ -169,8 +169,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/zcat@0.1.14 metadata contract",
-      "expected_stdout_text": "zcat 0.1.14\n",
+      "source_version": "workspace cli/zcat@0.1.15 metadata contract",
+      "expected_stdout_text": "zcat 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -432,7 +432,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "zcat 0.1.14\n",
+      "expected_stdout_text": "zcat 0.1.15\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -2494,6 +2494,701 @@
         "windows"
       ],
       "command": "zcat"
+    },
+    {
+      "id": "upstream-zcat-license-short",
+      "command": "zcat",
+      "args": [
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-long",
+      "command": "zcat",
+      "args": [
+        "--license"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-abbreviation",
+      "command": "zcat",
+      "args": [
+        "--lic"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-longer-prefix",
+      "command": "zcat",
+      "args": [
+        "--licens"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-repeat",
+      "command": "zcat",
+      "args": [
+        "-LL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-quiet-first",
+      "command": "zcat",
+      "args": [
+        "-qL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-verbose-first",
+      "command": "zcat",
+      "args": [
+        "-vvL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-ascii-first",
+      "command": "zcat",
+      "args": [
+        "-aL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-names-first",
+      "command": "zcat",
+      "args": [
+        "-nNL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-decompress-first",
+      "command": "zcat",
+      "args": [
+        "-dL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-multiple",
+      "command": "zcat",
+      "args": [
+        "-c9vtL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-invalid-after",
+      "command": "zcat",
+      "args": [
+        "-L",
+        "--bad"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-invalid-cluster-after",
+      "command": "zcat",
+      "args": [
+        "-L!"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-invalid-first",
+      "command": "zcat",
+      "args": [
+        "--invalid",
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: unrecognized option '--invalid'\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-invalid-cluster-first",
+      "command": "zcat",
+      "args": [
+        "-!L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: invalid option -- '!'\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-empty-value",
+      "command": "zcat",
+      "args": [
+        "--license="
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: option '--license' doesn't allow an argument\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-bad-value",
+      "command": "zcat",
+      "args": [
+        "--lic=x"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: option '--license' doesn't allow an argument\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-ambiguous",
+      "command": "zcat",
+      "args": [
+        "--li"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: option '--li' is ambiguous; possibilities: '--list' '--license'\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-ambiguous-short-prefix",
+      "command": "zcat",
+      "args": [
+        "--l"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: option '--l' is ambiguous; possibilities: '--list' '--license' '--lzw'\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-missing-operand-first",
+      "command": "zcat",
+      "args": [
+        "missing",
+        "--license"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-missing-operand-after",
+      "command": "zcat",
+      "args": [
+        "--license",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-suffix-value",
+      "command": "zcat",
+      "args": [
+        "-S",
+        "-L",
+        "--license"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-bad-suffix-before",
+      "command": "zcat",
+      "args": [
+        "-S/",
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: suffix contains '/'\n"
+    },
+    {
+      "id": "upstream-zcat-license-bad-suffix-after",
+      "command": "zcat",
+      "args": [
+        "-L",
+        "-S/"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-empty-suffix-before",
+      "command": "zcat",
+      "args": [
+        "--suffix=",
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-lzw-before",
+      "command": "zcat",
+      "args": [
+        "-ZL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: -Z not supported in this version\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-lzw-after",
+      "command": "zcat",
+      "args": [
+        "-LZ"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-lzw-long",
+      "command": "zcat",
+      "args": [
+        "--lzw",
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gzip: -Z not supported in this version\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-zcat-license-end-after",
+      "command": "zcat",
+      "args": [
+        "--license",
+        "--",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-list-before",
+      "command": "zcat",
+      "args": [
+        "-lL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-zcat-license-explicit-input",
+      "command": "zcat",
+      "args": [
+        "-",
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "license"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "gzip 1.14\nCopyright (C) 2025 Free Software Foundation, Inc.\nCopyright (C) 1993 Jean-loup Gailly.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "expected_stderr_text": ""
     }
   ]
 }

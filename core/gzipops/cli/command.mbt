@@ -20,47 +20,62 @@ pub async fn run(
   args : ArrayView[String],
   version : String,
 ) -> Int32 {
-  let parsed = @args.parse(args, compression_options()) catch {
-    @args.CliError(kind=MissingOptionValue, option="suffix", ..) => {
-      let reason = if args.last() == Some("--suffix") {
-        "option '--suffix' requires an argument"
-      } else {
-        "option requires an argument -- 'S'"
+  let occurrences : Map[String, Array[String?]] = Map([])
+  let order = []
+  let mut suffix = ".gz"
+  let specs = compression_options()
+  // The pinned build recognizes -Z even though it cannot create LZW data.
+  specs.push(@args.flag("lzw", short='Z'))
+  let operands = @args.scan_gnu_options(
+    args,
+    specs,
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    (option, value) => {
+      order.push(option)
+      occurrences.get_or_init(option, () => []).push(value)
+      if option == "suffix" && value is Some(s) {
+        suffix = s
       }
+      option == "help" ||
+      option == "version" ||
+      option == "license" ||
+      option == "lzw" ||
+      (option == "suffix" && suffix.contains("/"))
+    },
+  ) catch {
+    @args.CliError(message~, ..) => {
       @stdio.stderr.text.write(
-        "gzip: \{reason}\nTry `gzip --help' for more information.\n",
+        "gzip: " + message + "\nTry `gzip --help' for more information.\n",
       )
       return 1
     }
-    @args.CliError(message~, option~, ..) => {
-      @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
-      return 2
-    }
   }
-  let suffixes = parsed.values("suffix")
-  let mut suffix = ".gz"
-  let mut index = 0
-  for option in parsed.order {
-    match option {
-      "help" => {
-        @stdio.stdout.text.write(help(command))
-        return 0
-      }
-      "version" => {
-        @stdio.stdout.text.write("\{command} \{version}\n")
-        return 0
-      }
-      "suffix" => {
-        suffix = suffixes[index]
-        index += 1
-        if suffix.contains("/") {
-          @stdio.stderr.text.write("gzip: suffix contains '/'\n")
-          return 1
-        }
-      }
-      _ => ()
+  match order.last() {
+    Some("help") => {
+      @stdio.stdout.text.write(help(command))
+      return 0
     }
+    Some("version") => {
+      @stdio.stdout.text.write("\{command} \{version}\n")
+      return 0
+    }
+    Some("license") => {
+      @stdio.stdout.text.write(reference_license + "\n")
+      return 0
+    }
+    Some("lzw") => {
+      @stdio.stderr.text.write(
+        "gzip: -Z not supported in this version\nTry `gzip --help' for more information.\n",
+      )
+      return 1
+    }
+    Some("suffix") if suffix.contains("/") => {
+      @stdio.stderr.text.write("gzip: suffix contains '/'\n")
+      return 1
+    }
+    _ => ()
   }
+  let parsed : @args.ParsedArgs = { occurrences, operands, order, }
   let verbosity : Verbosity = match
     parsed.last_occurrence(["quiet", "verbose"]) {
     Some("quiet") => Quiet

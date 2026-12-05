@@ -1,13 +1,14 @@
 {
   "schema": 1,
   "command": "gzip",
-  "help": "Usage: gzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+  "help": "Usage: gzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:license:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
   "catalog_options": [
     "stdout",
     "decompress",
     "ascii",
     "keep",
     "list",
+    "license",
     "verbose",
     "test",
     "no-name",
@@ -31,6 +32,7 @@
     "ascii",
     "keep",
     "list",
+    "license",
     "verbose",
     "test",
     "no-name",
@@ -135,6 +137,21 @@
       "allow_attached": false,
       "help_lines": [
         "  -l, --list         List the sizes, compression ratio and uncompressed name."
+      ]
+    },
+    {
+      "name": "license",
+      "aliases": [
+        "-L",
+        "--license"
+      ],
+      "value": "none",
+      "short": "L",
+      "description": "Print the pinned GNU gzip license notice and exit.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -L, --license      Print the GNU gzip license notice."
       ]
     },
     {

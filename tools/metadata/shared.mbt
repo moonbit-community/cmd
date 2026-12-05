@@ -43,11 +43,7 @@ async fn generate_shared(declarations : Array[Metadata], check : Bool) -> Unit {
     "\n  }\n  text.replace(old=\"{{command}}\", new=command)\n}\n"
   output("core/checksum/cli/options_generated.mbt", checksum_source, check)
   let gzip = get("gzip")
-  let compression = [
-    "stdout", "decompress", "test", "ascii", "keep", "list", "no-name", "name", "quiet",
-    "verbose", "fast", "2", "3", "4", "5", "6", "7", "8", "best", "suffix", "recursive",
-    "help", "version",
-  ]
+  let compression = gzip.options.map(option => option.name)
   for name in ["gunzip", "zcat"] {
     let current = get(name)
     assert_eq(

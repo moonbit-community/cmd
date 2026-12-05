@@ -9,6 +9,7 @@ import {
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
   "cli/core/gzipops",
   "cli/core/cli" @args,
   "moonbitlang/core/async/fs",
