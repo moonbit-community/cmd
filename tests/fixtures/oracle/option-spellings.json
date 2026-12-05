@@ -1910,6 +1910,7 @@
         "-r",
         "-s",
         "--arg",
+        "--seq",
         "--tab",
         "--args",
         "--help",
@@ -1939,7 +1940,6 @@
         "--monochrome-output"
       ],
       "unmapped": [
-        "--seq",
         "--run-tests",
         "--debug-trace",
         "--debug-dump-disasm",

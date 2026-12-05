@@ -388,6 +388,11 @@ For jq, `-f` selects a positional filter filename; it does not consume an
 attached value. Use `-f -- --arg input.json` or `-f ./--arg input.json`
 when the filter filename begins with a dash.
 
+The jq `--seq` reader recognizes ASCII RS across file and stdin boundaries.
+It reports truncated records and continues parsing subsequent input. JSON output
+starts each result with RS. Raw string results use the selected raw-output
+terminator. With `--stream-errors`, parse errors carry their input path.
+
 Controlled diagnostics have exact assertions where appropriate. Host error
 wording and some upstream punctuation/quoting are checked at the documented
 category/effect level; universal GNU diagnostic identity is not claimed.

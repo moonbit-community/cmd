@@ -153,14 +153,21 @@ fn InputCursor::new(
   )
   {
     sources,
-    parser: StreamInput::pull(() => sources.next_chunk(), sources.boundaries),
+    parser: StreamInput::pull(
+      () => sources.next_chunk(),
+      sources.boundaries,
+      sequence=options.sequence,
+    ),
     options,
     slurped: false,
   }
 }
 
 ///|
-async fn InputCursor::next(self : InputCursor) -> Json? {
+async fn InputCursor::next(
+  self : InputCursor,
+  report_sequence_errors~ : Bool = false,
+) -> Json? {
   if self.options.slurp {
     if self.slurped {
       return None
@@ -174,16 +181,19 @@ async fn InputCursor::next(self : InputCursor) -> Json? {
       return Some(Json::string(@utf8.decode_lossy(Bytes::from_array(bytes))))
     }
     let values : Array[Json] = []
-    while self.next_value() is Some(value) {
+    while self.next_value(report_sequence_errors~) is Some(value) {
       values.push(value)
     }
     return Some(Json::array(values))
   }
-  self.next_value()
+  self.next_value(report_sequence_errors~)
 }
 
 ///|
-async fn InputCursor::next_value(self : InputCursor) -> Json? {
+async fn InputCursor::next_value(
+  self : InputCursor,
+  report_sequence_errors~ : Bool,
+) -> Json? {
   if self.options.raw_input || self.options.logs {
     while true {
       let bytes : Array[Byte] = []
@@ -210,10 +220,19 @@ async fn InputCursor::next_value(self : InputCursor) -> Json? {
       return Some(@json.parse(text) catch { _ => continue })
     }
   }
-  if self.options.stream {
-    return self.parser.next_event(errors=self.options.stream_errors)
+  while true {
+    try {
+      if self.options.stream {
+        return self.parser.next_event(errors=self.options.stream_errors)
+      }
+      return self.parser.next_json()
+    } catch {
+      SequenceError(message) if report_sequence_errors =>
+        (self.sources.report)("jq: ignoring parse error: " + message + "\n")
+      error => raise error
+    }
   }
-  self.parser.next_json()
+  None
 }
 
 ///|
@@ -253,6 +272,7 @@ async fn InputCursor::request(
   match request {
     Input =>
       Ok(self.next()) catch {
+        SequenceError(message) => Err(@ast.InputError(message))
         StreamError(message, line, column) =>
           Err(@ast.InputError("\{message} at line \{line}, column \{column}"))
         error => raise error

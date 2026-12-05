@@ -17,6 +17,7 @@ priv struct CliOptions {
   logs : Bool
   stream : Bool
   stream_errors : Bool
+  sequence : Bool
   raw_output : Bool
   ascii_output : Bool
   raw_zero : Bool
@@ -134,6 +135,7 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     logs: parsed.contains("logs"),
     stream: parsed.contains("stream") || parsed.contains("stream-errors"),
     stream_errors: parsed.contains("stream-errors"),
+    sequence: parsed.contains("seq"),
     raw_output: parsed.contains("raw-output") || parsed.contains("raw-output0"),
     ascii_output: parsed.contains("ascii-output"),
     raw_zero: parsed.contains("raw-output0"),
@@ -204,6 +206,7 @@ async fn write_results(
   colors : Array[String]?,
   ascii~ : Bool = false,
   zero~ : Bool = false,
+  sequence~ : Bool = false,
 ) -> Json? {
   let mut last : Json? = None
   for value in results {
@@ -221,6 +224,9 @@ async fn write_results(
       tab,
       colors,
     )
+    if sequence && !(raw_output && value is String(_)) {
+      @stdio.stdout.write("\u001e")
+    }
     @stdio.stdout.write(if ascii { ascii_json(rendered) } else { rendered })
     if zero {
       @stdio.stdout.write("\u0000")
@@ -338,7 +344,7 @@ pub async fn run_main() -> Unit {
         if options.null_input {
           state.emit(Json::null())
         } else {
-          while cursor.next() is Some(value) {
+          while cursor.next(report_sequence_errors=true) is Some(value) {
             state.emit(value)
           }
         }

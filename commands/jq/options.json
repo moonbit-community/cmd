@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "jq",
-  "help": "Usage: jq [OPTION]... [FILTER] [FILE...]\n{{help:ascii-output:0}}\n{{help:raw-output0:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:compact-output:0}}\n{{help:raw-output:0}}\n{{help:join-output:0}}\n{{help:null-input:0}}\n{{help:slurp:0}}\n{{help:raw-input:0}}\n{{help:logs:0}}\n{{help:stream:0}}\n{{help:stream-errors:0}}\n{{help:sort-keys:0}}\n{{help:exit-status:0}}\n{{help:from-file:0}}\n{{help:arg:0}}\n{{help:argjson:0}}\n{{help:args:0}}\n{{help:jsonargs:0}}\n{{help:rawfile:0}}\n{{help:slurpfile:0}}\n{{help:binary:0}}\n{{help:unbuffered:0}}\n{{help:library-path:0}}\n{{help:indent:0}}\n{{help:tab:0}}\n{{help:color-output:0}}\n{{help:monochrome-output:0}}\n\nOption values and operands after -- remain literal during alias normalization.\n{{help:from-file:1}}\n",
+  "help": "Usage: jq [OPTION]... [FILTER] [FILE...]\n{{help:ascii-output:0}}\n{{help:raw-output0:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:compact-output:0}}\n{{help:raw-output:0}}\n{{help:join-output:0}}\n{{help:null-input:0}}\n{{help:slurp:0}}\n{{help:raw-input:0}}\n{{help:logs:0}}\n{{help:stream:0}}\n{{help:stream-errors:0}}\n{{help:seq:0}}\n{{help:sort-keys:0}}\n{{help:exit-status:0}}\n{{help:from-file:0}}\n{{help:arg:0}}\n{{help:argjson:0}}\n{{help:args:0}}\n{{help:jsonargs:0}}\n{{help:rawfile:0}}\n{{help:slurpfile:0}}\n{{help:binary:0}}\n{{help:unbuffered:0}}\n{{help:library-path:0}}\n{{help:indent:0}}\n{{help:tab:0}}\n{{help:color-output:0}}\n{{help:monochrome-output:0}}\n\nOption values and operands after -- remain literal during alias normalization.\n{{help:from-file:1}}\n",
   "catalog_options": [
     "color-output",
     "monochrome-output",
@@ -29,7 +29,8 @@
     "rawfile",
     "slurpfile",
     "binary",
-    "unbuffered"
+    "unbuffered",
+    "seq"
   ],
   "readme_options": [
     "compact-output",
@@ -43,7 +44,8 @@
     "version",
     "raw-output0",
     "ascii-output",
-    "args"
+    "args",
+    "seq"
   ],
   "options": [
     {
@@ -457,6 +459,19 @@
       "help_lines": [
         "      --unbuffered        write each result immediately"
       ]
+    },
+    {
+      "name": "seq",
+      "aliases": [
+        "--seq"
+      ],
+      "value": "none",
+      "description": "read and write JSON text sequences separated by ASCII RS",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --seq                 read and write JSON text sequences"
+      ]
     }
   ],
   "tables": [
@@ -491,7 +506,8 @@
         "rawfile",
         "slurpfile",
         "binary",
-        "unbuffered"
+        "unbuffered",
+        "seq"
       ]
     }
   ]

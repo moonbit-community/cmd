@@ -183,7 +183,7 @@ fn command_options(name : String) -> Array[String] {
         "indent", "join-output", "logs", "null-input", "raw-input", "sort-keys",
         "slurp", "tab", "raw-output", "arg", "argjson", "stream", "stream-errors",
         "library-path", "ascii-output", "raw-output0", "args", "jsonargs", "rawfile",
-        "slurpfile", "binary", "unbuffered",
+        "slurpfile", "binary", "unbuffered", "seq",
       ]
     "jqlog" => ["file", "help"]
     "kill" => ["list"]

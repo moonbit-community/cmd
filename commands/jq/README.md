@@ -35,11 +35,14 @@ Read consecutive JSON values from files or stdin. The default filter is identity
 | `-a`, `--ascii-output` | escape non-ASCII characters in JSON output |
 | `--raw-output0` | write raw strings and terminate results with NUL |
 | `--args` | Collect subsequent positional arguments as strings. |
+| `--seq` | read and write JSON text sequences separated by ASCII RS |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--seq` processes JSON text sequences. Each record starts with ASCII RS (0x1e). End a numeric record with whitespace so jq can tell that it is complete. For example, `printf '\0361\n\0362\n' | moonx cli/jq --seq -c '. + 1'` writes two framed records containing 2 and 3. With `--stream-errors`, parse errors appear in the event stream.
 
 `--args` and `--jsonargs` switch how jq collects subsequent operands. `$ARGS.named` contains the first binding for each name. Use `--rawfile name path` to keep newlines in a string, or `--slurpfile name path` to collect JSON values. `-b` preserves LF bytes on Windows. `--unbuffered` writes each complete result before waiting for further input.
 
