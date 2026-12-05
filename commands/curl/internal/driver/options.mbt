@@ -22,6 +22,9 @@ priv struct Options {
   urls : Array[String]
   outputs : Array[OutputName]
   uploads : Array[String]
+  mut output_dir : String?
+  mut create_dirs : Bool
+  mut skip_existing : Bool
   mut remote_header_name : Bool
   mut silent : Bool
   mut show_error : Bool
@@ -174,6 +177,9 @@ fn default_options() -> Options {
     urls: [],
     outputs: [],
     uploads: [],
+    output_dir: None,
+    create_dirs: false,
+    skip_existing: false,
     remote_header_name: DEFAULT_REMOTE_HEADER_NAME,
     silent: DEFAULT_SILENT,
     show_error: DEFAULT_SHOW_ERROR,
@@ -250,6 +256,9 @@ fn parse_options(
   options.urls.append(parsed.values("url"))
   options.outputs.append(transfer_outputs(parsed))
   options.uploads.append(parsed.values("upload-file"))
+  options.output_dir = parsed.last_value("output-dir")
+  options.create_dirs = enabled(parsed, "create-dirs")
+  options.skip_existing = enabled(parsed, "skip-existing")
   options.remote_header_name = enabled(parsed, "remote-header-name")
   options.silent = enabled(parsed, "silent")
   options.show_error = enabled(parsed, "show-error")

@@ -64,34 +64,6 @@ fn proxy_for(options : Options, url : String) -> String? {
 }
 
 ///|
-async fn output_for(
-  options : Options,
-  url : String,
-  index : Int32,
-) -> @download.TransferOutput {
-  let (path, disposition) = match options.outputs.get(index).unwrap_or(Stdout) {
-    Stdout => return @download.StandardOutput
-    Discard => return @download.DiscardOutput
-    Named(path) => (path, false)
-    Remote => {
-      let name = @download.remote_filename(url)
-      if name is None && !options.silent {
-        @stdio.stderr.write(
-          "Warning: No remote filename, uses \"curl_response\"\n",
-        )
-      }
-      (name.unwrap_or("curl_response"), options.remote_header_name)
-    }
-  }
-  @download.FileOutput(
-    path~,
-    mode=@download.Truncate,
-    content_disposition=disposition,
-    remove_on_error=options.remove_on_error,
-  )
-}
-
-///|
 fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
   match kind {
     @netops.UnsupportedProtocol => 1
@@ -143,8 +115,11 @@ async fn observe_transfer(
   show_progress : Bool,
   interactive : Bool,
   event : @download.TransferEvent,
+  silent~ : Bool,
 ) -> Unit {
   match event {
+    @download.OutputWarning(message) if !silent =>
+      config_diagnostic(message, prefix=b"Warning: ")
     @download.ResponseHeader(bytes) =>
       if dump is Some(dump) {
         dump.write(bytes)
@@ -318,13 +293,13 @@ async fn transfer_one(
   jar : @download.CookieJar?,
   dump? : HeaderDump,
 ) -> Int32 {
+  guard output_for(options, url, index) is Some(output) else { return 0 }
   let upload = match options.uploads.get(index) {
     Some("") => None
     path => path
   }
   if url.length() >= 5 && url[:5].to_lower() == "file:" {
     try {
-      let output = output_for(options, url, index)
       let transfer = () => {
         @download.transfer_file(
           url,
@@ -332,6 +307,9 @@ async fn transfer_one(
           head=options.head,
           show_headers=options.show_headers,
           receive_header?=dump.map(dump => bytes => dump.write(bytes)),
+          observer=event => {
+            observe_transfer(None, false, false, event, silent=options.silent)
+          },
           range?=options.range,
           path_as_is=options.path_as_is,
           upload_file=upload,
@@ -351,7 +329,7 @@ async fn transfer_one(
           @async.TimeoutError => (28, "Operation timed out")
           other => (37, other.to_string())
         }
-        if !options.silent || options.show_error {
+        if !message.is_empty() && (!options.silent || options.show_error) {
           @stdio.stderr.write("curl: (\{code}) \{message}\n")
         }
         return code
@@ -423,16 +401,6 @@ async fn transfer_one(
     !has_header(headers, "content-type") &&
     !options.suppressed_headers.contains("content-type") {
     headers.push(@netops.http_header("Content-Type", "application/json"))
-  }
-  let output = output_for(options, url, index) catch {
-    @netops.TransferError(kind~, message~, ..) => {
-      let code = exit_code(kind)
-      if !options.silent || options.show_error {
-        @stdio.stderr.write("curl: (\{code}) \{message}\n")
-      }
-      return code
-    }
-    err => raise err
   }
   let transfer_output : TransferOutput = {
     original: output,
@@ -531,10 +499,13 @@ async fn transfer_one(
         ),
         observer=event => {
           transfer_output.observe(event)
-          if event is @download.OutputWarning(message) && !options.silent {
-            config_diagnostic(message, prefix=b"Warning: ")
-          }
-          observe_transfer(dump, show_progress, stderr_terminal, event)
+          observe_transfer(
+            dump,
+            show_progress,
+            stderr_terminal,
+            event,
+            silent=options.silent,
+          )
         },
       )
     catch {
@@ -581,7 +552,7 @@ async fn transfer_one(
         }
         transfer_output.cleanup_after_failure()
         let code = exit_code(kind)
-        if !options.silent || options.show_error {
+        if !diagnostic.is_empty() && (!options.silent || options.show_error) {
           @stdio.stderr.write("curl: (\{code}) \{diagnostic}\n")
         }
         return code
@@ -653,19 +624,7 @@ async fn run(options : Options) -> Int32 {
     return 2
   }
   let dump = match options.dump_header {
-    Some(path) =>
-      Some(
-        HeaderDump::open(path) catch {
-          _ => {
-            if !options.silent || options.show_error {
-              @stdio.stderr.write(
-                "curl: Failed to open \{path}\ncurl: (23) Failed writing received data to disk/application\n",
-              )
-            }
-            return 23
-          }
-        },
-      )
+    Some(path) => Some(HeaderDump::open(path, options.create_dirs))
     None => None
   }
   defer (if dump is Some(dump) { dump.close() })
@@ -755,7 +714,18 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let status = run(options)
+  let status = run(options) catch {
+    OutputSetupError(detail) =>
+      output_setup_failure(
+        options, 23, detail, "Failed writing received data to disk/application",
+      )
+    RemoteNameError(code, reason) =>
+      output_setup_failure(
+        options, code, "Failed to extract a filename from the URL to use for storage",
+        reason,
+      )
+    err => raise err
+  }
   if status != 0 {
     @env.exit(status)
   }

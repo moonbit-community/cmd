@@ -3,6 +3,10 @@
 const CURL_OUTPUT_BLOCK_BYTES = 4096
 
 ///|
+// libcurl delivers at most this many body bytes in one write callback.
+const CURL_MAX_WRITE_SIZE = 16384
+
+///|
 priv struct TransferSink {
   output : TransferOutput
   filename : String?
@@ -172,8 +176,11 @@ async fn TransferSink::cleanup_after_error(self : TransferSink) -> Unit {
 ///|
 fn output_path(output : TransferOutput, filename : String?) -> String? {
   match output {
-    FileOutput(path~, content_disposition=true, ..) =>
-      Some(filename.map(@fsops.basename).unwrap_or(path))
+    FileOutput(path~, content_disposition=true, ..) if filename is Some(name) => {
+      // Remote-name selection appends the URL basename to --output-dir with '/'.
+      let prefix = path.rev_find("/").map(i => i + 1).unwrap_or(0)
+      Some(path[:prefix].to_owned() + @fsops.basename(name))
+    }
     FileOutput(path~, ..) => Some(path)
     StandardOutput | DiscardOutput => None
   }
@@ -229,7 +236,8 @@ async fn open_sink(
             OutputFailure,
             match opening_bytes {
               Some(n) => "client returned ERROR on write of \{n} bytes"
-              None => "cannot open output '\{path}': \{reason}"
+              // A post-transfer open failure returns 23 with only its warning.
+              None => ""
             },
           )
         }

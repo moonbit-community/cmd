@@ -48,6 +48,9 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--path-as-is` | Preserve dot segments in the initial request path. |
 | `-i`, `--show-headers` | Include response headers in the selected output. |
 | `-D VALUE`, `--dump-header VALUE` | Write response headers to a file, stdout (-) or stderr (%). |
+| `--output-dir VALUE` | Place named download outputs in the selected directory. |
+| `--create-dirs` | Create missing parent directories for output files and header dumps. |
+| `--skip-existing` | Skip the transfer when its local output path already exists. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -57,6 +60,8 @@ Use `--help` for the complete option list.
 `-0` and `--http1.0` use HTTP/1.0 for each request. `--http1.1` selects HTTP/1.1. The last version setting applies to all URLs and redirects. An attached value on a command-line flag is ignored, so `--http1.0=anything` still selects HTTP/1.0. HTTP/1.0 can upload a named file of known size. Uploading from a pipe with `-T -` exits with status 25.
 
 `-o`, `-O` and `--out-null` each select the output for one URL. `--remote-name-all` supplies the default for subsequent transfers. Repeat `-T` to upload once per URL. Remote names retain percent escapes. A trailing slash uses the last directory name or `curl_response` for the root.
+
+Use `--output-dir downloads --create-dirs -O` to save a URL under `downloads/`. `--create-dirs` also creates parents for a separate `-D` header file. `--skip-existing` checks the local output name before the transfer, including the URL basename for `-OJ`. A server-selected filename is resolved under the same output directory.
 
 HTTP removes `.` and `..` path components, including their percent-encoded forms. `--path-as-is` preserves them in the initial URL and absolute redirects. Request paths use uppercase hex for valid percent escapes. Relative redirects resolve against the current URL.
 

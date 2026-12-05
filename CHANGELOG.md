@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `curl` supports output directories, creation of output and header-dump parents, and skipping transfers whose local destination already exists.
+
 - Development `curl` preserves bytes in expanded request bodies and variable assignments, and matches curl 8.22.0 range reads, name diagnostics, JSON escaping and Base64 decoding.
 
 - Development `gzip`, `gunzip` and `zcat` support GNU stream listings and verbose output, including member validation, stored names, timestamps, CRC-32 and multi-file totals.

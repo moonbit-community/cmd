@@ -82,6 +82,7 @@ pub async fn transfer_file(
   head~ : Bool,
   show_headers? : Bool,
   receive_header? : async (Bytes) -> Unit,
+  observer? : async (TransferEvent) -> Unit,
   range? : ByteRange,
   path_as_is~ : Bool = false,
   upload_file~ : String?,
@@ -109,7 +110,7 @@ pub async fn transfer_file(
   }
   let missing = FileTransferError(37, "Could not open file " + path)
   let kind = @fs.kind(path, follow_symlink=true) catch { _ => raise missing }
-  let sink = TransferSink::new(output, 200, None)
+  let sink = TransferSink::new(output, 200, None, observer?)
   errdefer @async.protect_from_cancel(() => sink.cleanup_after_error())
   sink.with_scope(() => {
     let include_headers = show_headers.unwrap_or(head) &&
@@ -121,7 +122,7 @@ pub async fn transfer_file(
           receive(raw)
         }
         if include_headers {
-          sink.write_header(raw, None)
+          sink.write_header(raw, observer)
         }
       }
       if kind is Regular {
@@ -140,9 +141,7 @@ pub async fn transfer_file(
       )
       header("\r\n")
     }
-    if head {
-      sink.start(None, 0L)
-    } else if kind is Directory {
+    if !head && kind is Directory {
       let mut remaining = if range is Some(range) {
         let size = if range.selection is Suffix(_) {
           @fs.file_size(path)
@@ -156,12 +155,20 @@ pub async fn transfer_file(
       let names = @fs.readdir(path, include_hidden=true, sort=false) catch {
         _ => raise missing
       }
-      sink.start(None, 0L)
       for name in names {
         if name.has_prefix(".") {
           continue
         }
         let entry = @utf8.encode(name + "\n")
+        let name_length = entry.length() - 1
+        sink.start(
+          observer,
+          0L,
+          opening_bytes=remaining
+            .unwrap_or(name_length.to_int64())
+            .min(name_length.to_int64())
+            .to_int(),
+        )
         match remaining {
           Some(n) if n <= entry.length().to_int64() => {
             sink.write(entry[:n.to_int()].to_owned())
@@ -172,7 +179,7 @@ pub async fn transfer_file(
         }
         sink.write(entry)
       }
-    } else {
+    } else if !head {
       let input = @fs.open(path, mode=ReadOnly) catch { _ => raise missing }
       defer input.close()
       let (start, limit) = if range is Some(range) {
@@ -215,14 +222,18 @@ pub async fn transfer_file(
           _ => raise missing
         }
         guard chunk is Some(bytes) else { break }
-        sink.start(None, 0L)
+        sink.start(
+          observer,
+          0L,
+          opening_bytes=bytes.length().min(CURL_MAX_WRITE_SIZE),
+        )
         sink.write(bytes)
         let n = bytes.length().to_int64()
         continue position + n, left - n
       }
-      // curl creates the output on a successful empty transfer as well.
-      sink.start(None, 0L)
     }
+    // A successful empty transfer also creates its named output.
+    sink.start(observer, 0L)
     sink.flush()
   })
 }

@@ -366,7 +366,7 @@ pub async fn transfer(
               sink.start(
                 observer,
                 response_offset,
-                opening_bytes=chunk.length(),
+                opening_bytes=chunk.length().min(CURL_MAX_WRITE_SIZE),
               )
               sink.write(chunk)
               emit(observer, Progress(received=count, content_length=total))

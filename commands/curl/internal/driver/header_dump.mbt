@@ -6,11 +6,14 @@ priv enum HeaderDump {
 }
 
 ///|
-async fn HeaderDump::open(path : String) -> HeaderDump {
+async fn HeaderDump::open(path : String, create_dirs : Bool) -> HeaderDump {
   match path {
     "-" => StandardOutput
     "%" => StandardError
-    _ =>
+    _ => {
+      if create_dirs {
+        create_output_parents(path)
+      }
       File(
         @fs.open(
           @platform.normalize_input_separators(path),
@@ -18,8 +21,13 @@ async fn HeaderDump::open(path : String) -> HeaderDump {
           append=true,
           create_mode=CreateOrTruncate,
           permission=0o666,
-        ),
+        ) catch {
+          @os_error.OSError(_) =>
+            raise OutputSetupError("Failed to open " + path)
+          err => raise err
+        },
       )
+    }
   }
 }
 
