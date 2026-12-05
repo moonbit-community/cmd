@@ -40,7 +40,18 @@ fn parse_args(
     @cli.CliError(kind=MissingOptionValue, option="exclude", ..) =>
       raise TarSyntax("option '--exclude' requires an argument")
     @cli.CliError(kind=UnexpectedOptionValue, option~, ..) if option
-      is ("same-order" | "preserve-order" | "exclude-vcs" | "exclude-backups") =>
+      is ("same-order"
+      | "preserve-order"
+      | "exclude-vcs"
+      | "exclude-backups"
+      | "anchored"
+      | "no-anchored"
+      | "ignore-case"
+      | "no-ignore-case"
+      | "wildcards"
+      | "no-wildcards"
+      | "wildcards-match-slash"
+      | "no-wildcards-match-slash") =>
       raise TarSyntax("option '--" + option + "' doesn't allow an argument")
     error => raise error
   }
@@ -148,7 +159,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if mode == "create" {
     let collected = @archivefs.collect(
       parsed.operands,
-      recursive=members.recursive,
+      recursive=members.options.recursive,
       for_operand=i => {
         let operand = members.names[i]
         let exclude = if operand.exclusions == 0 {
@@ -157,7 +168,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
           let active = members.rules[:operand.exclusions]
           Some(path => @ustar.excluded(active, path))
         }
-        { recursive: operand.recursive, exclude, }
+        { recursive: operand.options.recursive, exclude, }
       },
     )
     let bytes = @ustar.write(collected, record_size~)
@@ -207,7 +218,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
   let selection = @ustar.Selection::new(
     members.names,
     occurrence~,
-    recursive=members.recursive,
+    options=members.options,
     rules=members.rules,
     same_order~,
     start?,
@@ -261,12 +272,12 @@ async fn tar(args : ArrayView[String]) -> Unit {
   }
   let missing = selection.missing()
   for item in missing {
-    let (name, reason) = match item {
-      NotFound(name) => (name, ": Not found in archive\n")
-      MissingOccurrence(name) =>
-        (name, ": Required occurrence not found in archive\n")
+    let (name, warn, reason) = match item {
+      NotFound(name, warn~) => (name, warn, ": Not found in archive\n")
+      MissingOccurrence(name, warn~) =>
+        (name, warn, ": Required occurrence not found in archive\n")
     }
-    if looks_like_pattern(name) {
+    if warn && looks_like_pattern(name) {
       @stdio.stderr.text.write(
         "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
       )

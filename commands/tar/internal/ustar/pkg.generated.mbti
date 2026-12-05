@@ -7,7 +7,9 @@ import {
 }
 
 // Values
-pub fn excluded(ArrayView[Exclusion], String) -> Bool
+pub let default_options : MatchOptions
+
+pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
@@ -24,29 +26,44 @@ pub struct Entry {
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name? : String) -> String raise
 pub fn Entry::strip_name(Self, Int32) -> String
 
-pub struct Exclusion {
-  // private fields
+pub(all) struct MatchOptions {
+  recursive : Bool
+  anchored : Bool?
+  insensitive : Bool
+  wildcards : Wildcards
+  match_slash : Bool
 }
-pub fn Exclusion::backups() -> Self
-pub fn Exclusion::new(ArrayView[String], recursive~ : Bool) -> Self
-pub fn Exclusion::vcs() -> Self
 
 pub(all) enum MissingMember {
-  NotFound(Bytes)
-  MissingOccurrence(Bytes)
+  NotFound(Bytes, warn~ : Bool)
+  MissingOccurrence(Bytes, warn~ : Bool)
 }
 
 pub(all) struct Operand {
   name : String
-  recursive : Bool
+  options : MatchOptions
   exclusions : Int32
 }
+
+pub struct PathPattern {
+  // private fields
+}
+pub fn PathPattern::backups() -> Self
+pub fn PathPattern::exclude(ArrayView[String], MatchOptions) -> Self
+pub fn PathPattern::vcs() -> Self
 
 pub struct Selection {
   // private fields
 }
 pub fn Selection::missing(Self) -> Array[MissingMember]
-pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, recursive~ : Bool, same_order~ : Bool, rules~ : Array[Exclusion], start? : String) -> Self
+pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, options~ : MatchOptions, same_order~ : Bool, rules~ : Array[PathPattern], start? : String) -> Self
+
+#derive(Eq)
+pub(all) enum Wildcards {
+  Default
+  Enabled
+  Disabled
+}
 
 // Type aliases
 

@@ -328,7 +328,8 @@ fn command_options(name : String) -> Array[String] {
         "numeric-owner", "keep-old-files", "skip-old-files", "strip-components",
         "show-transformed-names", "index-file", "ignore-zeros", "blocking-factor",
         "record-size", "starting-file", "same-order", "occurrence", "exclude", "exclude-vcs",
-        "exclude-backups",
+        "exclude-backups", "wildcards", "no-wildcards", "anchored", "no-anchored",
+        "ignore-case", "no-ignore-case", "wildcards-match-slash", "no-wildcards-match-slash",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

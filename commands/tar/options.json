@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
   "catalog_options": [
     "create",
     "list",
@@ -31,7 +31,15 @@
     "occurrence",
     "exclude",
     "exclude-vcs",
-    "exclude-backups"
+    "exclude-backups",
+    "wildcards",
+    "no-wildcards",
+    "anchored",
+    "no-anchored",
+    "ignore-case",
+    "no-ignore-case",
+    "wildcards-match-slash",
+    "no-wildcards-match-slash"
   ],
   "options": [
     {
@@ -447,6 +455,110 @@
       "help_lines": [
         "      --exclude-backups       omit editor backup names"
       ]
+    },
+    {
+      "name": "wildcards",
+      "aliases": [
+        "--wildcards"
+      ],
+      "value": "none",
+      "description": "Match the following member and exclusion names as wildcard patterns.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --wildcards             match subsequent names as wildcard patterns"
+      ]
+    },
+    {
+      "name": "no-wildcards",
+      "aliases": [
+        "--no-wildcards"
+      ],
+      "value": "none",
+      "description": "Match the following member and exclusion names literally.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-wildcards          match subsequent names literally"
+      ]
+    },
+    {
+      "name": "anchored",
+      "aliases": [
+        "--anchored"
+      ],
+      "value": "none",
+      "description": "Match the following patterns from the start of each path.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --anchored              match from the start of the path"
+      ]
+    },
+    {
+      "name": "no-anchored",
+      "aliases": [
+        "--no-anchored"
+      ],
+      "value": "none",
+      "description": "Match the following patterns at any path component.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-anchored           match beginning at any path component"
+      ]
+    },
+    {
+      "name": "ignore-case",
+      "aliases": [
+        "--ignore-case"
+      ],
+      "value": "none",
+      "description": "Ignore letter case when matching subsequent names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --ignore-case           ignore case when matching subsequent names"
+      ]
+    },
+    {
+      "name": "no-ignore-case",
+      "aliases": [
+        "--no-ignore-case"
+      ],
+      "value": "none",
+      "description": "Respect letter case when matching subsequent names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-ignore-case        match subsequent names case-sensitively"
+      ]
+    },
+    {
+      "name": "wildcards-match-slash",
+      "aliases": [
+        "--wildcards-match-slash"
+      ],
+      "value": "none",
+      "description": "Allow wildcards to match path separators.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --wildcards-match-slash      allow wildcards to match /"
+      ]
+    },
+    {
+      "name": "no-wildcards-match-slash",
+      "aliases": [
+        "--no-wildcards-match-slash"
+      ],
+      "value": "none",
+      "description": "Keep each wildcard within one path component.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-wildcards-match-slash   keep wildcards within one path component"
+      ]
     }
   ],
   "tables": [
@@ -482,7 +594,15 @@
         "occurrence",
         "exclude",
         "exclude-vcs",
-        "exclude-backups"
+        "exclude-backups",
+        "wildcards",
+        "no-wildcards",
+        "anchored",
+        "no-anchored",
+        "ignore-case",
+        "no-ignore-case",
+        "wildcards-match-slash",
+        "no-wildcards-match-slash"
       ]
     }
   ]

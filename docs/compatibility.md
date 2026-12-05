@@ -95,6 +95,8 @@ GNU tar member selection supports numbered occurrences, starting members and nam
 
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
 
+GNU tar records wildcard, anchoring, case and slash settings when each member name or exclusion appears. By default, an ordinary member name matches literally from the start of the path. Explicit wildcard selection accepts `*`, `?` and bracket expressions. The C locale counts UTF-8 bytes and UTF-8 locales count characters.
+
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
 necessarily mean its requested operation is available. The limits below

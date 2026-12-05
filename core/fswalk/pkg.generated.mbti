@@ -29,7 +29,7 @@ pub async fn Entry::regular_size(Self, SizeSource) -> Int64?
 pub struct Exclusions {
   // private fields
 }
-pub fn Exclusions::add(Self, BytesView, insensitive? : Bool) -> Unit
+pub fn Exclusions::add(Self, BytesView, insensitive? : Bool, wildcards? : Bool, match_slash? : Bool) -> Unit
 pub fn Exclusions::is_empty(Self) -> Bool
 pub fn Exclusions::matches(Self, String) -> Bool
 pub fn Exclusions::new() -> Self
@@ -38,10 +38,11 @@ pub async fn Exclusions::read_file(Self, String, insensitive? : Bool) -> Unit ra
 pub enum Glob {
   Bytes(@bytere.Pattern)
   Scalars(@bytere.Utf8Pattern)
+  Components(Array[Glob])
   Never
 }
-pub fn Glob::compile(String, insensitive? : Bool) -> Self
-pub fn Glob::from_bytes(BytesView, insensitive? : Bool) -> Self
+pub fn Glob::compile(String, insensitive? : Bool, match_slash? : Bool) -> Self
+pub fn Glob::from_bytes(BytesView, insensitive? : Bool, match_slash? : Bool) -> Self
 pub fn Glob::matches(Self, String) -> Bool
 
 pub(all) enum SizeSource {

@@ -1,7 +1,8 @@
 ///|
 priv struct Wanted {
   name : Bytes
-  recursive : Bool
+  options : MatchOptions
+  pattern : PathPattern?
   exclusions : Int32
   mut found : UInt64
 }
@@ -9,7 +10,7 @@ priv struct Wanted {
 ///|
 pub(all) struct Operand {
   name : String
-  recursive : Bool
+  options : MatchOptions
   exclusions : Int32
 }
 
@@ -25,17 +26,18 @@ priv enum Search {
 pub struct Selection {
   priv wanted : Array[Wanted]
   priv occurrence : UInt64
-  priv recursive : Bool
-  priv rules : Array[Exclusion]
+  priv options : MatchOptions
+  priv rules : Array[PathPattern]
   priv mut active_rules : Int32
+  priv mut warn_implicit : Bool
   priv mut search : Search
   priv mut complete : Bool
 }
 
 ///|
 pub(all) enum MissingMember {
-  NotFound(Bytes)
-  MissingOccurrence(Bytes)
+  NotFound(Bytes, warn~ : Bool)
+  MissingOccurrence(Bytes, warn~ : Bool)
 }
 
 ///|
@@ -96,9 +98,9 @@ fn operand_bytes(raw : String) -> Bytes {
 pub fn Selection::new(
   names : ArrayView[Operand],
   occurrence~ : UInt64,
-  recursive~ : Bool,
+  options~ : MatchOptions,
   same_order~ : Bool,
-  rules~ : Array[Exclusion],
+  rules~ : Array[PathPattern],
   start? : String,
 ) -> Selection {
   let wanted : Array[Wanted] = []
@@ -106,15 +108,18 @@ pub fn Selection::new(
     // The starting member is registered before positional options are read.
     wanted.push({
       name: @utf8.encode(name),
-      recursive: true,
+      options: default_options,
+      pattern: None,
       exclusions: rules.length(),
       found: 0UL,
     })
   }
   for operand in names {
+    let name = operand_bytes(operand.name)
     wanted.push({
-      name: operand_bytes(operand.name),
-      recursive: operand.recursive,
+      name,
+      options: operand.options,
+      pattern: PathPattern::for_operand(name, operand.options),
       exclusions: operand.exclusions,
       found: 0UL,
     })
@@ -128,48 +133,53 @@ pub fn Selection::new(
   } else {
     Listed
   }
-  let active_rules = if search is Ordered(index) {
-    wanted[index].exclusions
+  let (active_rules, wildcards) = if search is Ordered(index) &&
+    !names.is_empty() {
+    (wanted[index].exclusions, wanted[index].options.wildcards)
   } else {
-    rules.length()
+    (rules.length(), options.wildcards)
   }
   {
     wanted,
     occurrence,
-    recursive,
+    options,
     rules,
     active_rules,
+    warn_implicit: wildcards == Default,
     search,
     complete: false,
   }
 }
 
 ///|
-fn Wanted::matches(self : Wanted, name : Bytes) -> Bool {
-  !self.name.is_empty() &&
+fn Wanted::matches(self : Wanted, name : Bytes, path : StringView) -> Bool {
+  guard !self.name.is_empty() else { return false }
+  if self.pattern is Some(pattern) {
+    return pattern.matches(path)
+  }
+  name == self.name ||
   (
-    name == self.name ||
-    (
-      self.recursive &&
-      name.get(self.name.length()) == Some(b'/') &&
-      name.has_prefix(self.name)
-    )
+    self.options.recursive &&
+    name.get(self.name.length()) == Some(b'/') &&
+    name.has_prefix(self.name)
   )
 }
 
 ///|
-fn Selection::accept(self : Selection, name : Bytes) -> Bool {
+fn Selection::accept(self : Selection, name : Bytes, path : StringView) -> Bool {
   let chosen = match self.search {
     All(..) => return true
     Ordered(index) => {
       let old = self.wanted[index]
-      let (next, current) = if old.found > 0UL && !old.matches(name) {
+      let (next, current) = if old.found > 0UL && !old.matches(name, path) {
         guard self.wanted.get(index + 1) is Some(next) else {
           self.active_rules = self.rules.length()
+          self.warn_implicit = self.options.wildcards == Default
           return false
         }
         self.search = Ordered(index + 1)
         self.active_rules = next.exclusions
+        self.warn_implicit = next.options.wildcards == Default
         (index + 1, next)
       } else {
         (index, old)
@@ -178,7 +188,7 @@ fn Selection::accept(self : Selection, name : Bytes) -> Bool {
         self.search = All(pending=next + 1)
         return true
       }
-      guard current.matches(name) else { return false }
+      guard current.matches(name, path) else { return false }
       current
     }
     Starting | Listed => {
@@ -188,11 +198,13 @@ fn Selection::accept(self : Selection, name : Bytes) -> Bool {
       }
       if self.search is Starting {
         let marker = self.wanted[0]
-        guard marker.matches(name) else { return false }
+        guard marker.matches(name, path) else { return false }
         self.search = Listed
         marker
       } else {
-        guard self.wanted.iter().find_first(wanted => wanted.matches(name))
+        guard self.wanted
+          .iter()
+          .find_first(wanted => wanted.matches(name, path))
           is Some(found) else {
           return false
         }
@@ -201,9 +213,9 @@ fn Selection::accept(self : Selection, name : Bytes) -> Bool {
     }
   }
   let recursive = if self.search is Ordered(_) {
-    chosen.recursive
+    chosen.options.recursive
   } else {
-    self.recursive
+    self.options.recursive
   }
   if chosen.found == 0UL ||
     !recursive ||
@@ -222,14 +234,13 @@ fn Selection::select(self : Selection, entry : Entry) -> Bool {
     return !excluded(self.rules[:self.active_rules], entry.name)
   }
   let had_slash = entry.name.has_suffix("/")
-  let name = @utf8.encode(
-    if had_slash {
-      entry.name.trim_end(chars="/")
-    } else {
-      entry.name[:]
-    },
-  )
-  let matched = self.accept(name)
+  let path = if had_slash {
+    entry.name.trim_end(chars="/")
+  } else {
+    entry.name[:]
+  }
+  let name = @utf8.encode(path)
+  let matched = self.accept(name, path)
   if self.occurrence > 0UL && !had_slash {
     // GNU tar finishes after the requested occurrences, allowing descendants
     // of a selected directory to follow its header.
@@ -254,14 +265,19 @@ pub fn Selection::missing(self : Selection) -> Array[MissingMember] {
     Listed | Starting => 0
   }
   let result = []
-  for item in self.wanted[pending:] {
+  for offset, item in self.wanted[pending:] {
     if item.name.is_empty() {
       continue
     }
+    let warn = if self.search is Ordered(_) && offset > 0 {
+      item.options.wildcards == Default
+    } else {
+      self.warn_implicit
+    }
     if item.found == 0UL {
-      result.push(NotFound(item.name))
+      result.push(NotFound(item.name, warn~))
     } else if item.found < self.occurrence {
-      result.push(MissingOccurrence(item.name))
+      result.push(MissingOccurrence(item.name, warn~))
     }
   }
   result

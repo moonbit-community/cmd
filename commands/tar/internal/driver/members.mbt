@@ -1,8 +1,8 @@
 ///|
 priv struct MemberOptions {
   names : Array[@ustar.Operand]
-  rules : Array[@ustar.Exclusion]
-  recursive : Bool
+  rules : Array[@ustar.PathPattern]
+  options : @ustar.MatchOptions
   trailing : Array[String]
 }
 
@@ -16,7 +16,7 @@ fn member_options(
   let rules = []
   let trailing = []
   let patterns = parsed.values("exclude").iter()
-  let mut recursive = true
+  let mut options = @ustar.default_options
   let mut index = 0
   for i in 0..<=parsed.operands.length() {
     let last = i == parsed.operands.length()
@@ -25,25 +25,47 @@ fn member_options(
       let option = parsed.order[index]
       index += 1
       let value = match option {
-        "recursion" => {
-          recursive = true
+        "recursion" | "no-recursion" => {
+          options = { ..options, recursive: option == "recursion", }
           None
         }
-        "no-recursion" => {
-          recursive = false
+        "anchored" | "no-anchored" => {
+          options = { ..options, anchored: Some(option == "anchored"), }
+          None
+        }
+        "ignore-case" | "no-ignore-case" => {
+          options = { ..options, insensitive: option == "ignore-case", }
+          None
+        }
+        "wildcards" | "no-wildcards" => {
+          options = {
+            ..options,
+            wildcards: if option == "wildcards" {
+              Enabled
+            } else {
+              Disabled
+            },
+          }
+          None
+        }
+        "wildcards-match-slash" | "no-wildcards-match-slash" => {
+          options = {
+            ..options,
+            match_slash: option == "wildcards-match-slash",
+          }
           None
         }
         "exclude-vcs" => {
-          rules.push(@ustar.Exclusion::vcs())
+          rules.push(@ustar.PathPattern::vcs())
           None
         }
         "exclude-backups" => {
-          rules.push(@ustar.Exclusion::backups())
+          rules.push(@ustar.PathPattern::backups())
           None
         }
         "exclude" => {
           let pattern = patterns.next().unwrap()
-          rules.push(@ustar.Exclusion::new([pattern], recursive~))
+          rules.push(@ustar.PathPattern::exclude([pattern], options))
           Some(pattern)
         }
         _ => continue
@@ -63,10 +85,10 @@ fn member_options(
     if !last {
       names.push({
         name: parsed.operands[i],
-        recursive,
+        options,
         exclusions: rules.length(),
       })
     }
   }
-  { names, rules, recursive, trailing, }
+  { names, rules, options, trailing, }
 }

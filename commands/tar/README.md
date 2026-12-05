@@ -47,6 +47,14 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--exclude VALUE` | Omit paths that match the given pattern. |
 | `--exclude-vcs` | Omit version-control files and directories. |
 | `--exclude-backups` | Omit editor backup names. |
+| `--wildcards` | Match the following member and exclusion names as wildcard patterns. |
+| `--no-wildcards` | Match the following member and exclusion names literally. |
+| `--anchored` | Match the following patterns from the start of each path. |
+| `--no-anchored` | Match the following patterns at any path component. |
+| `--ignore-case` | Ignore letter case when matching subsequent names. |
+| `--no-ignore-case` | Respect letter case when matching subsequent names. |
+| `--wildcards-match-slash` | Allow wildcards to match path separators. |
+| `--no-wildcards-match-slash` | Keep each wildcard within one path component. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
@@ -54,6 +62,8 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 Use `tar -xOf archive.tar --occurrence=2 name` to read the second copy of a named member. A bare `--occurrence` selects the first. `-K MEMBER` starts matching at that member, and `-s` processes the requested names in archive order. A missing name or requested occurrence exits with status 2 after reporting the matches already found.
 
 Use `tar -cf source.tar --exclude-vcs --exclude='*.o' src` to omit version-control files and object files. Quote wildcard patterns so the shell passes them to tar. During creation, exclusions apply to the file arguments that follow them. Listing and extraction also accept `--exclude-backups` for editor backup names.
+
+Use `tar -tf source.tar --wildcards --no-anchored --ignore-case '*.md'` to list Markdown files at any depth. Member names are literal and anchored by default. Exclusions use wildcards and may start at any path component. `--no-wildcards-match-slash` keeps wildcards within a component.
 
 `tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
 

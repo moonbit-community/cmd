@@ -51,13 +51,21 @@ pub fn Exclusions::add(
   self : Exclusions,
   pattern : BytesView,
   insensitive~ : Bool = false,
+  wildcards~ : Bool = true,
+  match_slash~ : Bool = true,
 ) -> Unit {
+  if !wildcards {
+    self.add_literal(pattern, insensitive~)
+    return
+  }
   let mut i = 0
   let mut escaped = false
   while i < pattern.length() {
     match pattern[i] {
       b'*' | b'?' | b'[' => {
-        self.patterns.push(Glob::from_bytes(pattern, insensitive~))
+        self.patterns.push(
+          Glob::from_bytes(pattern, insensitive~, match_slash~),
+        )
         return
       }
       b'\\' if i + 1 < pattern.length() => {
@@ -81,6 +89,15 @@ pub fn Exclusions::add(
   } else {
     pattern.to_owned()
   }
+  self.add_literal(literal, insensitive~)
+}
+
+///|
+fn Exclusions::add_literal(
+  self : Exclusions,
+  literal : BytesView,
+  insensitive~ : Bool,
+) -> Unit {
   // Public filesystem names are strings. A malformed literal cannot name an entry.
   try @utf8.decode(literal, ignore_bom=false) catch {
     _ => ()
