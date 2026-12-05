@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.15\n",
+      "expected_stdout_text": "tar 0.1.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -101284,6 +101284,1809 @@
           "tar_records": []
         }
       ]
+    },
+    {
+      "id": "upstream-tar-native-directory-drive-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "--directory=${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-drive-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C",
+        "${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "--directory=${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "content_hex": "626574610a"
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-drive-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C",
+        "${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "--directory=${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\nbeta\n",
+      "expected_stderr_text": "a\nb\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-mixed-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C${WORK_NATIVE}/a${PATH_SEPARATOR}tab/form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-mixed-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}/a${PATH_SEPARATOR}tab/form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-mixed-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}/a${PATH_SEPARATOR}tab/form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-reset-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "absent",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-reset-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C",
+        "absent",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-reset-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C",
+        "absent",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-root-again-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "-C${WORK_NATIVE}",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-root-again-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "-C${WORK_NATIVE}",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "content_hex": "626574610a"
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-root-again-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "-C${WORK_NATIVE}",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\nbeta\n",
+      "expected_stderr_text": "a\nb\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-relative-after-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "a",
+        "-C",
+        "..${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-relative-after-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "a",
+        "-C",
+        "..${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/b",
+          "content_hex": "626574610a"
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-relative-after-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "a",
+        "-C",
+        "..${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\nbeta\n",
+      "expected_stderr_text": "a\nb\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-explicit-relative-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        ".${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-explicit-relative-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C",
+        ".${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-explicit-relative-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C",
+        ".${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-explicit-parent-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-Cnext",
+        "-C",
+        "..${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-explicit-parent-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-Cnext",
+        "-C",
+        "..${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-explicit-parent-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-Cnext",
+        "-C",
+        "..${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-ordered-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-s",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-ordered-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-s",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "content_hex": "626574610a"
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-ordered-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-s",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}next",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\nbeta\n",
+      "expected_stderr_text": "a\nb\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-without-unquote-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "--no-unquote",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-without-unquote-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "--no-unquote",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-without-unquote-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "--no-unquote",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-with-unquote-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "--unquote",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-with-unquote-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "--unquote",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-with-unquote-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "--unquote",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-unnamed-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\ntree/\ntree/u\ntree/v\nb\ncreated/\nend\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-unnamed-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\ntree/\ntree/u\ntree/v\nb\ncreated/\nend\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "content_hex": "626574610a"
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "content_hex": "750a"
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-unnamed-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\nu\nv\nbeta\nlast\n",
+      "expected_stderr_text": "a\ntree/\ntree/u\ntree/v\nb\ncreated/\nend\n"
+    },
+    {
+      "id": "upstream-tar-native-directory-trailing-list",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form${PATH_SEPARATOR}",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-native-directory-trailing-disk",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form${PATH_SEPARATOR}",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/tab/form/a",
+          "content_hex": "616c7068610a"
+        },
+        {
+          "path": "a/tab/form/b",
+          "exists": false
+        },
+        {
+          "path": "a/tab/form/tree/u",
+          "exists": false
+        },
+        {
+          "path": "next/a",
+          "exists": false
+        },
+        {
+          "path": "next/b",
+          "exists": false
+        },
+        {
+          "path": "b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-native-directory-trailing-stdout",
+      "command": "tar",
+      "args": [
+        "-xOvf",
+        "members.tgz",
+        "-C${WORK_NATIVE}${PATH_SEPARATOR}a${PATH_SEPARATOR}tab${PATH_SEPARATOR}form${PATH_SEPARATOR}",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        },
+        {
+          "path": "a/tab/form",
+          "kind": "directory"
+        },
+        {
+          "path": "next",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "directory",
+        "unquote"
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": "a\n"
     }
   ]
 }

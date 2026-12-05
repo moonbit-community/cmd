@@ -38,6 +38,28 @@ fn destination_prefix(path : String) -> String {
 }
 
 ///|
+fn read_directory_name(
+  raw : String,
+  unquote~ : Bool,
+  windows~ : Bool,
+) -> DirectoryName {
+  if windows &&
+    (
+      raw is ['A'..<='Z' | 'a'..<='z', ':', '/' | '\\', ..] ||
+      raw.has_prefix("\\\\") ||
+      raw.has_prefix("//") ||
+      raw.has_prefix(".\\") ||
+      raw.has_prefix("..\\")
+    ) {
+    return Path(directory_argument(raw))
+  }
+  let bytes = @ustar.command_name(raw, unquote~)
+  Path(directory_argument(@utf8.decode(bytes, ignore_bom=false))) catch {
+    _ => BytePath(bytes)
+  }
+}
+
+///|
 fn Directories::new(base : String) -> Directories {
   Directories([
     {
@@ -64,10 +86,7 @@ fn Directories::add(
   let argument : DirectoryName = if create {
     Path(original)
   } else {
-    let bytes = @ustar.command_name(raw, unquote~)
-    Path(directory_argument(@utf8.decode(bytes, ignore_bom=false))) catch {
-      _ => BytePath(bytes)
-    }
+    read_directory_name(raw, unquote~, windows=@path.sep == '\\')
   }
   let name = match argument {
     Path(text) => text

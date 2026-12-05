@@ -99,7 +99,7 @@ During creation, each `-C` changes the source directory for the operands that fo
 
 During listing and extraction, tar opens the directory associated with a matching operand before applying occurrence and exclusion filters. It can extract earlier members before opening a later destination, including a directory the archive itself created. An unused directory attached to an unmatched name normally stays unopened. With `--same-order`, tar also processes pending directory arguments when reporting missing names.
 
-Reading a directory operand accepts GNU backslash escapes. A decoded non-UTF-8 directory name requires a byte-path filesystem API when tar opens it.
+Reading a directory operand accepts GNU backslash escapes. On Windows, drive-qualified absolute paths, UNC paths and paths beginning with `.\` or `..\` preserve native separators and drive roots. Other relative names follow GNU unquoting. A decoded non-UTF-8 directory name requires a byte-path filesystem API when tar opens it.
 
 On Windows, tar directory changes and the tar and du exclusion-file readers distinguish missing paths from regular-file parents. They check the parent after a failed lookup to select the corresponding GNU diagnostic.
 

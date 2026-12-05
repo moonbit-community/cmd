@@ -85,6 +85,8 @@ For creation, `tar -cf output.tar -C first a -C ../second b` stores `a` and `b` 
 
 To unpack selected members into different directories, use `tar -xf files.tar -C first a -C ../second b`. Tar reads the archive in its stored order and switches directory when a member matches its argument. With no member operands, `-C` sets the directory for the whole archive. Listing and extraction to standard output use the same directory checks.
 
+On Windows, `-C` accepts drive paths, UNC paths and relative paths beginning with `.\` or `..\`. Native separators in these forms are preserved during listing and extraction. Use `--no-unquote` to preserve backslashes in other relative directory arguments.
+
 During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
