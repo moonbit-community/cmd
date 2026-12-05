@@ -205,3 +205,23 @@ async test "curl variable expansions reserve one byte for the terminator" {
     }
   }
 }
+
+///|
+test "curl tool1623 sizes retain binary-unit precision at the signed 64-bit boundary" {
+  // Numeric expectations from curl 8.22.0 tests/tunit/tool1623.c.
+  for
+    (text, bytes) in [
+      ("000000000000000000000000000000000010", 10L),
+      ("1.001k", 1025L),
+      ("1.0001k", 1024L),
+      ("22.000001m", 23068673L),
+      ("22.0000001m", 23068672L),
+      ("5000.99P", 5630614175120894197L),
+      ("5000.9999P", 5630625321529969316L),
+      ("8191.9999999P", 9223372036735343194L),
+      ("9223372036854775807", @int64.MAX_VALUE),
+    ] {
+    assert_eq(parse_file_size(text), Ok(bytes))
+  }
+  assert_eq(parse_file_size("8192P"), Err("too large number"))
+}

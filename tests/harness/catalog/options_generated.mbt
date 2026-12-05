@@ -57,7 +57,7 @@ fn command_options(name : String) -> Array[String] {
         "remote-name-all", "no-remote-name-all", "path-as-is", "no-path-as-is", "show-headers",
         "include", "no-include", "no-show-headers", "dump-header", "output-dir",
         "create-dirs", "no-create-dirs", "skip-existing", "no-skip-existing", "no-clobber",
-        "clobber",
+        "clobber", "max-filesize", "ignore-content-length", "no-ignore-content-length",
       ]
     "cut" =>
       [

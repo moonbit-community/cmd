@@ -116,7 +116,8 @@ fn config_arguments(text : String) -> Array[String] raise {
     if !parsed.operands.is_empty() {
       raise ConfigLineError(name, "had unsupported trailing garbage")
     }
-    if parsed.order.any(name => {
+    if !parsed.contains("max-filesize") &&
+      parsed.order.any(name => {
         specs.any(spec => spec.name == name && spec.takes_value)
       }) &&
       !parsed
@@ -163,8 +164,10 @@ async fn config_file_into(
   file_headers~ : Set[Int32],
   variables~ : Map[String, Bytes],
   data~ : RequestData,
+  options~ : Options = default_options(),
 ) -> Unit {
-  for index, line in text.split("\n").to_array() {
+  let mut number = 0
+  for line in text.split("\n") {
     let args = config_arguments(line.to_owned()) catch {
       ConfigLineError(option, reason) => {
         let parsed = try @cli.parse(output, option_specs()) catch {
@@ -180,7 +183,7 @@ async fn config_file_into(
           config_diagnostic(
             (if path == "-" { "<stdin>" } else { path }) +
             ":" +
-            (index + 1).to_string() +
+            (number + 1).to_string() +
             " config file option '" +
             option +
             "' " +
@@ -198,6 +201,10 @@ async fn config_file_into(
       }
       error => raise error
     }
+    if args.is_empty() {
+      continue
+    }
+    number += 1
     expand_config_into(
       output,
       args,
@@ -206,13 +213,14 @@ async fn config_file_into(
       file_headers~,
       variables~,
       data~,
+      options~,
     ) catch {
       ConfigOptionError(option, reason) as error => {
         config_report(
           output,
           (if path == "-" { "<stdin>" } else { path }) +
           ":" +
-          (index + 1).to_string() +
+          number.to_string() +
           " config file option '" +
           option.trim_start(chars="-").to_owned() +
           "' " +
@@ -291,6 +299,7 @@ async fn expand_config_into(
   file_headers~ : Set[Int32] = Set([]),
   variables~ : Map[String, Bytes] = Map([]),
   data~ : RequestData = RequestData::new(),
+  options~ : Options = default_options(),
 ) -> Unit {
   let specs = option_specs()
   let mut index = 0
@@ -446,6 +455,13 @@ async fn expand_config_into(
           spelling, "blank argument where content is expected",
         )
       }
+      if spec.name == "max-filesize" && value is Some(raw) {
+        match parse_file_size(raw) {
+          Ok(size) => options.max_file_size = size
+          Err(reason) => raise ConfigOptionError(spelling, reason)
+        }
+        continue
+      }
       if spec.name == "range" && value is Some(value) {
         if value.is_empty() {
           raise ConfigOptionError(
@@ -561,6 +577,7 @@ async fn expand_config_into(
           file_headers~,
           variables~,
           data~,
+          options~,
         ) catch {
           ConfigOptionError(_, reason) => raise ConfigOptionError(name, reason)
           error => raise error
@@ -580,6 +597,7 @@ async fn configured_arguments(
   args : ArrayView[String],
   file_headers~ : Set[Int32],
   data~ : RequestData,
+  options~ : Options = default_options(),
 ) -> Array[String] {
   let output : Array[String] = []
   let variables : Map[String, Bytes] = Map([])
@@ -614,6 +632,7 @@ async fn configured_arguments(
         file_headers~,
         variables~,
         data~,
+        options~,
       ) catch {
         ConfigOptionError(_, _) => ()
         error => raise error
@@ -629,6 +648,7 @@ async fn configured_arguments(
     file_headers~,
     variables~,
     data~,
+    options~,
   )
   output
 }

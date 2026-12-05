@@ -164,8 +164,10 @@ fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
     | @netops.RewindFailure
     | @netops.OutputFailure => 3
     @netops.UnsupportedProtocol | @netops.InvalidUrl => 1
-    @netops.InvalidMethod | @netops.ProtocolFailure | @netops.RedirectFailure =>
-      7
+    @netops.InvalidMethod
+    | @netops.ProtocolFailure
+    | @netops.RedirectFailure
+    | @netops.FileSizeFailure => 7
     @netops.ConnectionFailure
     | @netops.ReceiveFailure
     | @netops.MalformedReplyFailure

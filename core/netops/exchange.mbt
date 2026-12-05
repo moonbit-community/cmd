@@ -188,12 +188,15 @@ async fn ResponseScope::read_body(
 }
 
 ///|
+/// A header reader may supply the length it admitted for each response block.
+/// Returning None selects close-delimited input unless another framing applies.
 pub async fn[T] with_response(
   request : Request,
   transport : Transport,
   consume : async (ResponseScope) -> T,
   http_version~ : HttpVersion = Http11,
   head_response? : Bool,
+  response_length? : () -> Int64?,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> T {
   guard transport.connect_timeout_ms > 0 && transport.idle_timeout_ms > 0 else {
@@ -217,6 +220,7 @@ pub async fn[T] with_response(
       _ => request.request_method
     },
     receive_header?,
+    response_length?,
   )
   let scope = {
     wire,

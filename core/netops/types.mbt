@@ -63,6 +63,7 @@ pub(all) enum TransferErrorKind {
   ReceiveFailure
   MalformedReplyFailure
   PartialBodyFailure
+  FileSizeFailure
   TlsFailure
   ProxyFailure
   TimeoutFailure

@@ -7,23 +7,7 @@ pub fn ResponseScope::header(self : ResponseScope, name : String) -> String? {
 ///|
 /// A bodyless response can still advertise the length of its representation.
 pub fn ResponseScope::content_length(self : ResponseScope) -> Int64? {
-  match self.head.framing {
-    FixedLength(length) => Some(length)
-    Chunked | CloseDelimited => None
-    Bodyless => {
-      if self.header("Transfer-Encoding") is Some(value) &&
-        value.to_lower() == "chunked" {
-        return None
-      }
-      guard self.header("Content-Length") is Some(value) else { return None }
-      let length = @string.parse_int64(value) catch { _ => return None }
-      if length >= 0L {
-        Some(length)
-      } else {
-        None
-      }
-    }
-  }
+  self.wire.content_length
 }
 
 ///|

@@ -203,6 +203,8 @@ Curl applies `--output-dir` to named downloads, including names selected by `Con
 
 Curl 8.22.0 and the workspace both try `FILE.1` through `FILE.99` when `--no-clobber` encounters an existing output. Concurrent transfers reserve each filename exclusively. Retries and `--remove-on-error` use the selected path. `--clobber` also permits overwriting a server-selected filename.
 
+Curl accepts bytes or decimal fractions of binary units K through P with `--max-filesize` and `--expand-max-filesize`. A zero size disables the limit. An advertised HTTP length above the limit returns 63 before body output. An oversized chunked, close-delimited or local transfer writes the permitted prefix and returns 63. Header output is independent of the body limit. `--ignore-content-length` also accepts malformed and conflicting length fields and keeps their original bytes in the header dump.
+
 Curl variables use case-sensitive ASCII names of 1 through 127 bytes. Byte ranges on files and inline values include both endpoints. Importing an existing environment variable uses its entire value. The `--expand-*` options accept colon-separated functions, preserve arbitrary non-NUL bytes in request bodies and variable assignments, and limit an expanded value to 9,999,999 bytes. Missing variable files produce curl exit 26. Text-valued URL and filename arguments require UTF-8.
 
 On Linux, a missing `/etc/localtime` with unset `TZ` selects UTC. Named zone files take precedence. For an inline daylight timezone without dates, a host with no `posixrules` file uses the GNU fallback transitions in March and November. An installed custom `posixrules` table used without a matching named zone still requires explicit transition dates.

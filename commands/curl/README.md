@@ -53,6 +53,8 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--skip-existing` | Skip the transfer when its local output path already exists. |
 | `--no-clobber` | Create a numbered output when the requested name already exists. |
 | `--clobber` | Allow overwriting, including a filename from Content-Disposition. |
+| `--max-filesize VALUE` | Limit downloaded body bytes. A binary unit accepts a decimal fraction, and zero disables the limit. |
+| `--ignore-content-length` | Read HTTP bodies through the terminating chunk or connection close, ignoring the advertised length. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -66,6 +68,8 @@ Use `--help` for the complete option list.
 Use `--output-dir downloads --create-dirs -O` to save a URL under `downloads/`. `--create-dirs` also creates parents for a separate `-D` header file. `--skip-existing` checks the local output name before the transfer, including the URL basename for `-OJ`. A server-selected filename is resolved under the same output directory.
 
 With `--no-clobber -o report`, an existing `report` is preserved. Curl creates the first available name from `report.1` through `report.99`. Retries reuse that file. `--clobber` allows replacing a filename supplied by the server through `-OJ`.
+
+`--max-filesize 1.5M` limits each download to 1,572,864 body bytes. An HTTP response that advertises a larger size exits with status 63 before its body is written. For chunked or close-delimited responses and local files, curl writes up to the limit and exits with 63 if another byte arrives. `--ignore-content-length` reads through the terminating chunk or connection close. `--no-ignore-content-length` restores the advertised length.
 
 HTTP removes `.` and `..` path components, including their percent-encoded forms. `--path-as-is` preserves them in the initial URL and absolute redirects. Request paths use uppercase hex for valid percent escapes. Relative redirects resolve against the current URL.
 

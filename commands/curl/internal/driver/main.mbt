@@ -73,6 +73,7 @@ fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
     @netops.ConnectionFailure => 7
     @netops.MalformedReplyFailure => 8
     @netops.PartialBodyFailure => 18
+    @netops.FileSizeFailure => 63
     @netops.HttpStatusFailure | @netops.AuthenticationFailure => 22
     @netops.OutputFailure => 23
     @netops.UploadFailure => 25
@@ -306,6 +307,7 @@ async fn transfer_one(
           output,
           head=options.head,
           show_headers=options.show_headers,
+          max_file_size=options.max_file_size,
           receive_header?=dump.map(dump => bytes => dump.write(bytes)),
           observer=event => {
             observe_transfer(None, false, false, event, silent=options.silent)
@@ -491,6 +493,8 @@ async fn transfer_one(
           connect_timeout_ms=options.connect_timeout_ms,
           idle_timeout_ms=options.idle_timeout_ms,
           max_time_ms?=options.max_time_ms,
+          max_file_size=options.max_file_size,
+          ignore_content_length=options.ignore_content_length,
           fail_on_http_error=options.fail is DropBody,
           cookie_jar?=jar,
           cookie_data?,
@@ -665,10 +669,12 @@ pub async fn run_main() -> Unit {
   }
   let file_headers : Set[Int32] = Set([])
   let data = RequestData::new()
+  let initial = default_options()
   let options = parse_options(
-    configured_arguments(@env.args()[1:], file_headers~, data~),
+    configured_arguments(@env.args()[1:], file_headers~, data~, options=initial),
     file_headers~,
     data~,
+    options=initial,
   ) catch {
     ConfigOptionError(option, reason) => {
       @stdio.stderr.write(

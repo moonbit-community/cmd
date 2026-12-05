@@ -139,3 +139,33 @@ async test "wire unknown length uploads stream independent chunks and a final te
     })
   })
 }
+
+///|
+async test "an ignored length preserves the original response fields and reads until close" {
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      let server = serve_raw_response(
+        group, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhello",
+      )
+      with_response(
+        exchange_test_request(server.local_addr().port.to_int()),
+        exchange_test_transport(),
+        response_length=() => None,
+        scope => {
+          assert_eq(scope.head().framing, CloseDelimited)
+          assert_eq(scope.content_length(), None)
+          assert_eq(scope.header("content-length"), Some("2"))
+          let body = Buffer()
+          for ;; {
+            match scope.read() {
+              Data(bytes) => body.write_bytesview(bytes)
+              End => break
+              Incomplete(_) => fail("unexpected incomplete response")
+            }
+          }
+          assert_eq(body.to_bytes(), b"hello")
+        },
+      )
+    })
+  })
+}

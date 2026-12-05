@@ -81,12 +81,14 @@ pub async fn transfer_file(
   output : TransferOutput,
   head~ : Bool,
   show_headers? : Bool,
+  max_file_size~ : Int64 = 0L,
   receive_header? : async (Bytes) -> Unit,
   observer? : async (TransferEvent) -> Unit,
   range? : ByteRange,
   path_as_is~ : Bool = false,
   upload_file~ : String?,
 ) -> Unit {
+  let counter = BodySize::new(max_file_size)
   let path = local_path(url, path_as_is~)
   if upload_file is Some(source) {
     if source == "-" {
@@ -161,23 +163,21 @@ pub async fn transfer_file(
         }
         let entry = @utf8.encode(name + "\n")
         let name_length = entry.length() - 1
-        sink.start(
-          observer,
-          0L,
-          opening_bytes=remaining
-            .unwrap_or(name_length.to_int64())
-            .min(name_length.to_int64())
-            .to_int(),
-        )
         match remaining {
           Some(n) if n <= entry.length().to_int64() => {
-            sink.write(entry[:n.to_int()].to_owned())
+            counter.write(
+              entry[:n.to_int()].to_owned(),
+              sink,
+              observer,
+              0L,
+              opening_bytes=name_length,
+            )
             break
           }
           Some(n) => remaining = Some(n - entry.length().to_int64())
           None => ()
         }
-        sink.write(entry)
+        counter.write(entry, sink, observer, 0L, opening_bytes=name_length)
       }
     } else if !head {
       let input = @fs.open(path, mode=ReadOnly) catch { _ => raise missing }
@@ -222,12 +222,7 @@ pub async fn transfer_file(
           _ => raise missing
         }
         guard chunk is Some(bytes) else { break }
-        sink.start(
-          observer,
-          0L,
-          opening_bytes=bytes.length().min(CURL_MAX_WRITE_SIZE),
-        )
-        sink.write(bytes)
+        counter.write(bytes, sink, observer, 0L)
         let n = bytes.length().to_int64()
         continue position + n, left - n
       }

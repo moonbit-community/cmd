@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn options(utf8_hosts? : Bool, path_as_is? : Bool, show_headers? : Bool, head_response? : Bool, request_method? : @netops.HttpMethod, http_version? : @netops.HttpVersion, headers? : Array[@netops.HttpHeader], suppressed_headers? : Array[String], body? : @netops.RequestBody, redirects? : RedirectPolicy, preserve_method_on_redirect? : Bool, keep_post? : Array[Int32], referer? : String, auto_referer? : Bool, verify_tls? : Bool, proxy_url? : String, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, max_time_ms? : Int32, fail_on_http_error? : Bool, range? : ByteRange, resume_from? : Int64, cookie_jar? : CookieJar, cookie_data? : String, basic_user? : String, basic_password? : String) -> Options
+pub fn options(utf8_hosts? : Bool, path_as_is? : Bool, show_headers? : Bool, head_response? : Bool, request_method? : @netops.HttpMethod, http_version? : @netops.HttpVersion, headers? : Array[@netops.HttpHeader], suppressed_headers? : Array[String], body? : @netops.RequestBody, redirects? : RedirectPolicy, preserve_method_on_redirect? : Bool, keep_post? : Array[Int32], referer? : String, auto_referer? : Bool, verify_tls? : Bool, proxy_url? : String, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, max_time_ms? : Int32, max_file_size? : Int64, ignore_content_length? : Bool, fail_on_http_error? : Bool, range? : ByteRange, resume_from? : Int64, cookie_jar? : CookieJar, cookie_data? : String, basic_user? : String, basic_password? : String) -> Options
 
 pub fn proxy_bypassed(String, String?, utf8_hosts? : Bool) -> Bool
 
@@ -15,7 +15,7 @@ pub fn remote_filename(String) -> String? raise
 
 pub async fn transfer(String, TransferOutput, Options, observer? : async (TransferEvent) -> Unit) -> TransferResult
 
-pub async fn transfer_file(String, TransferOutput, head~ : Bool, show_headers? : Bool, receive_header? : async (Bytes) -> Unit, observer? : async (TransferEvent) -> Unit, range? : ByteRange, path_as_is? : Bool, upload_file~ : String?) -> Unit
+pub async fn transfer_file(String, TransferOutput, head~ : Bool, show_headers? : Bool, max_file_size? : Int64, receive_header? : async (Bytes) -> Unit, observer? : async (TransferEvent) -> Unit, range? : ByteRange, path_as_is? : Bool, upload_file~ : String?) -> Unit
 
 // Errors
 pub(all) suberror FileTransferError {
@@ -57,6 +57,8 @@ pub(all) struct Options {
   connect_timeout_ms : Int32
   idle_timeout_ms : Int32
   max_time_ms : Int32?
+  max_file_size : Int64
+  ignore_content_length : Bool
   fail_on_http_error : Bool
   range : ByteRange?
   resume_from : Int64?

@@ -28,6 +28,7 @@ priv struct HttpWire {
   mut pending : Bytes
   mut position : Int32
   mut body : WireBody
+  mut content_length : Int64?
   mut header_bytes : Int64
   mut request_remaining : Int64?
   mut request_chunked : Bool
@@ -42,6 +43,7 @@ fn HttpWire::new(client : Connection, read_limit~ : Int32 = 65536) -> HttpWire {
     pending: b"",
     position: 0,
     body: Finished,
+    content_length: None,
     header_bytes: 0L,
     request_remaining: None,
     request_chunked: false,
@@ -186,6 +188,7 @@ async fn HttpWire::response(
   self : HttpWire,
   request_method : HttpMethod,
   capture_header_eof~ : Bool = false,
+  response_length? : () -> Int64?,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   for interim = 0; ; interim = interim + 1 {
@@ -287,15 +290,40 @@ async fn HttpWire::response(
     if complete && code >= 100 && code < 200 && code != 101 {
       continue
     }
-    let framing : ResponseFraming = if !response_has_body(code, request_method) {
+    let bodyless = !response_has_body(code, request_method)
+    let encoding = headers.get("Transfer-Encoding")
+    self.content_length = if encoding is Some(value) &&
+      (!bodyless || (response_length is None && value.to_lower() == "chunked")) {
+      None
+    } else if response_length is Some(length) {
+      let parsed = length()
+      if parsed is Some(n) && n < 0L {
+        raise transfer_error(ReceiveFailure, "negative Content-Length")
+      }
+      parsed
+    } else if headers.get("Content-Length") is Some(value) {
+      if bodyless {
+        let length = @string.parse_int64(value) catch { _ => -1L }
+        if length >= 0L {
+          Some(length)
+        } else {
+          None
+        }
+      } else {
+        Some(wire_content_length(value))
+      }
+    } else {
+      None
+    }
+    let framing : ResponseFraming = if bodyless {
       Bodyless
-    } else if headers.get("Transfer-Encoding") is Some(encoding) {
+    } else if encoding is Some(encoding) {
       guard encoding.to_lower() == "chunked" else {
         raise transfer_error(ReceiveFailure, "unsupported HTTP transfer coding")
       }
       Chunked
-    } else if headers.get("Content-Length") is Some(value) {
-      FixedLength(wire_content_length(value))
+    } else if self.content_length is Some(length) {
+      FixedLength(length)
     } else {
       CloseDelimited
     }

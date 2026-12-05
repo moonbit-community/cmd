@@ -30,6 +30,9 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - HTTP/1.0 and HTTP/1.1 support fixed-length, chunked, close-delimited and
   bodyless responses. Content coding is not decoded. Earlier body bytes can
   be delivered before a later framing failure.
+- A header reader can supply its admitted body length through `response_length`.
+  Returning `None` permits reading until close. Chunked and bodyless framing
+  keep their HTTP precedence. The original fields remain available in the scope.
 - Upload chunk sizes use lowercase hexadecimal byte counts. Public-suffix
   lookup follows the generated table's lexical order. IDNA lookup includes
   both endpoints of each Unicode range.

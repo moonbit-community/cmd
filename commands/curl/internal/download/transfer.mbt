@@ -41,6 +41,7 @@ pub async fn transfer(
   observer? : async (TransferEvent) -> Unit,
 ) -> TransferResult {
   validate_options(options)
+  let counter = BodySize::new(options.max_file_size)
   @netops.validate_headers(options.headers)
   let started = @async.now()
   let requested_url = url
@@ -155,12 +156,11 @@ pub async fn transfer(
       }
     }
     let transport = transport_for(options, started)
-    let pending_cookie : Ref[Bytes?] = Ref(None)
-    let mut header_status = 0
+    let block : HeaderBlock = { code: 0, pending: None, length: None, }
     async fn on_line(raw : Bytes, field : HttpHeader?) -> Unit {
       emit(observer, ResponseHeader(raw))
       if included is Some(headers) {
-        headers.line(raw, field, header_status, observer)
+        headers.line(raw, field, block.code, observer)
       }
     }
     let result = @netops.with_response(
@@ -175,18 +175,8 @@ pub async fn transfer(
       transport,
       http_version=options.http_version,
       head_response?=options.head_response,
-      receive_header=event => {
-        if event is Status(code, _) {
-          header_status = code
-        }
-        receive_header(
-          event,
-          parsed,
-          options.cookie_jar,
-          on_line,
-          pending_cookie,
-        )
-      },
+      response_length=() => block.length,
+      receive_header=event => block.receive(event, parsed, options, on_line),
       client => {
         let head = client.head()
         if !head.complete && head.code != 200 {
@@ -207,6 +197,37 @@ pub async fn transfer(
             content_length=total,
           ),
         )
+        if options.fail_on_http_error && head.code >= 400 {
+          client.close()
+          let basic_challenge = head.code == 401 &&
+            head.fields.any(header => {
+              header.name.to_lower() == "www-authenticate" &&
+              has_basic_challenge(header.value)
+            })
+          raise transfer_error(
+            if basic_challenge &&
+              per_request.any(header => {
+                header.name.to_lower() == "authorization" &&
+                uses_basic_authentication(header.value)
+              }) {
+              AuthenticationFailure
+            } else {
+              HttpStatusFailure
+            },
+            "server returned HTTP status \{head.code} \{head.reason}",
+            status=head.code,
+          )
+        }
+        if options.max_file_size > 0L &&
+          total is Some(length) &&
+          length > options.max_file_size {
+          raise transfer_error(
+            FileSizeFailure,
+            "Maximum file size exceeded",
+            status=head.code,
+            context=failure_context(ResponseHeaders),
+          )
+        }
         if is_redirect(head.code) &&
           client.header("Location") is Some(location) &&
           options.redirects is FollowRedirects(limit) {
@@ -269,27 +290,6 @@ pub async fn transfer(
           client.close()
           return None
         }
-        if options.fail_on_http_error && head.code >= 400 {
-          client.close()
-          let basic_challenge = head.code == 401 &&
-            head.fields.any(header => {
-              header.name.to_lower() == "www-authenticate" &&
-              has_basic_challenge(header.value)
-            })
-          raise transfer_error(
-            if basic_challenge &&
-              per_request.any(header => {
-                header.name.to_lower() == "authorization" &&
-                uses_basic_authentication(header.value)
-              }) {
-              AuthenticationFailure
-            } else {
-              HttpStatusFailure
-            },
-            "server returned HTTP status \{head.code} \{head.reason}",
-            status=head.code,
-          )
-        }
         let filename = included.bind(headers => headers.suggested_name)
         let (response_offset, response_span) = client.resumed_range(
           options.resume_from,
@@ -335,7 +335,6 @@ pub async fn transfer(
             )
           error => raise error
         }
-        let mut count = 0L
         let trailer : (async (Bytes) -> Unit)? = if observer is Some(_) ||
           options.show_headers {
           Some(raw => {
@@ -359,17 +358,14 @@ pub async fn transfer(
                 End => break
                 Incomplete(_) => raise client.incomplete_error()
               }
-              if count == 0L && included is Some(headers) {
+              if counter.received == 0L && included is Some(headers) {
                 headers.flush(sink, observer)
               }
-              count += chunk.length().to_int64()
-              sink.start(
+              counter.write(chunk, sink, observer, response_offset)
+              emit(
                 observer,
-                response_offset,
-                opening_bytes=chunk.length().min(CURL_MAX_WRITE_SIZE),
+                Progress(received=counter.received, content_length=total),
               )
-              sink.write(chunk)
-              emit(observer, Progress(received=count, content_length=total))
             }
             let expected_body_length = match response_span {
               Some(_) => response_span
@@ -377,15 +373,15 @@ pub async fn transfer(
             }
             if !(head.framing is Bodyless) &&
               expected_body_length is Some(expected) &&
-              count != expected {
+              counter.received != expected {
               raise transfer_error(
                 PartialBodyFailure,
-                "response body ended after \{count} of \{expected} bytes",
+                "response body ended after \{counter.received} of \{expected} bytes",
               )
             }
             sink.start(observer, response_offset)
             sink.flush()
-            count
+            counter.received
           } catch {
             @netops.TransferError(..) as transfer_failure => {
               sink.flush_after_failure()
@@ -397,7 +393,7 @@ pub async fn transfer(
               raise response_body_failure(
                 transfer_failure,
                 head.framing,
-                received_bytes=count,
+                received_bytes=counter.received,
                 committed_bytes=sink.committed,
                 write_outcome_uncertain=sink.write_uncertain,
               )
@@ -415,7 +411,7 @@ pub async fn transfer(
                 context=failure_context(
                   ResponseBody,
                   framing=head.framing,
-                  received_bytes=count,
+                  received_bytes=counter.received,
                   committed_bytes=sink.committed,
                   write_outcome_uncertain=sink.write_uncertain,
                 ),

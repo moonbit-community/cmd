@@ -98,6 +98,30 @@ fn transfer_fixture_response(
       Some(chunked + "5\r\nhello\r\n0\r\nX-Trace: fixture\r\n")
     "/transfer-chunk-invalid" => Some(chunked + "not-hex\r\n")
     "/transfer-fixed-complete" => Some(fixed + "Content-Length: 5\r\n\r\nhello")
+    "/transfer-length-short" => Some(fixed + "Content-Length: 2\r\n\r\nhello")
+    "/transfer-length-overflow" =>
+      Some(
+        fixed +
+        "Content-Length: 9223372036854775808\r\nX-After: yes\r\n\r\nhello",
+      )
+    "/transfer-length-invalid" =>
+      Some(fixed + "Content-Length: nope\r\nX-After: yes\r\n\r\nhello")
+    "/transfer-length-repeated" =>
+      Some(fixed + "Content-Length: 5, 5\r\nContent-Length: 5\r\n\r\nhello")
+    "/transfer-length-conflict" =>
+      Some(
+        fixed +
+        "Content-Length: 5\r\nContent-Length: 7\r\nX-After: yes\r\n\r\nhello",
+      )
+    "/transfer-length-and-chunks" =>
+      Some(
+        fixed +
+        "Content-Length: 99\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+      )
+    "/transfer-length-redirect" =>
+      Some(
+        "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: /transfer-fixed-complete\r\nContent-Length: 12\r\n\r\nintermediate",
+      )
     "/transfer-empty-complete" => Some(fixed + "Content-Length: 0\r\n\r\n")
     "/transfer-chunk-complete" => Some(chunked + "5\r\nhello\r\n0\r\n\r\n")
     "/transfer-trailer-complete" =>

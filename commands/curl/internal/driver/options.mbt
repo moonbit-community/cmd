@@ -59,6 +59,8 @@ priv struct Options {
   mut retry_all_errors : Bool
   mut connect_timeout_ms : Int32
   mut max_time_ms : Int32?
+  mut max_file_size : Int64
+  mut ignore_content_length : Bool
   mut idle_timeout_ms : Int32
   mut insecure : Bool
   mut proxy_url : String?
@@ -219,6 +221,8 @@ fn default_options() -> Options {
     retry_all_errors: DEFAULT_RETRY_ALL_ERRORS,
     connect_timeout_ms: DEFAULT_CONNECT_TIMEOUT_MS,
     max_time_ms: None,
+    max_file_size: 0L,
+    ignore_content_length: false,
     idle_timeout_ms: DEFAULT_IDLE_TIMEOUT_MS,
     insecure: DEFAULT_INSECURE,
     proxy_url: None,
@@ -248,12 +252,18 @@ fn parse_options(
   args : ArrayView[String],
   file_headers~ : Set[Int32] = Set([]),
   data~ : RequestData = RequestData::new(),
+  options~ : Options = default_options(),
 ) -> Options raise UsageError {
   let parsed = @cli.parse(args, option_specs()) catch {
     @cli.CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
-  let options = default_options()
+  for raw in parsed.values("max-filesize") {
+    match parse_file_size(raw) {
+      Ok(size) => options.max_file_size = size
+      Err(reason) => raise UsageError("--max-filesize: " + reason)
+    }
+  }
   options.urls.append(parsed.operands)
   options.urls.append(parsed.values("url"))
   options.outputs.append(transfer_outputs(parsed))
@@ -266,6 +276,7 @@ fn parse_options(
   }
   options.create_dirs = enabled(parsed, "create-dirs")
   options.skip_existing = enabled(parsed, "skip-existing")
+  options.ignore_content_length = enabled(parsed, "ignore-content-length")
   options.remote_header_name = enabled(parsed, "remote-header-name")
   options.silent = enabled(parsed, "silent")
   options.show_error = enabled(parsed, "show-error")
