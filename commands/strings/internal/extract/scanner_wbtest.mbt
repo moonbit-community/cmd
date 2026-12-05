@@ -7,6 +7,7 @@ async fn scan_strings(
   prefix~ : Bool = false,
   radix~ : Int32? = None,
   separator~ : String = "\n",
+  section? : (Int64, Int64),
 ) -> Bytes {
   let input = @io.MemoryReader(writer => writer.write(data))
   defer input.close()
@@ -21,10 +22,26 @@ async fn scan_strings(
       encoding,
       whitespace~,
       separator~,
+      section?,
     )
   })
   defer output.close()
   output.read_all()
+}
+
+///|
+async test "object section offsets survive a UTF-8 sequence split between chunks" {
+  let data = Bytes::make(65535, b'\x00') + b"\xe2\x82\xacABCDoutside"
+  assert_eq(
+    scan_strings(
+      data,
+      4,
+      encoding=Unicode(Hex),
+      radix=Some(10),
+      section=(4096L, 65542L),
+    ),
+    b"  69631 <0xe282ac>ABCD\n",
+  )
 }
 
 ///|

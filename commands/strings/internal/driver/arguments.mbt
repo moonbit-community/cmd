@@ -4,6 +4,7 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
   let mut numeric = None
   let mut options = true
   let mut value = false
+  let long_options = option_specs().map(spec => "--" + spec.name)
   for arg in args {
     if !options || value {
       result.push(arg)
@@ -12,14 +13,29 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
       result.push(arg)
       options = false
     } else if arg.has_prefix("--") {
-      result.push(arg)
-      if arg is ("--help" | "--version") {
+      let equals = arg.find("=").unwrap_or(arg.length())
+      let name = arg[:equals]
+      let expanded = if long_options.contains(name.to_owned()) {
+        name.to_owned()
+      } else {
+        match
+          long_options.filter(option => {
+            option != "--octal" && option.has_prefix(name)
+          }) {
+          [only] => only
+          _ => name.to_owned()
+        }
+      }
+      result.push(expanded + arg[equals:].to_owned())
+      if equals == arg.length() && expanded is ("--help" | "--version") {
         break
       }
-      value = arg
+      value = equals == arg.length() &&
+        expanded
         is ("--bytes"
         | "--encoding"
         | "--radix"
+        | "--target"
         | "--output-separator"
         | "--unicode")
     } else if arg.length() > 1 && arg.has_prefix("-") {
@@ -37,7 +53,7 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
             result.push(cluster.to_string())
             return (result, numeric)
           }
-          'e' | 'n' | 's' | 't' | 'U' => {
+          'e' | 'n' | 's' | 't' | 'T' | 'U' => {
             cluster.write_view(rest[i:])
             value = i + 1 == rest.length()
             break

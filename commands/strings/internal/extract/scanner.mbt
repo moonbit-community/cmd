@@ -119,6 +119,7 @@ pub async fn write_runs(
   encoding : Encoding,
   whitespace~ : Bool = false,
   separator~ : String = "\n",
+  section? : (Int64, Int64),
 ) -> Unit {
   let runs : Runs = {
     writer,
@@ -132,21 +133,38 @@ pub async fn write_runs(
     start: 0,
     emitting: false,
   }
+  let read_chunk : async () -> Bytes? = match section {
+    Some((_, length)) => {
+      let mut remaining = length
+      () => {
+        guard remaining > 0 else { return None }
+        let size = remaining.min(@stream.chunk_size.to_int64()).to_int()
+        let bytes = reader.read_exactly(size)
+        remaining -= size.to_int64()
+        Some(bytes)
+      }
+    }
+    None => {
+      let chunks = @stream.ChunkReader::new(reader)
+      () => chunks.read()
+    }
+  }
+  let base = section.map(pair => pair.0)
   let (width, low) = match encoding {
     SevenBit | EightBit => (1, 0)
     Big16 => (2, 1)
     Little16 => (2, 0)
     Big32 => (4, 3)
     Little32 => (4, 0)
-    Unicode(display) => return write_unicode(reader, runs, display, whitespace)
+    Unicode(display) =>
+      return write_unicode(read_chunk, runs, display, whitespace, base)
   }
-  let chunks = @stream.ChunkReader::new(reader)
-  let mut offset = 0L
+  let mut offset = base.unwrap_or(0L)
   let mut carry = b""
   for ;; {
     let chunk = {
       errdefer runs.finish()
-      chunks.read()
+      read_chunk()
     }
     guard chunk is Some(chunk) else { break }
     let mut i = 0

@@ -68,12 +68,12 @@ fn UnicodeDisplay::render(
 ///|
 #warnings("-cancellable_defer")
 async fn write_unicode(
-  reader : &@io.BinaryReader,
+  read_chunk : async () -> Bytes?,
   runs : Runs,
   display : UnicodeDisplay,
   whitespace : Bool,
+  section_start : Int64?,
 ) -> Unit {
-  let chunks = @stream.ChunkReader::new(reader)
   let mut offset = 0L
   let mut carry = b""
   let mut file_base = 0L
@@ -81,7 +81,7 @@ async fn write_unicode(
   for ;; {
     let chunk = {
       errdefer runs.finish()
-      chunks.read()
+      read_chunk()
     }
     guard chunk is Some(chunk) else { break }
     let data = if carry.is_empty() { chunk } else { carry + chunk }
@@ -92,8 +92,12 @@ async fn write_unicode(
       if characters > 0 {
         // GNU uses an unsigned 32-bit read count relative to the last
         // emitted run. A replayed byte can precede this base by one.
-        let address = address_base +
-          ((offset + start.to_int64() - file_base) & 0xffffffffL)
+        let address = match section_start {
+          Some(base) => base + offset + start.to_int64()
+          None =>
+            address_base +
+            ((offset + start.to_int64() - file_base) & 0xffffffffL)
+        }
         runs.append(output.to_bytes(), characters, address)
         output.reset()
         characters = 0

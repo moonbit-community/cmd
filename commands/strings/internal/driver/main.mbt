@@ -26,6 +26,7 @@ pub async fn run_main() -> Unit {
   let mut minimum = DEFAULT_BYTES.to_int64()
   let mut encoding = Some(@extract.SevenBit)
   let mut radix : Int32? = None
+  let mut data_only = false
   for option in parsed.order {
     match option {
       "help" => {
@@ -85,6 +86,8 @@ pub async fn run_main() -> Unit {
         }
       }
       "octal" => radix = Some(8)
+      "data" => data_only = true
+      "all" => data_only = false
       _ => ()
     }
   }
@@ -106,50 +109,99 @@ pub async fn run_main() -> Unit {
     return
   }
   let whitespace = parsed.contains("include-all-whitespace")
-  // GNU's bare '-' selects whole-file scanning, rather than adding stdin
-  // between file operands. With no remaining files, read stdin once.
-  let files = parsed.operands.filter(path => path != "-")
-  let sources = if files.is_empty() { ["-"] } else { files }
+  let target = match parsed.last_value("target") {
+    None => @env.get_env_var("GNUTARGET")
+    value => value
+  }
   let prefix = parsed.contains("print-file-name")
   let separator = parsed
     .last_value("output-separator")
     .unwrap_or(DEFAULT_OUTPUT_SEPARATOR)
   let writer = @io.BufferedWriter(@stdio.stdout, size=65536)
+  async fn scan(
+    reader : &@io.BinaryReader,
+    path : String,
+    section : (Int64, Int64)?,
+  ) -> Unit {
+    @extract.write_runs(
+      reader,
+      writer,
+      path,
+      minimum,
+      prefix,
+      radix,
+      encoding,
+      whitespace~,
+      separator~,
+      section?,
+    )
+  }
   let mut failed = false
-  for path in sources {
-    try {
-      if path == "-" {
-        @extract.write_runs(
-          @stdio.stdin,
-          writer,
-          path,
-          minimum,
-          prefix,
-          radix,
-          encoding,
-          whitespace~,
-          separator~,
-        )
-      } else {
-        let file = @fs.open(path, mode=ReadOnly)
-        defer file.close()
-        @extract.write_runs(
-          file,
-          writer,
-          path,
-          minimum,
-          prefix,
-          radix,
-          encoding,
-          whitespace~,
-          separator~,
-        )
-      }
-    } catch {
+  if parsed.operands.is_empty() {
+    scan(@stdio.stdin, "-", None) catch {
       err => {
         @stdio.stderr.text.write(
-          "strings: \{path}: \{@stream.transport_cause(err)}\n",
+          "strings: -: \{@stream.transport_cause(err)}\n",
         )
+        failed = true
+      }
+    }
+  } else if parsed.operands.iter().all(path => path == "-") {
+    @stdio.stderr.text.write(metadata_help())
+    @env.exit(1)
+    return
+  }
+  for path in parsed.operands {
+    if path == "-" {
+      data_only = false
+      continue
+    }
+    try {
+      let kind = @fs.kind(path, follow_symlink=true)
+      if kind is Directory {
+        @stdio.stderr.text.write("strings: Warning: '\{path}' is a directory\n")
+        failed = true
+        continue
+      }
+      let file = @fs.open(path, mode=ReadOnly)
+      defer file.close()
+      if data_only && file.kind() is Regular {
+        let sections = @object.sections(file, path, target, message => {
+          @stdio.stderr.text.write("strings: \{message}\n")
+        })
+        if !sections.is_empty() {
+          for section in sections {
+            match section {
+              FileRange(offset, length) =>
+                scan(file.at(offset), path, Some((offset, length)))
+              Records(format, offset, length) => {
+                let input = @io.MemoryReader(writer => {
+                  @object.write_records(file, format, offset, length, writer)
+                })
+                defer input.close()
+                scan(input, path, Some((offset, length)))
+              }
+              TekSection(image, address, length) => {
+                let input = @io.MemoryReader(writer => {
+                  image.write_section(address, length, writer)
+                })
+                defer input.close()
+                scan(input, path, Some((0L, length)))
+              }
+            }
+          }
+          continue
+        }
+      }
+      scan(file, path, None)
+    } catch {
+      err => {
+        let message = match @stream.transport_cause(err) {
+          @os_error.OsError(NotFound, ..) => "'\{path}': No such file"
+          @os_error.OsError(AccessDenied, ..) => "\{path}: Permission denied"
+          cause => "\{path}: \{cause}"
+        }
+        @stdio.stderr.text.write("strings: \{message}\n")
         failed = true
       }
     }

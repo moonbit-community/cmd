@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `strings` adds GNU data-section scanning and target selection for ELF, Intel PE/COFF and hexadecimal object records.
 - Development `curl` rejects a directory selected for ETag output before starting the transfer on Windows.
 - Development `curl` reads URLs from `@FILE` or `@-`, including their output filenames and ETag option constraints.
 - The command test runner accepts capability drops for isolated Docker comparisons and removes root symlink fixtures before retaining reports.

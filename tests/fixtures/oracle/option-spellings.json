@@ -3151,9 +3151,11 @@
       "source": "https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.xz",
       "declared": [
         "-H",
+        "-T",
         "-U",
         "-V",
         "-a",
+        "-d",
         "-e",
         "-f",
         "-h",
@@ -3164,9 +3166,11 @@
         "-v",
         "-w",
         "--all",
+        "--data",
         "--help",
         "--bytes",
         "--radix",
+        "--target",
         "--unicode",
         "--version",
         "--encoding",
@@ -3174,12 +3178,7 @@
         "--output-separator",
         "--include-all-whitespace"
       ],
-      "unmapped": [
-        "-T",
-        "-d",
-        "--data",
-        "--target"
-      ]
+      "unmapped": []
     },
     "tac": {
       "reference": "GNU Coreutils 9.11",

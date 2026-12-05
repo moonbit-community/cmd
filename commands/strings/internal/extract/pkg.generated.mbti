@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub async fn write_runs(&@io.BinaryReader, &@io.BinaryWriter, String, Int64, Bool, Int32?, Encoding, whitespace? : Bool, separator? : String) -> Unit
+pub async fn write_runs(&@io.BinaryReader, &@io.BinaryWriter, String, Int64, Bool, Int32?, Encoding, whitespace? : Bool, separator? : String, section? : (Int64, Int64)) -> Unit
 
 // Errors
 

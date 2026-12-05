@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "strings",
-  "help": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n{{help:all:0}}\n{{help:print-file-name:0}}\n{{help:bytes:0}}\n{{help:octal:0}}\n{{help:radix:0}}\n{{help:encoding:0}}\n{{help:unicode:0}}\n{{help:include-all-whitespace:0}}\n{{help:output-separator:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+  "help": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n{{help:all:0}}\n{{help:data:0}}\n{{help:target:0}}\n{{help:print-file-name:0}}\n{{help:bytes:0}}\n{{help:octal:0}}\n{{help:radix:0}}\n{{help:encoding:0}}\n{{help:unicode:0}}\n{{help:include-all-whitespace:0}}\n{{help:output-separator:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
   "catalog_options": [
     "all",
     "bytes",
@@ -12,7 +12,9 @@
     "radix",
     "output-separator",
     "version",
-    "include-all-whitespace"
+    "include-all-whitespace",
+    "data",
+    "target"
   ],
   "readme_options": [
     "bytes",
@@ -22,7 +24,9 @@
     "unicode",
     "include-all-whitespace",
     "help",
-    "version"
+    "version",
+    "data",
+    "target"
   ],
   "options": [
     {
@@ -202,6 +206,36 @@
         "  -v, -V, --version     display version and exit"
       ],
       "short": "v"
+    },
+    {
+      "name": "data",
+      "aliases": [
+        "-d",
+        "--data"
+      ],
+      "value": "none",
+      "description": "scan initialized, loadable object sections",
+      "short": "d",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --data            scan initialized, loadable object sections"
+      ]
+    },
+    {
+      "name": "target",
+      "aliases": [
+        "-T",
+        "--target"
+      ],
+      "value": "required",
+      "description": "select the input object format for --data",
+      "short": "T",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -T, --target=FORMAT   select the input object format for --data"
+      ]
     }
   ],
   "tables": [
@@ -219,7 +253,9 @@
         "output-separator",
         "help",
         "version",
-        "include-all-whitespace"
+        "include-all-whitespace",
+        "data",
+        "target"
       ]
     }
   ]
