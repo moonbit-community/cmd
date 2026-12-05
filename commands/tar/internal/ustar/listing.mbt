@@ -49,8 +49,9 @@ pub fn Entry::describe(
   zone : @time_zone.Zone,
   numeric_owner~ : Bool,
   full_time~ : Bool,
-  display_name? : String,
-) -> String raise {
+  display_name~ : Bytes,
+  quote_target~ : (BytesView) -> Bytes,
+) -> Bytes raise {
   let header = self.header
   let kind = header[156]
   let permissions = mode_string(kind, number(header[100:108]).to_int())
@@ -81,19 +82,14 @@ pub fn Entry::describe(
     },
   )
   let target = match kind {
-    b'1' => " link to " + text(header, 157, 100)
-    b'2' => " -> " + text(header, 157, 100)
-    _ => ""
+    b'1' => b" link to " + quote_target(field_bytes(header, 157, 100))
+    b'2' => b" -> " + quote_target(field_bytes(header, 157, 100))
+    _ => b""
   }
   let gap = (19 - @utf8.encode(owners).length() - size.length()).max(1)
-  permissions +
-  " " +
-  owners +
-  " ".repeat(gap) +
-  size +
-  " " +
-  timestamp +
-  " " +
-  display_name.unwrap_or(self.name) +
+  @utf8.encode(
+    permissions + " " + owners + " ".repeat(gap) + size + " " + timestamp + " ",
+  ) +
+  display_name +
   target
 }

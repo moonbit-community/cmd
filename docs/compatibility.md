@@ -93,6 +93,8 @@ Wget takes the decimal prefix of the first `Content-Length` field. `--ignore-len
 
 GNU tar member selection supports numbered occurrences, starting members and names supplied in archive order. Each name follows the recursion setting in effect at its position. Listing and stdout extraction can finish at the requested occurrence. `-xO` writes regular file payloads. Filesystem extraction validates the archive before writing.
 
+GNU tar applies all ten file name quoting styles to listings, verbose link targets, index files and member diagnostics. Character additions and removals take effect in argument order. In UTF-8 locales the two locale styles use typographic quotation marks. Literal output preserves the original bytes of missing member operands.
+
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
 
 GNU tar records wildcard, anchoring, case and slash settings when each member name or exclusion appears. By default, an ordinary member name matches literally from the start of the path. Explicit wildcard selection accepts `*`, `?` and bracket expressions. The C locale counts UTF-8 bytes and UTF-8 locales count characters.

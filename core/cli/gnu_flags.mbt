@@ -43,12 +43,14 @@ fn gnu_long_option(
 /// `exact_only` keep their full spellings without changing GNU abbreviations.
 /// With `ignore_invalid`, malformed options are skipped and scanning resumes
 /// at the next option, including the next letter of a short cluster.
+/// `on_operand` observes each operand in its original position among options.
 pub fn scan_gnu_options(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
   posix~ : Bool,
   exact_only~ : ArrayView[String] = [],
   ignore_invalid~ : Bool = false,
+  on_operand? : (String) -> Unit,
   visit : (String, String?) -> Bool raise CliError,
 ) -> Array[String] raise CliError {
   let longs : Array[(String, OptionSpec)] = []
@@ -73,6 +75,9 @@ pub fn scan_gnu_options(
       options = false
     } else if !options || arg == "-" || !arg.has_prefix("-") {
       operands.push(arg)
+      if on_operand is Some(observe) {
+        observe(arg)
+      }
       if posix {
         options = false
       }

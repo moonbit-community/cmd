@@ -26,7 +26,7 @@ pub struct Entry {
   header_block : Int32
   // private fields
 }
-pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name? : String) -> String raise
+pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name~ : Bytes, quote_target~ : (BytesView) -> Bytes) -> Bytes raise
 pub fn Entry::strip_name(Self, Int32) -> String
 
 pub(all) struct MatchOptions {

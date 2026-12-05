@@ -60,9 +60,14 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--add-file VALUE` | Insert FILE at this position, including names beginning with a dash. |
 | `--unquote` | Decode escape sequences in subsequent file names. |
 | `--no-unquote` | Preserve backslashes in subsequent file names. |
+| `--quoting-style VALUE` | Select the GNU file name quoting style. |
+| `--quote-chars VALUE` | Add bytes in STRING to the quoting set. |
+| `--no-quote-chars VALUE` | Remove bytes in STRING from the quoting set. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`--quoting-style` selects how tar prints member names and link targets. The styles are `literal`, `shell`, `shell-always`, `shell-escape`, `shell-escape-always`, `c`, `c-maybe`, `escape`, `locale` and `clocale`. The default is `escape`. Use `--quote-chars` and `--no-quote-chars` to adjust the characters escaped or enclosed by the selected style.
 
 Use `tar -cf files.tar --add-file=-notes` to archive a file whose name begins with a dash. `--add-file` also selects members for listing and extraction. Names accept backslash escapes such as `\040` for a space. `--no-unquote` keeps subsequent backslashes literal and `--unquote` resumes decoding. Creation keeps readable inputs in the archive and exits with status 2 when a named file is missing.
 

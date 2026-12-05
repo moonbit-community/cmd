@@ -2,10 +2,15 @@
 const BLOCK : Int32 = 512
 
 ///|
-fn text(header : BytesView, start : Int32, width : Int32) -> String raise {
+fn field_bytes(header : BytesView, start : Int32, width : Int32) -> BytesView {
   let field = header[start:start + width]
   let end = field.find(b"\x00").unwrap_or(width)
-  @utf8.decode(field[:end], ignore_bom=false)
+  field[:end]
+}
+
+///|
+fn text(header : BytesView, start : Int32, width : Int32) -> String raise {
+  @utf8.decode(field_bytes(header, start, width), ignore_bom=false)
 }
 
 ///|

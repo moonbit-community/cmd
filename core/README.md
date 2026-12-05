@@ -55,6 +55,8 @@ from the supplied reader or writer.
 
 ## Packages
 
+The `quoting` package renders GNU file name styles from byte views. Callers can select the locale profile and additional bytes to quote. Literal and shell output can preserve non-UTF-8 bytes.
+
 The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`.
 
 | Package | Purpose |

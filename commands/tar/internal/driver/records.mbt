@@ -2,6 +2,7 @@
 priv suberror TarUsage {
   TarUsage(String)
   TarSyntax(String)
+  TarBytes(Bytes)
 }
 
 ///|
@@ -42,24 +43,60 @@ fn record_bytes(value : String) -> UInt64? {
 }
 
 ///|
-fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32, UInt64) raise {
+priv struct ArchiveOptions {
+  record_size : UInt64
+  strip : Int32
+  occurrence : UInt64
+  quoting : NameQuoting
+}
+
+///|
+fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let factors = parsed.values("blocking-factor").iter()
   let sizes = parsed.values("record-size").iter()
   let counts = parsed.values("strip-components").iter()
   let occurrences = parsed.occurrences.get("occurrence").unwrap_or([]).iter()
+  let styles = parsed.values("quoting-style").iter()
+  let add_chars = parsed.values("quote-chars").iter()
+  let remove_chars = parsed.values("no-quote-chars").iter()
+  let quoting = {
+    style: @quoting.Style::Escape,
+    extra: Set([]),
+    profile: @textwidth.current(),
+  }
   let mut record_size = 10240UL
   let mut strip = 0
   let mut occurrence = 0UL
   for option in parsed.order {
     match option {
+      "help" | "version" => break
+      "quoting-style" => {
+        let name = styles.next().unwrap()
+        guard @quoting.Style::parse(name) is Some(style) else {
+          raise @archivefs.ArchiveError(
+            "Unknown quoting style '" +
+            name +
+            "'. Try 'tar --quoting-style=help' to get a list.\ntar: Error is not recoverable: exiting now",
+          )
+        }
+        quoting.style = style
+      }
+      "quote-chars" =>
+        for byte in @utf8.encode(add_chars.next().unwrap()) {
+          quoting.extra.insert(byte)
+        }
+      "no-quote-chars" =>
+        for byte in @utf8.encode(remove_chars.next().unwrap()) {
+          quoting.extra.remove(byte)
+        }
       "occurrence" =>
         match occurrences.next().unwrap() {
           None => occurrence = 1UL
           Some(arg) => {
             guard number(arg[:]) is Some(n) else {
-              raise @archivefs.ArchiveError(
-                quote_name(@utf8.encode(arg), colon=true) +
-                ": Invalid number\ntar: Error is not recoverable: exiting now",
+              raise TarBytes(
+                quoting.name(@utf8.encode(arg), colon=true) +
+                b": Invalid number\ntar: Error is not recoverable: exiting now",
               )
             }
             occurrence = n
@@ -92,15 +129,20 @@ fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32, UInt64) raise {
       _ => ()
     }
   }
-  guard record_size != 0UL else {
+  { record_size, strip, occurrence, quoting, }
+}
+
+///|
+fn ArchiveOptions::record_bytes(self : ArchiveOptions) -> Int32 raise {
+  guard self.record_size != 0UL else {
     raise @archivefs.ArchiveError(
       "Invalid value for record_size\ntar: Error is not recoverable: exiting now",
     )
   }
-  guard record_size <= @archivefs.MAX_BYTES.to_uint64() else {
+  guard self.record_size <= @archivefs.MAX_BYTES.to_uint64() else {
     raise @archivefs.ArchiveError(
       "record size exceeds the 64 MiB archive limit",
     )
   }
-  (record_size.to_int(), strip, occurrence)
+  self.record_size.to_int()
 }

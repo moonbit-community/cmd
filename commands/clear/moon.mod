@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Emit the clear sequence from a compiled terminal description."
 
 import {
-  "cli/core@0.11.52",
+  "cli/core@0.11.53",
 }

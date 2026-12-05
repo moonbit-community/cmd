@@ -26,38 +26,47 @@ fn parse_args(
     args
   }
   let positions = []
-  let parsed = @cli.parse(tokens, specs, on_operand=(_, preceding) => {
-    positions.push(preceding)
-  }) catch {
-    @cli.CliError(kind=MissingOptionValue, option="starting-file", ..) =>
-      raise TarSyntax(
-        if tokens.last() == Some("--starting-file") {
-          "option '--starting-file' requires an argument"
-        } else {
-          "option requires an argument -- 'K'"
-        },
-      )
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if option == "exclude" ||
-      option == "add-file" =>
-      raise TarSyntax("option '--" + option + "' requires an argument")
-    @cli.CliError(kind=UnexpectedOptionValue, option~, ..) =>
-      raise TarSyntax("option '--" + option + "' doesn't allow an argument")
-    error => raise error
+  let order = []
+  let occurrences : Map[String, Array[String?]] = Map([])
+  let operands = @cli.scan_gnu_options(
+    tokens,
+    specs,
+    posix=false,
+    on_operand=_ => positions.push(order.length()),
+    (name, value) => {
+      order.push(name)
+      occurrences.get_or_init(name, () => []).push(value)
+      name is ("help" | "version")
+    },
+  ) catch {
+    @cli.CliError(message~, ..) => {
+      // A fatal value in the consumed prefix precedes a later syntax error.
+      ignore(archive_options({ order, occurrences, operands: [], }))
+      raise TarSyntax(message)
+    }
   }
-  (parsed, positions)
+  ({ order, occurrences, operands, }, positions)
 }
 
 ///|
 async fn tar(args : ArrayView[String]) -> Unit {
   let (parsed, positions) = parse_args(args)
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(metadata_help())
-    return
+  let settings = archive_options(parsed)
+  for option in parsed.order {
+    match option {
+      "help" => {
+        @stdio.stdout.text.write(metadata_help())
+        return
+      }
+      "version" => {
+        @stdio.stdout.text.write("tar \{MODULE_VERSION}\n")
+        return
+      }
+      _ => ()
+    }
   }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("tar \{MODULE_VERSION}\n")
-    return
-  }
+  let { strip, occurrence, quoting, .. } = settings
+  let record_size = settings.record_bytes()
   guard parsed.last_value("file") is Some(path) else {
     raise @archivefs.ArchiveError("missing -f ARCHIVE")
   }
@@ -87,7 +96,6 @@ async fn tar(args : ArrayView[String]) -> Unit {
       "--skip-old-files and --keep-old-files cannot be used together",
     )
   }
-  let (record_size, strip, occurrence) = record_options(parsed)
   let start = parsed.last_value("starting-file")
   let same_order = parsed.contains("same-order")
   let members = member_options(parsed, positions, create=mode == "create")
@@ -128,11 +136,13 @@ async fn tar(args : ArrayView[String]) -> Unit {
             AccessDenied => "Permission denied"
             _ => error.to_string()
           }
-          raise @archivefs.ArchiveError(
-            path +
-            ": Cannot open: " +
-            reason +
-            "\ntar: Error is not recoverable: exiting now",
+          raise TarBytes(
+            quoting.name(@utf8.encode(path), colon=true) +
+            @utf8.encode(
+              ": Cannot open: " +
+              reason +
+              "\ntar: Error is not recoverable: exiting now",
+            ),
           )
         }
         error => raise error
@@ -151,13 +161,13 @@ async fn tar(args : ArrayView[String]) -> Unit {
     let paths = members.names.map(operand => {
       @utf8.decode(operand.name, ignore_bom=false) catch {
         _ =>
-          raise @archivefs.ArchiveError(
-            quote_name(operand.name, colon=true) +
-            ": non-UTF-8 filenames require a byte-path filesystem API",
+          raise TarBytes(
+            quoting.name(operand.name, colon=true) +
+            b": non-UTF-8 filenames require a byte-path filesystem API",
           )
       }
     })
-    let errors : Array[(Int32, String)] = []
+    let errors : Array[(Int32, Bytes)] = []
     let collected = @archivefs.collect(
       paths,
       recursive=members.options.recursive,
@@ -176,12 +186,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
         errors.push(
           (
             position,
-            before +
-            "tar: " +
-            quote_name(@utf8.encode(name), colon=true) +
-            ": Cannot stat: " +
-            reason +
-            "\n",
+            @utf8.encode(before + "tar: ") +
+            quoting.name(@utf8.encode(name), colon=true) +
+            @utf8.encode(": Cannot stat: " + reason + "\n"),
           ),
         )
       },
@@ -215,17 +222,18 @@ async fn tar(args : ArrayView[String]) -> Unit {
       let mut pending = 0
       for i in 0..<=collected.length() {
         while errors.get(pending) is Some((position, message)) && position == i {
-          @stdio.stderr.text.write(message)
+          @stdio.stderr.write(message)
           pending += 1
         }
         guard verbosity > 0 && collected.get(i) is Some(item) else { continue }
-        let display = quote_name(@utf8.encode(item.name))
+        let display = quoting.name(@utf8.encode(item.name))
         let line = if zone is Some(zone) {
           headers[i].describe(
             zone,
             numeric_owner~,
             full_time~,
             display_name=display,
+            quote_target=raw => quoting.name(raw),
           )
         } else {
           display
@@ -235,7 +243,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
         } else {
           ""
         }
-        listing.write(@utf8.encode(prefix + line + "\n"))
+        listing.write(@utf8.encode(prefix) + line + b"\n")
       }
     }
     if !members.trailing.is_empty() {
@@ -291,11 +299,11 @@ async fn tar(args : ArrayView[String]) -> Unit {
         continue
       }
       OmittedDirectory(name) => {
-        let path = quote_name(
+        let path = quoting.name(
           @utf8.encode(name.trim_end(chars="/")),
           colon=true,
         )
-        @stdio.stderr.text.write("tar: " + path + ": Omitting\n")
+        @stdio.stderr.write(b"tar: " + path + b": Omitting\n")
         continue
       }
     }
@@ -304,17 +312,22 @@ async fn tar(args : ArrayView[String]) -> Unit {
       continue
     }
     if verbosity > 0 {
-      let raw_display = if !show_transformed {
-        entry.name
-      } else if stripped.is_empty() && entry.name.has_suffix("/") {
-        "/"
+      let display = if show_transformed && entry.name.has_suffix("/") {
+        quoting.name(@utf8.encode(stripped.trim_end(chars="/"))) + b"/"
       } else {
-        stripped
+        quoting.name(
+          @utf8.encode(if show_transformed { stripped } else { entry.name }),
+        )
       }
-      let display = quote_name(@utf8.encode(raw_display))
       let line = match zone {
         Some(zone) =>
-          entry.describe(zone, numeric_owner~, full_time~, display_name=display)
+          entry.describe(
+            zone,
+            numeric_owner~,
+            full_time~,
+            display_name=display,
+            quote_target=raw => quoting.name(raw),
+          )
         None => display
       }
       let prefix = if block_numbers {
@@ -323,7 +336,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       } else {
         ""
       }
-      listing.write(@utf8.encode(prefix + line + "\n"))
+      listing.write(@utf8.encode(prefix) + line + b"\n")
     }
     if mode == "extract" {
       if parsed.contains("to-stdout") {
@@ -356,7 +369,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
         "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
       )
     }
-    @stdio.stderr.text.write("tar: " + quote_name(name, colon=true) + reason)
+    @stdio.stderr.write(
+      b"tar: " + quoting.name(name, colon=true) + @utf8.encode(reason),
+    )
   }
   if !missing.is_empty() {
     raise @archivefs.ArchiveError(
@@ -368,6 +383,11 @@ async fn tar(args : ArrayView[String]) -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   let err = try tar(@env.args()[1:]) catch {
+    TarBytes(message) => {
+      @stdio.stderr.write(b"tar: " + message + b"\n")
+      @env.exit(2)
+      return
+    }
     TarUsage(msg) =>
       msg + "\nTry 'tar --help' or 'tar --usage' for more information."
     TarSyntax(msg) => {
