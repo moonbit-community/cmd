@@ -3907,6 +3907,7 @@
         "--help",
         "--bytes",
         "--chars",
+        "--debug",
         "--lines",
         "--total",
         "--words",
@@ -3914,9 +3915,7 @@
         "--files0-from",
         "--max-line-length"
       ],
-      "unmapped": [
-        "--debug"
-      ]
+      "unmapped": []
     },
     "wget": {
       "reference": "GNU Wget 1.25.0",

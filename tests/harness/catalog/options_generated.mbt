@@ -386,6 +386,7 @@ fn command_options(name : String) -> Array[String] {
     "wc" =>
       [
         "bytes", "chars", "files0-from", "lines", "max-line-length", "total", "words",
+        "debug",
       ]
     "wget" =>
       [

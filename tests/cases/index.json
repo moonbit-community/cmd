@@ -12688,7 +12688,7 @@
       "case_id": "compat-text-line-536",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:compat-text-line-596",
@@ -50834,7 +50834,7 @@
       "case_id": "wc-help-rejects-attached-value",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:wc-unknown-option-retains-newline",
@@ -50845,7 +50845,7 @@
       "case_id": "wc-unknown-option-retains-newline",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:wc-help-does-not-hide-invalid-option",
@@ -50856,7 +50856,7 @@
       "case_id": "wc-help-does-not-hide-invalid-option",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:wc-repeated-total-keeps-last-value",
@@ -109105,6 +109105,1283 @@
         "windows"
       ],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-default",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-default",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-duplicate",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-duplicate",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-short",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-abbrev",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-abbrev",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-words",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-words",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-bytes",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-bytes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-chars",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-chars",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-width",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-width",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-letters",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-letters",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-named-default",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-named-default",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-two-words",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-two-words",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-partial",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-partial",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-total-only",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-total-only",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-total-never",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-total-never",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-total-always",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-total-always",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-zero-list",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-zero-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-empty-list",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-empty-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-invalid",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-invalid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-invalid-short",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-invalid-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-unknown-option",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-unknown-option",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-invalid-in-cluster",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-invalid-in-cluster",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-debug-first-invalid",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-debug-first-invalid",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-total-first",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-total-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-bad-overridden",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-bad-overridden",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-bad-before-help",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-bad-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-bad-before-version",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-bad-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-suffix-as-value",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-suffix-as-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-total",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-total",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-list",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-empty-total",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-empty-total",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-list-path",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-list-path",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-extra",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-extra",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-extra-spaced",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-extra-spaced",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-dash-as-operand",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-dash-as-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-dash-before",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-dash-before",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-dash-name",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-dash-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-empty-name-first",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-empty-name-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-directory-words",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-directory-words",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-case",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-case",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-no-debug",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-no-debug",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-newline-key",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-newline-key",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-unknown-short",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-unknown-short",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-stderr-first",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-stderr-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-valid-plus-missing",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-valid-plus-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-char-mode",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-char-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-last-list",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-last-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-posix-late",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-posix-late",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-posix-early",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-posix-early",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-posix-terminator",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-posix-terminator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-posix-bad-total",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-posix-bad-total",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-lines-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-lines-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-lines-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-lines-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-bytes-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-bytes-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-lines-bytes-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-lines-bytes-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-bytes-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-bytes-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-lines-bytes-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-lines-bytes-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-chars-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-chars-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-lines-chars-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-lines-chars-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-chars-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-chars-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-words-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-words-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-words-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-words-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-width-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-width-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-lines-width-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-lines-width-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-multi-lines-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-multi-lines-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-multi-lines-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-multi-lines-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-multi-lines-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-multi-lines-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-multi-lines-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-multi-lines-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-first-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-first-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-missing-first-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-missing-first-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-first-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-first-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-missing-first-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-missing-first-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-last-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-last-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-missing-last-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-missing-last-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-last-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-last-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-missing-last-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-missing-last-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-only-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-only-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-missing-only-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-missing-only-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-directory-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-directory-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-directory-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-directory-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-directory-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-directory-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-directory-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-directory-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-empty-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-empty-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-empty-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-empty-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-empty-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-empty-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-empty-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-empty-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-mixed-files-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-mixed-files-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-mixed-files-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-mixed-files-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-mixed-files-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-mixed-files-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-mixed-files-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-mixed-files-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-files0-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-files0-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-files0-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-files0-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-files0-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-files0-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-files0-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-files0-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-totals-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-totals-c",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-totals-c",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-totals-c",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-totals-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-totals-utf8",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-wc-debug-totals-utf8",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-wc-debug-totals-utf8",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:wc-debug-help-stops",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-debug-help-stops",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:wc-debug-abbrev-help",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-debug-abbrev-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:wc-debug-version-stops",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-debug-version-stops",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:wc-debug-debug-version",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "wc-debug-debug-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-quoted-equals",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-quoted-equals",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-quoted-colon",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-quoted-colon",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-quoted-space",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-quoted-space",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-quoted-apostrophe",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-quoted-apostrophe",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-quoted-newline",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-quoted-newline",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-successful-newline",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-successful-newline",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-successful-space",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-successful-space",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-successful-colon",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-successful-colon",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-list-newline",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-list-newline",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-list-directory",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-list-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-empty-arg",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-empty-arg",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-wc-debug-two-missing-first",
+      "command": "wc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/wc.json",
+      "case_id": "upstream-wc-debug-two-missing-first",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

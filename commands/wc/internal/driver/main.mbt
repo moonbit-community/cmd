@@ -1,19 +1,6 @@
 ///|
-let command : @argparse.Command = @argparse.Command(
-  "wc",
-  flags=command_flags(),
-  options=command_options(),
-  positionals=[
-    @argparse.PositionArg("operands", num_args=@argparse.ValueRange()),
-  ],
-  disable_help_flag=true,
-  disable_version_flag=true,
-  disable_help_subcommand=true,
-)
-
-///|
-priv suberror CliError {
-  CliError(String)
+priv suberror FileListError {
+  FileListError(String)
 }
 
 ///|
@@ -195,7 +182,13 @@ fn render_counts(
     parts.push(pad_left(counts.max_line_length.to_string(), width))
   }
   if name is Some(n) {
-    parts.push(n)
+    parts.push(
+      if n.contains("\n") {
+        @quoting.shell_name(n, colon=true)
+      } else {
+        n
+      },
+    )
   }
   parts.join(" ")
 }
@@ -216,7 +209,7 @@ async fn count_width(files : Array[String], selection : Selection) -> Int32 {
   }
   let mut minimum = 1
   let mut size : UInt64 = 0
-  for index, path in files {
+  for path in files {
     let bytes = if path == "-" {
       @terminal.regular_stdin_size() catch {
         _ => None
@@ -229,12 +222,7 @@ async fn count_width(files : Array[String], selection : Selection) -> Int32 {
           None
         }
       } catch {
-        _ => {
-          if index == 0 {
-            return 1
-          }
-          continue
-        }
+        _ => continue
       }
     }
     match bytes {
@@ -262,16 +250,14 @@ priv enum TotalMode {
 }
 
 ///|
-fn parse_total_mode(value : String) -> TotalMode raise CliError {
-  let choices = ["auto", "always", "only", "never"]
-  let matches = choices.filter(choice => choice.has_prefix(value))
-  guard matches is [choice] else {
-    let kind = if matches.is_empty() { "invalid" } else { "ambiguous" }
-    raise CliError(
-      "wc: \{kind} argument '\{value}' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.",
-    )
-  }
-  match choice {
+fn parse_total_mode(value : String) -> TotalMode raise @cli.CliError {
+  match
+    @cli.gnu_choice("--total", value, [
+      ["auto"],
+      ["always"],
+      ["only"],
+      ["never"],
+    ]) {
     "auto" => Auto
     "always" => Always
     "only" => Only
@@ -297,33 +283,45 @@ fn nul_file_names(data : Bytes) -> Array[String] raise {
 
 ///|
 async fn read_file_list(path : String) -> Array[String] {
-  let data = if path == "-" {
-    @stdio.stdin.read_all()
+  let file = if path == "-" {
+    None
   } else {
-    @async_fs.read_binary(path)
+    Some(
+      @async_fs.open(path, mode=ReadOnly) catch {
+        error =>
+          raise FileListError(
+            "cannot open " +
+            @quoting.shell_name(path, force=true) +
+            " for reading: " +
+            io_reason(error),
+          )
+      },
+    )
+  }
+  defer (if file is Some(f) { f.close() })
+  let reader : &@io.BinaryReader = match file {
+    Some(f) if f.kind() is Directory =>
+      raise FileListError(
+        @quoting.shell_name(path, colon=true) + ": read error: Is a directory",
+      )
+    Some(f) => (f : &@io.BinaryReader)
+    None => (@stdio.stdin : &@io.BinaryReader)
+  }
+  let data = reader.read_all() catch {
+    error =>
+      raise FileListError(
+        @quoting.shell_name(path, colon=true) +
+        ": read error: " +
+        io_reason(error),
+      )
   }
   nul_file_names(data)
 }
 
 ///|
-fn quoted_name(path : String) -> String {
-  if !path.is_empty() &&
-    path
-    .iter()
-    .all(char => {
-      char is ('a'..<='z' | 'A'..<='Z' | '0'..<='9') ||
-      "_./=-+,:".contains(char.to_string())
-    }) {
-    path
-  } else {
-    "'" + path.replace_all(old="'", new="'\\''") + "'"
-  }
-}
-
-///|
-fn input_error(path : String, error : Error) -> String {
+fn io_reason(error : Error) -> String {
   let error = @stream.transport_cause(error)
-  let message = match error {
+  match error {
     @os_error.OsError(kind, ..) =>
       if kind is NotFound {
         "No such file or directory"
@@ -336,7 +334,11 @@ fn input_error(path : String, error : Error) -> String {
       }
     _ => error.to_string()
   }
-  "wc: " + quoted_name(path) + ": " + message
+}
+
+///|
+fn input_error(path : String, error : Error) -> String {
+  "wc: " + @quoting.shell_name(path, colon=true) + ": " + io_reason(error)
 }
 
 ///|
@@ -363,18 +365,23 @@ async fn count_source(
   selection : Selection,
   profile~ : @textwidth.Profile,
   posix~ : Bool,
+  on_open : async () -> Unit,
 ) -> (Counts?, String?) {
   if path == "-" {
+    on_open()
     read_counted(@stdio.stdin, path, selection, profile~, posix~)
   } else {
     let file = @async_fs.open(path, mode=ReadOnly) catch {
       error => return (None, Some(input_error(path, error)))
     }
     defer file.close()
+    on_open()
     if file.kind() == Directory {
       (
         Some(Counts::new()),
-        Some("wc: " + quoted_name(path) + ": Is a directory"),
+        Some(
+          "wc: " + @quoting.shell_name(path, colon=true) + ": Is a directory",
+        ),
       )
     } else {
       read_counted(file, path, selection, profile~, posix~)
@@ -384,78 +391,44 @@ async fn count_source(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("wc \{MODULE_VERSION}\n")
-    return
-  }
-  let args = @env.args()[1:]
-  let parsed = command.parse(argv=args, env=Map([])) catch {
-    error => {
-      let text = error.to_string()
-      let line = match text.rev_find("' found") {
-        Some(end) => text[:end + 7]
-        None => text.split("\n").next().unwrap_or(text[:])
+  let flags : Set[String] = Set([])
+  let mut mode = Auto
+  let mut files_from : String? = None
+  let posix = @env.get_env_var("POSIXLY_CORRECT") is Some(_)
+  let operands = @cli.scan_gnu_options(
+    @env.args()[1:],
+    option_specs(),
+    posix~,
+    (name, value) => {
+      match name {
+        "files0-from" => files_from = value
+        "total" => mode = parse_total_mode(value.unwrap())
+        _ => flags.insert(name)
       }
-      let (message, option) = match line {
-        [.. "error: unexpected argument '--", .. rest] => {
-          let spelling = rest.strip_suffix("' found").unwrap_or(rest)
-          let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
-            ["lines", "words", "bytes", "chars", "max-line-length", "help"].contains(
-              name,
-            ) {
-            "flag does not accept a value"
-          } else {
-            "unknown option"
-          }
-          (message, name)
-        }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        [.. "error: a value is required for '", .. rest] => {
-          let spelling = rest
-            .strip_suffix("' but none was supplied")
-            .unwrap_or(rest)
-          let name = spelling.strip_prefix("--").unwrap_or(spelling).to_owned()
-          ("option requires a value", name)
-        }
-        _ => (text, "")
-      }
-      if option == "total" {
-        @stdio.stderr.text.write(
-          "wc: option '--total' requires an argument\nTry 'wc --help' for more information.\n",
-        )
-        @env.exit(1)
-        return
-      }
-      @stdio.stderr.text.write("wc: \{message}: '\{option}'\n")
+      name == "help" || name == "version"
+    },
+  ) catch {
+    @cli.CliError(message~, ..) => {
+      @stdio.stderr.text.write(
+        "wc: " + message + "\nTry 'wc --help' for more information.\n",
+      )
       @env.exit(1)
       return
     }
   }
-  let operands = parsed.values.get("operands").unwrap_or([])
-  if parsed.flags.contains("help") {
+  if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  let mode = parse_total_mode(
-    parsed.values.get("total").unwrap_or([]).last().unwrap_or("auto"),
-  ) catch {
-    CliError(message) => {
-      @stdio.stderr.text.write(message + "\n")
-      @env.exit(1)
-      return
-    }
+  if flags.contains("version") {
+    @stdio.stdout.text.write("wc \{MODULE_VERSION}\n")
+    return
   }
-  let lines = parsed.flags.contains("lines")
-  let words = parsed.flags.contains("words")
-  let chars = parsed.flags.contains("chars")
-  let bytes = parsed.flags.contains("bytes")
-  let max_line_length = parsed.flags.contains("max-line-length")
+  let lines = flags.contains("lines")
+  let words = flags.contains("words")
+  let chars = flags.contains("chars")
+  let bytes = flags.contains("bytes")
+  let max_line_length = flags.contains("max-line-length")
   let selection : Selection = if lines ||
     words ||
     chars ||
@@ -471,14 +444,23 @@ pub async fn run_main() -> Unit {
       max_line_length: false,
     }
   }
-  if parsed.values.contains("files0-from") && !operands.is_empty() {
-    @stdio.stderr.text.write("wc: extra operand with --files0-from\n")
+  if files_from is Some(_) && operands is [first, ..] {
+    @stdio.stderr.text.write(
+      "wc: extra operand " +
+      @quoting.shell_name(first, force=true) +
+      "\nfile operands cannot be combined with --files0-from\nTry 'wc --help' for more information.\n",
+    )
     @env.exit(1)
     return
   }
-  let files = match parsed.values.get("files0-from").unwrap_or([]).last() {
+  let files = match files_from {
     Some(path) =>
       read_file_list(path) catch {
+        FileListError(message) => {
+          @stdio.stderr.text.write("wc: " + message + "\n")
+          @env.exit(1)
+          return
+        }
         err => {
           @stdio.stderr.text.write("wc: \{err}\n")
           @env.exit(1)
@@ -487,18 +469,33 @@ pub async fn run_main() -> Unit {
       }
     None => operands
   }
-  let implicit_stdin = files.is_empty() &&
-    !parsed.values.contains("files0-from")
+  let implicit_stdin = files.is_empty() && files_from is None
   let sources = if implicit_stdin { ["-"] } else { files }
   let width = if mode is Only { 1 } else { count_width(sources, selection) }
   let profile = @textwidth.current()
-  let posix = @env.get_env_var("POSIXLY_CORRECT") is Some(_)
+  let mut report_lines = flags.contains("debug") &&
+    selection.lines &&
+    !selection.words &&
+    !selection.max_line_length &&
+    !(selection.chars && profile is Utf8)
+  async fn report_backend() {
+    if report_lines {
+      @stdio.stderr.text.write(
+        "wc: using WebAssembly SIMD128 for line counting\n",
+      )
+      report_lines = false
+    }
+  }
   let total = Counts::new()
   let mut failed = false
   for index, path in sources {
     if path == "" {
-      let prefix = match parsed.values.get("files0-from").unwrap_or([]).last() {
-        Some(list) => quoted_name(list) + ":" + (index + 1).to_string() + ": "
+      let prefix = match files_from {
+        Some(list) =>
+          @quoting.shell_name(list, colon=true) +
+          ":" +
+          (index + 1).to_string() +
+          ": "
         None => ""
       }
       @stdio.stderr.text.write(
@@ -507,15 +504,20 @@ pub async fn run_main() -> Unit {
       failed = true
       continue
     }
-    if path == "-" &&
-      parsed.values.get("files0-from").unwrap_or([]).last() == Some("-") {
+    if path == "-" && files_from == Some("-") {
       @stdio.stderr.text.write(
         "wc: when reading file names from standard input, no file name of '-' allowed\n",
       )
       failed = true
       continue
     }
-    let (counts, error) = count_source(path, selection, profile~, posix~)
+    let (counts, error) = count_source(
+      path,
+      selection,
+      profile~,
+      posix~,
+      report_backend,
+    )
     if error is Some(message) {
       @stdio.stderr.text.write(message + "\n")
       failed = true

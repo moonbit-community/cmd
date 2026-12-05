@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `wc` reports its line counter with `--debug` and follows GNU option abbreviations, error ordering and file-list diagnostics.
+
 - Development `gzip`, `gunzip` and `zcat` handle the GNU license action, option abbreviations and ordered argument errors.
 - Development `gzip`, `gunzip` and `zcat` pass uncompressed input through with `-f` and follow GNU header-error recovery with repeated force flags.
 - Development `gzip`, `gunzip` and `zcat` synchronize redirected regular-file output with `--synchronous` on Linux and macOS.
