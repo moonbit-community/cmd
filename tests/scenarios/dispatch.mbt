@@ -410,6 +410,8 @@ pub async fn execute_scenario(
         "rg-type-listing" => type_listing_scenario(root, work)
         "sort-live-spill" => sort_spill_scenario(root, work)
         "rm-root-guard" => removal_guard_scenario(root, work)
+        id if id.has_prefix("upstream-chmod-protect-root-") =>
+          chmod_root_guard(fixture, root, work, oracle_image?)
         "upstream-xargs-terminal-stdin" => xargs_tty_scenario(root, work)
         "xargs-verbose-argv" => xargs_verbose_scenario(root, work)
         "timeout-child-lifecycle" => timeout_command_scenario(root, work)

@@ -2,6 +2,7 @@
 priv struct ChangeOptions {
   mode : @mode.Selection
   recursive : Bool
+  guarded_root : @xfs.FileIdentity?
   verbose : Bool
   silent : Bool
 }
@@ -41,36 +42,60 @@ async fn ChangeOptions::change(
   operand~ : Bool,
 ) -> Bool {
   let quoted = @quoting.shell_name(path, force=true)
-  let entry = @fs.kind(path, follow_symlink=false) catch {
+  let kind = @fs.kind(path, follow_symlink=operand) catch {
+    @os_error.OsError(NotFound, ..) if operand => {
+      let entry = @fs.kind(path, follow_symlink=false) catch {
+        @os_error.OsError(NotFound, ..) => Unknown
+        error =>
+          return self.inaccessible(
+            path,
+            "cannot access " + quoted + ": " + error_message(error),
+          )
+      }
+      return self.inaccessible(
+        path,
+        if entry == SymLink {
+          "cannot operate on dangling symlink " + quoted
+        } else {
+          "cannot access " + quoted + ": No such file or directory"
+        },
+      )
+    }
     error =>
       return self.inaccessible(
         path,
         "cannot access " + quoted + ": " + error_message(error),
       )
   }
-  let kind = if entry is SymLink {
-    if !operand {
-      if self.verbose {
-        @stdio.stdout.text.write(
-          "neither symbolic link " + quoted + " nor referent has been changed\n",
-        )
-      }
-      return true
+  if kind == SymLink {
+    if self.verbose {
+      @stdio.stdout.text.write(
+        "neither symbolic link " + quoted + " nor referent has been changed\n",
+      )
     }
-    @fs.kind(path) catch {
-      @os_error.OsError(NotFound, ..) =>
+    return true
+  }
+  if kind == Directory && self.guarded_root is Some(root) {
+    let identity = @xfs.identity(path) catch {
+      @xfs.IOError(reason) =>
         return self.inaccessible(
           path,
-          "cannot operate on dangling symlink " + quoted,
-        )
-      error =>
-        return self.inaccessible(
-          path,
-          "cannot access " + quoted + ": " + error_message(error),
+          "cannot identify " + quoted + ": " + reason,
         )
     }
-  } else {
-    entry
+    guard identity is Some(identity) else {
+      return self.inaccessible(
+        path,
+        "directory identity unavailable for " + quoted,
+      )
+    }
+    if identity == root {
+      let same_root = if path == "/" { "" } else { " (same as '/')" }
+      @stdio.stderr.text.write(
+        "chmod: it is dangerous to operate recursively on \{quoted}\{same_root}\nchmod: use --no-preserve-root to override this failsafe\n",
+      )
+      return false
+    }
   }
   let bits = match self.mode {
     Symbolic(_) if kind != Regular => {

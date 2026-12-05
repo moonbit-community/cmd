@@ -10,14 +10,18 @@ async fn usage_error(message : String) -> Int32 {
 async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
   let mut reference : String? = None
+  let mut preserve_root = false
   let operands = @cli.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
     (name, value) => {
       flags.insert(name)
-      if name == "reference" {
-        reference = value
+      match name {
+        "reference" => reference = value
+        "preserve-root" => preserve_root = true
+        "no-preserve-root" => preserve_root = false
+        _ => ()
       }
       name == "help" || name == "version"
     },
@@ -74,9 +78,28 @@ async fn run(args : ArrayView[String]) -> Int32 {
     )
     return 1
   }
+  let recursive = flags.contains("recursive")
+  let guarded_root = if recursive && preserve_root {
+    let identity = @xfs.identity("/") catch {
+      @xfs.IOError(reason) => {
+        @stdio.stderr.text.write(
+          "chmod: failed to get attributes of '/': \{reason}\n",
+        )
+        return 1
+      }
+    }
+    guard identity is Some(_) else {
+      @stdio.stderr.text.write("chmod: filesystem root identity unavailable\n")
+      return 1
+    }
+    identity
+  } else {
+    None
+  }
   let options : ChangeOptions = {
     mode,
-    recursive: flags.contains("recursive"),
+    recursive,
+    guarded_root,
     verbose: flags.contains("verbose"),
     silent: flags.contains("silent"),
   }

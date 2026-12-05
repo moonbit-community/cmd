@@ -113593,6 +113593,852 @@
         "windows"
       ],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-slash",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-slash",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-slash",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-slash",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-dot",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-dot",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-dot",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-dot",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-double-slash",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-double-slash",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-double-slash",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-double-slash",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-trailing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-trailing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-trailing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-trailing",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-parent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-parent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-parent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-parent",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-link",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-link",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-link",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-link",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-link-slash",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-link-slash",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-link-slash",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-link-slash",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-silent",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-verbose",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-verbose",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-verbose",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-verbose",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-repeat",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-repeat",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-repeat",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-repeat",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-last-enabled",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-last-enabled",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-last-enabled",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-last-enabled",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-root-short",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-root-short",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-chmod-protect-root-short",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-chmod-protect-root-short",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-recursive",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-recursive",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-regular",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-directory",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-missing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-missing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-bad",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-bad",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-recursive",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-recursive",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-regular",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-directory",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-missing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-missing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-bad",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-bad",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-recursive",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-recursive",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-regular",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-directory",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-missing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-missing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-bad",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-bad",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-off-recursive",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-off-recursive",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-off-regular",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-off-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-off-directory",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-off-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-off-missing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-off-missing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-off-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-off-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-short-off-bad",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-short-off-bad",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-last-recursive",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-last-recursive",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-last-regular",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-last-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-last-directory",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-last-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-last-missing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-last-missing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-last-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-last-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-protect-last-bad",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-protect-last-bad",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-last-recursive",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-last-recursive",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-last-regular",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-last-regular",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-last-directory",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-last-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-last-missing",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-last-missing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-last-silent",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-last-silent",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-local-off-last-bad",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-local-off-last-bad",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-option-attached",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-option-attached",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-option-attached-off",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-option-attached-off",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-option-before-help",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-option-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-option-bad-option",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-option-bad-option",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-option-no-mode",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-option-no-mode",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-chmod-protect-option-no-file",
+      "command": "chmod",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "upstream-chmod-protect-option-no-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

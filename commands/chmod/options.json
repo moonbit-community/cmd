@@ -1,17 +1,20 @@
 {
   "schema": 1,
   "command": "chmod",
-  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n",
   "catalog_options": [
     "recursive",
     "silent",
     "reference",
     "verbose",
-    "symbolic-assignment"
+    "symbolic-assignment",
+    "preserve-root",
+    "no-preserve-root"
   ],
   "readme_options": [
     "recursive",
     "silent",
+    "preserve-root",
     "verbose",
     "help",
     "version"
@@ -93,6 +96,32 @@
       "help_lines": [
         "  -f, --silent, --quiet  suppress most error messages"
       ]
+    },
+    {
+      "name": "preserve-root",
+      "aliases": [
+        "--preserve-root"
+      ],
+      "value": "none",
+      "description": "Refuse recursive changes to the filesystem root or an alias.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --preserve-root    refuse to recurse on the filesystem root"
+      ]
+    },
+    {
+      "name": "no-preserve-root",
+      "aliases": [
+        "--no-preserve-root"
+      ],
+      "value": "none",
+      "description": "Disable recursive root protection (default).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-preserve-root allow normal handling of the filesystem root (default)"
+      ]
     }
   ],
   "tables": [
@@ -100,8 +129,10 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "silent",
         "recursive",
+        "no-preserve-root",
+        "preserve-root",
+        "silent",
         "reference",
         "verbose",
         "help",

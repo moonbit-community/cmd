@@ -13,7 +13,10 @@ fn command_options(name : String) -> Array[String] {
         "show-tabs", "squeeze-blank", "unbuffered",
       ]
     "chmod" =>
-      ["recursive", "silent", "reference", "verbose", "symbolic-assignment"]
+      [
+        "recursive", "silent", "reference", "verbose", "symbolic-assignment", "preserve-root",
+        "no-preserve-root",
+      ]
     "cksum" =>
       [
         "algorithm", "length", "debug", "base64", "raw", "untagged", "tag", "binary",

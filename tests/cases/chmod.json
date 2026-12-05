@@ -385,7 +385,7 @@
         "help"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-32"
@@ -409,7 +409,7 @@
         "version"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "chmod 0.2.11\n",
+      "expected_stdout_text": "chmod 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -6075,12 +6075,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6097,12 +6097,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6118,12 +6118,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.11\n",
+      "expected_stdout_text": "chmod 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -6140,12 +6140,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.11\n",
+      "expected_stdout_text": "chmod 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -6182,7 +6182,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.11 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.12 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -6224,7 +6224,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.11 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.12 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -6266,13 +6266,2863 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.11 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.12 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "chmod: unsupported capability: permission mutation\n"
+    },
+    {
+      "id": "upstream-chmod-protect-root-slash",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--preserve-root",
+        "700",
+        "/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-dot",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--preserve-root",
+        "700",
+        "/."
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/.' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-double-slash",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--preserve-root",
+        "700",
+        "//"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '//' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-trailing",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--preserve-root",
+        "700",
+        "/./"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/./' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-parent",
+      "command": "chmod",
+      "args": [
+        "--rec",
+        "--preserve-r",
+        "700",
+        "/../"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/../' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-link",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-R",
+        "700",
+        "root-link"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on 'root-link' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-link-slash",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-R",
+        "700",
+        "root-link/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on 'root-link/' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-silent",
+      "command": "chmod",
+      "args": [
+        "-Rf",
+        "--preserve-root",
+        "700",
+        "/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-verbose",
+      "command": "chmod",
+      "args": [
+        "-Rv",
+        "--preserve-root",
+        "700",
+        "/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-repeat",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-R",
+        "--preserve-root",
+        "700",
+        "/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-last-enabled",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "-R",
+        "--preserve-root",
+        "700",
+        "/"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-root-short",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--pres",
+        "700",
+        "root-link"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: it is dangerous to operate recursively on 'root-link' (same as '/')\nchmod: use --no-preserve-root to override this failsafe\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-recursive",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-R",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-regular",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "600",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-directory",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-missing",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-R",
+        "711",
+        "missing",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-silent",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-fR",
+        "755",
+        "first",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-bad",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "10000",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-recursive",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "-R",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-regular",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "600",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-directory",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-missing",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "-R",
+        "711",
+        "missing",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-silent",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "-fR",
+        "755",
+        "first",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-bad",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "10000",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-recursive",
+      "command": "chmod",
+      "args": [
+        "--preserve",
+        "-R",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-regular",
+      "command": "chmod",
+      "args": [
+        "--preserve",
+        "600",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-directory",
+      "command": "chmod",
+      "args": [
+        "--preserve",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-missing",
+      "command": "chmod",
+      "args": [
+        "--preserve",
+        "-R",
+        "711",
+        "missing",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-silent",
+      "command": "chmod",
+      "args": [
+        "--preserve",
+        "-fR",
+        "755",
+        "first",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-bad",
+      "command": "chmod",
+      "args": [
+        "--preserve",
+        "10000",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-off-recursive",
+      "command": "chmod",
+      "args": [
+        "--no-p",
+        "-R",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-off-regular",
+      "command": "chmod",
+      "args": [
+        "--no-p",
+        "600",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-off-directory",
+      "command": "chmod",
+      "args": [
+        "--no-p",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-off-missing",
+      "command": "chmod",
+      "args": [
+        "--no-p",
+        "-R",
+        "711",
+        "missing",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-off-silent",
+      "command": "chmod",
+      "args": [
+        "--no-p",
+        "-fR",
+        "755",
+        "first",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-short-off-bad",
+      "command": "chmod",
+      "args": [
+        "--no-p",
+        "10000",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-last-recursive",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--preserve-root",
+        "-R",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-last-regular",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--preserve-root",
+        "600",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-last-directory",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--preserve-root",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-last-missing",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--preserve-root",
+        "-R",
+        "711",
+        "missing",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-last-silent",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--preserve-root",
+        "-fR",
+        "755",
+        "first",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-protect-last-bad",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--preserve-root",
+        "10000",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-last-recursive",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "--no-preserve-root",
+        "-R",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-last-regular",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "--no-preserve-root",
+        "600",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-last-directory",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "--no-preserve-root",
+        "700",
+        "dir"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-last-missing",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "--no-preserve-root",
+        "-R",
+        "711",
+        "missing",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-last-silent",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "--no-preserve-root",
+        "-fR",
+        "755",
+        "first",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-local-off-last-bad",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "--no-preserve-root",
+        "10000",
+        "first"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "x"
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "y"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-protect-option-attached",
+      "command": "chmod",
+      "args": [
+        "--preserve-root=x"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--preserve-root' doesn't allow an argument\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-protect-option-attached-off",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root="
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--no-preserve-root' doesn't allow an argument\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-protect-option-before-help",
+      "command": "chmod",
+      "args": [
+        "--preserve-root=1",
+        "--help"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--preserve-root' doesn't allow an argument\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-protect-option-bad-option",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "--unknown"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--unknown'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-protect-option-no-mode",
+      "command": "chmod",
+      "args": [
+        "--preserve-root",
+        "-R"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-protect-option-no-file",
+      "command": "chmod",
+      "args": [
+        "--no-preserve-root",
+        "700"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-preserve-root"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after '700'\nTry 'chmod --help' for more information.\n"
     }
   ]
 }

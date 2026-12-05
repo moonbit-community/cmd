@@ -2,14 +2,16 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n"
+  "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("silent", short='f').with_spellings(["-f", "--silent", "--quiet"]),
     @cli.flag("recursive", short='R'),
+    @cli.flag("no-preserve-root"),
+    @cli.flag("preserve-root"),
+    @cli.flag("silent", short='f').with_spellings(["-f", "--silent", "--quiet"]),
     @cli.option("reference"),
     @cli.flag("verbose", short='v'),
     @cli.flag("help"),

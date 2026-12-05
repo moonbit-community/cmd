@@ -151,7 +151,9 @@
         "--verbose",
         "--version",
         "--recursive",
-        "--reference"
+        "--reference",
+        "--preserve-root",
+        "--no-preserve-root"
       ],
       "unmapped": [
         "-H",
@@ -161,9 +163,7 @@
         "-h",
         "--changes",
         "--dereference",
-        "--preserve-root",
-        "--no-dereference",
-        "--no-preserve-root"
+        "--no-dereference"
       ]
     },
     "cksum": {

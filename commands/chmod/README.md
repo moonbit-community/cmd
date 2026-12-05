@@ -24,6 +24,7 @@ Use octal modes or complete symbolic assignments for regular files. Numeric recu
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-f`, `--silent`, `--quiet` | Suppress file diagnostics while retaining the failure status. |
+| `--preserve-root` | Refuse recursive changes to the filesystem root or an alias. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -31,6 +32,7 @@ Use `--help` for the complete option list.
 ## Notes
 
 - `-f`, `--silent` and `--quiet` suppress file access and permission errors. A failed operand still gives exit status 1. Later operands are processed. Argument errors and a missing reference file still produce diagnostics.
+- With `-R --preserve-root`, chmod compares directory identities and refuses the filesystem root, including a symlink operand that resolves to it. The last of `--preserve-root` and `--no-preserve-root` takes effect. Protection is off by default.
 - The portable filesystem API cannot read permission bits. A successful `-v` report gives the requested mode. Comparing old modes for `--changes` or copying a reference mode requires a permission reader. Windows permission changes are unavailable.
 - Regular files accept symbolic expressions whose result is independent of their initial mode. For example, `a=rw,u+x` sets 0766 and `u=rw,g=u,o=` sets 0660. Explicit classes, permission copies, conditional execute and special bits are supported. A bare `u+x` still needs the existing bits.
 - Symbolic expressions require regular-file operands. Numeric modes can change directories.

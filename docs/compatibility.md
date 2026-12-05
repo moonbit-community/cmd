@@ -123,7 +123,7 @@ identify the principal refusals and platform differences.
 | [base64](../commands/base64/README.md) | Streaming Base64 encoding and decoding; wrapping and garbage filtering. | Standard alphabet and canonical tail bits; malformed padding fails. |
 | [basename](../commands/basename/README.md) | Lexical basename and literal suffix removal; multiple and NUL-separated output. | No filesystem lookup. |
 | [cat](../commands/cat/README.md) | Streaming concatenation, line numbering and visible byte formatting. | Byte-oriented display; -u has no effect. |
-| [chmod](../commands/chmod/README.md) | POSIX octal modes, complete regular-file assignments and GNU silent diagnostics. Later operands run after access failures. | Reading old or reference modes and changing Windows permissions remain unavailable. |
+| [chmod](../commands/chmod/README.md) | POSIX octal modes, complete regular-file assignments, silent diagnostics and recursive root protection by directory identity. Later operands run after access failures. | Reading old or reference modes and changing Windows permissions remain unavailable. |
 | [cksum](../commands/cksum/README.md) | POSIX CRC, IEEE CRC-32, digest manifests and GNU option ordering. | `--debug` names the Wasm CRC implementation. Raw output requires a single input. |
 | [cmp](../commands/cmp/README.md) | Byte comparison with skip/limit, quiet and list modes. | C-byte diagnostics. |
 | [column](../commands/column/README.md) | Grid and table layout, UTF-8 cell widths, ANSI-aware table fields and temporary spooling. | Automatic terminal width and extended util-linux table options have limits. |
