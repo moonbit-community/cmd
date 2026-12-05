@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.12 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.13 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTden] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.12 metadata contract",
-      "expected_stdout_text": "diff 0.2.12\n",
+      "source_version": "workspace cli/diff@0.2.13 metadata contract",
+      "expected_stdout_text": "diff 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -2275,20 +2275,20 @@
       "id": "diff-failure-diagnostic-source-name",
       "command": "diff",
       "args": [],
-      "stdin_text": "unread input",
+      "stdin_text": "",
       "files": [],
-      "environment": {},
-      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
       "expected_status": 2,
-      "comparison": "contract",
-      "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_contains_all": [
-        "diff: Failure(main.mbt:",
-        "@cli/diff FAILED: expected two file operands)\n"
-      ],
-      "diagnostic_reason": "Preserve the existing command-level source name and complete failure message; source line and column numbers vary with formatting.",
-      "source_version": "Independent pre-migration Wasm observation; source-before and wasm-before archives retained outside the checkout."
+      "expected_stderr_text": "diff: missing operand after 'diff'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": []
     },
     {
       "id": "upstream-diff-tabs-normal-initial",
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.12 metadata contract",
+      "source_version": "workspace cli/diff@0.2.13 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.12\n",
+      "expected_stdout_text": "diff 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -10741,6 +10741,3499 @@
       "expected_status": 2,
       "expected_stdout_text": "",
       "expected_stderr_text": "diff: option '--starting-file' requires an argument\ndiff: Try 'diff --help' for more information.\n"
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-zero",
+      "command": "diff",
+      "args": [
+        "--from-file=missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-unused",
+      "command": "diff",
+      "args": [
+        "--from-file",
+        "-"
+      ],
+      "stdin_text": "one\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-identical",
+      "command": "diff",
+      "args": [
+        "--from-file",
+        "a",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-changes",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "b",
+        "copy",
+        "c"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< one\n---\n> two\n1c1\n< one\n---\n> three\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-multiple-differences",
+      "command": "diff",
+      "args": [
+        "-s",
+        "a",
+        "--from-file",
+        "a",
+        "b",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files a and a are identical\n1c1\n< one\n---\n> two\nFiles a and a are identical\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-continue-errors",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "missing",
+        "b",
+        "gone",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-missing-fixed",
+      "command": "diff",
+      "args": [
+        "--from-file=gone",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: gone: No such file or directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-two-missing",
+      "command": "diff",
+      "args": [
+        "--from-file=gone",
+        "missing",
+        "other missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: gone: No such file or directory\ndiff: missing: No such file or directory\ndiff: gone: No such file or directory\ndiff: 'other missing': No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-brief",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--report-identical-files",
+        "--from-file=a",
+        "b",
+        "copy",
+        "empty"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files a and b differ\nFiles a and copy are identical\nFiles a and empty differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-new-file",
+      "command": "diff",
+      "args": [
+        "-N",
+        "--from-file=a",
+        "gone",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1d0\n< one\n1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-one-sided-new",
+      "command": "diff",
+      "args": [
+        "--unidirectional-new-file",
+        "--from-file=missing",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "0a1\n> one\n0a1\n> two\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-labelled",
+      "command": "diff",
+      "args": [
+        "-u",
+        "--label",
+        "before",
+        "--label",
+        "after",
+        "--from-file=a",
+        "b",
+        "c"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "--- before\n+++ after\n@@ -1 +1 @@\n-one\n+two\n--- before\n+++ after\n@@ -1 +1 @@\n-one\n+three\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-ed",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--from-file=a",
+        "b",
+        "copy",
+        "no-newline"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        },
+        {
+          "path": "no-newline",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c\ntwo\n.\n",
+      "expected_stderr_text": "diff: no-newline: No newline at end of file\n\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-rcs",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--from-file=a",
+        "no-newline",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "no-newline",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\noned1 1\na1 1\ntwo\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-empty-path",
+      "command": "diff",
+      "args": [
+        "--from-file=",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: '': No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-repeated",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "--from-file",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-repeated-conflict",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "--from-file=b",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --from-file option value 'b'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-conflict-quoted",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "--from-file",
+        "space name",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --from-file option value 'space name'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-conflict-before-version",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "--from-file=b",
+        "--version"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --from-file option value 'b'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-missing-value",
+      "command": "diff",
+      "args": [
+        "--from-file"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: option '--from-file' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-value-after-operand",
+      "command": "diff",
+      "args": [
+        "copy",
+        "--from-file"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: option '--from-file' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-value-starts-with-dash",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--from-file",
+        "--unified=2",
+        "--",
+        "-dash"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "--unified=2",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-dash",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files '--unified=2' and -dash differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-quoted-names",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--from-file",
+        "a'b",
+        "space name",
+        "a'b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a'b",
+          "content_text": "one\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files \"a'b\" and 'space name' differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-fixed",
+      "command": "diff",
+      "args": [
+        "--from-file=-",
+        "a",
+        "b",
+        "c"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-operand",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "-",
+        "b",
+        "-"
+      ],
+      "stdin_text": "other\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< one\n---\n> other\n1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-identical",
+      "command": "diff",
+      "args": [
+        "--from-file=-",
+        "-",
+        "-",
+        "a"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-fatal-stdin-directory",
+      "command": "diff",
+      "args": [
+        "--from-file=dir",
+        "a",
+        "-",
+        "b"
+      ],
+      "stdin_text": "text\n",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< alpha\n---\n> one\n",
+      "expected_stderr_text": "diff: dir: No such file or directory\ndiff: dir: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-directory-operand",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "dir",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< one\n---\n> alpha\n1c1\n< one\n---\n> beta\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-directory-fixed",
+      "command": "diff",
+      "args": [
+        "--from-file=dir",
+        "a",
+        "b",
+        "c"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "dir/c",
+          "content_text": "gamma\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< alpha\n---\n> one\n",
+      "expected_stderr_text": "diff: dir: No such file or directory\ndiff: dir: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-directory-retained",
+      "command": "diff",
+      "args": [
+        "--from-file=dir",
+        "a",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/dir/a",
+          "content_text": "deeper\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< alpha\n---\n> one\n1c1\n< deeper\n---\n> one\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-two-directories",
+      "command": "diff",
+      "args": [
+        "-qr",
+        "--from-file=dir",
+        "other"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "other/b",
+          "content_text": "another\n"
+        },
+        {
+          "path": "dir/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested/keep",
+          "content_text": "old\n"
+        },
+        {
+          "path": "other/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested/keep",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files dir/a and other/a differ\nFiles dir/b and other/b differ\nFiles dir/nested/keep and other/nested/keep differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-directory-command-prefix",
+      "command": "diff",
+      "args": [
+        "-r",
+        "--from-file",
+        "dir",
+        "other"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested/keep",
+          "content_text": "old\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested/keep",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "diff -r --from-file dir dir/nested/keep other/nested/keep\n1c1\n< old\n---\n> new\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-directory-joined-option",
+      "command": "diff",
+      "args": [
+        "-r",
+        "--from-file=dir",
+        "other"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested/keep",
+          "content_text": "old\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested/keep",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "diff -r '--from-file=dir' dir/nested/keep other/nested/keep\n1c1\n< old\n---\n> new\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-binary",
+      "command": "diff",
+      "args": [
+        "--from-file=old/bin",
+        "new/bin",
+        "old/bin"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "old",
+          "kind": "directory"
+        },
+        {
+          "path": "old/bin",
+          "content_text": "one\u0000"
+        },
+        {
+          "path": "new",
+          "kind": "directory"
+        },
+        {
+          "path": "new/bin",
+          "content_text": "two\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Binary files old/bin and new/bin differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-zero",
+      "command": "diff",
+      "args": [
+        "--to-file=missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-unused",
+      "command": "diff",
+      "args": [
+        "--to-file",
+        "-"
+      ],
+      "stdin_text": "one\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-identical",
+      "command": "diff",
+      "args": [
+        "--to-file",
+        "a",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-changes",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "b",
+        "copy",
+        "c"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< two\n---\n> one\n1c1\n< three\n---\n> one\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-multiple-differences",
+      "command": "diff",
+      "args": [
+        "-s",
+        "a",
+        "--to-file",
+        "a",
+        "b",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files a and a are identical\n1c1\n< two\n---\n> one\nFiles a and a are identical\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-continue-errors",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "missing",
+        "b",
+        "gone",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< two\n---\n> one\n",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-missing-fixed",
+      "command": "diff",
+      "args": [
+        "--to-file=gone",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: gone: No such file or directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-two-missing",
+      "command": "diff",
+      "args": [
+        "--to-file=gone",
+        "missing",
+        "other missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: gone: No such file or directory\ndiff: 'other missing': No such file or directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-brief",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--report-identical-files",
+        "--to-file=a",
+        "b",
+        "copy",
+        "empty"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files b and a differ\nFiles copy and a are identical\nFiles empty and a differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-new-file",
+      "command": "diff",
+      "args": [
+        "-N",
+        "--to-file=a",
+        "gone",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "0a1\n> one\n1c1\n< two\n---\n> one\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-one-sided-new",
+      "command": "diff",
+      "args": [
+        "--unidirectional-new-file",
+        "--to-file=missing",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: missing: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-labelled",
+      "command": "diff",
+      "args": [
+        "-u",
+        "--label",
+        "before",
+        "--label",
+        "after",
+        "--to-file=a",
+        "b",
+        "c"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "--- before\n+++ after\n@@ -1 +1 @@\n-two\n+one\n--- before\n+++ after\n@@ -1 +1 @@\n-three\n+one\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-ed",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--to-file=a",
+        "b",
+        "copy",
+        "no-newline"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        },
+        {
+          "path": "no-newline",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c\none\n.\n",
+      "expected_stderr_text": "diff: no-newline: No newline at end of file\n\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-rcs",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--to-file=a",
+        "no-newline",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "no-newline",
+          "content_text": "one"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "d1 1\na1 1\none\nd1 1\na1 1\none\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-empty-path",
+      "command": "diff",
+      "args": [
+        "--to-file=",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: '': No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-repeated",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "--to-file",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< two\n---\n> one\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-repeated-conflict",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "--to-file=b",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --to-file option value 'b'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-conflict-quoted",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "--to-file",
+        "space name",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --to-file option value 'space name'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-conflict-before-version",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "--to-file=b",
+        "--version"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --to-file option value 'b'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-missing-value",
+      "command": "diff",
+      "args": [
+        "--to-file"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: option '--to-file' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-value-after-operand",
+      "command": "diff",
+      "args": [
+        "copy",
+        "--to-file"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: option '--to-file' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-value-starts-with-dash",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--to-file",
+        "--unified=2",
+        "--",
+        "-dash"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "--unified=2",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-dash",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files -dash and '--unified=2' differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-quoted-names",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--to-file",
+        "a'b",
+        "space name",
+        "a'b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a'b",
+          "content_text": "one\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files 'space name' and \"a'b\" differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-fixed",
+      "command": "diff",
+      "args": [
+        "--to-file=-",
+        "a",
+        "b",
+        "c"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-operand",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "-",
+        "b",
+        "-"
+      ],
+      "stdin_text": "other\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< other\n---\n> one\n1c1\n< two\n---\n> one\n",
+      "expected_stderr_text": "diff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-identical",
+      "command": "diff",
+      "args": [
+        "--to-file=-",
+        "-",
+        "-",
+        "a"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-fatal-stdin-directory",
+      "command": "diff",
+      "args": [
+        "--to-file=dir",
+        "a",
+        "-",
+        "b"
+      ],
+      "stdin_text": "text\n",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< one\n---\n> alpha\n",
+      "expected_stderr_text": "diff: dir: No such file or directory\ndiff: dir: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-directory-operand",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "dir",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< alpha\n---\n> one\n1c1\n< beta\n---\n> one\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-directory-fixed",
+      "command": "diff",
+      "args": [
+        "--to-file=dir",
+        "a",
+        "b",
+        "c"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "c",
+          "content_text": "three\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "dir/c",
+          "content_text": "gamma\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< one\n---\n> alpha\n",
+      "expected_stderr_text": "diff: dir: No such file or directory\ndiff: dir: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-directory-retained",
+      "command": "diff",
+      "args": [
+        "--to-file=dir",
+        "a",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/dir/a",
+          "content_text": "deeper\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "1c1\n< one\n---\n> alpha\n1c1\n< one\n---\n> deeper\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-two-directories",
+      "command": "diff",
+      "args": [
+        "-qr",
+        "--to-file=dir",
+        "other"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "other/b",
+          "content_text": "another\n"
+        },
+        {
+          "path": "dir/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested/keep",
+          "content_text": "old\n"
+        },
+        {
+          "path": "other/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested/keep",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files other/a and dir/a differ\nFiles other/b and dir/b differ\nFiles other/nested/keep and dir/nested/keep differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-directory-command-prefix",
+      "command": "diff",
+      "args": [
+        "-r",
+        "--to-file",
+        "dir",
+        "other"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested/keep",
+          "content_text": "old\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested/keep",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "diff -r --to-file dir other/nested/keep dir/nested/keep\n1c1\n< new\n---\n> old\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-directory-joined-option",
+      "command": "diff",
+      "args": [
+        "-r",
+        "--to-file=dir",
+        "other"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/nested/keep",
+          "content_text": "old\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested",
+          "kind": "directory"
+        },
+        {
+          "path": "other/nested/keep",
+          "content_text": "new\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "diff -r '--to-file=dir' other/nested/keep dir/nested/keep\n1c1\n< new\n---\n> old\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-binary",
+      "command": "diff",
+      "args": [
+        "--to-file=old/bin",
+        "new/bin",
+        "old/bin"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "old",
+          "kind": "directory"
+        },
+        {
+          "path": "old/bin",
+          "content_text": "one\u0000"
+        },
+        {
+          "path": "new",
+          "kind": "directory"
+        },
+        {
+          "path": "new/bin",
+          "content_text": "two\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Binary files new/bin and old/bin differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-both-empty",
+      "command": "diff",
+      "args": [
+        "--from-file=",
+        "--to-file="
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: --from-file and --to-file both specified\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file",
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-both-orders",
+      "command": "diff",
+      "args": [
+        "--to-file=b",
+        "--from-file=a",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: --from-file and --to-file both specified\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file",
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-both-identical",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "--to-file=a"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: --from-file and --to-file both specified\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file",
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-both-and-repeat-conflict",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "--to-file=b",
+        "--to-file=c"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: conflicting --to-file option value 'c'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file",
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-missing-after-option",
+      "command": "diff",
+      "args": [
+        "-q"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing operand after '-q'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": []
+    },
+    {
+      "id": "upstream-diff-fixed-operands-missing-after-name",
+      "command": "diff",
+      "args": [
+        "space name",
+        "-q"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing operand after 'space name'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": []
+    },
+    {
+      "id": "upstream-diff-fixed-operands-extra-quoted",
+      "command": "diff",
+      "args": [
+        "a",
+        "b",
+        "space name",
+        "more"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: extra operand 'space name'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": []
+    },
+    {
+      "id": "upstream-diff-fixed-operands-literal-options",
+      "command": "diff",
+      "args": [
+        "--",
+        "--from-file",
+        "a",
+        "--to-file"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: extra operand '--to-file'\ndiff: Try 'diff --help' for more information.\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": []
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-then-missing",
+      "command": "diff",
+      "args": [
+        "--from-file=-",
+        "a",
+        "gone",
+        "b"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: gone: No such file or directory\ndiff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-then-absent-as-new",
+      "command": "diff",
+      "args": [
+        "-N",
+        "--from-file=-",
+        "a",
+        "gone",
+        "b"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-first-missing",
+      "command": "diff",
+      "args": [
+        "--from-file=missing",
+        "-",
+        "-"
+      ],
+      "stdin_text": "one\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: missing: No such file or directory\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-then-directory",
+      "command": "diff",
+      "args": [
+        "--from-file=-",
+        "a",
+        "dir",
+        "b"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-stdin-reported",
+      "command": "diff",
+      "args": [
+        "-s",
+        "--from-file=-",
+        "a",
+        "b",
+        "-"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "Files - and a are identical\n",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-directory-missing-child",
+      "command": "diff",
+      "args": [
+        "--from-file=dir",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/c",
+          "content_text": "gamma\n"
+        },
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: dir/a: No such file or directory\ndiff: dir: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-file-against-directory-then-path",
+      "command": "diff",
+      "args": [
+        "-qs",
+        "--from-file=a",
+        "dir",
+        "other/b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/b",
+          "content_text": "another\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files a and dir/a differ\nFiles a and other/b differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-then-missing",
+      "command": "diff",
+      "args": [
+        "--to-file=-",
+        "a",
+        "gone",
+        "b"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: gone: No such file or directory\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-then-absent-as-new",
+      "command": "diff",
+      "args": [
+        "-N",
+        "--to-file=-",
+        "a",
+        "gone",
+        "b"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-first-missing",
+      "command": "diff",
+      "args": [
+        "--to-file=missing",
+        "-",
+        "-"
+      ],
+      "stdin_text": "one\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: missing: No such file or directory\ndiff: -: Bad file descriptor\ndiff: missing: No such file or directory\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-then-directory",
+      "command": "diff",
+      "args": [
+        "--to-file=-",
+        "a",
+        "dir",
+        "b"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-stdin-reported",
+      "command": "diff",
+      "args": [
+        "-s",
+        "--to-file=-",
+        "a",
+        "b",
+        "-"
+      ],
+      "stdin_text": "one\n",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "Files a and - are identical\nFiles b and - are identical\n",
+      "expected_stderr_text": "diff: -: Bad file descriptor\ndiff: -: Bad file descriptor\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-directory-missing-child",
+      "command": "diff",
+      "args": [
+        "--to-file=dir",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/c",
+          "content_text": "gamma\n"
+        },
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: dir/a: No such file or directory\ndiff: dir: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-file-against-directory-then-path",
+      "command": "diff",
+      "args": [
+        "-qs",
+        "--to-file=a",
+        "dir",
+        "other/b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a",
+          "content_text": "alpha\n"
+        },
+        {
+          "path": "dir/b",
+          "content_text": "beta\n"
+        },
+        {
+          "path": "other",
+          "kind": "directory"
+        },
+        {
+          "path": "other/b",
+          "content_text": "another\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "Files dir/a and a differ\nFiles other/b and a differ\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-blocked-component",
+      "command": "diff",
+      "args": [
+        "--from-file=a",
+        "b/child",
+        "b",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< one\n---\n> two\n",
+      "expected_stderr_text": "diff: b/child: Not a directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-blocked-fixed",
+      "command": "diff",
+      "args": [
+        "--from-file=a/child",
+        "b",
+        "gone"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: a/child: Not a directory\ndiff: a/child: Not a directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-from-blocked-as-new",
+      "command": "diff",
+      "args": [
+        "-N",
+        "--from-file=a/child",
+        "b",
+        "gone"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "0a1\n> two\n",
+      "expected_stderr_text": "diff: a/child: Not a directory\ndiff: gone: No such file or directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "from-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-blocked-component",
+      "command": "diff",
+      "args": [
+        "--to-file=a",
+        "b/child",
+        "b",
+        "copy"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        },
+        {
+          "path": "copy",
+          "content_text": "one\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1c1\n< two\n---\n> one\n",
+      "expected_stderr_text": "diff: b/child: Not a directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-blocked-fixed",
+      "command": "diff",
+      "args": [
+        "--to-file=a/child",
+        "b",
+        "gone"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: a/child: Not a directory\ndiff: gone: No such file or directory\ndiff: a/child: Not a directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
+    },
+    {
+      "id": "upstream-diff-fixed-operands-to-blocked-as-new",
+      "command": "diff",
+      "args": [
+        "-N",
+        "--to-file=a/child",
+        "b",
+        "gone"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\n"
+        },
+        {
+          "path": "b",
+          "content_text": "two\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "1d0\n< two\n",
+      "expected_stderr_text": "diff: gone: No such file or directory\ndiff: a/child: Not a directory\n",
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU diffutils 3.12",
+      "oracle": true,
+      "coverage": [
+        "to-file"
+      ]
     }
   ]
 }

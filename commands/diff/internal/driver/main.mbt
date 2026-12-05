@@ -53,8 +53,8 @@ priv struct DiffSettings {
 
 ///|
 priv struct Comparison {
-  left : String
-  right : String
+  left : InputPath
+  right : InputPath
   nested : Bool
   left_present : Bool
   right_present : Bool
@@ -71,6 +71,8 @@ fn option_takes_next(arg : String) -> Bool {
       | "--horizon-lines"
       | "--exclude"
       | "--exclude-from"
+      | "--from-file"
+      | "--to-file"
       | "--starting-file")
   }
   if arg.has_prefix("-") {
@@ -137,19 +139,6 @@ fn join_path(parent : String, name : String) -> String {
 }
 
 ///|
-async fn file_kind(path : String) -> @fs.FileKind? {
-  if path == "-" {
-    return Some(Regular)
-  }
-  try @fs.kind(path) catch {
-    @os_error.OsError(NotFound, ..) => None
-    err => raise err
-  } noraise {
-    kind => Some(kind)
-  }
-}
-
-///|
 fn kind_name(kind : @fs.FileKind) -> String {
   match kind {
     Directory => "a directory"
@@ -173,11 +162,11 @@ async fn compare_files(
 ) -> Int32 {
   let display_left = settings.labels
     .get(0)
-    .unwrap_or_else(() => @quoting.shell_name(task.left))
+    .unwrap_or_else(() => @quoting.shell_name(task.left.name))
   let display_right = settings.labels
     .get(1)
-    .unwrap_or_else(() => @quoting.shell_name(task.right))
-  if task.left == task.right && !missing_left && !missing_right {
+    .unwrap_or_else(() => @quoting.shell_name(task.right.name))
+  if task.left.path == task.right.path && !missing_left && !missing_right {
     if settings.report_identical {
       @stdio.stdout.text.write(
         "Files \{display_left} and \{display_right} are identical\n",
@@ -185,8 +174,8 @@ async fn compare_files(
     }
     return 0
   }
-  let a = if missing_left { b"" } else { source(task.left) }
-  let b = if missing_right { b"" } else { source(task.right) }
+  let a = if missing_left { b"" } else { source(task.left.path) }
+  let b = if missing_right { b"" } else { source(task.right.path) }
   let identical = a == b
   let ed = settings.style is Script(Ed) && !settings.brief
   let binary = (!identical || ed) &&
@@ -245,9 +234,9 @@ async fn compare_files(
     @stdio.stdout.text.write(
       settings.command +
       " " +
-      @quoting.c_name(settings.labels.get(0).unwrap_or(task.left)) +
+      @quoting.c_name(settings.labels.get(0).unwrap_or(task.left.name)) +
       " " +
-      @quoting.c_name(settings.labels.get(1).unwrap_or(task.right)) +
+      @quoting.c_name(settings.labels.get(1).unwrap_or(task.right.name)) +
       "\n",
     )
   }
@@ -310,10 +299,10 @@ async fn report_types(
 ) -> Int32 {
   let display_left = settings.labels
     .get(0)
-    .unwrap_or_else(() => @quoting.shell_name(task.left))
+    .unwrap_or_else(() => @quoting.shell_name(task.left.name))
   let display_right = settings.labels
     .get(1)
-    .unwrap_or_else(() => @quoting.shell_name(task.right))
+    .unwrap_or_else(() => @quoting.shell_name(task.right.name))
   @stdio.stdout.text.write(
     "File \{display_left} is \{kind_name(left)} while file \{display_right} is \{kind_name(right)}\n",
   )
@@ -325,49 +314,45 @@ async fn compare_path(
   task : Comparison,
   settings : DiffSettings,
   pending : Array[Comparison],
+  left_info : InputStatus,
+  right_info : InputStatus,
 ) -> Int32 {
-  let left = if task.left_present { file_kind(task.left) } else { None }
-  let right = if task.right_present { file_kind(task.right) } else { None }
   let allow_left = settings.new_file || settings.unidirectional
   let allow_right = settings.new_file
-  if left is None && right is None {
-    if task.left_present {
-      @stdio.stderr.text.write(
-        "diff: " +
-        @quoting.shell_name(task.left) +
-        ": No such file or directory\n",
-      )
-    }
-    if task.right_present {
-      @stdio.stderr.text.write(
-        "diff: " +
-        @quoting.shell_name(task.right) +
-        ": No such file or directory\n",
-      )
-    }
+  if task.nested &&
+    (
+      (!task.left_present && !allow_left) ||
+      (!task.right_present && !allow_right)
+    ) {
+    let (parent, name) = path_parts(
+      if !task.left_present {
+        task.right.name
+      } else {
+        task.left.name
+      },
+    )
+    @stdio.stdout.text.write(
+      "Only in " +
+      @quoting.shell_name(parent) +
+      ": " +
+      @quoting.shell_name(name) +
+      "\n",
+    )
+    return 1
+  }
+  let left_error = left_info.problem(allow_left && !(right_info is Absent(_)))
+  let right_error = right_info.problem(allow_right && !(left_info is Absent(_)))
+  if left_error is Some(reason) && task.left_present {
+    report_input_error(task.left.name, reason)
+  }
+  if right_error is Some(reason) && task.right_present {
+    report_input_error(task.right.name, reason)
+  }
+  if left_error is Some(_) || right_error is Some(_) {
     return 2
   }
-  if (left is None && !allow_left) || (right is None && !allow_right) {
-    if task.nested && (!task.left_present || !task.right_present) {
-      let (parent, name) = path_parts(
-        if !task.left_present {
-          task.right
-        } else {
-          task.left
-        },
-      )
-      @stdio.stdout.text.write(
-        "Only in " +
-        @quoting.shell_name(parent) +
-        ": " +
-        @quoting.shell_name(name) +
-        "\n",
-      )
-      return 1
-    }
-    let path = if left is None { task.left } else { task.right }
-    raise DiffError(@quoting.shell_name(path) + ": No such file or directory")
-  }
+  let left = left_info.kind()
+  let right = right_info.kind()
   let left_kind = left.unwrap_or(
     if right == Some(Directory) {
       Directory
@@ -391,7 +376,7 @@ async fn compare_path(
         Pipe | Socket | Unknown =>
           return report_types(task, settings, left_kind, right_kind)
         CharDevice | BlockDevice => {
-          if @fs.realpath(task.left) == @fs.realpath(task.right) {
+          if @fs.realpath(task.left.path) == @fs.realpath(task.right.path) {
             return 0
           }
           raise DiffError(
@@ -406,9 +391,9 @@ async fn compare_path(
   if task.nested && !settings.recursive {
     @stdio.stdout.text.write(
       "Common subdirectories: " +
-      @quoting.shell_name(task.left) +
+      @quoting.shell_name(task.left.name) +
       " and " +
-      @quoting.shell_name(task.right) +
+      @quoting.shell_name(task.right.name) +
       "\n",
     )
     return 0
@@ -416,31 +401,31 @@ async fn compare_path(
   let left_ancestors = task.left_ancestors.copy()
   let right_ancestors = task.right_ancestors.copy()
   if left is Some(_) {
-    let real = @fs.realpath(task.left)
+    let real = @fs.realpath(task.left.path)
     if left_ancestors.contains(real) {
       raise DiffError(
-        @quoting.shell_name(task.left) + ": recursive directory loop",
+        @quoting.shell_name(task.left.name) + ": recursive directory loop",
       )
     }
     left_ancestors.push(real)
   }
   if right is Some(_) {
-    let real = @fs.realpath(task.right)
+    let real = @fs.realpath(task.right.path)
     if right_ancestors.contains(real) {
       raise DiffError(
-        @quoting.shell_name(task.right) + ": recursive directory loop",
+        @quoting.shell_name(task.right.name) + ": recursive directory loop",
       )
     }
     right_ancestors.push(real)
   }
   let names : Map[String, Int32] = Map([])
   if left is Some(_) {
-    for name in @fs.readdir(task.left) {
+    for name in @fs.readdir(task.left.path) {
       names[name] = 1
     }
   }
   if right is Some(_) {
-    for name in @fs.readdir(task.right) {
+    for name in @fs.readdir(task.right.path) {
       names[name] = names.get(name).unwrap_or(0) | 2
     }
   }
@@ -461,8 +446,8 @@ async fn compare_path(
     let name = ordered[i].0
     let sides = names[name]
     pending.push({
-      left: join_path(task.left, name),
-      right: join_path(task.right, name),
+      left: task.left.child(name),
+      right: task.right.child(name),
       nested: true,
       left_present: (sides & 1) != 0,
       right_present: (sides & 2) != 0,
@@ -510,7 +495,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let parsed = @cli.parse(normalized, option_specs()) catch {
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
-      is ("tabsize" | "horizon-lines") =>
+      is ("tabsize" | "horizon-lines" | "from-file" | "to-file") =>
       raise usage_error("option '--\{option}' requires an argument")
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
       is ("exclude" | "exclude-from" | "starting-file") => {
@@ -529,6 +514,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let excludes = parsed.values("exclude").iter()
   let exclude_files = parsed.values("exclude-from").iter()
   let starts = parsed.values("starting-file").iter()
+  let from_values = parsed.values("from-file").iter()
+  let to_values = parsed.values("to-file").iter()
+  let fixed : Map[String, String] = Map([])
   let exclusions = @fswalk.Exclusions::new()
   let mut starting_file : String? = None
   let tab_values = parsed.values("tabsize").iter()
@@ -591,6 +579,23 @@ async fn run(args : ArrayView[String]) -> Int32 {
         starting_file = Some(value)
         continue
       }
+      "from-file" | "to-file" => {
+        let value = if mode == "from-file" {
+          from_values.next().unwrap()
+        } else {
+          to_values.next().unwrap()
+        }
+        if fixed.get(mode) is Some(previous) && previous != value {
+          raise usage_error(
+            "conflicting --" +
+            mode +
+            " option value " +
+            @quoting.locale_word(value),
+          )
+        }
+        fixed[mode] = value
+        continue
+      }
       "normal" => Normal
       "unified" | "unified-lines" => Unified
       "context" | "context-lines" => Context
@@ -602,9 +607,6 @@ async fn run(args : ArrayView[String]) -> Int32 {
       raise usage_error("conflicting output style options")
     }
     style = Some(next)
-  }
-  guard parsed.operands.length() == 2 else {
-    fail("expected two file operands")
   }
   let names = parsed.operands
   let style = style.unwrap_or(Normal)
@@ -660,48 +662,35 @@ async fn run(args : ArrayView[String]) -> Int32 {
     unidirectional: parsed.contains("unidirectional-new-file"),
     command: command_prefix(args),
   }
-  let mut left = names[0]
-  let mut right = names[1]
-  let left_kind = file_kind(left)
-  let right_kind = file_kind(right)
-  if left_kind == Some(Directory) &&
-    right_kind is Some(kind) &&
-    kind != Directory {
-    if right == "-" {
-      raise DiffError("cannot compare '-' to a directory")
-    }
-    left = join_path(left, path_parts(right).1)
-  } else if right_kind == Some(Directory) &&
-    left_kind is Some(kind) &&
-    kind != Directory {
-    if left == "-" {
-      raise DiffError("cannot compare '-' to a directory")
-    }
-    right = join_path(right, path_parts(left).1)
+  let pairs : Iter[(String, String)] = match
+    (fixed.get("from-file"), fixed.get("to-file")) {
+    (Some(_), Some(_)) =>
+      raise DiffError("--from-file and --to-file both specified")
+    (Some(left), None) => names.iter().map(right => (left, right))
+    (None, Some(right)) => names.iter().map(left => (left, right))
+    (None, None) =>
+      match names[:] {
+        [left, right] => [(left, right)].iter()
+        [_, _, extra, ..] =>
+          raise usage_error("extra operand " + @quoting.locale_word(extra))
+        _ => {
+          let last = names
+            .last()
+            .unwrap_or_else(() => args.last().unwrap_or("diff"))
+          raise usage_error(
+            "missing operand after " + @quoting.locale_word(last),
+          )
+        }
+      }
   }
-  let pending : Array[Comparison] = [
-    {
-      left,
-      right,
-      nested: false,
-      left_present: true,
-      right_present: true,
-      left_ancestors: [],
-      right_ancestors: [],
-    },
-  ]
+  let batch : OperandBatch = {
+    left_dir: None,
+    right_dir: None,
+    stdin_closed: false,
+  }
   let mut status = 0
-  while pending.pop() is Some(task) {
-    let result = compare_path(task, settings, pending) catch {
-      DiffError(message) => {
-        @stdio.stderr.text.write("diff: \{message}\n")
-        2
-      }
-      err => {
-        @stdio.stderr.text.write("diff: \{diagnostic(err)}\n")
-        2
-      }
-    }
+  for (left, right) in pairs {
+    let result = batch.compare(left, right, settings)
     status = status.max(result)
   }
   status
@@ -746,10 +735,11 @@ fn context_date(date : @time.ZonedDateTime) -> String {
 
 ///|
 async fn header(
-  path : String,
+  input : InputPath,
   context : Bool,
   missing~ : Bool = false,
 ) -> String {
+  let path = input.path
   if path == "-" {
     fail("unified stdin headers require an explicit --label")
   }
@@ -761,7 +751,7 @@ async fn header(
     (time.sec(), time.subsec_nanos())
   }
   let date = zone.at_unix(seconds, nanosecond=nanos)
-  let name = @quoting.c_name(path)
+  let name = @quoting.c_name(input.name)
   if context {
     return name + "\t" + context_date(date)
   }

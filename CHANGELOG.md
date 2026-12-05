@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `diff` supports GNU fixed-operand comparisons with `--from-file` and `--to-file`, and reports missing and extra operands using GNU diagnostics.
+
 - Development `gzip`, `gunzip` and `zcat` support GNU text mode and keep-input reporting on streams. Named sibling output still requires filesystem metadata operations.
 
 - Development `curl` supports `--no-clobber` numbered outputs and `--clobber` for server-selected filenames.

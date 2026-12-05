@@ -42,11 +42,17 @@ Produce normal, unified or context differences, an ed script with `-e`, or RCS c
 | `-x VALUE`, `--exclude VALUE` | Exclude matching entry names from directory comparisons. |
 | `-X VALUE`, `--exclude-from VALUE` | Read directory exclusion patterns from a file or standard input. |
 | `-S VALUE`, `--starting-file VALUE` | Start the top-level directory comparison at this filename. |
+| `--from-file VALUE` | Compare this file or directory to each operand. |
+| `--to-file VALUE` | Compare each operand to this file or directory. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`diff --from-file=BASE A B` compares BASE to A, then BASE to B. `--to-file=BASE` reverses each pair. Both forms accept zero operands. Exit status is 0 when every pair matches, 1 when files differ and 2 when any comparison reports trouble. A missing path produces a diagnostic and later operands are still compared.
+
+GNU diffutils 3.12 retains the lookup directory for that side after matching a directory operand to a file's basename. It closes stdin after the first pair that uses `-`. Use a named file when the same input must be read for several comparisons.
 
 Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. An empty list filename reports a missing file. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
 
