@@ -39,19 +39,7 @@ fn parse_args(
       )
     @cli.CliError(kind=MissingOptionValue, option="exclude", ..) =>
       raise TarSyntax("option '--exclude' requires an argument")
-    @cli.CliError(kind=UnexpectedOptionValue, option~, ..) if option
-      is ("same-order"
-      | "preserve-order"
-      | "exclude-vcs"
-      | "exclude-backups"
-      | "anchored"
-      | "no-anchored"
-      | "ignore-case"
-      | "no-ignore-case"
-      | "wildcards"
-      | "no-wildcards"
-      | "wildcards-match-slash"
-      | "no-wildcards-match-slash") =>
+    @cli.CliError(kind=UnexpectedOptionValue, option~, ..) =>
       raise TarSyntax("option '--" + option + "' doesn't allow an argument")
     error => raise error
   }
@@ -82,13 +70,15 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if parsed.contains("directory") && mode != "extract" {
     raise @archivefs.ArchiveError("-C requires -x")
   }
-  let verbosity = parsed.occurrences.get("verbose").unwrap_or([]).length()
-  let detailed = verbosity >= (if mode == "list" { 1 } else { 2 })
-  let zone = if detailed {
-    Some(@time_zone.load(utc=parsed.contains("utc")))
+  let utc = parsed.contains("utc")
+  let verbosity = if utc {
+    2
   } else {
-    None
+    parsed.occurrences.get("verbose").unwrap_or([]).length() +
+    (if mode == "list" { 1 } else { 0 })
   }
+  let block_numbers = parsed.contains("block-number")
+  let zone = if verbosity >= 2 { Some(@time_zone.load(utc~)) } else { None }
   let numeric_owner = parsed.contains("numeric-owner")
   let full_time = parsed.contains("full-time")
   if parsed.contains("skip-old-files") && parsed.contains("keep-old-files") {
@@ -182,13 +172,19 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     @archivefs.write_archive(path, archive)
     if verbosity > 0 {
-      if zone is Some(zone) {
+      if zone is Some(_) || block_numbers {
         for entry in @ustar.read(bytes) {
-          listing.write(
-            @utf8.encode(
-              entry.describe(zone, numeric_owner~, full_time~) + "\n",
-            ),
-          )
+          let line = if zone is Some(zone) {
+            entry.describe(zone, numeric_owner~, full_time~)
+          } else {
+            entry.name
+          }
+          let prefix = if block_numbers {
+            "block \{entry.header_block}: "
+          } else {
+            ""
+          }
+          listing.write(@utf8.encode(prefix + line + "\n"))
         }
       } else {
         for entry in collected {
@@ -223,20 +219,40 @@ async fn tar(args : ArrayView[String]) -> Unit {
     same_order~,
     start?,
   )
-  let selected = @ustar.read(
+  let records : Array[@ustar.Record] = []
+  @ustar.scan(
     bytes,
     ignore_zeros=parsed.contains("ignore-zeros"),
     selection~,
     validate_tail=mode == "extract" && !parsed.contains("to-stdout"),
+    block_numbers~,
+    omitted_dirs=parsed.contains("show-omitted-dirs"),
+    record => records.push(record),
   )
   let show_transformed = parsed.contains("show-transformed-names")
   let extraction : Array[@archivefs.Member] = []
-  for entry in selected {
+  for record in records {
+    let entry = match record {
+      Selected(entry) => entry
+      ZeroBlock(block) => {
+        listing.write(@utf8.encode("block \{block}: ** Block of NULs **\n"))
+        continue
+      }
+      EndOfFile(block) => {
+        listing.write(@utf8.encode("block \{block}: ** End of File **\n"))
+        continue
+      }
+      OmittedDirectory(name) => {
+        let path = diagnostic_name(@utf8.encode(name.trim_end(chars="/")))
+        @stdio.stderr.text.write("tar: " + path + ": Omitting\n")
+        continue
+      }
+    }
     let stripped = entry.strip_name(strip)
     if mode == "extract" && stripped.is_empty() {
       continue
     }
-    if mode == "list" || verbosity > 0 {
+    if verbosity > 0 {
       let display = if !show_transformed {
         entry.name
       } else if stripped.is_empty() && entry.name.has_suffix("/") {
@@ -249,7 +265,13 @@ async fn tar(args : ArrayView[String]) -> Unit {
           entry.describe(zone, numeric_owner~, full_time~, display_name=display)
         None => display
       }
-      listing.write(@utf8.encode(line + "\n"))
+      let prefix = if block_numbers {
+        let block = entry.header_block + (if mode == "extract" { 1 } else { 0 })
+        "block \{block}: "
+      } else {
+        ""
+      }
+      listing.write(@utf8.encode(prefix + line + "\n"))
     }
     if mode == "extract" {
       if parsed.contains("to-stdout") {

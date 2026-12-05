@@ -31,7 +31,7 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--recursion` | Descend into selected directories. |
 | `--no-recursion` | Select directory entries without their descendants. |
 | `--full-time` | Include seconds in verbose listing times. |
-| `--utc` | Use UTC in verbose listings. |
+| `--utc` | Select detailed listings with UTC timestamps. |
 | `--numeric-owner` | Print numeric user and group IDs. |
 | `-k`, `--keep-old-files` | Report an error if an extracted file already exists. |
 | `--skip-old-files` | Leave existing files in place during extraction. |
@@ -55,6 +55,8 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--no-ignore-case` | Respect letter case when matching subsequent names. |
 | `--wildcards-match-slash` | Allow wildcards to match path separators. |
 | `--no-wildcards-match-slash` | Keep each wildcard within one path component. |
+| `-R`, `--block-number` | Print archive block numbers with listings and end markers. |
+| `--show-omitted-dirs` | Report directories skipped by member selection or exclusions. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
@@ -64,6 +66,8 @@ Use `tar -xOf archive.tar --occurrence=2 name` to read the second copy of a name
 Use `tar -cf source.tar --exclude-vcs --exclude='*.o' src` to omit version-control files and object files. Quote wildcard patterns so the shell passes them to tar. During creation, exclusions apply to the file arguments that follow them. Listing and extraction also accept `--exclude-backups` for editor backup names.
 
 Use `tar -tf source.tar --wildcards --no-anchored --ignore-case '*.md'` to list Markdown files at any depth. Member names are literal and anchored by default. Exclusions use wildcards and may start at any path component. `--no-wildcards-match-slash` keeps wildcards within a component.
+
+`tar -Rtf source.tar` shows each header’s 512-byte block number and the end marker. With `-i`, the listing includes padding blocks and the final end-of-file position. `--show-omitted-dirs` writes skipped directory names to standard error.
 
 `tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
 

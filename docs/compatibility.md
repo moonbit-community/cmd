@@ -97,6 +97,8 @@ GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits v
 
 GNU tar records wildcard, anchoring, case and slash settings when each member name or exclusion appears. By default, an ordinary member name matches literally from the start of the path. Explicit wildcard selection accepts `*`, `?` and bracket expressions. The C locale counts UTF-8 bytes and UTF-8 locales count characters.
 
+GNU tar `-R` counts 512-byte blocks in the uncompressed archive. Listing and verbose creation report the header block. Verbose extraction reports the block immediately after the header. `--utc` enables detailed listings even without `-v`. `--show-omitted-dirs` reports each directory skipped during listing or extraction.
+
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
 necessarily mean its requested operation is available. The limits below

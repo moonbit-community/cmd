@@ -17,6 +17,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 - Development `tar` selects numbered occurrences, starts at a named member and processes operands in archive order.
 - Development `tar` excludes matching paths, backup files and version-control metadata during creation, listing and extraction.
 - Development `tar` supports positional wildcard, anchoring, case and path-separator settings for member and exclusion patterns.
+- Development `tar` reports archive block numbers and directories omitted by member selection.
 
 - Development `wget` supports ignoring HTTP response lengths and saving HTTP error bodies, including their configuration settings and negative switches.
 

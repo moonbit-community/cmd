@@ -13,6 +13,8 @@ pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
+pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, (Record) -> Unit) -> Unit raise
+
 pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Bytes raise
 
 // Errors
@@ -21,6 +23,7 @@ pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Bytes raise
 pub struct Entry {
   name : String
   content : @archivefs.Content
+  header_block : Int32
   // private fields
 }
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name? : String) -> String raise
@@ -51,6 +54,13 @@ pub struct PathPattern {
 pub fn PathPattern::backups() -> Self
 pub fn PathPattern::exclude(ArrayView[String], MatchOptions) -> Self
 pub fn PathPattern::vcs() -> Self
+
+pub(all) enum Record {
+  Selected(Entry)
+  OmittedDirectory(String)
+  ZeroBlock(Int32)
+  EndOfFile(Int32)
+}
 
 pub struct Selection {
   // private fields

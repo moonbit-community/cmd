@@ -44,7 +44,16 @@ fn checksum(header : BytesView) -> Int32 {
 pub struct Entry {
   name : String
   content : @archivefs.Content
+  header_block : Int32
   priv header : BytesView
+}
+
+///|
+pub(all) enum Record {
+  Selected(Entry)
+  OmittedDirectory(String)
+  ZeroBlock(Int32)
+  EndOfFile(Int32)
 }
 
 ///|
@@ -55,12 +64,34 @@ pub fn read(
   validate_tail~ : Bool = true,
 ) -> Array[Entry] raise {
   let entries = []
+  scan(bytes, ignore_zeros~, selection?, validate_tail~, record => {
+    if record is Selected(entry) {
+      entries.push(entry)
+    }
+  })
+  entries
+}
+
+///|
+pub fn scan(
+  bytes : BytesView,
+  ignore_zeros~ : Bool = false,
+  selection? : Selection,
+  validate_tail~ : Bool = true,
+  block_numbers~ : Bool = false,
+  omitted_dirs~ : Bool = false,
+  emit : (Record) -> Unit,
+) -> Unit raise {
   let mut offset = 0
   let mut count = 0
   while bytes.length() - offset >= BLOCK {
+    let block = offset / BLOCK
     let header = bytes[offset:offset + BLOCK]
     offset += BLOCK
     if header.iter().all(b => b == 0) {
+      if block_numbers && !(selection is Some(s) && s.complete) {
+        emit(ZeroBlock(block))
+      }
       if ignore_zeros {
         continue
       }
@@ -68,7 +99,7 @@ pub fn read(
         bytes[offset:offset + BLOCK].iter().all(b => b == 0) else {
         raise @archivefs.ArchiveError("invalid end of ustar archive")
       }
-      return entries
+      return
     }
     guard number(header[148:156]) == checksum(header).to_int64() else {
       raise @archivefs.ArchiveError("ustar header checksum mismatch")
@@ -98,22 +129,28 @@ pub fn read(
       raise @archivefs.ArchiveError("too many archive members")
     }
     count += 1
-    let entry = { name, content, header, }
+    let entry = { name, content, header, header_block: block, }
     match selection {
+      Some(selected) if selected.complete => ()
       Some(selected) => {
         if selected.select(entry) {
-          entries.push(entry)
+          emit(Selected(entry))
+        } else if omitted_dirs && content is Directory {
+          emit(OmittedDirectory(name))
         }
         if selected.complete && !validate_tail {
-          return entries
+          return
         }
       }
-      None => entries.push(entry)
+      None => emit(Selected(entry))
     }
     offset += length + padding
   }
   if ignore_zeros && offset > 0 && offset == bytes.length() {
-    return entries
+    if block_numbers && !(selection is Some(s) && s.complete) {
+      emit(EndOfFile(offset / BLOCK))
+    }
+    return
   }
   raise @archivefs.ArchiveError("missing end of ustar archive")
 }
