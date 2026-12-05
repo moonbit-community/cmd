@@ -324,8 +324,14 @@ fn parse_options(
   }
   options.range = data.range
   options.json = parsed.contains("json")
-  // Query values are UTF-8 arguments or percent-encoded file bytes.
-  options.query = data.query.map(buffer => try! query_text(buffer.to_bytes()))
+  options.query = data.query.map(buffer => {
+    query_text(buffer.to_bytes()) catch {
+      _ =>
+        raise UsageError(
+          "--url-query: raw query contains non-UTF-8 bytes; use an encoded field",
+        )
+    }
+  })
   if data.post is Some(buffer) {
     options.body = @netops.BytesBody(buffer.to_bytes())
   }

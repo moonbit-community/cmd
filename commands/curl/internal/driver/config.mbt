@@ -376,25 +376,64 @@ async fn expand_config_into(
       } else {
         attached
       }
-      let value = if expand && value is Some(raw) {
-        Some(expand_variables(raw, variables)) catch {
+      let value = if value is Some(raw) &&
+        (
+          expand ||
+          spec.name == "variable" ||
+          is_post_option(spec.name) ||
+          spec.name == "url-query"
+        ) {
+        async fn warn(message : String) -> Unit {
+          if !enabled(@cli.parse(output, specs), "silent") {
+            config_diagnostic(message, prefix=b"Warning: ")
+          }
+        }
+        try {
+          let bytes = if expand {
+            expand_variables(raw, variables, warn)
+          } else {
+            @utf8.encode(raw)
+          }
+          if spec.name == "variable" {
+            define_variable(bytes, variables, warn)
+            continue
+          }
+          if is_post_option(spec.name) || spec.name == "url-query" {
+            data.append(spec.name, bytes)
+            // The final argument parser uses these options for method selection.
+            // RequestData owns their expanded bytes, which need not be UTF-8.
+            output.append([name, raw])
+            continue
+          }
+          Some(variable_text(bytes))
+        } catch {
+          DataReadError(path) => {
+            config_report(output, "Failed to open " + path)
+            raise ConfigOptionError(
+              spelling, "error encountered when reading a file",
+            )
+          }
+          VariableRead(detail) => {
+            if detail is Some(message) {
+              config_report(output, message)
+            }
+            raise ConfigOptionError(
+              spelling, "error encountered when reading a file",
+            )
+          }
+          VariableSyntax =>
+            raise ConfigOptionError(
+              spelling, "syntax error in --variable argument",
+            )
+          VariableTooLarge => raise ConfigOptionError(spelling, "out of memory")
           VariableError(message) => {
             config_report(output, message)
             raise ConfigOptionError(spelling, "variable expansion failure")
           }
+          err => raise err
         }
       } else {
         value
-      }
-      if name == "--variable" && value is Some(definition) {
-        define_variable(definition, variables) catch {
-          VariableError(message) => {
-            config_report(output, message)
-            raise ConfigOptionError(spelling, "variable expansion failure")
-          }
-          e => raise e
-        }
-        continue
       }
       let current = if value is Some(value) { [name, value] } else { [name] }
       ignore(@cli.parse(current, specs)) catch {
@@ -466,18 +505,6 @@ async fn expand_config_into(
         spec.name != "config" &&
         !(spec.name == "header" && value.unwrap().has_prefix("@")) {
         ignore(parse_options(current))
-      }
-      if (is_post_option(spec.name) || spec.name == "url-query") &&
-        value is Some(value) {
-        data.append(spec.name, value) catch {
-          DataReadError(path) => {
-            config_report(output, "Failed to open " + path)
-            raise ConfigOptionError(
-              spelling, "error encountered when reading a file",
-            )
-          }
-          error => raise error
-        }
       }
       if (name == "--header" || name == "-H") &&
         value is Some(value) &&

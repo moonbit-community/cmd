@@ -76,23 +76,23 @@ async fn read_data_file(path : String) -> Bytes {
 }
 
 ///|
-async fn encoded_field(value : String) -> Bytes {
-  let (name, bytes) = if value.split_once("=") is Some((name, text)) {
-    (name, @utf8.encode(text))
-  } else if value.split_once("@") is Some((name, path)) {
-    let bytes = read_data_file(path.to_owned())
+async fn encoded_field(value : Bytes) -> Bytes {
+  let (name, bytes) = if value.find(b"=") is Some(index) {
+    (value[:index], value[index + 1:].to_owned())
+  } else if value.find(b"@") is Some(index) {
+    let bytes = read_data_file(variable_text(value[index + 1:]))
     if bytes.is_empty() {
       return b""
     }
-    (name, bytes)
+    (value[:index], bytes)
   } else {
-    (value[:0], @utf8.encode(value))
+    (value[:0], value)
   }
   let encoded = url_encode(bytes, form=true)
   if name.is_empty() {
     encoded
   } else {
-    @utf8.encode(name) + b"=" + encoded
+    name.to_owned() + b"=" + encoded
   }
 }
 
@@ -100,11 +100,11 @@ async fn encoded_field(value : String) -> Bytes {
 async fn RequestData::append(
   self : RequestData,
   option : String,
-  value : String,
+  value : Bytes,
 ) -> Unit {
   if option == "url-query" {
-    let field = if value.strip_prefix("+") is Some(raw) {
-      @utf8.encode(raw)
+    let field = if value.has_prefix(b"+") {
+      value[1:].to_owned()
     } else {
       encoded_field(value)
     }
@@ -127,15 +127,15 @@ async fn RequestData::append(
   }
   let bytes = if option == "data-urlencode" {
     encoded_field(value)
-  } else if option != "data-raw" && value.strip_prefix("@") is Some(path) {
-    let raw = read_data_file(path.to_owned())
+  } else if option != "data-raw" && value.has_prefix(b"@") {
+    let raw = read_data_file(variable_text(value[1:]))
     if option is ("data" | "data-ascii") {
       without_line_endings(raw)
     } else {
       raw
     }
   } else {
-    @utf8.encode(value)
+    value
   }
   let buffer = match self.post {
     Some(buffer) => buffer

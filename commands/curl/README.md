@@ -73,7 +73,8 @@ Build from source with the MoonBit 1.0 RC1 toolchain.
 - `--json @-` reads standard input once and reuses those bytes for every URL. Repeated `--json` arguments concatenate. Use `--url-query` to add a field independently of the HTTP method. With `-G`, POST data takes precedence over `--url-query`. Use `--data-urlencode` for arbitrary bytes in a query.
 - With `-L`, `--post301`, `--post302` and `--post303` preserve POST on the corresponding redirect. `-e ';auto'` sends the previous URL without credentials or its fragment. `--fail-with-body` retains HTTP error bodies and exits with status 22.
 - Absolute `file:` URLs support reading, directory listings, `-I` metadata and `-T` uploads. Listings omit names beginning with a dot on all platforms. The file adapter accepts local paths and loopback authorities. HTTP transfers support Basic authentication.
-- Use `--variable key=value` or `key@filename` with `--expand-url`, `--expand-header` and other value options. Expansions support byte ranges, environment imports and the `trim`, `url`, `json`, `b64` and `64dec` functions. Final option values must be UTF-8.
+- `--variable key=value` and `key@filename` define byte strings. `key[2-4]@file` selects bytes 2 through 4. A set environment variable imported with `%key` supplies its whole value. A missing variable can take a ranged default. A range on standard input consumes whole 4,096-byte blocks, so later options can read the remaining blocks.
+- Chain functions with colons, as in `{{key:trim:url}}`. `json` escapes control bytes, `b64` encodes and `64dec` decodes padded Base64. Expanded request bodies and variable assignments preserve binary data. Encode a NUL byte before expansion. Text options such as URLs and filenames require UTF-8.
 - TLS, proxy and network access depend on the launcher and runtime. Full upstream URL/IRI, config and Cookie grammar is not claimed.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

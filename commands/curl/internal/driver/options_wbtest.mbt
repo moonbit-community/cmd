@@ -178,15 +178,30 @@ test "body failures need all-error retries and keep their transfer exit codes" {
 ///|
 async test "the URL query limit applies when joining fields and counts the separator" {
   let data = RequestData::new()
-  data.append("url-query", "+" + String::make(99_998, 'x'))
-  data.append("url-query", "")
+  data.append("url-query", b"+" + Bytes::make(99_998, b'x'))
+  data.append("url-query", b"")
   guard data.query is Some(query) else { fail("missing query") }
   assert_eq(query.length(), 99_999)
-  try data.append("url-query", "") catch {
+  try data.append("url-query", b"") catch {
     ConfigOptionError("--url-query", "out of memory") => ()
     error => raise error
   } noraise {
     _ => fail("accepted a combined query of 100000 bytes")
   }
   assert_eq(query.length(), 99_999)
+}
+
+///|
+async test "curl variable expansions reserve one byte for the terminator" {
+  let vars = { "x": Bytes::make(MAX_EXPANSION - 1, b'a') }
+  let valid = expand_variables("{{x}}", vars, _ => ())
+  assert_eq(valid.length(), MAX_EXPANSION - 1)
+  for text in ["a{{x}}", "{{x}}z", "{{x:b64}}"] {
+    try expand_variables(text, vars, _ => ()) catch {
+      VariableTooLarge => ()
+      error => raise error
+    } noraise {
+      _ => fail("oversized expansion accepted")
+    }
+  }
 }
