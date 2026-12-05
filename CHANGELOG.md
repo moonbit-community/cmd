@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `diff` implements GNU large-file search and the default search cost limit. `--minimal` preserves the shortest edit script.
 - Development `diff` merges files with GNU `-D` and supports custom group and line formats, including conditionals, numbering and literal bytes.
 
 - Development `diff` adds GNU C function and custom regular-expression headings in context and unified output.

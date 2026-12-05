@@ -282,91 +282,6 @@ fn align_changes(
 }
 
 ///|
-/// Bidirectional Myers frontiers meet on a shortest path. The two work arrays
-/// are reused for every partition; the explicit partition stack holds no traces.
-fn middle(
-  a : Array[Int32],
-  b : Array[Int32],
-  first_a : Int32,
-  last_a : Int32,
-  first_b : Int32,
-  last_b : Int32,
-  forward : Array[Int32],
-  backward : Array[Int32],
-) -> (Int32, Int32) {
-  let offset = b.length() + 1
-  let low = first_a - last_b
-  let high = last_a - first_b
-  let mut fl = first_a - first_b
-  let mut fh = fl
-  let mut bl = last_a - last_b
-  let mut bh = bl
-  let odd = ((fl - bl) & 1) != 0
-  forward[fl + offset] = first_a
-  backward[bl + offset] = last_a
-  for ;; {
-    if fl > low {
-      fl -= 1
-      forward[fl - 1 + offset] = -1
-    } else {
-      fl += 1
-    }
-    if fh < high {
-      fh += 1
-      forward[fh + 1 + offset] = -1
-    } else {
-      fh -= 1
-    }
-    for diagonal = fh; diagonal >= fl; diagonal = diagonal - 2 {
-      let before = forward[diagonal - 1 + offset]
-      let after = forward[diagonal + 1 + offset]
-      let mut x = if before < after { after } else { before + 1 }
-      let mut y = x - diagonal
-      while x < last_a && y < last_b && a[x] == b[y] {
-        x += 1
-        y += 1
-      }
-      forward[diagonal + offset] = x
-      if odd &&
-        diagonal >= bl &&
-        diagonal <= bh &&
-        backward[diagonal + offset] <= x {
-        return (x, y)
-      }
-    }
-    if bl > low {
-      bl -= 1
-      backward[bl - 1 + offset] = 2147483647
-    } else {
-      bl += 1
-    }
-    if bh < high {
-      bh += 1
-      backward[bh + 1 + offset] = 2147483647
-    } else {
-      bh -= 1
-    }
-    for diagonal = bh; diagonal >= bl; diagonal = diagonal - 2 {
-      let before = backward[diagonal - 1 + offset]
-      let after = backward[diagonal + 1 + offset]
-      let mut x = if before < after { before } else { after - 1 }
-      let mut y = x - diagonal
-      while x > first_a && y > first_b && a[x - 1] == b[y - 1] {
-        x -= 1
-        y -= 1
-      }
-      backward[diagonal + offset] = x
-      if !odd &&
-        diagonal >= fl &&
-        diagonal <= fh &&
-        x <= forward[diagonal + offset] {
-        return (x, y)
-      }
-    }
-  }
-}
-
-///|
 pub(all) struct EditScript {
   changes : Array[Edit]
   prefix : Int32
@@ -379,6 +294,7 @@ pub fn edit_script(
   options~ : CompareOptions = compare_options(),
   context~ : Int32 = 0,
   minimal~ : Bool = false,
+  speed_large_files~ : Bool = false,
 ) -> EditScript {
   let mut common_prefix = 0
   while common_prefix < a.length() &&
@@ -466,14 +382,18 @@ pub fn edit_script(
   }
   let left = retained[0]
   let right = retained[1]
-  let forward = Array::make(left.length() + right.length() + 3, 0)
-  let backward = Array::make(forward.length(), 0)
-  let pending = [(0, left.length(), 0, right.length())]
-  while pending.pop() is Some((start_a, end_a, start_b, end_b)) {
-    let mut start_a = start_a
-    let mut start_b = start_b
-    let mut end_a = end_a
-    let mut end_b = end_b
+  let search = Search::new(left, right, speed_large_files~)
+  let pending : Array[(SearchRange, Bool)] = [
+    (
+      { first_a: 0, last_a: left.length(), first_b: 0, last_b: right.length(), },
+      minimal,
+    ),
+  ]
+  while pending.pop() is Some((range, shortest)) {
+    let mut start_a = range.first_a
+    let mut start_b = range.first_b
+    let mut end_a = range.last_a
+    let mut end_b = range.last_b
     while start_a < end_a && start_b < end_b && left[start_a] == right[start_b] {
       start_a += 1
       start_b += 1
@@ -493,11 +413,20 @@ pub fn edit_script(
         flags[0][indexes[0][i]] = true
       }
     } else {
-      let (x, y) = middle(
-        left, right, start_a, end_a, start_b, end_b, forward, backward,
-      )
-      pending.push((x, end_a, y, end_b))
-      pending.push((start_a, x, start_b, y))
+      let trimmed : SearchRange = {
+        first_a: start_a,
+        last_a: end_a,
+        first_b: start_b,
+        last_b: end_b,
+      }
+      let (x, y, low_shortest, high_shortest) = match
+        search.middle(trimmed, shortest) {
+        Shortest(x, y) => (x, y, true, true)
+        From(Forward, x, y) => (x, y, true, false)
+        From(Backward, x, y) => (x, y, false, true)
+      }
+      pending.push(({ ..trimmed, first_a: x, first_b: y, }, high_shortest))
+      pending.push(({ ..trimmed, last_a: x, last_b: y, }, low_shortest))
     }
   }
   // Identical edges outside the requested context do not participate in either

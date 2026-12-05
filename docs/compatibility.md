@@ -211,6 +211,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+GNU diff and the workspace use `--speed-large-files` to select long runs of matching lines during expensive comparisons. The default search also limits the cost of finding a split. `--minimal` disables both shortcuts, including when combined with `--speed-large-files`.
+
 GNU diff’s `-D` and custom line and group formats merge file inputs. They support old and new line numbers, widths and precisions, decimal, octal and hexadecimal values, byte literals and conditional text. `%L` preserves an incomplete final line. The default line format adds a newline. Comparing two different directories in this mode reports exit status 2.
 
 GNU diff and the workspace select function headings from the original left file before the hunk’s leading context. `-p` selects context output when no format was given. `-F RE` supplies a basic regular expression for context or unified headers and can be repeated. The 40-byte excerpt preserves source bytes even at a multibyte boundary.

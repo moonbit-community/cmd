@@ -1161,6 +1161,7 @@
         "--ignore-all-space",
         "--new-group-format",
         "--old-group-format",
+        "--speed-large-files",
         "--strip-trailing-cr",
         "--ignore-blank-lines",
         "--show-function-line",
@@ -1183,8 +1184,7 @@
         "--color",
         "--palette",
         "--paginate",
-        "--no-dereference",
-        "--speed-large-files"
+        "--no-dereference"
       ]
     },
     "dirname": {

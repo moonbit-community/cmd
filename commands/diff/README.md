@@ -62,6 +62,7 @@ Use `-y -W 80` to compare files side by side in 80 columns. Other output formats
 | `--new-group-format VALUE` | Set the output format for inserted groups. |
 | `--changed-group-format VALUE` | Set the output format for changed groups. |
 | `--unchanged-group-format VALUE` | Set the output format for common groups. |
+| `--speed-large-files` | Use long matching runs to partition large comparisons with scattered changes. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -87,6 +88,8 @@ Directory exclusions match each entry’s basename, including dotfiles. A matchi
 `--ignore-file-name-case` pairs directory entries such as `Src/File` and `src/file` and preserves each name in the output. It also finds matching basenames when comparing a directory to a file. `-S` uses the final name comparison setting. Each `-x` or `-X` pattern keeps the case setting in effect when it was supplied. `--no-ignore-file-name-case` restores case-sensitive matching.
 
 `-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.
+
+`--speed-large-files` can reduce search time when long matching runs separate scattered changes. It can choose different hunk boundaries. Use `--minimal` when the smallest edit script matters. It overrides both the large-file shortcut and the normal search cost limit.
 
 `-E` compares a tab with the spaces up to its next stop. `-t` expands tabs in displayed lines. `--tabsize=N` sets the interval for both operations, with a default of eight columns. `-T` places a tab after the change marker, and `--suppress-blank-empty` omits that spacing on an empty line.
 

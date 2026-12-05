@@ -10,7 +10,7 @@ import {
 // Values
 pub fn compare_options(ignore_case? : Bool, complete_records? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool, ignore_lines? : LinePattern, ignore_tab_expansion? : Bool, expand_tabs? : Bool, initial_tab? : Bool, suppress_blank_empty? : Bool, tabsize? : Int64) -> CompareOptions
 
-pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32, minimal? : Bool) -> EditScript
+pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32, minimal? : Bool, speed_large_files? : Bool) -> EditScript
 
 pub fn lines(Bytes) -> Array[Line]
 

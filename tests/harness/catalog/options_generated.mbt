@@ -89,7 +89,7 @@ fn command_options(name : String) -> Array[String] {
         "left-column", "suppress-common-lines", "ignore-matching-lines", "show-c-function",
         "show-function-line", "ifdef", "line-format", "old-line-format", "new-line-format",
         "unchanged-line-format", "old-group-format", "new-group-format", "changed-group-format",
-        "unchanged-group-format",
+        "unchanged-group-format", "speed-large-files",
       ]
     "dirname" => ["zero"]
     "du" =>

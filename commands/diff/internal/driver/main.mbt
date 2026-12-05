@@ -43,6 +43,7 @@ priv struct DiffSettings {
   style : Style
   horizon : Int32
   minimal : Bool
+  speed_large_files : Bool
   context : Int32
   function_pattern : @compare.LinePattern?
   merge : @compare.MergeFormats?
@@ -248,6 +249,7 @@ async fn compare_files(
       options=settings.comparison,
       context=settings.horizon,
       minimal=settings.minimal,
+      speed_large_files=settings.speed_large_files,
     )
   }
   let changes = script.changes
@@ -563,6 +565,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
     }
   }
   let parsed = @cli.parse(normalized, option_specs()) catch {
+    @cli.CliError(kind=UnexpectedOptionValue, option~, ..) =>
+      raise usage_error("option '--\{option}' doesn't allow an argument")
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
       is ("tabsize" | "horizon-lines" | "from-file" | "to-file") =>
       raise usage_error("option '--\{option}' requires an argument")
@@ -791,6 +795,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       horizon
     },
     minimal: parsed.contains("minimal"),
+    speed_large_files: parsed.contains("speed-large-files"),
     width: width.unwrap_or(130L),
     common: if parsed.contains("suppress-common-lines") {
       Omit
