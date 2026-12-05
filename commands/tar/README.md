@@ -63,9 +63,14 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--quoting-style VALUE` | Select the GNU file name quoting style. |
 | `--quote-chars VALUE` | Add bytes in STRING to the quoting set. |
 | `--no-quote-chars VALUE` | Remove bytes in STRING from the quoting set. |
+| `-X VALUE`, `--exclude-from VALUE` | Read one exclusion pattern per line from FILE or standard input. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
+
+Tar detects gzip compression in a named input archive. Use `tar -tzf -` to list a gzip archive from standard input and `tar -tf -` for an uncompressed stream.
 
 `--quoting-style` selects how tar prints member names and link targets. The styles are `literal`, `shell`, `shell-always`, `shell-escape`, `shell-escape-always`, `c`, `c-maybe`, `escape`, `locale` and `clocale`. The default is `escape`. Use `--quote-chars` and `--no-quote-chars` to adjust the characters escaped or enclosed by the selected style.
 

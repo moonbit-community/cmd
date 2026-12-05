@@ -3,6 +3,7 @@ package "cli/tar/internal/ustar"
 
 import {
   "cli/core/archivefs",
+  "cli/core/fswalk",
   "cli/core/time_zone",
 }
 
@@ -15,11 +16,16 @@ pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_ta
 
 pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, (Record) -> Unit) -> Unit raise
 
-pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Bytes raise
+pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Encoded raise
 
 // Errors
 
 // Types and methods
+pub struct Encoded {
+  bytes : Bytes
+  flushed_length : Int32
+}
+
 pub struct Entry {
   name : String
   content : @archivefs.Content
@@ -54,6 +60,7 @@ pub struct PathPattern {
 }
 pub fn PathPattern::backups() -> Self
 pub fn PathPattern::exclude(ArrayView[String], MatchOptions) -> Self
+pub fn PathPattern::from_exclusions(@fswalk.Exclusions, MatchOptions) -> Self
 pub fn PathPattern::vcs() -> Self
 
 pub(all) enum Record {

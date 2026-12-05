@@ -201,10 +201,16 @@ fn put_name(header : FixedArray[Byte], name : String) -> Unit raise {
 }
 
 ///|
+pub struct Encoded {
+  bytes : Bytes
+  flushed_length : Int32
+}
+
+///|
 pub fn write(
   entries : ArrayView[@archivefs.Member],
   record_size~ : Int32 = 10240,
-) -> Bytes raise {
+) -> Encoded raise {
   guard record_size > 0 &&
     record_size % BLOCK == 0 &&
     record_size <= @archivefs.MAX_BYTES else {
@@ -264,11 +270,14 @@ pub fn write(
     output.write_bytesview(payload)
     output.write_bytesview(zeros[:padding])
   }
+  // GNU flushes a full record when it requests the next block. A fatal
+  // positional option leaves the current record unwritten.
+  let flushed_length = (output.length() - 1).max(0) / record_size * record_size
   let after_end = output.length() + 2 * BLOCK
   let padding = (record_size - after_end % record_size) % record_size
   guard after_end + padding <= @archivefs.MAX_BYTES else {
     raise @archivefs.ArchiveError("archive size limit exceeded")
   }
   output.write_bytesview(Bytes::make(2 * BLOCK + padding, 0))
-  output.to_bytes()
+  { bytes: output.to_bytes(), flushed_length, }
 }

@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "chmod command for MoonX."
 
 import {
-  "cli/core@0.11.53",
+  "cli/core@0.11.54",
   "moonbitlang/x@0.5.9",
 }

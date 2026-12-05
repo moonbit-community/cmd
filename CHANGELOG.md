@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `tar` reads positional GNU exclusion files and standard input with `-X` and `--exclude-from`.
 - Development `tar` implements GNU file name quoting styles and character selection for listings, link targets and diagnostics.
 - Development `diff --no-dereference` handles link types and same-entry comparisons. Distinct symbolic links report the stored-target API limitation.
 - Development `diff` paginates file comparisons with GNU page headers, form-feed boundaries and deferred status messages.

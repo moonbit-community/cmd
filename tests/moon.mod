@@ -15,7 +15,7 @@ preferred_target = "native"
 description = "Unified compatibility, policy, and pinned-oracle runner for the cmd workspace."
 
 import {
-  "cli/core@0.11.53",
+  "cli/core@0.11.54",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

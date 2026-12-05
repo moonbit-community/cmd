@@ -97,6 +97,10 @@ GNU tar applies all ten file name quoting styles to listings, verbose link targe
 
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
 
+Tar accepts repeated `-X` and `--exclude-from` pattern files, including standard input. Each line retains leading whitespace and loses trailing whitespace. A fatal pattern file error during creation leaves any archive records already flushed. In archive-order selection, earlier requested members can be listed before a later pattern file error.
+
+GNU tar detects gzip compression in named input archives. A gzip stream read with `-f -` requires `-z`. An empty plain input reports an invalid archive.
+
 GNU tar records wildcard, anchoring, case and slash settings when each member name or exclusion appears. By default, an ordinary member name matches literally from the start of the path. Explicit wildcard selection accepts `*`, `?` and bracket expressions. The C locale counts UTF-8 bytes and UTF-8 locales count characters.
 
 GNU tar `-R` counts 512-byte blocks in the uncompressed archive. Listing and verbose creation report the header block. Verbose extraction reports the block immediately after the header. `--utc` enables detailed listings even without `-v`. `--show-omitted-dirs` reports each directory skipped during listing or extraction.

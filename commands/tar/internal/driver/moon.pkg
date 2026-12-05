@@ -8,6 +8,7 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
   "cli/core/cli",
+  "cli/core/fswalk",
   "cli/core/textwidth",
   "cli/core/quoting",
   "cli/core/archivefs",

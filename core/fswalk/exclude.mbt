@@ -121,6 +121,8 @@ pub async fn Exclusions::read_file(
   self : Exclusions,
   path : String,
   insensitive~ : Bool = false,
+  wildcards~ : Bool = true,
+  match_slash~ : Bool = true,
 ) -> Unit raise ExcludeFileError {
   if path.is_empty() {
     raise ExcludeFileError("No such file or directory")
@@ -135,7 +137,12 @@ pub async fn Exclusions::read_file(
       }
       if end > 0 {
         let value = data[:end]
-        self.add(value[:value.find(b"\x00").unwrap_or(end)], insensitive~)
+        self.add(
+          value[:value.find(b"\x00").unwrap_or(end)],
+          insensitive~,
+          wildcards~,
+          match_slash~,
+        )
       }
     }
   }

@@ -98,8 +98,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
   }
   let start = parsed.last_value("starting-file")
   let same_order = parsed.contains("same-order")
-  let members = member_options(parsed, positions, create=mode == "create")
-  if occurrence != 0UL && members.names.is_empty() {
+  let has_operands = !parsed.operands.is_empty() || parsed.contains("add-file")
+  if occurrence != 0UL && !has_operands {
     raise TarUsage("--occurrence is meaningless without a file list")
   }
   if mode == "create" {
@@ -115,7 +115,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     if conflict is Some(option) {
       raise TarUsage("'" + option + "' cannot be used with '-c'")
     }
-    if members.names.is_empty() {
+    if !has_operands {
       raise TarUsage("Cowardly refusing to create an empty archive")
     }
   }
@@ -156,6 +156,17 @@ async fn tar(args : ArrayView[String]) -> Unit {
       (mode == "extract" && parsed.contains("to-stdout")) =>
       (@stdio.stderr : &@io.BinaryWriter)
     None => (@stdio.stdout : &@io.BinaryWriter)
+  }
+  let members = member_options(
+    parsed,
+    positions,
+    create=mode == "create",
+    quoting~,
+  )
+  if mode != "create" &&
+    members.fatal is Some(message) &&
+    (!same_order || members.names.is_empty()) {
+    raise TarBytes(message)
   }
   if mode == "create" {
     let paths = members.names.map(operand => {
@@ -203,11 +214,16 @@ async fn tar(args : ArrayView[String]) -> Unit {
         { recursive: operand.options.recursive, exclude, }
       },
     )
-    let bytes = @ustar.write(collected, record_size~)
-    let archive = if parsed.contains("gzip") {
-      @gzip.compress(bytes)
+    let image = @ustar.write(collected, record_size~)
+    let output = if members.fatal is Some(_) {
+      image.bytes[:image.flushed_length]
     } else {
-      bytes
+      image.bytes[:]
+    }
+    let archive = if parsed.contains("gzip") {
+      @gzip.compress(output)[:]
+    } else {
+      output
     }
     guard archive.length() <= @archivefs.MAX_BYTES else {
       raise @archivefs.ArchiveError("archive size limit exceeded")
@@ -215,7 +231,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     @archivefs.write_archive(path, archive)
     if verbosity > 0 || !errors.is_empty() {
       let headers = if verbosity > 0 && (zone is Some(_) || block_numbers) {
-        @ustar.read(bytes)
+        @ustar.read(image.bytes)
       } else {
         []
       }
@@ -246,6 +262,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
         listing.write(@utf8.encode(prefix) + line + b"\n")
       }
     }
+    if members.fatal is Some(message) {
+      raise TarBytes(message)
+    }
     if !members.trailing.is_empty() {
       @stdio.stderr.text.write(
         "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\n",
@@ -262,7 +281,19 @@ async fn tar(args : ArrayView[String]) -> Unit {
     return
   }
   let input = @archivefs.read_archive(path)
-  let bytes = if parsed.contains("gzip") || input.has_prefix(b"\x1f\x8b") {
+  let explicit_gzip = parsed.contains("gzip")
+  let gzip_header = input.has_prefix(b"\x1f\x8b")
+  if path == "-" && gzip_header && !explicit_gzip {
+    raise @archivefs.ArchiveError(
+      "Archive is compressed. Use -z option\ntar: Error is not recoverable: exiting now",
+    )
+  }
+  if input.is_empty() && !explicit_gzip {
+    raise @archivefs.ArchiveError(
+      "This does not look like a tar archive\ntar: Exiting with failure status due to previous errors",
+    )
+  }
+  let bytes = if explicit_gzip || gzip_header {
     @gzip.decompress(input, max_output_bytes=@archivefs.MAX_BYTES)
   } else {
     input
@@ -372,6 +403,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
     @stdio.stderr.write(
       b"tar: " + quoting.name(name, colon=true) + @utf8.encode(reason),
     )
+  }
+  if members.fatal is Some(message) {
+    raise TarBytes(message)
   }
   if !missing.is_empty() {
     raise @archivefs.ArchiveError(

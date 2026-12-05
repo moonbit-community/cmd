@@ -51,6 +51,14 @@ pub fn PathPattern::exclude(
       match_slash=options.match_slash,
     )
   }
+  PathPattern::from_exclusions(names, options)
+}
+
+///|
+pub fn PathPattern::from_exclusions(
+  names : @fswalk.Exclusions,
+  options : MatchOptions,
+) -> PathPattern {
   {
     matcher: Names(names),
     recursive: options.recursive,

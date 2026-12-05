@@ -33,7 +33,7 @@ pub fn Exclusions::add(Self, BytesView, insensitive? : Bool, wildcards? : Bool, 
 pub fn Exclusions::is_empty(Self) -> Bool
 pub fn Exclusions::matches(Self, String) -> Bool
 pub fn Exclusions::new() -> Self
-pub async fn Exclusions::read_file(Self, String, insensitive? : Bool) -> Unit raise ExcludeFileError
+pub async fn Exclusions::read_file(Self, String, insensitive? : Bool, wildcards? : Bool, match_slash? : Bool) -> Unit raise ExcludeFileError
 
 pub enum Glob {
   Bytes(@bytere.Pattern)

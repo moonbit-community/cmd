@@ -4,18 +4,21 @@ priv struct MemberOptions {
   rules : Array[@ustar.PathPattern]
   options : @ustar.MatchOptions
   trailing : Array[String]
+  fatal : Bytes?
 }
 
 ///|
-fn member_options(
+async fn member_options(
   parsed : @cli.ParsedArgs,
   positions : ArrayView[Int32],
   create~ : Bool,
+  quoting~ : NameQuoting,
 ) -> MemberOptions {
   let names : Array[@ustar.Operand] = []
   let rules = []
   let trailing = []
   let patterns = parsed.values("exclude").iter()
+  let pattern_files = parsed.values("exclude-from").iter()
   let added = parsed.values("add-file").iter()
   let mut options = @ustar.default_options
   let mut unquote = true
@@ -86,6 +89,32 @@ fn member_options(
           rules.push(@ustar.PathPattern::exclude([pattern], options))
           Some(pattern)
         }
+        "exclude-from" => {
+          let path = pattern_files.next().unwrap()
+          let nameset = @fswalk.Exclusions::new()
+          nameset.read_file(
+            path,
+            insensitive=options.insensitive,
+            wildcards=options.wildcards != Disabled,
+            match_slash=options.match_slash,
+          ) catch {
+            @fswalk.ExcludeFileError(reason) => {
+              let fatal = quoting.name(@utf8.encode(path), colon=true) +
+                @utf8.encode(
+                  ": " + reason + "\ntar: Error is not recoverable: exiting now",
+                )
+              return {
+                names,
+                rules,
+                options,
+                trailing: [],
+                fatal: Some(fatal),
+              }
+            }
+          }
+          rules.push(@ustar.PathPattern::from_exclusions(nameset, options))
+          Some(path)
+        }
         _ => continue
       }
       if create && last && !names.is_empty() {
@@ -111,5 +140,5 @@ fn member_options(
       )
     }
   }
-  { names, rules, options, trailing, }
+  { names, rules, options, trailing, fatal: None, }
 }
