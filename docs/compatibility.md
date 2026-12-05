@@ -107,6 +107,8 @@ GNU tar applies all ten file name quoting styles to listings, verbose link targe
 
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
 
+During creation, `--exclude-caches` checks the 43-byte signature at the start of `CACHEDIR.TAG`. `--exclude-tag=FILE` recognizes a readable marker by name. Both keep the directory and the marker. Their `-under` and `-all` variants keep only the directory or omit it entirely. The last matching rule in effect for an operand wins. Explicit operands below a tagged directory can still be archived. Listing and extraction accept these options without consulting the host directory tree.
+
 Tar accepts repeated `-X` and `--exclude-from` pattern files, including standard input. Each line retains leading whitespace and loses trailing whitespace. A fatal pattern file error during creation leaves any archive records already flushed. In archive-order selection, earlier requested members can be listed before a later pattern file error.
 
 Tar accepts `-T` and `--files-from` in create, list and extract modes. A list can name files, supply positional selection options or include another list. Each list uses the separator and verbatim setting in effect when it opens. `--null` selects NUL-separated literal names. `--no-null` restores newline and option processing. A newline list that encounters a NUL issues a warning and switches delimiters. Opening non-UTF-8 filesystem paths requires a byte-path API.

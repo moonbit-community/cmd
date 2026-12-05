@@ -344,6 +344,8 @@ fn command_options(name : String) -> Array[String] {
         "block-number", "show-omitted-dirs", "add-file", "unquote", "no-unquote",
         "quoting-style", "quote-chars", "no-quote-chars", "exclude-from", "sort",
         "files-from", "null", "no-null", "verbatim-files-from", "no-verbatim-files-from",
+        "exclude-caches", "exclude-caches-under", "exclude-caches-all", "exclude-tag",
+        "exclude-tag-under", "exclude-tag-all",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

@@ -71,6 +71,12 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--no-null` | Resume newline-separated file lists and option processing. |
 | `--verbatim-files-from` | Treat subsequent list entries literally, including leading dashes. |
 | `--no-verbatim-files-from` | Resume interpreting options and escapes in subsequent file lists. |
+| `--exclude-caches` | Keep only the directory and its valid CACHEDIR.TAG marker. |
+| `--exclude-caches-under` | Keep a tagged cache directory and omit its contents. |
+| `--exclude-caches-all` | Omit directories containing a valid CACHEDIR.TAG marker. |
+| `--exclude-tag VALUE` | Keep only the directory and the named marker. |
+| `--exclude-tag-under VALUE` | Keep a directory containing FILE and omit its contents. |
+| `--exclude-tag-all VALUE` | Omit directories containing FILE. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
@@ -82,6 +88,8 @@ To unpack selected members into different directories, use `tar -xf files.tar -C
 During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
+
+Use `tar -cf backup.tar --exclude-caches tree` to keep tagged cache directories and their `CACHEDIR.TAG` markers. A valid marker starts with `Signature: 8a477f597d28d172789f06886806bc55`. Use `--exclude-caches-under` to keep only the directory, or `--exclude-caches-all` to omit it entirely. The `--exclude-tag` variants use a marker name of your choice.
 
 `-T FILE` inserts member names at its position on the command line. Use `-T -` to supply the list on standard input. Newline-separated lists can contain selection options such as `-C dir`, `--exclude=PATTERN` and nested `-T FILE`. Use `--verbatim-files-from` for literal names beginning with a dash or containing backslashes. Use `--null` for NUL-separated literal names, including names containing a newline.
 

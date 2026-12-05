@@ -195,6 +195,14 @@ pub(all) struct WalkOptions {
 }
 
 ///|
+pub(all) enum DirectoryEntries {
+  AllChildren
+  OnlyChild(String)
+  DirectoryOnly
+  OmitDirectory
+}
+
+///|
 /// Children follow directory enumeration order unless sorting is requested.
 pub async fn walk(
   paths : ArrayView[String],
@@ -226,6 +234,7 @@ async fn walk_inputs(
   order_children~ : (Array[String]) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
   on_operand? : (Int32) -> Unit,
+  inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries,
   directory_for_operand? : (Int32) -> String,
   preserve_names~ : Bool,
   missing~ : (async (String, @os_error.Kind) -> Unit)?,
@@ -272,6 +281,14 @@ async fn walk_inputs(
         }
         seen.insert(source)
       }
+      let children = if kind is Directory && inspect_directory is Some(inspect) {
+        inspect(index, source, name, count)
+      } else {
+        AllChildren
+      }
+      if children is OmitDirectory {
+        continue
+      }
       guard count < MAX_ENTRIES else {
         raise ArchiveError("too many archive members")
       }
@@ -280,11 +297,17 @@ async fn walk_inputs(
         Regular => visit(source, name, kind)
         Directory => {
           visit(source, name, kind)
-          if options.recursive {
-            let children = @fs.readdir(source, include_hidden=true)
-            order_children(children)
-            for i = children.length() - 1; i >= 0; i = i - 1 {
-              let child = children[i]
+          if options.recursive && !(children is DirectoryOnly) {
+            let names = match children {
+              OnlyChild(path) => [path]
+              _ => {
+                let names = @fs.readdir(source, include_hidden=true)
+                order_children(names)
+                names
+              }
+            }
+            for i = names.length() - 1; i >= 0; i = i - 1 {
+              let child = names[i]
               let path = if name == "." && !preserve_names {
                 child
               } else if name.has_suffix("/") {
@@ -292,10 +315,14 @@ async fn walk_inputs(
               } else {
                 name + "/" + child
               }
-              if options.exclude is Some(exclude) && exclude(path) {
+              if children is AllChildren &&
+                options.exclude is Some(exclude) &&
+                exclude(path) {
                 continue
               }
-              ignore(components(child, host_names=preserve_names))
+              guard !components(child, host_names=preserve_names).is_empty() else {
+                raise ArchiveError("invalid archive member: " + child)
+              }
               pending.push(
                 (if source == "." { child } else { source + "/" + child }, path),
               )
@@ -325,6 +352,7 @@ pub async fn collect(
   for_operand? : (Int32) -> WalkOptions,
   directory_for_operand? : (Int32) -> String,
   on_operand? : (Int32, Int32) -> Unit,
+  inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries,
   preserve_names~ : Bool = false,
   order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
@@ -344,6 +372,7 @@ pub async fn collect(
     for_operand?,
     directory_for_operand?,
     on_operand?=on_operand.map(notify => i => notify(i, members.length())),
+    inspect_directory?,
     preserve_names~,
     missing=report,
     (source, name, kind) => {

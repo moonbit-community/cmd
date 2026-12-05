@@ -28,6 +28,12 @@ fn member_option(name : String) -> Bool {
     | "no-wildcards-match-slash"
     | "exclude-vcs"
     | "exclude-backups"
+    | "exclude-caches"
+    | "exclude-caches-under"
+    | "exclude-caches-all"
+    | "exclude-tag"
+    | "exclude-tag-under"
+    | "exclude-tag-all"
     | "exclude"
     | "exclude-from" => true
     _ => false
@@ -52,6 +58,7 @@ priv enum MemberAction {
 priv struct MemberOptions {
   names : Array[@ustar.Operand]
   rules : Array[@ustar.PathPattern]
+  tags : Array[ExclusionTag]
   mut options : @ustar.MatchOptions
   trailing : Array[String]
   mut fatal : Bytes?
@@ -80,6 +87,7 @@ async fn MemberOptions::new(
   {
     names: [],
     rules: [],
+    tags: [],
     options: @ustar.default_options,
     trailing: [],
     fatal: None,
@@ -215,6 +223,27 @@ async fn MemberOptions::set_option(
       }
     "exclude-vcs" => self.rules.push(@ustar.PathPattern::vcs())
     "exclude-backups" => self.rules.push(@ustar.PathPattern::backups())
+    "exclude-caches"
+    | "exclude-caches-under"
+    | "exclude-caches-all"
+    | "exclude-tag"
+    | "exclude-tag-under"
+    | "exclude-tag-all" =>
+      if self.create {
+        let marker : TagFile = match value {
+          None => Cache
+          Some(bytes) =>
+            Named(@utf8.decode(bytes, ignore_bom=false)) catch {
+              _ => BytePath(bytes)
+            }
+        }
+        let keep : TagContents = match option {
+          "exclude-caches" | "exclude-tag" => Tag
+          "exclude-caches-under" | "exclude-tag-under" => Directory
+          _ => Neither
+        }
+        self.tags.push({ operand: self.names.length(), marker, keep, })
+      }
     "exclude" | "exclude-from" => {
       let raw = value.unwrap()
       let set = @fswalk.Exclusions::new()

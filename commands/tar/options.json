@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
   "catalog_options": [
     "create",
     "list",
@@ -54,7 +54,13 @@
     "null",
     "no-null",
     "verbatim-files-from",
-    "no-verbatim-files-from"
+    "no-verbatim-files-from",
+    "exclude-caches",
+    "exclude-caches-under",
+    "exclude-caches-all",
+    "exclude-tag",
+    "exclude-tag-under",
+    "exclude-tag-all"
   ],
   "options": [
     {
@@ -775,6 +781,84 @@
       "help_lines": [
         "      --no-verbatim-files-from resume file-list option processing"
       ]
+    },
+    {
+      "name": "exclude-caches",
+      "aliases": [
+        "--exclude-caches"
+      ],
+      "value": "none",
+      "description": "Keep only the directory and its valid CACHEDIR.TAG marker.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker."
+      ]
+    },
+    {
+      "name": "exclude-caches-under",
+      "aliases": [
+        "--exclude-caches-under"
+      ],
+      "value": "none",
+      "description": "Keep a tagged cache directory and omit its contents.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --exclude-caches-under  Keep a tagged cache directory and omit its contents."
+      ]
+    },
+    {
+      "name": "exclude-caches-all",
+      "aliases": [
+        "--exclude-caches-all"
+      ],
+      "value": "none",
+      "description": "Omit directories containing a valid CACHEDIR.TAG marker.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker."
+      ]
+    },
+    {
+      "name": "exclude-tag",
+      "aliases": [
+        "--exclude-tag"
+      ],
+      "value": "required",
+      "description": "Keep only the directory and the named marker.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --exclude-tag=FILE  Keep only the directory and the named marker."
+      ]
+    },
+    {
+      "name": "exclude-tag-under",
+      "aliases": [
+        "--exclude-tag-under"
+      ],
+      "value": "required",
+      "description": "Keep a directory containing FILE and omit its contents.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents."
+      ]
+    },
+    {
+      "name": "exclude-tag-all",
+      "aliases": [
+        "--exclude-tag-all"
+      ],
+      "value": "required",
+      "description": "Omit directories containing FILE.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --exclude-tag-all=FILE  Omit directories containing FILE."
+      ]
     }
   ],
   "tables": [
@@ -833,7 +917,13 @@
         "null",
         "no-null",
         "verbatim-files-from",
-        "no-verbatim-files-from"
+        "no-verbatim-files-from",
+        "exclude-caches",
+        "exclude-caches-under",
+        "exclude-caches-all",
+        "exclude-tag",
+        "exclude-tag-under",
+        "exclude-tag-all"
       ]
     }
   ]

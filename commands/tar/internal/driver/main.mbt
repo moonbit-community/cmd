@@ -222,6 +222,20 @@ async fn tar(args : ArrayView[String]) -> Unit {
       recursive=members.options.recursive,
       preserve_names=true,
       on_operand=append_notices,
+      inspect_directory?=if members.tags.is_empty() {
+        None
+      } else {
+        Some((i, source, name, position) => {
+          members.tagged_directory(
+            i,
+            source,
+            name,
+            position,
+            verbose=verbosity > 0,
+            errors,
+          )
+        })
+      },
       directory_for_operand=i => {
         members.directories.0[members.names[i].directory].resolved.unwrap()
       },

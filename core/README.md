@@ -57,6 +57,8 @@ from the supplied reader or writer.
 
 `archivefs.collect` can resolve each operand in its own source directory while preserving its archive name. Callers can retain filesystem order or sort each sibling group before descending. The optional `on_operand` callback receives the number of entries already collected so diagnostics can precede the corresponding archive member.
 
+The optional `inspect_directory` callback can keep all children, select one child, keep an empty directory entry or omit the directory. Omitted directories and unselected siblings require no directory enumeration.
+
 `archivefs.ExtractionPlan` checks selected member names and conflicts before extraction. Callers can register members under different destination prefixes, then write the validated files and directories in archive order.
 
 `fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Use `read_patterns` with an existing binary reader. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.

@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-06
 
+- Development `tar` recognizes GNU cache and custom directory markers during creation, including the `-under` and `-all` exclusion variants.
 - Development `tar` reads member names and positional options from files or standard input with `-T`, including NUL-separated and verbatim lists.
 - Development `tar` and `du` distinguish a missing input path from a regular-file parent on Windows for directory changes and exclusion files.
 - Development `tar` uses positional `-C` directories for listing and extraction, including separate output directories for selected members.

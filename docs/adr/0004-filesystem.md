@@ -394,3 +394,5 @@ Tar keeps a member’s relative spelling separately from the checked source path
 Listing and extraction apply the same filesystem limit if a matched member requires opening a non-UTF-8 `-C` directory. An unmatched operand can leave that directory unopened.
 
 Tar reads list contents as bytes and preserves them for member matching and diagnostics. Opening a named list or collecting a listed source still requires a UTF-8 filesystem path. Repeated list files are identified by the filesystem's opaque identity where available, with canonical paths as a fallback.
+
+During creation, tar checks cache signatures in regular files. A custom marker can also be a directory. A marker copied into the archive follows the same relative member-name checks as other children. Opening a non-UTF-8 marker named by a member list requires a byte-path filesystem API.
