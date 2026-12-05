@@ -1,5 +1,5 @@
 ///|
-fn has_compression_suffix(path : String, suffix : String) -> Bool {
+fn compression_suffix(path : String, suffix : String) -> String? {
   fn matches(ending : String) -> Bool {
     let start = path.length() - ending.length()
     start > 0 &&
@@ -7,8 +7,23 @@ fn has_compression_suffix(path : String, suffix : String) -> Bool {
     !(path[start - 1] == '\\' && @platform.is_windows()) &&
     path[start:].equal_ignore_ascii_case(ending[:])
   }
-  matches(suffix) ||
-  [".gz", ".z", ".taz", ".tgz", "-gz", "-z", "_z"].any(matches)
+  let known = [".gz", ".z", ".taz", ".tgz", "-gz", "-z", "_z"]
+  if matches(suffix) &&
+    !known.any(ending => {
+      ending.length() > suffix.length() && ending.has_suffix(suffix)
+    }) {
+    return Some(suffix)
+  }
+  for ending in known {
+    if matches(ending) {
+      return Some(ending)
+    }
+  }
+  if matches(suffix) {
+    Some(suffix)
+  } else {
+    None
+  }
 }
 
 ///|
@@ -49,7 +64,7 @@ async fn open_input(
   }
   try @fs.open(path, mode=ReadOnly) catch {
     @os_error.OsError(NotFound, ..) as err if decompress &&
-      !has_compression_suffix(path, suffix) => {
+      compression_suffix(path, suffix) is None => {
       let endings = [".gz", ".z", "-z", ".Z"]
       if suffix != ".gz" {
         endings.insert(0, suffix)

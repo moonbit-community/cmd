@@ -2,11 +2,11 @@ import {
   "justjavac/crc32",
   "moonbitlang/core/compress/flate",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/buffer",
 }
 
 import {
   "moonbitlang/core/async",
-  "moonbitlang/core/buffer",
 } for "wbtest"
 
 supported_targets = "native+wasm"

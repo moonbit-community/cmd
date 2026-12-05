@@ -206,7 +206,7 @@ async fn dynamic_trees(bits : Bits) -> (Huffman, Huffman) {
 priv struct InflateOutput {
   mut history : Int32
   mut crc : UInt32
-  mut size : UInt32
+  mut size : Int64
   pending : FixedArray[Byte]
   mut count : Int32
   writer : &@io.BinaryWriter
@@ -261,7 +261,7 @@ async fn InflateOutput::flush(self : InflateOutput) -> Unit {
   if self.count > 0 {
     let bytes = self.pending.unsafe_reinterpret_as_bytes()[:self.count]
     self.crc = @crc32.update(self.crc, bytes)
-    self.size += self.count.reinterpret_as_uint()
+    self.size += self.count.to_int64()
     self.count = 0
     if !self.test_only {
       self.writer.write(bytes)
@@ -384,11 +384,11 @@ async fn inflate(
   bits : Bits,
   writer : &@io.BinaryWriter,
   test_only : Bool,
-) -> (UInt32, UInt32) {
+) -> (UInt32, Int64) {
   let output : InflateOutput = {
     history: 0,
     crc: 0U,
-    size: 0U,
+    size: 0L,
     pending: FixedArray::make(65536, b'\x00'),
     count: 0,
     writer,

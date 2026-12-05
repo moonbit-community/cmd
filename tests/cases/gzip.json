@@ -237,8 +237,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/gzip@0.1.14 metadata contract",
-      "expected_stdout_text": "Usage: gzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+      "source_version": "workspace cli/gzip@0.1.15 metadata contract",
+      "expected_stdout_text": "Usage: gzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
       "expected_stderr_text": ""
     },
     {
@@ -256,8 +256,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/gzip@0.1.14 metadata contract",
-      "expected_stdout_text": "gzip 0.1.14\n",
+      "source_version": "workspace cli/gzip@0.1.15 metadata contract",
+      "expected_stdout_text": "gzip 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -371,7 +371,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "gzip 0.1.14\n",
+      "expected_stdout_text": "gzip 0.1.15\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -3218,6 +3218,2316 @@
       "expected_status": 2,
       "expected_stdout_text": "",
       "expected_stderr_text": "gzip: in-place replacement is unsupported; use -c\n"
+    },
+    {
+      "id": "upstream-gzip-report-stdin",
+      "command": "gzip",
+      "args": [
+        "--list"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% stdout\n"
+    },
+    {
+      "id": "upstream-gzip-report-named",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-joined-members",
+      "command": "gzip",
+      "args": [
+        "--list",
+        "--verbose",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c2412435030000001f8b080000000000000363f8cf05007ecdb08c03000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 8cb0cd7e Jan  1 12:34                  46                   6 -666.7% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-stored-basename",
+      "command": "gzip",
+      "args": [
+        "-lvN",
+        "dir/item.tgz"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/item.tgz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/item.tgz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 00:00                  36                   3 -66.7% dir/name.txt\n"
+    },
+    {
+      "id": "upstream-gzip-report-quiet-after-verbose",
+      "command": "gzip",
+      "args": [
+        "-vlq",
+        "a.gz",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "quiet",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "                 23                   3 -66.7% a\n                 23                   3 -66.7% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-verbose-after-quiet",
+      "command": "gzip",
+      "args": [
+        "--silent",
+        "--list",
+        "--verbose",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "quiet",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 12:34                  23                   3 -66.7% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-verbose-test",
+      "command": "gzip",
+      "args": [
+        "--verbose",
+        "--test",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "a.gz:\t OK\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-verbose-test-stdin",
+      "command": "gzip",
+      "args": [
+        "-tv"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": " OK\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-zeros-stdin",
+      "command": "gzip",
+      "args": [
+        "-vt"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c2412435030000000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "\ngzip: stdin: decompression OK, trailing zero bytes ignored\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-verbose-output",
+      "command": "gzip",
+      "args": [
+        "-cdv",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "decompress",
+        "stdout"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "a.gz:\t-66.7% -- replaced with stdout\n",
+      "expected_stdout_text": "abc"
+    },
+    {
+      "id": "upstream-gzip-report-extra-field",
+      "command": "gzip",
+      "args": [
+        "-ltv"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b081f0000000000ff03006162636e616d6500636f6d6d656e740076884b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: stdin: extra field of 3 bytes ignored\n",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 00:00                  43                   3 -66.7% stdout\n"
+    },
+    {
+      "id": "upstream-gzip-report-verify-bad-trailer",
+      "command": "gzip",
+      "args": [
+        "--list",
+        "bad.gz",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "bad.gz",
+          "content_hex": "1f8b08000000000000034b4c4a06000141243503000000"
+        },
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "bad.gz",
+          "unchanged": true
+        },
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "\ngzip: bad.gz: invalid compressed data--crc error\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -66.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-recursive",
+      "command": "gzip",
+      "args": [
+        "--recursive",
+        "-lv",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/one.tgz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        },
+        {
+          "path": "dir/notes",
+          "content_hex": "726177"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "recursive",
+        "list",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/one.tgz",
+          "unchanged": true
+        },
+        {
+          "path": "dir/notes",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "gzip: dir/notes: unknown suffix -- ignored\n",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 12:34                  23                   3 -66.7% dir/one.tar\n"
+    },
+    {
+      "id": "upstream-gzip-report-tgz",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "DATA.TGZ"
+      ],
+      "files": [
+        {
+          "path": "DATA.TGZ",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "DATA.TGZ",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% DATA.tar\n"
+    },
+    {
+      "id": "upstream-gzip-report-taz",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "DATA.TaZ"
+      ],
+      "files": [
+        {
+          "path": "DATA.TaZ",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "DATA.TaZ",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% DATA.tar\n"
+    },
+    {
+      "id": "upstream-gzip-report-underscore",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "sample_z"
+      ],
+      "files": [
+        {
+          "path": "sample_z",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "sample_z",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% sample\n"
+    },
+    {
+      "id": "upstream-gzip-report-unknown-suffix",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "sample.local"
+      ],
+      "files": [
+        {
+          "path": "sample.local",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "sample.local",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% sample.local\n"
+    },
+    {
+      "id": "upstream-gzip-report-custom-suffix",
+      "command": "gzip",
+      "args": [
+        "-lS",
+        ".arch",
+        "sample.ArCh"
+      ],
+      "files": [
+        {
+          "path": "sample.ArCh",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "sample.ArCh",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% sample\n"
+    },
+    {
+      "id": "upstream-gzip-report-custom-shorter",
+      "command": "gzip",
+      "args": [
+        "-lS",
+        "gz",
+        "sample.tgz"
+      ],
+      "files": [
+        {
+          "path": "sample.tgz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "sample.tgz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% sample.tar\n"
+    },
+    {
+      "id": "upstream-gzip-report-custom-case-sensitive-order",
+      "command": "gzip",
+      "args": [
+        "-lS",
+        "GZ",
+        "sample.tgz"
+      ],
+      "files": [
+        {
+          "path": "sample.tgz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "sample.tgz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% sample.t\n"
+    },
+    {
+      "id": "upstream-gzip-report-custom-longer",
+      "command": "gzip",
+      "args": [
+        "-lS",
+        ".tar.gz",
+        "sample.tar.gz"
+      ],
+      "files": [
+        {
+          "path": "sample.tar.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "sample.tar.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% sample\n"
+    },
+    {
+      "id": "upstream-gzip-report-plain-hidden",
+      "command": "gzip",
+      "args": [
+        "-l",
+        ".gz"
+      ],
+      "files": [
+        {
+          "path": ".gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": ".gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% .gz\n"
+    },
+    {
+      "id": "upstream-gzip-report-embedded-dot",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "release.2026.gz"
+      ],
+      "files": [
+        {
+          "path": "release.2026.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "release.2026.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% release.2026\n"
+    },
+    {
+      "id": "upstream-gzip-report-suffix-lookup",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "demo"
+      ],
+      "files": [
+        {
+          "path": "demo.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "demo.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% demo\n"
+    },
+    {
+      "id": "upstream-gzip-report-custom-suffix-lookup",
+      "command": "gzip",
+      "args": [
+        "-lS",
+        ".packed",
+        "demo"
+      ],
+      "files": [
+        {
+          "path": "demo.packed",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "suffix"
+      ],
+      "expected_files": [
+        {
+          "path": "demo.packed",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% demo\n"
+    },
+    {
+      "id": "upstream-gzip-report-no-name-last",
+      "command": "gzip",
+      "args": [
+        "-lvNn",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose",
+        "name",
+        "no-name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 12:34                  36                   3 -66.7% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-name-last",
+      "command": "gzip",
+      "args": [
+        "-lvnN",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose",
+        "name",
+        "no-name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 00:00                  36                   3 -66.7% name.txt\n"
+    },
+    {
+      "id": "upstream-gzip-report-timezone",
+      "command": "gzip",
+      "args": [
+        "-lvN",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "XXX-3"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 03:00                  36                   3 -66.7% name.txt\n"
+    },
+    {
+      "id": "upstream-gzip-report-last-member-time",
+      "command": "gzip",
+      "args": [
+        "-lvN",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c2412435030000001f8b0808005ca3590003780063f8cf05007ecdb08c03000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 8cb0cd7e Aug 27 23:55                  61                   6 -916.7% name.txt\n"
+    },
+    {
+      "id": "upstream-gzip-report-keep-first-name-only",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c2412435030000001f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 59                   6 -883.3% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-name-byte-preservation",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b0808010000000003612fff8062004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "202020202020202020636f6d707265737365642020202020202020756e636f6d707265737365642020726174696f20756e636f6d707265737365645f6e616d650a202020202020202020202020202020202032392020202020202020202020202020202020202033202d36362e372520ff80620a"
+    },
+    {
+      "id": "upstream-gzip-report-stored-final-separators",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b0808010000000003706174682f666f6f2f2f004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 34                   3 -66.7% foo//\n"
+    },
+    {
+      "id": "upstream-gzip-report-stored-all-separators",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "dir/a.gz"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a.gz",
+          "content_hex": "1f8b08080100000000032f2f004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 26                   3 -66.7% dir/\n"
+    },
+    {
+      "id": "upstream-gzip-report-stored-empty",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "dir/a.gz"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a.gz",
+          "content_hex": "1f8b0808010000000003004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 24                   3 -66.7% dir/\n"
+    },
+    {
+      "id": "upstream-gzip-report-stored-maximum",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "dir/a.gz"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a.gz",
+          "content_hex": "1f8b08080100000000036161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n               1043                   3 -66.7% dir/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    },
+    {
+      "id": "upstream-gzip-report-stored-too-long",
+      "command": "gzip",
+      "args": [
+        "-lN",
+        "dir/a.gz"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/a.gz",
+          "content_hex": "1f8b0808010000000003616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "\ngzip: dir/a.gz: corrupted input -- file name too large\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-long-name-ignored",
+      "command": "gzip",
+      "args": [
+        "-ln",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b080801000000000361616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "no-name"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n               1048                   3 -66.7% a\n"
+    },
+    {
+      "id": "upstream-gzip-report-totals",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz",
+        "b.tgz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "b.tgz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "b.tgz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 36                   3 -66.7% b.tar\n                 59                   6 -366.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-totals-verbose",
+      "command": "gzip",
+      "args": [
+        "-lv",
+        "a.gz",
+        "b.tgz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        },
+        {
+          "path": "b.tgz",
+          "content_hex": "1f8b08080100000000036f6c642f6e616d652e747874004b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "b.tgz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 12:34                  23                   3 -66.7% a\ndefla 352441c2 Jan  1 12:34                  36                   3 -66.7% b.tar\n                                             59                   6 -366.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-empty-members",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "zero.gz",
+        "zero.gz"
+      ],
+      "files": [
+        {
+          "path": "zero.gz",
+          "content_hex": "1f8b080000000000000303000000000000000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "zero.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 20                   0   0.0% zero\n                 20                   0   0.0% zero\n"
+    },
+    {
+      "id": "upstream-gzip-report-mixed-empty",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "zero.gz",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "zero.gz",
+          "content_hex": "1f8b080000000000000303000000000000000000"
+        },
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "zero.gz",
+          "unchanged": true
+        },
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 20                   0   0.0% zero\n                 23                   3 -66.7% a\n                 43                   3 -733.3% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-first-missing",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "absent",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: absent.gz: No such file or directory\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -66.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-last-missing",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: absent.gz: No such file or directory\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -66.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-raw-and-valid",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "raw",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "raw",
+          "content_hex": "726177"
+        },
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "raw",
+          "unchanged": true
+        },
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "\ngzip: raw: not in gzip format\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -66.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-trailing-zero",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz",
+        "b.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "b.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c030000000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "b.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -666.7% (totals)\n                 23                   3 -666.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-trailing-garbage",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz",
+        "b.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "b.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000aabb"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "b.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "\ngzip: b.gz: decompression OK, trailing garbage ignored\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -666.7% (totals)\n                 23                   3 -666.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-trailing-mixed",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz",
+        "b.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "b.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c0300000000006162"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "b.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "\ngzip: b.gz: decompression OK, trailing garbage ignored\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -666.7% (totals)\n                 23                   3 -666.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-quiet-trailing-totals",
+      "command": "gzip",
+      "args": [
+        "-ql",
+        "a.gz",
+        "b.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "b.gz",
+          "content_hex": "1f8b080000000000000363f8cf05007ecdb08c030000000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "quiet"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "b.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "                 23                   3 -66.7% a\n-666.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-bad-after-valid",
+      "command": "gzip",
+      "args": [
+        "-l",
+        "a.gz",
+        "bad.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "bad.gz",
+          "content_hex": "1f8b08000000000000034b4c4a06000141243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "bad.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "\ngzip: bad.gz: invalid compressed data--crc error\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -66.7% (totals)\n                 23                   3 -66.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-bad-stdin-between",
+      "command": "gzip",
+      "args": [
+        "-lt",
+        "a.gz",
+        "-",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "1f8b08000000000000034b4c4a06000141243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "\ngzip: stdin: invalid compressed data--crc error\n",
+      "expected_stdout_text": "         compressed        uncompressed  ratio uncompressed_name\n                 23                   3 -66.7% a\n                 23                   3 -66.7% a\n                 46                   6 -366.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-stdin-between",
+      "command": "gzip",
+      "args": [
+        "-lv",
+        "a.gz",
+        "-",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "1f8b080000000000000363f8cf05007ecdb08c03000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "list",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "method  crc     date  time           compressed        uncompressed  ratio uncompressed_name\ndefla 352441c2 Jan  1 12:34                  23                   3 -66.7% a\ndefla 8cb0cd7e Jan  1 12:34                  23                   3 -66.7% stdout\ndefla 352441c2 Jan  1 12:34                  23                   3 -66.7% a\n                                             69                   9 -466.7% (totals)\n"
+    },
+    {
+      "id": "upstream-gzip-report-verbose-test-failure",
+      "command": "gzip",
+      "args": [
+        "-tv",
+        "a.gz",
+        "bad.gz",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        },
+        {
+          "path": "bad.gz",
+          "content_hex": "1f8b08000000000000034b4c4a06000141243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        },
+        {
+          "path": "bad.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "a.gz:\t OK\nbad.gz:\t\ngzip: bad.gz: invalid compressed data--crc error\na.gz:\t OK\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-verbose-extra-failure",
+      "command": "gzip",
+      "args": [
+        "-tv",
+        "bad.gz"
+      ],
+      "files": [
+        {
+          "path": "bad.gz",
+          "content_hex": "1f8b081f0000000000ff030061"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "bad.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "gzip: bad.gz: extra field of 3 bytes ignored\n\ngzip: bad.gz: unexpected end of file\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-verbose-test-zero",
+      "command": "gzip",
+      "args": [
+        "-tv",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c2412435030000000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "a.gz:\t\ngzip: a.gz: decompression OK, trailing zero bytes ignored\n OK\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-verbose-test-garbage",
+      "command": "gzip",
+      "args": [
+        "-tv",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000aabb"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "test",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "a.gz:\t\ngzip: a.gz: decompression OK, trailing garbage ignored\n OK\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-gzip-report-compress-verbose",
+      "command": "gzip",
+      "args": [
+        "-cnv",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_hex": "74657874"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "stdout",
+        "no-name"
+      ],
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_files": [
+        {
+          "path": "input",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "input:\t-50.0% -- replaced with stdout\n",
+      "expected_stdout_hex": "1f8b08000000000000032b49ad280100c7a78b3b04000000"
+    },
+    {
+      "id": "upstream-gzip-report-compress-verbose-stdin",
+      "command": "gzip",
+      "args": [
+        "-cnv"
+      ],
+      "files": [],
+      "stdin_hex": "74657874",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "stdout",
+        "no-name"
+      ],
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "-50.0%\n",
+      "expected_stdout_hex": "1f8b08000000000000032b49ad280100c7a78b3b04000000"
+    },
+    {
+      "id": "upstream-gzip-report-empty-verbose-stdin",
+      "command": "gzip",
+      "args": [
+        "-cnv"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "stdout",
+        "no-name"
+      ],
+      "host_platforms": [
+        "linux",
+        "macos"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "  0.0%\n",
+      "expected_stdout_hex": "1f8b080000000000000303000000000000000000"
+    },
+    {
+      "id": "upstream-gzip-report-decompress-verbose-stdin",
+      "command": "gzip",
+      "args": [
+        "-dvc"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "decompress",
+        "stdout"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "abc"
+    },
+    {
+      "id": "upstream-gzip-report-verbose-output-tail",
+      "command": "gzip",
+      "args": [
+        "-dcv",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c2412435030000000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "decompress",
+        "stdout"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "a.gz:\t\ngzip: a.gz: decompression OK, trailing zero bytes ignored\n-733.3% -- replaced with stdout\n",
+      "expected_stdout_text": "abc"
+    },
+    {
+      "id": "upstream-gzip-report-verbose-multiple-members",
+      "command": "gzip",
+      "args": [
+        "-dcv",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c2412435030000001f8b080000000000000363f8cf05007ecdb08c03000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "decompress",
+        "stdout"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "a.gz:\t-666.7% -- replaced with stdout\n",
+      "expected_stdout_hex": "61626300ff0a"
+    },
+    {
+      "id": "upstream-gzip-report-recursive-already-compressed",
+      "command": "gzip",
+      "args": [
+        "-rv",
+        "a.gz"
+      ],
+      "files": [
+        {
+          "path": "a.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU gzip 1.14",
+      "oracle": true,
+      "coverage": [
+        "recursive",
+        "verbose"
+      ],
+      "expected_files": [
+        {
+          "path": "a.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "gzip: a.gz already has .gz suffix -- unchanged\n",
+      "expected_stdout_text": ""
     }
   ]
 }

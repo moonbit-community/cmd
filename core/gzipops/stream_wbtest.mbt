@@ -40,6 +40,76 @@ async test "gzip Reader handles byte feeds through optional headers and members"
 }
 
 ///|
+async test "gzip reports header events before payloads and counts all concatenated members" {
+  let header = b"\x1f\x8b\x08\x0c\x01\x00\x00\x00\x00\x03\x03\x00extpath/\xff\x00"
+  let named = header + abc[10:].to_owned()
+  let empty = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+  let source = byte_feed(named + empty, 1)
+  defer source.close()
+  let output = Collected::new()
+  let positions = []
+  let names = []
+  let report = decode_report(
+    source,
+    output,
+    test_only=false,
+    name_limit=6,
+    on_extra=length => {
+      assert_eq(length, 3)
+      positions.push(-1)
+    },
+    on_header=info => {
+      positions.push(output.bytes.length())
+      names.push(info.original_name)
+      if info.mtime == 1U {
+        assert_eq(info.length, header.length().to_int64())
+      }
+    },
+  )
+  assert_eq(positions, [-1, 0, 3])
+  assert_eq(names, [Some(b"path/\xff"), None])
+  assert_eq(
+    report.sizes.compressed,
+    (named.length() + empty.length()).to_int64(),
+  )
+  assert_eq(report.sizes.uncompressed, 3L)
+  assert_eq(report.sizes.overhead, 0L)
+  assert_eq(report.crc, 0U)
+  assert_true(report.tail is End)
+  for (suffix, zeros) in [(b"\x00\x00", true), (b"\x00!", false)] {
+    let source = byte_feed(abc + suffix, 1)
+    defer source.close()
+    let result = decode_report(source, output, test_only=true)
+    assert_eq(result.tail is Zeros, zeros)
+    assert_eq(result.tail is Garbage, !zeros)
+    assert_eq(result.sizes.overhead, 0L)
+  }
+}
+
+///|
+async test "gzip encoder reports the exact emitted size including original filename" {
+  let data = Bytes::makei(180000, i => ((i * i + i / 400) & 255).to_byte())
+  let source = cursor(data)
+  defer source.close()
+  let output = Collected::new()
+  let observed = []
+  encode(source, output, original_name=b"A\xff", on_sizes=sizes => {
+    assert_eq(sizes.compressed, output.bytes.length().to_int64())
+    assert_eq(sizes.uncompressed, data.length().to_int64())
+    assert_eq(sizes.overhead, 21L)
+    observed.push(sizes.compressed)
+  })
+  let encoded = byte_feed(Bytes::from_array(output.bytes), 2049)
+  defer encoded.close()
+  let sink = Collected::new()
+  let decoded = decode_report(encoded, sink, test_only=true, name_limit=2)
+  assert_eq(observed, [decoded.sizes.compressed])
+  assert_eq(decoded.sizes.uncompressed, data.length().to_int64())
+  assert_eq(decoded.sizes.overhead, 21L)
+  assert_eq(sink.bytes.length(), 0)
+}
+
+///|
 async test "maximum gzip extra field preserves the following name comment and member" {
   let prefix = b"\x1f\x8b\x08\x1e\x00\x00\x00\x00\x00\xff\xff\xff"
   let header = prefix + Bytes::make(65535, b'\xab') + b"x\x00y\x00"
@@ -89,7 +159,7 @@ async test "gzip Reader retains prefetched trailer bytes and stored block bytes"
   let output : Collected = Collected::new()
   let (checksum, size) = inflate(bits, output, false)
   assert_eq(checksum, 0x046ccc0eU)
-  assert_eq(size, payload.length().reinterpret_as_uint())
+  assert_eq(size, payload.length().to_int64())
   assert_eq(Bytes::from_array(output.bytes), payload)
   assert_true(bits.next_byte() is None)
   let members = cursor(abc + abc)

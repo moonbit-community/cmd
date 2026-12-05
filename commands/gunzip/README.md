@@ -8,6 +8,8 @@ Decompress gzip data through MoonX.
 moonx cli/gunzip -c input.txt.gz > restored.txt
 
 moonx cli/gunzip -t input.txt.gz
+
+moonx cli/gunzip -lvN input.txt.gz
 ```
 
 Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. Use `-c` to preserve file operands and write stdout.
@@ -21,6 +23,8 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 | --- | --- |
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
 | `-t`, `--test` | Validate compressed input without output. |
+| `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
+| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `-q`, `--quiet`, `--silent` | Suppress warnings about trailing data, directories and timestamps. |
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
@@ -34,7 +38,9 @@ Use `--help` for the complete option list.
 
 `-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
 
-When decompressing or testing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
+`-l` validates and lists each input. `-lv` adds the last member's CRC-32 and the file's modification time. With `-N`, the list uses the first stored basename and the last nonzero stored timestamp. Verbose integrity tests write their results to stderr.
+
+When decompressing, testing or listing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
 
 - `-c` and `-t` accept `-N` and `-n`. Stored names and timestamps have no effect when writing to stdout or checking an archive. A bad trailer can leave bytes already written to stdout. Test mode continues to check later named files after a bad trailer. Named-file replacement requires filesystem metadata operations.
 

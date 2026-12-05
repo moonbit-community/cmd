@@ -3,6 +3,8 @@ import {
   "cli/core/fsops",
   "cli/core/platform",
   "cli/core/terminal",
+  "cli/core/numfmt",
+  "cli/core/time_zone",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/encoding/utf8",

@@ -66,7 +66,18 @@ pub async fn run(
     return 1
   }
   let level = gzip_level(parsed)
-  let test_only = parsed.contains("test")
+  let verbosity : Verbosity = match
+    parsed.last_occurrence(["quiet", "verbose"]) {
+    Some("quiet") => Quiet
+    Some("verbose") => Verbose
+    _ => Normal
+  }
+  let listing = if parsed.contains("list") {
+    Some(Listing::new(verbosity))
+  } else {
+    None
+  }
+  let test_only = parsed.contains("test") || listing is Some(_)
   let decompress = command != "gzip" ||
     parsed.contains("decompress") ||
     test_only
@@ -80,7 +91,7 @@ pub async fn run(
   }
   let name_option = parsed.last_occurrence(["name", "no-name"])
   let save_metadata = name_option != Some("no-name")
-  let quiet = parsed.contains("quiet")
+  let quiet = verbosity is Quiet
   let windows = @platform.is_windows()
   let paths : Array[InputPath] = if parsed.operands.is_empty() {
     [Operand("-")]
@@ -122,8 +133,28 @@ pub async fn run(
         continue
       }
       defer (if file is Some(f) { f.close() })
+      let ending = if file is Some(_) && (listing is Some(_) || recursive) {
+        compression_suffix(label, suffix)
+      } else {
+        None
+      }
       if recursive && file is Some(_) && (test_only || in_place) {
-        if has_compression_suffix(label, suffix) != decompress {
+        if (ending is Some(_)) != decompress {
+          if verbosity is Verbose {
+            if decompress {
+              @stdio.stderr.text.write(
+                "gzip: \{label}: unknown suffix -- ignored\n",
+              )
+              if status == 0 {
+                status = 2
+              }
+            } else if ending is Some(s) {
+              let original = label[label.length() - s.length():]
+              @stdio.stderr.text.write(
+                "gzip: \{label} already has \{original} suffix -- unchanged\n",
+              )
+            }
+          }
           continue
         }
         if in_place {
@@ -138,15 +169,19 @@ pub async fn run(
         None => (@stdio.stdin : &@io.BinaryReader)
       }
       if decompress {
-        if @gzipops.decode_reader(input, @stdio.stdout, test_only) {
-          if !quiet {
-            @stdio.stderr.text.write(
-              "\ngzip: \{label}: decompression OK, trailing garbage ignored\n",
-            )
-          }
-          if status == 0 {
-            status = 2
-          }
+        if decode_input(
+            input,
+            file,
+            label,
+            ending,
+            listing,
+            verbosity,
+            test_only~,
+            restore_name=name_option == Some("name"),
+            windows~,
+          ) &&
+          status == 0 {
+          status = 2
         }
         continue
       }
@@ -175,6 +210,9 @@ pub async fn run(
         }
         None => (stdin_name, @terminal.regular_stdin_mtime())
       }
+      if verbosity is Verbose && file is Some(_) {
+        @stdio.stderr.text.write("\{label}:\t")
+      }
       let mtime = match seconds {
         None => 0U
         Some(sec) if sec > 0L && sec <= 4294967295L => sec.to_uint()
@@ -197,6 +235,16 @@ pub async fn run(
         original_name?,
         mtime~,
         os_code=if windows { b'\x0b' } else { b'\x03' },
+        on_sizes=sizes => {
+          if verbosity is Verbose {
+            let ending = if file is Some(_) {
+              " -- replaced with stdout\n"
+            } else {
+              "\n"
+            }
+            @stdio.stderr.text.write(ratio(sizes) + ending)
+          }
+        },
       )
     } catch {
       err => {
@@ -207,8 +255,12 @@ pub async fn run(
             for line in reason.split("\n") {
               @stdio.stderr.text.write("\ngzip: \{label}: \{line}\n")
             }
-            if next is Operand("-") ||
+            if (
+                next is Operand("-") &&
+                !(test_only && reason.has_prefix("invalid compressed data--"))
+              ) ||
               reason == "unexpected end of file" ||
+              reason == "corrupted input -- file name too large" ||
               (!test_only && reason.has_prefix("invalid compressed data--")) {
               return 1
             }
@@ -220,6 +272,9 @@ pub async fn run(
         }
       }
     }
+  }
+  if !quiet && parsed.operands.length() > 1 && listing is Some(list) {
+    list.totals()
   }
   status
 }

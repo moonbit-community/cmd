@@ -8,6 +8,8 @@ Decompress gzip files to standard output through MoonX.
 moonx cli/zcat input.txt.gz
 
 moonx cli/zcat first.gz second.gz > combined.txt
+
+moonx cli/zcat -l first.gz second.gz
 ```
 
 Read file operands or stdin, decode consecutive gzip members and write their contents to stdout.
@@ -20,6 +22,8 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 | Option | Description |
 | --- | --- |
 | `-t`, `--test` | Validate compressed input without output. |
+| `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
+| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `--help`, `-h`, `-H` | Show help. |
 | `--version`, `-V` | Show the version. |
 | `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
@@ -34,7 +38,8 @@ Use `--help` for the complete option list.
 
 When decompressing or testing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
 
-- Stored names and timestamps have no effect on stdout, including with `-N` or `-n`. Each member's IEEE CRC-32 and uncompressed size are checked. A bad trailer stops further output and can leave earlier decompressed bytes on stdout.
+- `-l` validates each stream and prints its sizes, ratio and output name. For multiple operands the listing includes totals when both totals are positive. `-lvN` also displays the CRC-32 and uses stored metadata when present. The last of `-q` and `-v` controls verbosity.
+- When writing decompressed bytes, each member's IEEE CRC-32 and uncompressed size are checked. A bad trailer stops further output and can leave earlier decompressed bytes on stdout.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
