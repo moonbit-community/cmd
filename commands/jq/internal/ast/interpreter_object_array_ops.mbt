@@ -3,47 +3,20 @@
 // See ../../THIRD_PARTY_NOTICES.md for source and license information.
 
 ///|
-/// Evaluate has for object keys or array indices
-fn eval_has(key : String, input : Json) -> Iter[Json] {
-  match input {
-    Object(obj) => Iter::singleton(Json::boolean(obj.contains(key)))
-    Array(arr) => {
-      let idx_result = @string.parse_int(key) catch {
-        _ => return Iter::singleton(Json::boolean(false))
-      }
-      let len = arr.length()
-      let actual_idx = normalize_index(idx_result, len)
-      Iter::singleton(Json::boolean(index_in_bounds(actual_idx, len)))
-    }
-    _ => Iter::singleton(Json::boolean(false))
-  }
-}
-
-///|
-/// Evaluate membership with container expression
-fn eval_in(
-  expr : Expr,
-  input : Json,
-  env : Env,
-) -> Iter[Json] raise InterpreterError {
-  match eval_with_env(expr, input, env).collect() {
-    [] => Iter::singleton(Json::boolean(false))
-    [Object(obj), ..] =>
-      match input {
-        String(key) => Iter::singleton(Json::boolean(obj.contains(key)))
-        _ => Iter::singleton(Json::boolean(false))
-      }
-    [Array(arr), ..] =>
-      match input {
-        Number(n, ..) => {
-          let idx = n.to_int()
-          let len = arr.length()
-          let actual_idx = normalize_index(idx, len)
-          Iter::singleton(Json::boolean(index_in_bounds(actual_idx, len)))
-        }
-        _ => Iter::singleton(Json::boolean(false))
-      }
-    _ => Iter::singleton(Json::boolean(false))
+fn has_key(container : Json, key : Json) -> Json raise InterpreterError {
+  match (container, key) {
+    (Null, _) => false
+    (Object(fields), String(name)) => Json::boolean(fields.contains(name))
+    (Array(values), Number(index, ..)) =>
+      Json::boolean(index > -1.0 && index < values.length().to_double())
+    _ =>
+      raise TypeError(
+        "Cannot check whether " +
+        json_type_name(container) +
+        " has a " +
+        json_type_name(key) +
+        " key",
+      )
   }
 }
 

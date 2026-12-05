@@ -28,8 +28,8 @@ Compile PDF, PNG, SVG, HTML or bundles; watch inputs, evaluate expressions, quer
 | `--features FEATURES` | Enables in-development features that may be changed or removed at any time |
 | `--format FORMAT`, `-f FORMAT` | The format of the output file, inferred from the extension by default |
 | `--pages PAGES` | Which pages to export. When unspecified, all pages are exported |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

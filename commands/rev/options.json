@@ -1,33 +1,54 @@
 {
   "schema": 1,
   "command": "rev",
-  "help": "Usage: rev [OPTION]... [FILE]...\n{{help:help:0}}\n{{help:version:0}}\n\nReverse each line from ordered FILE operands, or standard input if absent.\nThe fixed Linux C-locale profile reverses bytes and rejects non-ASCII records.\nAn explicit - is a filename, as in the frozen util-linux profile.\nInput streams one record at a time; memory follows the longest record.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
-  "catalog_options": [],
+  "help": "Usage: rev [OPTION]... [FILE]...\n{{help:zero:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nReverse each line from ordered FILE operands, or standard input if absent.\nUTF-8 locales reverse Unicode characters. The C locale rejects non-ASCII records.\nAn explicit - is a filename, as in the frozen util-linux profile.\nInput streams one record at a time; memory follows the longest record.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "catalog_options": [
+    "zero"
+  ],
   "options": [
     {
       "name": "help",
       "description": "Show help / package version.",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
-      ]
+        "  -h, --help      display this help and exit"
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "  -V, --version   display version information and exit"
+      ],
+      "short": "V"
+    },
+    {
+      "name": "zero",
+      "aliases": [
+        "-0",
+        "--zero"
+      ],
+      "value": "none",
+      "description": "Use NUL as the record delimiter.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "0",
+      "help_lines": [
+        "  -0, --zero      terminate records with NUL"
       ]
     }
   ],
@@ -37,7 +58,9 @@
       "function_name": "command_flags",
       "import_alias": "argparse",
       "options": [
-        "help"
+        "help",
+        "zero",
+        "version"
       ]
     }
   ]

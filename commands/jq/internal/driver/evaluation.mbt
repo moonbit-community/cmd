@@ -75,6 +75,8 @@ async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
         options.indent,
         options.tab,
         self.colors,
+        ascii=options.ascii_output,
+        zero=options.raw_zero,
       )
     },
   )

@@ -1,6 +1,6 @@
 name = "cli/unexpand"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "unexpand command for MoonX."
 
 import {
-  "cli/core@0.11.13",
+  "cli/core@0.11.58",
 }

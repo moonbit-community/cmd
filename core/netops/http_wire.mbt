@@ -28,6 +28,7 @@ priv struct HttpWire {
   mut pending : Bytes
   mut position : Int32
   mut body : WireBody
+  mut content_length : Int64?
   mut header_bytes : Int64
   mut request_remaining : Int64?
   mut request_chunked : Bool
@@ -42,6 +43,7 @@ fn HttpWire::new(client : Connection, read_limit~ : Int32 = 65536) -> HttpWire {
     pending: b"",
     position: 0,
     body: Finished,
+    content_length: None,
     header_bytes: 0L,
     request_remaining: None,
     request_chunked: false,
@@ -186,6 +188,8 @@ async fn HttpWire::response(
   self : HttpWire,
   request_method : HttpMethod,
   capture_header_eof~ : Bool = false,
+  response_length? : () -> Int64?,
+  status_has_body? : (Int32) -> Bool,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   for interim = 0; ; interim = interim + 1 {
@@ -287,15 +291,40 @@ async fn HttpWire::response(
     if complete && code >= 100 && code < 200 && code != 101 {
       continue
     }
-    let framing : ResponseFraming = if !response_has_body(code, request_method) {
+    let bodyless = !response_has_body(code, request_method, status_has_body?)
+    let encoding = headers.get("Transfer-Encoding")
+    self.content_length = if encoding is Some(value) &&
+      (!bodyless || (response_length is None && value.to_lower() == "chunked")) {
+      None
+    } else if response_length is Some(length) {
+      let parsed = length()
+      if parsed is Some(n) && n < 0L {
+        raise transfer_error(ReceiveFailure, "negative Content-Length")
+      }
+      parsed
+    } else if headers.get("Content-Length") is Some(value) {
+      if bodyless {
+        let length = @string.parse_int64(value) catch { _ => -1L }
+        if length >= 0L {
+          Some(length)
+        } else {
+          None
+        }
+      } else {
+        Some(wire_content_length(value))
+      }
+    } else {
+      None
+    }
+    let framing : ResponseFraming = if bodyless {
       Bodyless
-    } else if headers.get("Transfer-Encoding") is Some(encoding) {
+    } else if encoding is Some(encoding) {
       guard encoding.to_lower() == "chunked" else {
         raise transfer_error(ReceiveFailure, "unsupported HTTP transfer coding")
       }
       Chunked
-    } else if headers.get("Content-Length") is Some(value) {
-      FixedLength(wire_content_length(value))
+    } else if self.content_length is Some(length) {
+      FixedLength(length)
     } else {
       CloseDelimited
     }
@@ -313,7 +342,11 @@ async fn HttpWire::response(
 }
 
 ///|
-async fn HttpWire::read_some(self : HttpWire, max_len~ : Int32) -> Bytes? {
+async fn HttpWire::read_some(
+  self : HttpWire,
+  max_len~ : Int32,
+  receive_trailer? : async (Bytes) -> Unit,
+) -> Bytes? {
   for ;; {
     match self.body {
       Finished | Fixed(0L) => return None
@@ -383,13 +416,21 @@ async fn HttpWire::read_some(self : HttpWire, max_len~ : Int32) -> Bytes? {
       }
       Trailers =>
         for fields = 0; ; fields = fields + 1 {
-          let line = self.line()
-          if line == "" {
+          let bytes = self.line_bytes()
+          if bytes.is_empty() {
             self.body = Finished
             return None
           }
           guard fields < MAX_HTTP_FIELD_COUNT else {
             raise transfer_error(ReceiveFailure, "too many HTTP trailer fields")
+          }
+          let line = if receive_trailer is Some(_) {
+            @utf8.decode_lossy(bytes, ignore_bom=false)
+          } else {
+            @utf8.decode(bytes) catch {
+              _ =>
+                raise transfer_error(ReceiveFailure, "invalid HTTP header text")
+            }
           }
           let (name, _) = wire_field(line)
           if name.to_lower() == "set-cookie" {
@@ -398,19 +439,27 @@ async fn HttpWire::read_some(self : HttpWire, max_len~ : Int32) -> Bytes? {
               "Set-Cookie is not supported in HTTP trailers",
             )
           }
+          if receive_trailer is Some(receive) {
+            receive(bytes + b"\r\n")
+          }
         }
     }
   }
 }
 
 ///|
-fn response_has_body(code : Int32, request_method : HttpMethod) -> Bool {
+fn response_has_body(
+  code : Int32,
+  request_method : HttpMethod,
+  status_has_body? : (Int32) -> Bool,
+) -> Bool {
   if request_method == Head ||
-    (code >= 100 && code < 200) ||
-    code == 204 ||
-    code == 205 ||
-    code == 304 {
+    code < 200 ||
+    (request_method == Connect && code < 300) {
     return false
   }
-  !(request_method == Connect && code >= 200 && code < 300)
+  match status_has_body {
+    Some(selected) => selected(code)
+    None => !(code is (204 | 205 | 304))
+  }
 }

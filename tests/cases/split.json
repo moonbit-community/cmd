@@ -152,7 +152,7 @@
         "help"
       ],
       "source_version": "workspace cli/split@0.1.6 metadata contract",
-      "expected_stdout_text": "Usage: split [OPTION]... [FILE [PREFIX]]\nSplit FILE (or stdin) into byte-preserving pieces; default PREFIX is x.\n  -l, --lines=NUMBER        put NUMBER records in each piece (default 1000)\n  -b, --bytes=SIZE          put SIZE bytes in each piece\n  -C, --line-bytes=SIZE     put at most SIZE bytes of records in each piece\n  -n, --number=CHUNKS       N, K/N, l/N, l/K/N, r/N or r/K/N\n  -a, --suffix-length=N     fixed suffix width; zero selects automatic width\n  -d, --numeric-suffixes[=FROM]  numeric suffixes\n  -x, --hex-suffixes[=FROM]      hexadecimal suffixes\n      --additional-suffix=SUFFIX  append SUFFIX to generated names\n  -e, --elide-empty-files   omit empty outputs\n      --filter=COMMAND     run pure shell source per piece with FILE set\n      --help               display this help and exit\n      --version            display version and exit\nExisting named outputs are refused; filters own their explicit file writes.\nFilters support shared shell arithmetic assignment, backticks and expanded here-documents.\nLine-byte and unknown-size partition layouts require temporary write access.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n",
+      "expected_stdout_text": "Usage: split [OPTION]... [FILE [PREFIX]]\nSplit FILE (or stdin) into byte-preserving pieces; default PREFIX is x.\n  -l, --lines=NUMBER        put NUMBER records in each piece (default 1000)\n  -b, --bytes=SIZE          put SIZE bytes in each piece\n  -C, --line-bytes=SIZE     put at most SIZE bytes of records in each piece\n  -n, --number=CHUNKS       N, K/N, l/N, l/K/N, r/N or r/K/N\n  -a, --suffix-length=N     fixed suffix width; zero selects automatic width\n  -d, --numeric-suffixes[=FROM]  numeric suffixes\n  -x, --hex-suffixes[=FROM]      hexadecimal suffixes\n      --additional-suffix=SUFFIX  append SUFFIX to generated names\n  -e, --elide-empty-files   omit empty outputs\n      --filter=COMMAND     run pure shell source per piece with FILE set\n  -t, --separator=SEP       terminate records with SEP (\\0 for NUL)\n  -u, --unbuffered          write round-robin output immediately\n      --verbose             announce file and filter creation on stdout\n      --help               display this help and exit\n      --version            display version and exit\nExisting named outputs are refused; filters own their explicit file writes.\nFilters support shared shell arithmetic assignment, backticks and expanded here-documents.\nLine-byte and unknown-size partition layouts require temporary write access.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n",
       "expected_stderr_text": ""
     },
     {
@@ -171,7 +171,7 @@
         "version"
       ],
       "source_version": "workspace cli/split@0.1.6 metadata contract",
-      "expected_stdout_text": "split 0.1.15\n",
+      "expected_stdout_text": "split 0.1.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -4590,6 +4590,365 @@
       "comparison": "contract",
       "oracle": true,
       "source_version": "Fixed Dash 0.5.12, GNU Make 4.4.1 and GNU split 9.11 observations: actual raw POSIX paths, every unary predicate on invalid directory operands, both timestamp operands, whole-second time controls and unsuffixed-link controls. Local receipts are separate; sealed Linux differential and macOS 15 execution remain required."
+    },
+    {
+      "id": "upstream-split-separator-lines",
+      "command": "split",
+      "args": [
+        "-t:",
+        "-l2",
+        "--verbose",
+        "-",
+        "prefix "
+      ],
+      "stdin_text": "a\nb:c::d",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "creating file 'prefix aa'\ncreating file 'prefix ab'\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "prefix aa",
+          "content_hex": "610a623a633a"
+        },
+        {
+          "path": "prefix ab",
+          "content_hex": "3a64"
+        }
+      ]
+    },
+    {
+      "id": "upstream-split-nul-round-robin",
+      "command": "split",
+      "args": [
+        "--separator=\\0",
+        "--unbuffered",
+        "-nr/2"
+      ],
+      "stdin_hex": "6100620000ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator",
+        "unbuffered"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "xaa",
+          "content_hex": "610000"
+        },
+        {
+          "path": "xab",
+          "content_hex": "6200ff"
+        }
+      ]
+    },
+    {
+      "id": "upstream-split-separator-line-bytes",
+      "command": "split",
+      "args": [
+        "-t",
+        "|",
+        "-C5"
+      ],
+      "stdin_text": "ab|c|longline|z",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "xaa",
+          "content_hex": "61627c637c"
+        },
+        {
+          "path": "xab",
+          "content_hex": "6c6f6e676c"
+        },
+        {
+          "path": "xac",
+          "content_hex": "696e657c"
+        },
+        {
+          "path": "xad",
+          "content_hex": "7a"
+        }
+      ]
+    },
+    {
+      "id": "upstream-split-separator-partition",
+      "command": "split",
+      "args": [
+        "-t|",
+        "-nl/2/3"
+      ],
+      "stdin_text": "a|long\nrecord|b|c|",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-split-separator-repeated",
+      "command": "split",
+      "args": [
+        "-t,",
+        "--separator=,",
+        "-unr/1/2"
+      ],
+      "stdin_text": "a,b,c,d",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator",
+        "unbuffered"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a,c,",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-split-conflicting-separators",
+      "command": "split",
+      "args": [
+        "-t,",
+        "-t|"
+      ],
+      "stdin_text": "ignore",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "split: multiple separator characters specified\n"
+    },
+    {
+      "id": "upstream-split-empty-separator",
+      "command": "split",
+      "args": [
+        "--separator="
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "split: empty record separator\n"
+    },
+    {
+      "id": "upstream-split-wide-separator",
+      "command": "split",
+      "args": [
+        "-té"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "split: multi-character separator '\\303\\251'\n"
+    },
+    {
+      "id": "upstream-split-verbose-extraction",
+      "command": "split",
+      "args": [
+        "--verbose",
+        "-n1/2"
+      ],
+      "stdin_text": "abcdef",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "abc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-split-verbose-filter",
+      "command": "split",
+      "args": [
+        "--verbose",
+        "-t:",
+        "-l1",
+        "--filter=printf marker > \"$FILE\"",
+        "-",
+        "p-"
+      ],
+      "stdin_text": "a:b",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "separator",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "executing with FILE=p-aa\nexecuting with FILE=p-ab\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "p-aa",
+          "content_hex": "6d61726b6572"
+        },
+        {
+          "path": "p-ab",
+          "content_hex": "6d61726b6572"
+        }
+      ]
+    },
+    {
+      "id": "upstream-split-unbuffered-outside-round-robin",
+      "command": "split",
+      "args": [
+        "-u",
+        "-b2"
+      ],
+      "stdin_text": "abc",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "unbuffered"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "xaa",
+          "content_hex": "6162"
+        },
+        {
+          "path": "xab",
+          "content_hex": "63"
+        }
+      ]
+    },
+    {
+      "id": "upstream-split-unbuffered-open-stdin",
+      "command": "split",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "timeout_ms": 20000,
+      "coverage": [
+        "unbuffered"
+      ]
     }
   ]
 }

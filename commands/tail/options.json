@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tail",
-  "help": "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n{{help:follow-name:0}}\n{{help:zero-terminated:0}}\nStreamed last-N selection retains selected records, including an unfinished final record.\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n{{help:follow-name:0}}\n{{help:zero-terminated:0}}\nStreamed last-N selection retains selected records, including an unfinished final record.\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "bytes",
     "follow",
@@ -17,13 +17,18 @@
       "name": "quiet",
       "aliases": [
         "-q",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
       "description": "Suppress file headers.",
       "short": "q",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -q, --quiet, --silent  Suppress file headers."
+      ]
     },
     {
       "name": "verbose",
@@ -51,13 +56,18 @@
     },
     {
       "name": "follow-name",
-      "aliases": ["-F", "--follow-name"],
+      "aliases": [
+        "-F",
+        "--follow-name"
+      ],
       "value": "none",
       "description": "Follow regular files by name and retry on Linux and macOS.",
       "short": "F",
       "repeatable": true,
       "allow_attached": false,
-      "help_lines": ["  -F  follow regular files by name and retry on Linux and macOS"]
+      "help_lines": [
+        "  -F  follow regular files by name and retry on Linux and macOS"
+      ]
     },
     {
       "name": "zero-terminated",

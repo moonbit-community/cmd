@@ -7,8 +7,10 @@ import {
   "cli/core/bytere",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/string",
   "moonbitlang/core/buffer",
 }
 

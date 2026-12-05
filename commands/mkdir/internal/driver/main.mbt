@@ -1,20 +1,62 @@
 ///|
+priv enum ParseAction {
+  Help
+  Version
+  Invalid(String)
+}
+
+///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("mkdir \{MODULE_VERSION}\n")
-    return
-  }
-  let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("mkdir: \{message}: '\{option}'\n")
-      @env.exit(1)
-      return
+  let mut mode = None
+  let mut parents = false
+  let mut verbose = false
+  let mut action = None
+  let mut warnings = 0
+  let directories = @cli.scan_gnu_options(
+    @env.args()[1:],
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    (name, value) => {
+      match name {
+        "help" => action = Some(Help)
+        "version" => action = Some(Version)
+        "parents" => parents = true
+        "verbose" => verbose = true
+        "mode" => mode = value
+        "context" if value is Some(_) => warnings += 1
+        _ => ()
+      }
+      action is Some(_)
+    },
+  ) catch {
+    @cli.CliError(message~, ..) => {
+      action = Some(Invalid(message))
+      []
     }
   }
-  if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+  for i = 0; i < warnings; i = i + 1 {
+    @stdio.stderr.write(
+      "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n",
+    )
+  }
+  if action is Some(request) {
+    match request {
+      Help => @stdio.stdout.write(metadata_help())
+      Version => @stdio.stdout.write("mkdir \{MODULE_VERSION}\n")
+      Invalid(message) => {
+        @stdio.stderr.write(
+          "mkdir: \{message}\nTry 'mkdir --help' for more information.\n",
+        )
+        @env.exit(1)
+      }
+    }
+    return
+  }
+  if directories.is_empty() {
+    @stdio.stderr.write(
+      "mkdir: missing operand\nTry 'mkdir --help' for more information.\n",
+    )
+    @env.exit(1)
     return
   }
   let mut symbolic = false
@@ -22,7 +64,7 @@ pub async fn run_main() -> Unit {
     MacOS => false
     Linux | Windows => true
   }
-  let permission = match parsed.last_value("mode") {
+  let permission = match mode {
     Some(value) =>
       octal_mode(value) catch {
         _ => {
@@ -45,15 +87,7 @@ pub async fn run_main() -> Unit {
       }
     None => 0o777
   }
-  let directories = parsed.operands
-  let parents = parsed.contains("parents")
-  let verbose = parsed.contains("verbose")
-  if directories.is_empty() {
-    @stdio.stderr.write("mkdir: missing operand\n")
-    @env.exit(1)
-    return
-  }
-  if parsed.contains("mode") && !@platform.permission_mutation_supported() {
+  if mode is Some(_) && !@platform.permission_mutation_supported() {
     for directory in directories {
       if parents && directory_exists(directory) {
         continue
@@ -79,7 +113,7 @@ pub async fn run_main() -> Unit {
           create_parents(@fsops.dirname(directory), verbose)
         }
         @fs.mkdir(directory, permission~)
-        if parsed.contains("mode") {
+        if mode is Some(_) {
           @fs.chmod(directory, permission)
         }
         true

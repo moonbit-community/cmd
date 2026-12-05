@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zip",
-  "help": "Usage: zip [-q0-9r] ARCHIVE FILE...\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:test:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
+  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
   "catalog_options": [
     "recursive",
     "quiet",
@@ -17,13 +17,25 @@
     "9",
     "help",
     "version",
-    "test"
+    "test",
+    "unzip-command",
+    "junk-paths",
+    "no-dir-entries",
+    "names-stdin",
+    "show-files",
+    "must-match",
+    "include",
+    "exclude",
+    "compression-method",
+    "suffixes",
+    "no-extra"
   ],
   "options": [
     {
       "name": "recursive",
       "aliases": [
-        "-r"
+        "-r",
+        "--recurse-paths"
       ],
       "value": "none",
       "description": "Include directory contents recursively.",
@@ -31,13 +43,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -r  Include directory contents recursively."
-      ]
+        "  -r, --recurse-paths  Include directory contents recursively."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "quiet",
       "aliases": [
-        "-q"
+        "-q",
+        "--quiet"
       ],
       "value": "none",
       "description": "Suppress progress messages.",
@@ -45,13 +59,14 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -q  Suppress progress messages."
+        "  -q, --quiet  Suppress progress messages."
       ]
     },
     {
       "name": "0",
       "aliases": [
-        "-0"
+        "-0",
+        "--store"
       ],
       "value": "none",
       "description": "Store entries without compression.",
@@ -59,13 +74,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -0  Store entries without compression."
-      ]
+        "  -0, --store  Store entries without compression."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "1",
       "aliases": [
-        "-1"
+        "-1",
+        "--compress-1"
       ],
       "value": "none",
       "description": "Use Deflate compression level 1.",
@@ -73,13 +90,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -1  Use Deflate compression level 1."
-      ]
+        "  -1, --compress-1  Use Deflate compression level 1."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "2",
       "aliases": [
-        "-2"
+        "-2",
+        "--compress-2"
       ],
       "value": "none",
       "description": "Use Deflate compression level 2.",
@@ -87,13 +106,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -2  Use Deflate compression level 2."
-      ]
+        "  -2, --compress-2  Use Deflate compression level 2."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "3",
       "aliases": [
-        "-3"
+        "-3",
+        "--compress-3"
       ],
       "value": "none",
       "description": "Use Deflate compression level 3.",
@@ -101,13 +122,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -3  Use Deflate compression level 3."
-      ]
+        "  -3, --compress-3  Use Deflate compression level 3."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "4",
       "aliases": [
-        "-4"
+        "-4",
+        "--compress-4"
       ],
       "value": "none",
       "description": "Use Deflate compression level 4.",
@@ -115,13 +138,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -4  Use Deflate compression level 4."
-      ]
+        "  -4, --compress-4  Use Deflate compression level 4."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "5",
       "aliases": [
-        "-5"
+        "-5",
+        "--compress-5"
       ],
       "value": "none",
       "description": "Use Deflate compression level 5.",
@@ -129,13 +154,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -5  Use Deflate compression level 5."
-      ]
+        "  -5, --compress-5  Use Deflate compression level 5."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "6",
       "aliases": [
-        "-6"
+        "-6",
+        "--compress-6"
       ],
       "value": "none",
       "description": "Use Deflate compression level 6.",
@@ -143,13 +170,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -6  Use Deflate compression level 6."
-      ]
+        "  -6, --compress-6  Use Deflate compression level 6."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "7",
       "aliases": [
-        "-7"
+        "-7",
+        "--compress-7"
       ],
       "value": "none",
       "description": "Use Deflate compression level 7.",
@@ -157,13 +186,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -7  Use Deflate compression level 7."
-      ]
+        "  -7, --compress-7  Use Deflate compression level 7."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "8",
       "aliases": [
-        "-8"
+        "-8",
+        "--compress-8"
       ],
       "value": "none",
       "description": "Use Deflate compression level 8.",
@@ -171,13 +202,15 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -8  Use Deflate compression level 8."
-      ]
+        "  -8, --compress-8  Use Deflate compression level 8."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "9",
       "aliases": [
-        "-9"
+        "-9",
+        "--compress-9"
       ],
       "value": "none",
       "description": "Use Deflate compression level 9.",
@@ -185,8 +218,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -9  Use Deflate compression level 9."
-      ]
+        "  -9, --compress-9  Use Deflate compression level 9."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "help",
@@ -217,7 +251,8 @@
     {
       "name": "test",
       "aliases": [
-        "-T"
+        "-T",
+        "--test"
       ],
       "value": "none",
       "description": "Verify an existing or newly created archive.",
@@ -225,7 +260,170 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -T  Verify an existing or newly created archive."
+        "  -T, --test  Verify the archive."
+      ]
+    },
+    {
+      "name": "unzip-command",
+      "aliases": [
+        "-TT",
+        "--unzip-command"
+      ],
+      "value": "required",
+      "description": "Use COMMAND to test the archive with -T before committing it.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND."
+      ]
+    },
+    {
+      "name": "junk-paths",
+      "aliases": [
+        "-j",
+        "--junk-paths"
+      ],
+      "value": "none",
+      "description": "Store basenames and omit directory entries.",
+      "short": "j",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -j, --junk-paths  Store basenames and omit directory entries."
+      ]
+    },
+    {
+      "name": "no-dir-entries",
+      "aliases": [
+        "-D",
+        "--no-dir-entries"
+      ],
+      "value": "none",
+      "description": "Omit directory entries while descending with -r.",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -D, --no-dir-entries  Omit directory entries while descending with -r."
+      ]
+    },
+    {
+      "name": "names-stdin",
+      "aliases": [
+        "-@",
+        "--names-stdin"
+      ],
+      "value": "none",
+      "description": "Read input paths from standard input, one per line.",
+      "short": "@",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -@, --names-stdin  Read input paths from standard input, one per line."
+      ]
+    },
+    {
+      "name": "show-files",
+      "aliases": [
+        "-sf",
+        "--show-files"
+      ],
+      "value": "none",
+      "description": "List selected names and total size without writing an archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -sf, --show-files  List selected names and total size without writing an archive."
+      ]
+    },
+    {
+      "name": "must-match",
+      "aliases": [
+        "-MM",
+        "--must-match"
+      ],
+      "value": "none",
+      "description": "Fail when a named input is missing.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -MM, --must-match  Fail when a named input is missing."
+      ]
+    },
+    {
+      "name": "include",
+      "aliases": [
+        "-i",
+        "--include"
+      ],
+      "value": "required",
+      "description": "Include input paths matching the member patterns.",
+      "short": "i",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -i, --include VALUE  Include input paths matching the member patterns."
+      ]
+    },
+    {
+      "name": "exclude",
+      "aliases": [
+        "-x",
+        "--exclude"
+      ],
+      "value": "required",
+      "description": "Exclude input paths matching the member patterns.",
+      "short": "x",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -x, --exclude VALUE  Exclude input paths matching the member patterns."
+      ]
+    },
+    {
+      "name": "compression-method",
+      "aliases": [
+        "-Z",
+        "--compression-method"
+      ],
+      "value": "required",
+      "description": "Select Store or Deflate compression.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -Z, --compression-method VALUE  Select Store or Deflate compression."
+      ]
+    },
+    {
+      "name": "suffixes",
+      "aliases": [
+        "-n",
+        "--suffixes"
+      ],
+      "value": "required",
+      "description": "Store files whose names end in a listed suffix.",
+      "short": "n",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -n, --suffixes VALUE  Store files whose names end in a listed suffix."
+      ]
+    },
+    {
+      "name": "no-extra",
+      "aliases": [
+        "-X",
+        "--strip-extra"
+      ],
+      "value": "none",
+      "description": "Omit the extended modification time field.",
+      "short": "X",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -X, --strip-extra  Omit the extended modification time field."
       ]
     }
   ],
@@ -248,7 +446,18 @@
         "9",
         "help",
         "version",
-        "test"
+        "test",
+        "unzip-command",
+        "junk-paths",
+        "no-dir-entries",
+        "names-stdin",
+        "show-files",
+        "must-match",
+        "include",
+        "exclude",
+        "compression-method",
+        "suffixes",
+        "no-extra"
       ]
     }
   ]

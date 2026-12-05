@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/free/internal/memory"
+
+// Values
+pub fn report(String, Scale, Layout) -> String raise
+
+// Errors
+
+// Types and methods
+pub(all) enum Layout {
+  Line
+  Table(wide~ : Bool, low_high~ : Bool, total~ : Bool, committed~ : Bool)
+}
+
+pub(all) enum Scale {
+  Fixed(divisor~ : Int64)
+  Human(decimal~ : Bool)
+}
+
+// Type aliases
+
+// Traits

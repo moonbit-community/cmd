@@ -1,20 +1,29 @@
 ///|
 pub(all) enum Field {
   Literal(String)
+  ByteValue(Byte)
+  Warning(String)
   Name
   Kind
   Size
-  Access
-  Modify
-  Change
+  Timestamp(@fsops.TimestampKind, Bool)
+  DeviceNumber
 }
 
 ///|
-pub fn parse(format : String) -> Array[Field] raise {
+pub fn parse(format : String, escapes~ : Bool = false) -> Array[Field] raise {
   let fields = []
   let mut start = 0
   let mut index = 0
   while index < format.length() {
+    if escapes && format[index] == '\\' {
+      if index > start {
+        fields.push(Literal(format[start:index].to_owned()))
+      }
+      index = parse_escape(format, index + 1, fields)
+      start = index
+      continue
+    }
     if format[index] != '%' {
       index += 1
       continue
@@ -23,8 +32,9 @@ pub fn parse(format : String) -> Array[Field] raise {
       fields.push(Literal(format[start:index].to_owned()))
     }
     index += 1
-    guard index < format.length() else {
-      raise Failure("incomplete format directive")
+    if index == format.length() {
+      fields.push(Literal("%"))
+      return fields
     }
     fields.push(
       match format[index] {
@@ -32,9 +42,15 @@ pub fn parse(format : String) -> Array[Field] raise {
         'n' => Name
         'F' => Kind
         's' => Size
-        'X' => Access
-        'Y' => Modify
-        'Z' => Change
+        'X' | 'x' => Timestamp(AccessTime, format[index] == 'x')
+        'Y' | 'y' => Timestamp(ModificationTime, format[index] == 'y')
+        'Z' | 'z' => Timestamp(StatusChangeTime, format[index] == 'z')
+        'B' => Literal("512")
+        'r' | 'R' | 't' | 'T' => DeviceNumber
+        'H' | 'L' if index + 1 < format.length() && format[index + 1] == 'r' => {
+          index += 1
+          DeviceNumber
+        }
         _ =>
           raise Failure(
             "unsupported format directive: %" +
@@ -56,10 +72,12 @@ pub async fn render(
   fields : ArrayView[Field],
   path : String,
   follow~ : Bool,
-) -> String {
+  warn~ : async (String) -> Unit,
+) -> Bytes {
   let kind = @fs.kind(path, follow_symlink=follow)
-  let output = StringBuilder()
+  let output = @buffer.Buffer()
   let mut size = None
+  let mut zone : @time_zone.Zone? = None
   for field in fields {
     if (field is Size || (field is Kind && kind is Regular)) && size is None {
       let entry = if follow { @fs.realpath(path) } else { path }
@@ -72,11 +90,13 @@ pub async fn render(
       )
     }
     match field {
-      Name => output.write_string(path)
-      Literal(text) => output.write_string(text)
-      Size => output.write_object(size.unwrap())
+      Name => output.write_string_utf8(path)
+      Literal(text) => output.write_string_utf8(text)
+      ByteValue(byte) => output.write_byte(byte)
+      Warning(message) => warn(message)
+      Size => output.write_string_utf8(size.unwrap().to_string())
       Kind =>
-        output.write_string(
+        output.write_string_utf8(
           match kind {
             Regular =>
               if size == Some(0L) {
@@ -93,13 +113,31 @@ pub async fn render(
             _ => "unknown"
           },
         )
-      Access =>
-        output.write_object(@fs.atime(path, follow_symlink=follow).sec())
-      Modify =>
-        output.write_object(@fs.mtime(path, follow_symlink=follow).sec())
-      Change =>
-        output.write_object(@fs.ctime(path, follow_symlink=follow).sec())
+      Timestamp(field, formatted) => {
+        let stamp = @fsops.read_file_timestamp(
+          path,
+          field,
+          follow_symlink=follow,
+        )
+        if formatted {
+          if zone is None {
+            zone = Some(@time_zone.load())
+          }
+          let instant = zone
+            .unwrap()
+            .at_unix(stamp.seconds, nanosecond=stamp.nanoseconds)
+          output.write_string_utf8(@time_zone.format(instant, "%F %T.%N %z"))
+        } else {
+          output.write_string_utf8(stamp.seconds.to_string())
+        }
+      }
+      DeviceNumber => {
+        if kind is (BlockDevice | CharDevice | Console) {
+          raise Failure("special-file device number is unavailable")
+        }
+        output.write_byte(b'0')
+      }
     }
   }
-  output.to_string()
+  output.to_bytes()
 }

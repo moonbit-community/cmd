@@ -8,6 +8,14 @@ priv struct TreeOptions {
   all : Bool
   directories_only : Bool
   full_path : Bool
+  order : @ordering.Sort
+  group : @ordering.Group
+  reverse : Bool
+  no_indent : Bool
+  raw_names : Bool
+  quote_names : Bool
+  question_names : Bool
+  name_locale : @textwidth.Profile
   level : Int32?
   no_report : Bool
   help : Bool
@@ -54,6 +62,7 @@ priv struct TreeNode {
   name : String
   path : String
   kind : @fs.FileKind
+  directory : Bool
   children : Array[TreeNode]
   mut size : Int64?
   note : String?
@@ -69,7 +78,7 @@ priv struct TreeCounts {
 
 ///|
 priv enum TreeJob {
-  Visit(String, String, String, Int32, @fs.FileKind?, Array[TreeNode])
+  Visit(String, String, String, Int32, (@fs.FileKind, Bool), Array[TreeNode])
   Finish(TreeNode, String, Array[TreeNode])
 }
 
@@ -199,8 +208,13 @@ fn parse_file_limit(value : String) -> Int32 {
 }
 
 ///|
-fn parse_arguments(args : Array[String]) -> TreeInvocation raise TreeError {
-  let parsed = @cli.parse(args, option_specs()) catch {
+fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
+  let parsed = @cli.parse(args, option_specs(), nonempty_attached=[
+    "sort", "filelimit",
+  ]) catch {
+    @cli.CliError(kind=MissingOptionValue, option~, ..) if option
+      is ("sort" | "sort=" | "filelimit" | "filelimit=") =>
+      raise TreeError("Missing argument to --" + option)
     @cli.CliError(message~, ..) => raise TreeError(message)
   }
   let level = match parsed.last_value("level") {
@@ -237,6 +251,18 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise TreeError {
       all: parsed.contains("all"),
       directories_only: parsed.contains("dirs-only"),
       full_path: parsed.contains("full-path"),
+      order: sort_mode(parsed),
+      group: match parsed.last_occurrence(["dirsfirst", "filesfirst"]) {
+        Some("dirsfirst") => DirectoriesFirst
+        Some("filesfirst") => FilesFirst
+        _ => Mixed
+      },
+      reverse: parsed.contains("reverse"),
+      no_indent: parsed.contains("no-indent"),
+      raw_names: parsed.contains("literal"),
+      quote_names: parsed.contains("quote-name"),
+      question_names: parsed.contains("question-marks"),
+      name_locale: @textwidth.current(),
       level,
       no_report: parsed.contains("noreport"),
       help: parsed.contains("help"),
@@ -273,17 +299,29 @@ fn display_root(path : String, full_path : Bool) -> String {
 }
 
 ///|
+async fn entry_kind(path : String) -> (@fs.FileKind, Bool) raise TreeError {
+  let kind = @fs.kind(path, follow_symlink=false) catch {
+    _ => raise TreeError("cannot access '" + path + "'")
+  }
+  let directory = kind == Directory ||
+    (
+      kind == SymLink &&
+      ((@fs.kind(path, follow_symlink=true) == Directory) catch { _ => false })
+    )
+  (kind, directory)
+}
+
+///|
 async fn collect_node(
   path : String,
   display_name : String,
   depth : Int32,
   options : TreeOptions,
-  known_kind~ : @fs.FileKind? = None,
   relative~ : String = "",
 ) -> TreeNode raise TreeError {
   let roots : Array[TreeNode] = []
   let pending : Array[TreeJob] = [
-    Visit(path, display_name, relative, depth, known_kind, roots),
+    Visit(path, display_name, relative, depth, entry_kind(path), roots),
   ]
   while pending.pop() is Some(job) {
     match job {
@@ -295,6 +333,7 @@ async fn collect_node(
             true,
             options.ignore_case,
           )
+        sort_children(node.children, options)
         if options.prune &&
           !relative.is_empty() &&
           node.children.is_empty() &&
@@ -308,19 +347,8 @@ async fn collect_node(
           node.size = Some(total)
         }
       }
-      Visit(path, name, relative, depth, known, parent) => {
-        let kind = match known {
-          Some(kind) => kind
-          None =>
-            @fs.kind(path, follow_symlink=false) catch {
-              _ => raise TreeError("cannot access '\{path}'")
-            }
-        }
-        if kind == SymLink && options.size != NoSize {
-          raise TreeError(
-            "symbolic-link sizes require unavailable public metadata: '\{path}'",
-          )
-        }
+      Visit(path, name, relative, depth, (kind, directory), parent) => {
+        let descend = kind == Directory || (depth == 0 && directory)
         if options.html_colors && kind == Regular {
           raise TreeError(
             "HTML executable color classification requires unavailable raw mode bits: '\{path}'",
@@ -330,29 +358,19 @@ async fn collect_node(
           require_color_kind(kind, colors)
         }
         let size = if options.size != NoSize {
-          Some(
-            @fs.file_size(path) catch {
-              error =>
-                raise TreeError(
-                  "cannot read size of '\{path}': " + error.to_string(),
-                )
-            },
-          )
+          Some(entry_size(path))
         } else {
           None
         }
-        let accepted : Array[(String, String, @fs.FileKind)] = []
+        let accepted : Array[(String, String, (@fs.FileKind, Bool))] = []
         let can_descend = match options.level {
           Some(limit) => depth < limit
           None => true
         }
-        if kind == Directory && can_descend {
+        if descend && can_descend {
           let entries = @fswalk.read_directory(path) catch {
             _ => raise TreeError("cannot read directory '\{path}'")
           }
-          entries.sort_by((left, right) => {
-            @utf8.encode(left).lexical_compare(@utf8.encode(right))
-          })
           let matching_dir = options.match_dirs &&
             !relative.is_empty() &&
             @pattern.matches_any(
@@ -366,10 +384,7 @@ async fn collect_node(
               continue
             }
             let entry_path = join_path(path, entry)
-            let entry_kind = @fs.kind(entry_path, follow_symlink=false) catch {
-              _ => raise TreeError("cannot access '\{entry_path}'")
-            }
-            let directory = entry_kind == Directory
+            let (kind, directory) = entry_kind(entry_path)
             if options.directories_only && !directory {
               continue
             }
@@ -381,7 +396,7 @@ async fn collect_node(
               ) {
               continue
             }
-            if entry_kind != Directory &&
+            if kind != Directory &&
               !matching_dir &&
               !options.includes.is_empty() &&
               !@pattern.matches_any(
@@ -392,7 +407,7 @@ async fn collect_node(
               ) {
               continue
             }
-            accepted.push((entry, entry_path, entry_kind))
+            accepted.push((entry, entry_path, (kind, directory)))
           }
         }
         let limited = options.file_limit > 0 &&
@@ -401,7 +416,7 @@ async fn collect_node(
           Some(
             "\{accepted.length()} entries exceeds filelimit, not opening dir",
           )
-        } else if depth == 0 && kind != Directory && kind != SymLink {
+        } else if depth == 0 && !directory {
           Some("error opening dir")
         } else {
           None
@@ -410,14 +425,19 @@ async fn collect_node(
           name,
           path,
           kind,
+          directory,
           children: [],
           size,
           note,
           limited,
         }
         parent.push(node)
-        if kind == Directory &&
-          (options.disk_usage || (options.prune && !relative.is_empty())) {
+        if descend &&
+          (
+            options.disk_usage ||
+            (options.prune && !relative.is_empty()) ||
+            (!limited && accepted.length() > 1 && options.order != Unsorted)
+          ) {
           pending.push(Finish(node, relative, parent))
         }
         if !limited {
@@ -429,7 +449,7 @@ async fn collect_node(
               relative + "/" + name
             }
             pending.push(
-              Visit(path, name, relative, depth + 1, Some(kind), node.children),
+              Visit(path, name, relative, depth + 1, kind, node.children),
             )
           }
         }
@@ -446,9 +466,9 @@ fn node_counts(
   prune~ : Bool = false,
   disk_usage~ : Bool = false,
 ) -> TreeCounts {
-  let mut directories = if node.kind == Directory { 1 } else { 0 }
-  let mut files = if node.kind == Directory { 0 } else { 1 }
-  if root && node.kind == Directory && node.children.is_empty() {
+  let mut directories = if node.directory { 1 } else { 0 }
+  let mut files = if node.directory { 0 } else { 1 }
+  if root && node.directory && node.children.is_empty() {
     directories = if node.limited && !prune { 1 } else { 0 }
     if node.limited && prune {
       files = 1
@@ -457,7 +477,7 @@ fn node_counts(
   let mut size = node.size.unwrap_or(0L)
   let pending = node.children.copy()
   while pending.pop() is Some(child) {
-    if child.kind == Directory {
+    if child.directory {
       directories += 1
     } else {
       files += 1
@@ -495,18 +515,23 @@ async fn render_node(
   let pending : Array[(TreeNode, String, Bool, Bool)] = [
     (node, prefix, is_last, is_root),
   ]
+  let (branch, corner, vertical) = if options.name_locale == Utf8 {
+    ("├── ", "└── ", "│\u00a0\u00a0 ")
+  } else {
+    ("|-- ", "`-- ", "|   ")
+  }
   while pending.pop() is Some((node, prefix, last, root)) {
     let line = StringBuilder()
-    if !root {
-      line.write_string(prefix + (if last { "`-- " } else { "|-- " }))
+    if !root && !options.no_indent {
+      line.write_string(prefix + (if last { corner } else { branch }))
     }
     write_text_label(node, options, root, line)
     line.write_char('\n')
     output.write(line.to_string())
-    let child_prefix = if root {
+    let child_prefix = if root || options.no_indent {
       ""
     } else {
-      prefix + (if last { "    " } else { "|   " })
+      prefix + (if last { "    " } else { vertical })
     }
     for index = node.children.length() - 1; index >= 0; index = index - 1 {
       pending.push(
@@ -569,11 +594,20 @@ pub async fn run_main() -> Unit {
     return
   }
   let invocation = parse_arguments(@env.args()[1:].to_owned()) catch {
+    InvalidSort(value) => {
+      @stdio.stderr.write(
+        "tree: Sort type '" + value + "' not valid, should be one of: ",
+      )
+      @stdio.stdout.write("name,version,size,mtime,ctime,none\n")
+      @env.exit(1)
+      return
+    }
     TreeError(message) => {
       @stdio.stderr.write("tree: \{message}\n")
       @env.exit(1)
       return
     }
+    error => raise error
   }
   if invocation.options.help {
     @stdio.stdout.write(usage())

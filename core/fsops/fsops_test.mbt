@@ -9,6 +9,22 @@ test "filesystem operands retain empty, absolute and parent-component paths" {
 }
 
 ///|
+async test "entry comparison uses the physical parent and the directory name" {
+  if @platform.is_windows() {
+    return
+  }
+  let root = @fs.tmpdir(prefix="mooncmd-entry-names")
+  defer @fs.rmdir(root, recursive=true)
+  @fs.mkdir(root + "/sub")
+  @fs.write_file(root + "/a", b"")
+  @fs.write_file(root + "/.b", b"")
+  @fs.write_file(root + "/sub/a", b"")
+  assert_false(@fsops.distinct_entries(root + "/a", root + "/sub/../a"))
+  assert_true(@fsops.distinct_entries(root + "/a", root + "/.b"))
+  assert_true(@fsops.distinct_entries(root + "/a", root + "/sub/a"))
+}
+
+///|
 test "timestamp comparison keeps nanosecond ordering" {
   let earlier : @fsops.FileTimestamp = { seconds: 10L, nanoseconds: 999, }
   let later : @fsops.FileTimestamp = { seconds: 11L, nanoseconds: 0, }
@@ -30,6 +46,8 @@ test "update modes and backup controls are explicit" {
     SkipDestination,
   )
   assert_eq(@fsops.parse_backup_control("numbered"), NumberedBackup)
+  assert_eq(@fsops.backup_control(Some("nu")), NumberedBackup)
+  assert_eq(@fsops.backup_control(Some("nil")), ExistingBackup)
   assert_eq(@fsops.parse_update_mode("none-fail"), UpdateNoneFail)
 }
 

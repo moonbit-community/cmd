@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: groups [OPTION]\nPrint the current process group names on Linux.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: groups [OPTION] [USER]...\nPrint Linux process or local account group memberships.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

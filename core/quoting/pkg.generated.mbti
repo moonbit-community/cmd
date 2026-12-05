@@ -1,14 +1,42 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/core/quoting"
 
+import {
+  "cli/core/textwidth",
+  "moonbitlang/core/set",
+}
+
 // Values
+pub fn c_name(String, profile? : @textwidth.Profile) -> String
+
 pub fn locale_quote(BytesView) -> String
 
+pub fn locale_word(String) -> String
+
 pub fn shell_escape(BytesView, force? : Bool, colon? : Bool) -> String
+
+pub fn shell_name(String, profile? : @textwidth.Profile, force? : Bool, colon? : Bool) -> String
+
+pub fn shell_word(String) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) enum Style {
+  Literal
+  Shell
+  ShellAlways
+  ShellEscape
+  ShellEscapeAlways
+  CQuote
+  CMaybe
+  Escape
+  Locale
+  CLocale
+}
+pub fn Style::parse(String) -> Self?
+pub fn Style::quote(Self, BytesView, profile? : @textwidth.Profile, extra? : @set.Set[Byte]) -> Bytes
 
 // Type aliases
 

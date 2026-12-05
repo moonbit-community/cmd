@@ -6,14 +6,13 @@ pub(all) enum Profile {
 }
 
 ///|
-/// Select the reproducible C.UTF-8 character profile once at command startup.
+/// Select the encoding from the first nonempty LC_ALL, LC_CTYPE or LANG.
 pub fn current() -> Profile {
   for name in ["LC_ALL", "LC_CTYPE", "LANG"] {
     if @env.get_env_var(name) is Some(value) && !value.is_empty() {
-      return match value {
-        "C.UTF-8" | "C.utf8" => Utf8
-        _ => CBytes
-      }
+      let locale = value[:].before("@").unwrap_or(value[:])
+      let encoding = locale.after(".").unwrap_or(locale).to_lower()
+      return if encoding is ("utf-8" | "utf8") { Utf8 } else { CBytes }
     }
   }
   CBytes

@@ -2,9 +2,17 @@
 
 Shared MoonBit libraries for command parsing, byte streams, filesystem access,
 HTTP transport and command-language execution.
-The `procfs` package reads Linux kernel fields for system queries.
-`fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.
-The `terminal` package reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets.
+The `archivefs` package can enumerate portable input paths in sorted or filesystem order without reading their contents. Each operand can set recursion and exclude entries before traversal. The package can extract regular files by basename and report which outputs it created. It validates the original member paths before writing.
+
+Archive collection can preserve relative source spellings and report missing operands individually. In that mode, repeated references to one regular-file path produce a hard-link member pointing to its first archived name.
+The `blocksize` package parses GNU block units and signed byte thresholds. It rounds and formats counts across the unsigned 64-bit range.
+The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
+The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile. Wildcards can also be restricted to individual path components.
+The `netops` HTTP reader accepts per-command policies for response length and body-bearing status codes while retaining the original header fields.
+The `cli` GNU argument matcher resolves unambiguous value abbreviations and groups synonymous spellings in diagnostics. The GNU scanner can limit a project alias to its exact spelling while retaining GNU long-option abbreviations. The `fsops` transfer parser applies shared copy and move options in command-line order. Copy, move and install use `fsops.backup_control` for GNU backup names, abbreviations and `VERSION_CONTROL`.
+`fsops.transfer_operands` verifies explicit target directories and the final operand of a multi-source transfer. `fsops.transfer_destination_kind` follows a directory link when a two-operand command can enter the target. Copy and install use `fsops.distinct_entries` to distinguish separate hard links from two spellings of the same entry. Source slash stripping preserves filesystem roots. `fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.
+The `terminal` package handles the immediate ncurses `-V` option, reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets.
+On Windows, `process.run` suppresses console creation by default. Pass `no_console_window=false` when a child needs to inherit its parent's console.
 
 ## Usage
 
@@ -21,25 +29,53 @@ assert_eq(args.last_value("output"), Some("result.txt"))
 assert_eq(args.operands, ["input.txt"])
 ```
 
+Commands that distinguish `--option=` from `--option ''` can pass the relevant option names in `nonempty_attached` to `cli.parse`. Separate empty arguments stay available to the command.
+The optional `on_operand` callback receives each operand and the count of preceding option occurrences. GNU tar uses that position to apply recursion settings to each requested member.
+
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.
 Record views retain their bytes across subsequent reads. The checksum and
 gzip codecs accept standard binary readers and writers. SHA-1 streams through
 `cc06b/mooncry`. The checksum and gzip packages share `justjavac/crc32`
 for IEEE CRC-32. The POSIX checksum also folds the byte count into its result.
+The `cksum` adapter reports these software backends on stderr with `--debug`.
+The gzip encoder accepts an original filename, a 32-bit modification time and the gzip operating-system byte for each member. Its optional callback receives the final byte counts. `gzipops.decode_report` validates concatenated members, counts compressed and uncompressed bytes, and reports the last CRC-32 and trailing data. Callers can inspect headers and bound the raw filename they request. The terminal package can read a regular stdin timestamp on Linux and macOS.
+
+The gzip command driver processes short clusters and unambiguous long options in argument order. Its license action emits the reference gzip notice before opening an input.
+
+The driver reads compression levels, rsyncable encoding and synchronous output from `GZIP` before scanning the command line. Its environment parser skips invalid options and keeps the original boundaries of option arguments.
+
+`gzipops.encode` accepts `rsyncable=true` to emit byte-aligned DEFLATE blocks at positions selected from the input content.
+
+The gzip decoder can copy unrecognized bytes to the output after any complete gzip members. Its header-issue callback reports the stored and computed header CRC or the unsupported method and flags. A caller can continue past reserved flags and header CRC errors.
+
+The terminal package can synchronize regular-file standard output on Linux and macOS. It preserves the inherited file position and leaves pipes and sockets open.
 The gzip codec raises `GzipError` for malformed input and propagates errors
 from the supplied reader or writer.
 
 ## Packages
 
+`archivefs.collect` can resolve each operand in its own source directory while preserving its archive name. Callers can retain filesystem order or sort each sibling group before descending.
+
+`archivefs.ExtractionPlan` checks selected member names and conflicts before extraction. Callers can register members under different destination prefixes, then write the validated files and directories in archive order.
+
+`fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.
+
+`pathresolve.missing_reason` distinguishes a missing path from a regular-file ancestor when Windows reports a failed path lookup.
+
+The `quoting` package renders GNU file name styles from byte views. Callers can select the locale profile and additional bytes to quote. Literal and shell output can preserve non-UTF-8 bytes.
+
+The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`.
+
 | Package | Purpose |
 | --- | --- |
-| cli | Option parsing and structured argument errors. |
+| cli | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
-| fsops, fswalk, platform | Path/filesystem mechanisms, traversal and host capabilities. |
+| fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
 | bytesearch, bytere | Byte searching and the C-byte and C.UTF-8 grep regex engines. |
-| archivefs | Bounded regular-file and directory collection and extraction for tar and ZIP. |
+| archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |
+| zip_glob | Info-ZIP member patterns for selection and unmatched-pattern diagnostics. |
 | textwidth | Incremental UTF-8 decoding, scalar cell widths, horizontal blanks and tab-stop lists. |
 | numfmt, quoting | Numeric parsing/formatting and byte/path quoting. |
 | checksum, checksum/cli | Digest algorithms and shared checksum command handling. |

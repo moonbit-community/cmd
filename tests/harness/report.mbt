@@ -201,6 +201,9 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         errors.push("expected mode contains bits outside mode mask")
       }
     }
+    if file.size_bytes is Some(size) && size < 0L {
+      errors.push("expected file size must be nonnegative")
+    }
     if file.unchanged == Some(false) {
       errors.push("unchanged expectation must be true")
     }
@@ -218,7 +221,10 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         file.same_mtime_as is Some(_) ||
         file.same_mode_as is Some(_) ||
         file.different_identity_as is Some(_) ||
-        file.mode_mask is Some(_)
+        file.mode_mask is Some(_) ||
+        file.size_bytes is Some(_) ||
+        file.archive_members is Some(_) ||
+        file.tar_records is Some(_)
       ) {
       errors.push(
         "absent file expectation cannot assert ignored metadata or content",
@@ -238,6 +244,7 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
             "content" =>
               file.content_text is Some(_) || file.content_hex is Some(_)
             "type" => file.kind is Some(_) || file.exists is Some(_)
+            "size" => file.size_bytes is Some(_) || file.unchanged == Some(true)
             "mode" =>
               file.mode is Some(_) ||
               file.same_mode_as is Some(_) ||
@@ -432,6 +439,7 @@ pub fn contract_observations(fixture : Case) -> Array[String] {
     for
       (needed, name) in [
         (true, "type"),
+        (file.size_bytes is Some(_), "size"),
         (file.content_text is Some(_) || file.content_hex is Some(_), "content"),
         (file.mode is Some(_) || file.same_mode_as is Some(_), "mode"),
         (file.target is Some(_), "symlink-target"),
@@ -507,6 +515,23 @@ pub async fn check_expected_files(
     guard found is Some(actual) else {
       errors.push(file.path + ": missing")
       continue
+    }
+    if file.archive_members is Some(members) {
+      if actual.kind != "file" ||
+        read_archive_members(root, file.path) != members {
+        errors.push(file.path + ": archive members differ")
+      }
+    }
+    if file.tar_records is Some(records) &&
+      (
+        actual.kind != "file" ||
+        tar_records(@fs.read_file(root + "/" + file.path).binary()) != records
+      ) {
+      errors.push(file.path + ": tar records differ")
+    }
+    if file.size_bytes is Some(size) &&
+      actual.metadata.get("size") != Some(size.to_string()) {
+      errors.push(file.path + ": size differs")
     }
     if file.kind is Some(kind) && actual.kind != kind {
       errors.push(file.path + ": type differs")

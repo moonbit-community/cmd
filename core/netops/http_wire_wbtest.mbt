@@ -126,6 +126,7 @@ async test "wire unknown length uploads stream independent chunks and a final te
           chunked: true,
         },
         transport,
+        Http11,
       )
       wire.write_exchange_payload(b"0123456789abcde", transport)
       wire.write_exchange_payload(b"", transport)
@@ -137,4 +138,45 @@ async test "wire unknown length uploads stream independent chunks and a final te
       assert_eq(frames, [expected])
     })
   })
+}
+
+///|
+async test "an ignored length preserves the original response fields and reads until close" {
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      let server = serve_raw_response(
+        group, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhello",
+      )
+      with_response(
+        exchange_test_request(server.local_addr().port.to_int()),
+        exchange_test_transport(),
+        response_length=() => None,
+        scope => {
+          assert_eq(scope.head().framing, CloseDelimited)
+          assert_eq(scope.content_length(), None)
+          assert_eq(scope.header("content-length"), Some("2"))
+          let body = Buffer()
+          for ;; {
+            match scope.read() {
+              Data(bytes) => body.write_bytesview(bytes)
+              End => break
+              Incomplete(_) => fail("unexpected incomplete response")
+            }
+          }
+          assert_eq(body.to_bytes(), b"hello")
+        },
+      )
+    })
+  })
+}
+
+///|
+test "status-specific body handling preserves HEAD and successful CONNECT framing" {
+  assert_false(response_has_body(304, Get))
+  assert_true(response_has_body(304, Get, status_has_body=code => code == 304))
+  for (request_method, code) in [(Head, 304), (Get, 103), (Connect, 200)] {
+    assert_false(
+      response_has_body(code, request_method, status_has_body=_ => true),
+    )
+  }
 }

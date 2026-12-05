@@ -8,6 +8,8 @@ Split input into separate files through MoonX.
 moonx cli/split -l 100 input.txt part-
 
 moonx cli/split -b 1M input.bin chunk-
+
+moonx cli/split -t '\0' -l 100 names.bin names-
 ```
 
 Split by lines, bytes, record-aware byte limits or chunk selection. Default output is 1,000 lines per file with alphabetic suffixes.
@@ -27,6 +29,7 @@ Split by lines, bytes, record-aware byte limits or chunk selection. Default outp
 | `--additional-suffix VALUE` | append SUFFIX to generated names |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-t VALUE`, `--separator VALUE` | Use a single byte as the record separator. Use \0 for NUL. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -35,6 +38,7 @@ Use `--help` for the complete option list.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
+- `-t` keeps the separator in each record. `-u` writes round-robin fragments immediately, including a partial final record. `--verbose` reports new files and filter invocations on stdout.
 - Existing output files are refused. Size-dependent stdin modes may spool input to temporary storage.
 - --filter runs the supported pure MoonBit shell profile; external children still require launcher permission.
 

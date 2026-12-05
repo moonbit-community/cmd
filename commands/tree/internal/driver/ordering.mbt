@@ -1,0 +1,97 @@
+///|
+priv suberror SortError {
+  InvalidSort(String)
+}
+
+///|
+fn sort_mode(parsed : @cli.ParsedArgs) -> @ordering.Sort raise SortError {
+  let mut mode : @ordering.Sort = Name
+  let values = parsed.values("sort").iter()
+  for item in parsed.order {
+    mode = match item {
+      "sort" => {
+        let value = values.next().unwrap()
+        match value.to_lower() {
+          "name" => Name
+          "size" => Size
+          "version" => Version
+          "mtime" => Modified
+          "ctime" => Changed
+          "none" => Unsorted
+          _ => raise InvalidSort(value)
+        }
+      }
+      "mtime-sort" => Modified
+      "ctime-sort" => Changed
+      "version-sort" => Version
+      "unsorted" => Unsorted
+      _ => mode
+    }
+  }
+  mode
+}
+
+///|
+async fn sort_children(
+  nodes : Array[TreeNode],
+  options : TreeOptions,
+) -> Unit raise TreeError {
+  guard nodes.length() >= 2 && options.order != Unsorted else { return }
+  let ranked : Array[(TreeNode, @ordering.Key)] = []
+  for node in nodes {
+    let key = match options.order {
+      Size =>
+        match node.size {
+          Some(size) => size
+          None => entry_size(node.path)
+        }
+      Modified | Changed => {
+        let (seconds, _) = try {
+          if options.order == Modified {
+            @fs.mtime(node.path, follow_symlink=false)
+          } else {
+            @fs.ctime(node.path, follow_symlink=false)
+          }
+        } catch {
+          error =>
+            raise TreeError(
+              "cannot read time of '" + node.path + "': " + error.to_string(),
+            )
+        }
+        seconds
+      }
+      _ => 0L
+    }
+    ranked.push(
+      (
+        node,
+        {
+          name: @utf8.encode(node.name),
+          directory: node.directory,
+          number: key,
+        },
+      ),
+    )
+  }
+  ranked.sort_by((a, b) => {
+    options.order.compare(
+      a.1,
+      b.1,
+      group=options.group,
+      reverse=options.reverse,
+    )
+  })
+  for i, entry in ranked {
+    nodes[i] = entry.0
+  }
+}
+
+///|
+async fn entry_size(path : String) -> Int64 raise TreeError {
+  @fs.file_size(path) catch {
+    error =>
+      raise TreeError(
+        "cannot read size of '" + path + "': " + error.to_string(),
+      )
+  }
+}

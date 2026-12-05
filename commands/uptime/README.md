@@ -6,6 +6,7 @@ Print elapsed Linux system uptime.
 
 ```sh
 moonx cli/uptime -p
+moonx cli/uptime --since
 ```
 
 ## Common options
@@ -16,12 +17,13 @@ moonx cli/uptime -p
 | Option | Description |
 | --- | --- |
 | `-p`, `--pretty` | Show elapsed uptime in words. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-s`, `--since` | Print the Linux boot time in the selected timezone. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Reads the first value of /proc/uptime, including suspend time. Calendar boot time, load averages and logged-in user counts are outside this profile.
+`-p` uses `/proc/uptime`, including suspend time. `-s` reads the `btime` record in `/proc/stat` and prints the boot time in the active timezone. Load averages and logged-in user counts in the default display remain outside the supported profile.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

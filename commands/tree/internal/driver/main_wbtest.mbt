@@ -26,6 +26,7 @@ test "tree option parsing keeps the last level and supports clusters" {
 test "tree rejects negative levels" {
   try parse_arguments(["-L", "-1"]) catch {
     TreeError(message) => assert_true(message.contains("Invalid level"))
+    error => raise error
   } noraise {
     _ => fail("negative level must be rejected")
   }
@@ -37,11 +38,13 @@ async test "tree rendering uses deterministic C locale branches" {
     name: ".",
     path: ".",
     kind: Directory,
+    directory: true,
     children: [
       {
         name: "a",
         path: "./a",
         kind: Directory,
+        directory: true,
         children: [],
         size: None,
         note: None,
@@ -51,6 +54,7 @@ async test "tree rendering uses deterministic C locale branches" {
         name: "b",
         path: "./b",
         kind: Regular,
+        directory: false,
         children: [],
         size: None,
         note: None,
@@ -65,7 +69,7 @@ async test "tree rendering uses deterministic C locale branches" {
   let output = TreeOutput::new(chunk => bytes.write_bytesview(chunk[:]))
   render_node(
     root,
-    parse_arguments(["--noreport"]).options,
+    { ..parse_arguments(["--noreport"]).options, name_locale: CBytes, },
     "",
     true,
     true,

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "rm",
-  "help": "Usage: rm [OPTION]... FILE...\n{{help:force:0}}\n  -i                      prompt for each removal using stdin\n  -I                      prompt once for recursion or more than three operands\n      --interactive[=WHEN] never, once or always (default with option)\n{{help:recursive:0}}\n                          reject symbolic links with trailing separators\n{{help:dir:0}}\n{{help:verbose:0}}\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: rm [OPTION]... FILE...\n{{help:force:0}}\n  -i                      prompt for each removal using stdin\n  -I                      prompt once for recursion or more than three operands\n      --interactive[=WHEN] never, once or always (default with option)\n{{help:recursive:0}}\n                          reject symbolic links with trailing separators\n{{help:dir:0}}\n{{help:verbose:0}}\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:one-file-system:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "dir",
     "force",
@@ -9,9 +9,21 @@
     "preserve-root",
     "no-preserve-root",
     "recursive",
-    "verbose"
+    "verbose",
+    "prompt-each",
+    "prompt-once",
+    "one-file-system"
   ],
-  "readme_options": ["recursive","force","dir","interactive","verbose","help","version"],
+  "readme_options": [
+    "recursive",
+    "force",
+    "dir",
+    "interactive",
+    "verbose",
+    "help",
+    "version",
+    "one-file-system"
+  ],
   "options": [
     {
       "name": "recursive",
@@ -146,6 +158,39 @@
       "short": "R",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "prompt-each",
+      "aliases": [
+        "-i"
+      ],
+      "value": "none",
+      "description": "Prompt before each removal.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "prompt-once",
+      "aliases": [
+        "-I"
+      ],
+      "value": "none",
+      "description": "Prompt once for a recursive removal or more than three operands.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "one-file-system",
+      "aliases": [
+        "--one-file-system"
+      ],
+      "value": "none",
+      "description": "Restrict recursive removal to the operand filesystem. Nested directories require device IDs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --one-file-system   keep recursive removal on the operand filesystem; nested directories require device IDs"
+      ]
     }
   ],
   "tables": [
@@ -162,7 +207,8 @@
         "preserve-root",
         "no-preserve-root",
         "help",
-        "version"
+        "version",
+        "one-file-system"
       ]
     }
   ]

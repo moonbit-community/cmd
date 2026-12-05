@@ -2,14 +2,15 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: uptime -p\nPrint elapsed Linux system uptime.\n  -p, --pretty  Show elapsed uptime in words.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: uptime -p|-s\nPrint elapsed Linux system uptime.\n  -p, --pretty  Show elapsed uptime in words.\n  -s, --since   Show the local date and time when the system booted.\n  -h, --help      display this help and exit\n  -V, --version   display version and exit\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("pretty", short='p'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @cli.flag("help", short='h'),
+    @cli.flag("version", short='V', repeatable=false),
+    @cli.flag("since", short='s'),
   ]
 }

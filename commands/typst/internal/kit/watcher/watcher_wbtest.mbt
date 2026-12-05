@@ -308,20 +308,26 @@ async test "wait: batches events" {
     let elapsed = @async.now() - start
     inspect(elapsed >= 90L && elapsed < 2000L, content="true")
 
-    // Events that keep coming are bunched up, but not for longer than
-    // `STARVE_TIMEOUT`.
-    group.spawn_bg(no_wait=true, () => {
-      for _ in 0..<60 {
-        inject(watcher, Modified, "a")
-        @async.sleep(50)
+    // Keep an event ready when the consumer takes the previous one.
+    // A periodic producer can instead miss the quiet window on a busy runner.
+    let events : @aqueue.Queue[Result[Event, NotifyError]] = @aqueue.Queue(
+      kind=Blocking(1),
+    )
+    let event : Result[Event, NotifyError] = Ok({ kind: Modified, path: "a", })
+    events.put(event)
+    let producer : @async.Task[Unit] = group.spawn(no_wait=true, () => {
+      for ;; {
+        events.put(event)
       }
     })
-    @async.sleep(10)
-    let start = @async.now()
-    watcher.wait()
-    let elapsed = @async.now() - start
-    // (The events keep coming for three seconds.)
-    inspect(elapsed >= 450L && elapsed < 2500L, content="true")
+    defer producer.cancel()
+    let busy = { ..watcher, rx: Receiver(events), }
+    let start = @platform.monotonic_nanos()
+    assert_true(returns_within(busy, 10000))
+    assert_true(
+      @platform.monotonic_nanos() - start >=
+      STARVE_TIMEOUT.to_int64() * 1000000L,
+    )
   })
 }
 

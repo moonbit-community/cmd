@@ -2,31 +2,37 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n"
+  "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("recursive", short='R'),
-    @cli.flag("recursive", short='r'),
-    @cli.flag("force", short='f'),
-    @cli.flag("no-clobber", short='n'),
-    @cli.flag("interactive", short='i'),
-    @cli.flag("update", short='u'),
-    @cli.option("update-mode"),
-    @cli.flag("backup", short='b'),
-    @cli.option("backup-control"),
-    @cli.option("suffix", short='S'),
-    @cli.flag("dereference-command-line", short='H'),
-    @cli.flag("dereference", short='L'),
-    @cli.flag("no-dereference", short='P'),
-    @cli.flag("no-target-directory", short='T'),
-    @cli.flag("preserve", short='p'),
-    @cli.option("no-preserve"),
     @cli.flag("archive", short='a'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
+    @cli.flag("backup", short='b').with_spellings(["-b"]),
+    @cli.optional("backup-control").with_spellings(["--backup"]),
+    @cli.flag("dereference", short='L'),
+    @cli.flag("dereference-command-line", short='H'),
+    @cli.flag("force", short='f'),
+    @cli.flag("interactive", short='i'),
+    @cli.flag("no-clobber", short='n'),
+    @cli.flag("no-dereference", short='P'),
+    @cli.option("no-preserve"),
+    @cli.flag("no-target-directory", short='T'),
+    @cli.flag("preserve", short='p').with_spellings(["-p"]),
+    @cli.optional("preserve-attributes").with_spellings(["--preserve"]),
+    @cli.flag("recursive", short='R'),
+    @cli.flag("recursive", short='r').with_spellings(["-r"]),
     @cli.flag("remove-destination"),
+    @cli.flag("strip-trailing-slashes"),
+    @cli.option("suffix", short='S'),
+    @cli.option("target-directory", short='t'),
+    @cli.flag("update", short='u').with_spellings(["-u"]),
+    @cli.optional("update-mode").with_spellings(["--update"]),
+    @cli.flag("verbose", short='v'),
+    @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
+    @cli.optional("context").with_spellings(["--context"]),
+    @cli.flag("help"),
+    @cli.flag("version", repeatable=false),
   ]
 }

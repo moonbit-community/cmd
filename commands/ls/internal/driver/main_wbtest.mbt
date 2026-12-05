@@ -71,13 +71,17 @@ test "time sorting uses nanoseconds with bytewise ties and reverse order" {
     kind: Some(Regular),
     timestamp: Some({ seconds: 10L, nanoseconds: 2, }),
     size: Some(1L),
+    directory_for_sort: false,
+    display_width: 0,
   }
   let older : Entry = {
     name: "a",
     path: "a",
     kind: Some(Regular),
     timestamp: Some({ seconds: 10L, nanoseconds: 1, }),
+    directory_for_sort: false,
     size: Some(1L),
+    display_width: 0,
   }
   let options = ls_options(parse_arguments(["-c"]))
   assert_true(compare_entries(newer, older, options) < 0)

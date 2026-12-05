@@ -45,6 +45,8 @@ do not qualify complete development or published acceptance.
 
 ## Ownership and assertions
 
+Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
+
 Package tests own parser tables, numeric boundaries and private state. Keep
 large original corpora in the owning package's `fixtures/`, preserve their independent expected
 values, and fail on missing files. Command scenarios own argument mapping,
@@ -119,7 +121,7 @@ Each run retains the selection, structured result stream, stage durations and a
 short summary of counts and nonpassing results. Successful temporary fixtures
 are removed. Network success observations are compacted into one JSONL stream
 per scenario, preserving relative paths, file kinds and exact hexadecimal bytes.
-Failures retain raw directories and diagnostics. Compaction reads, writes and
+The ls hyperlink comparison gives its reference container a fixed hostname and checks the complete file URL. Failures retain raw directories and diagnostics. Compaction reads, writes and
 cleanup must complete before the scenario passes.
 
 Results are `pass`, `fail`, `skip` or `infra`. Availability, local contract,
@@ -160,6 +162,12 @@ failed, cancelled or unexpectedly skipped dependencies cannot pass. Main pushes
 repeat selection and execution on the actual merged commit. macOS and Windows
 remain independent required checks. `ci import` rejects incomplete inventories,
 changed bytes and mismatched source/toolchain; it never rebuilds candidate tools.
+
+An `expected_files` entry can specify `archive_members` for a newly written TAR or ZIP. Each item gives the member path and hexadecimal payload in archive order. The runner lists and reads the members with a system archiver on both sides. Other outputs retain byte-for-byte comparison. Use a decimal string such as `"size_bytes": "10240"` with the `size` observation to check record padding alongside archive members. Cases that promise specific archive headers can assert the raw `content_hex` separately.
+
+For repeated tar member names or interrupted creation, `tar_records` checks each header's path, type flag, declared size, link target and the payload bytes actually written. The comparison verifies header checksums, block padding and total output length. This works when the last member's payload or the archive end markers have not been flushed.
+
+An HTTP fixture address in text stdin or an environment value starts the fixture server and gives the original process access to the same endpoint. Hexadecimal stdin is passed literally.
 
 Within a differential run, at most two reusable containers own compatible mount
 and network configurations. Each invocation has a separate working directory,

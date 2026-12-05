@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "sort",
-  "help": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n{{help:numeric-sort:0}}\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n{{help:files0-from:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n{{help:numeric-sort:0}}\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "batch-size",
     "buffer-size",
@@ -27,9 +27,21 @@
     "temporary-directory",
     "unique",
     "version-sort",
-    "zero-terminated"
+    "zero-terminated",
+    "files0-from"
   ],
-  "readme_options": ["numeric-sort","reverse","unique","stable","key","field-separator","output","buffer-size","help","version"],
+  "readme_options": [
+    "numeric-sort",
+    "reverse",
+    "unique",
+    "stable",
+    "key",
+    "field-separator",
+    "output",
+    "buffer-size",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "reverse",
@@ -353,6 +365,19 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "files0-from",
+      "aliases": [
+        "--files0-from"
+      ],
+      "value": "required",
+      "description": "Read NUL-delimited input filenames from FILE or standard input.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin)."
+      ]
     }
   ],
   "tables": [
@@ -385,7 +410,8 @@
         "check-quiet",
         "key",
         "field-separator",
-        "help"
+        "help",
+        "files0-from"
       ]
     }
   ]

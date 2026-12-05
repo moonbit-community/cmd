@@ -43,7 +43,7 @@ priv struct Modules {
 }
 
 ///|
-fn Modules::new(options : CliOptions) -> Modules raise {
+fn Modules::new(options : CliOptions) -> Modules {
   let home = module_home(@platform.is_windows(), @env.get_env_var)
   let origin = @path.Path(@env.args().get(0).unwrap_or("."))
     .resolve()
@@ -55,9 +55,13 @@ fn Modules::new(options : CliOptions) -> Modules raise {
     options.library_paths.map(path => @path.Path(path).resolve().to_string())
   }
   let mut globals = @ast.Env::new()
-  for name, value in options.arguments {
-    globals = globals.set(name, @json.parse(value))
+  for name, value in options.named {
+    globals = globals.set(name, value)
   }
+  globals = globals.set("ARGS", {
+    "positional": Json::array(options.positional),
+    "named": Json::object(options.named),
+  })
   {
     paths,
     home,
@@ -203,20 +207,10 @@ async fn Modules::link(
       error => raise error
     }
     if dependency.data {
-      let value = try {
-        let file = @fs.open(path, mode=ReadOnly)
-        defer file.close()
-        if dependency.metadata is { "raw": True, .. } {
-          Json::string(@utf8.decode_lossy(file.read_all().binary()))
-        } else {
-          let parser = StreamInput::new(file)
-          let values : Array[Json] = []
-          while parser.next_json() is Some(value) {
-            values.push(value)
-          }
-          Json::array(values)
-        }
-      } catch {
+      let value = read_data_file(
+        path,
+        raw=dependency.metadata is { "raw": True, .. },
+      ) catch {
         StreamError(message, line, column) =>
           if optional {
             continue

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "split",
-  "help": "Usage: split [OPTION]... [FILE [PREFIX]]\nSplit FILE (or stdin) into byte-preserving pieces; default PREFIX is x.\n{{help:lines:0}}\n{{help:bytes:0}}\n{{help:line-bytes:0}}\n{{help:number:0}}\n{{help:suffix-length:0}}\n{{help:numeric-suffixes-short-d:0}}\n{{help:hex-suffixes-short-x:0}}\n{{help:additional-suffix:0}}\n{{help:elide-empty-files:0}}\n{{help:filter:0}}\n{{help:help:0}}\n{{help:version:0}}\nExisting named outputs are refused; filters own their explicit file writes.\nFilters support shared shell arithmetic assignment, backticks and expanded here-documents.\nLine-byte and unknown-size partition layouts require temporary write access.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n",
+  "help": "Usage: split [OPTION]... [FILE [PREFIX]]\nSplit FILE (or stdin) into byte-preserving pieces; default PREFIX is x.\n{{help:lines:0}}\n{{help:bytes:0}}\n{{help:line-bytes:0}}\n{{help:number:0}}\n{{help:suffix-length:0}}\n{{help:numeric-suffixes-short-d:0}}\n{{help:hex-suffixes-short-x:0}}\n{{help:additional-suffix:0}}\n{{help:elide-empty-files:0}}\n{{help:filter:0}}\n{{help:separator:0}}\n{{help:unbuffered:0}}\n{{help:verbose:0}}\n{{help:help:0}}\n{{help:version:0}}\nExisting named outputs are refused; filters own their explicit file writes.\nFilters support shared shell arithmetic assignment, backticks and expanded here-documents.\nLine-byte and unknown-size partition layouts require temporary write access.\n\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n",
   "catalog_options": [
     "bytes",
     "lines",
@@ -12,9 +12,22 @@
     "suffix-length",
     "additional-suffix",
     "elide-empty-files",
-    "filter"
+    "filter",
+    "separator",
+    "unbuffered",
+    "verbose"
   ],
-  "readme_options": ["lines","bytes","line-bytes","number","suffix-length","additional-suffix","help","version"],
+  "readme_options": [
+    "lines",
+    "bytes",
+    "line-bytes",
+    "number",
+    "suffix-length",
+    "additional-suffix",
+    "help",
+    "version",
+    "separator"
+  ],
   "options": [
     {
       "name": "lines",
@@ -213,6 +226,49 @@
       "help_lines": [
         "  -x, --hex-suffixes[=FROM]      hexadecimal suffixes"
       ]
+    },
+    {
+      "name": "separator",
+      "aliases": [
+        "-t",
+        "--separator"
+      ],
+      "value": "required",
+      "description": "Use a single byte as the record separator. Use \\0 for NUL.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "t",
+      "help_lines": [
+        "  -t, --separator=SEP       terminate records with SEP (\\0 for NUL)"
+      ]
+    },
+    {
+      "name": "unbuffered",
+      "aliases": [
+        "-u",
+        "--unbuffered"
+      ],
+      "value": "none",
+      "description": "Write round-robin fragments immediately as input arrives.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "u",
+      "help_lines": [
+        "  -u, --unbuffered          write round-robin output immediately"
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Announce each output file or filter on standard output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --verbose             announce file and filter creation on stdout"
+      ]
     }
   ],
   "tables": [
@@ -233,7 +289,10 @@
         "elide-empty-files",
         "filter",
         "help",
-        "version"
+        "version",
+        "separator",
+        "unbuffered",
+        "verbose"
       ]
     }
   ]

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype or target columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n"
+  "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n"
 }
 
 ///|

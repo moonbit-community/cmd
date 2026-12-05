@@ -392,8 +392,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/sed@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: sed [-nE] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/=, s/RE/REPLACEMENT/[gNp], h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
+      "source_version": "workspace cli/sed@0.2.11 metadata contract",
+      "expected_stdout_text": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n  -s, --separate   Treat input files as separate streams.\n  -z, --null-data  Terminate records with NUL.\n  -u, --unbuffered  Read minimal input and flush output between records.\n  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping.\n  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation.\n      --follow-symlinks  Follow symlinks in in-place mode.\n      --sandbox    Disable e, r, R, w, W and substitution e/w operations.\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
       "expected_stderr_text": ""
     },
     {
@@ -411,8 +411,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/sed@0.2.4 metadata contract",
-      "expected_stdout_text": "sed 0.2.8\n",
+      "source_version": "workspace cli/sed@0.2.11 metadata contract",
+      "expected_stdout_text": "sed 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -2840,7 +2840,7 @@
         }
       ],
       "expected_status": 1,
-      "expected_stderr_text": "sed: cli/core/cli.CliError.CliError\n",
+      "expected_stderr_text": "sed: in-place editing requires preserving file ownership and mode\n",
       "expected_files": [
         {
           "path": "source",
@@ -2858,7 +2858,7 @@
       "comparison": "contract",
       "stdin_text": "",
       "expected_stdout_text": "",
-      "expected_rejection": "CliError",
+      "expected_rejection": "in-place editing requires preserving file ownership and mode",
       "observe": [
         "content",
         "type"
@@ -2867,7 +2867,7 @@
         "in-place",
         "no-mutation"
       ],
-      "source_version": "Documented unsupported option must reject without mutation; current generic parser diagnostic is not a dedicated in-place diagnostic"
+      "source_version": "In-place replacement requires host ownership and permission metadata."
     },
     {
       "id": "coverage-sed-silent",
@@ -2888,7 +2888,7 @@
     {
       "id": "coverage-sed-in-place-short",
       "command": "sed",
-      "expected_rejection": "CliError",
+      "expected_rejection": "in-place editing requires preserving file ownership and mode",
       "args": [
         "-i",
         "s/a/b/",
@@ -2901,7 +2901,7 @@
         }
       ],
       "expected_status": 1,
-      "expected_stderr_text": "sed: cli/core/cli.CliError.CliError\n",
+      "expected_stderr_text": "sed: in-place editing requires preserving file ownership and mode\n",
       "expected_files": [
         {
           "path": "source",
@@ -2940,6 +2940,5248 @@
       "coverage": [
         "extended-regexp"
       ]
+    },
+    {
+      "id": "upstream-sed-translate",
+      "command": "sed",
+      "args": [
+        "y/abc/ABC/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "CAB CAB\nABC",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "cab cab\nabc"
+    },
+    {
+      "id": "upstream-sed-translate-separator",
+      "command": "sed",
+      "args": [
+        "y#\\#ab#xBA#"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "xBA\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "#ab\n"
+    },
+    {
+      "id": "upstream-sed-translate-escaped",
+      "command": "sed",
+      "args": [
+        "y/\\x61\\o142\\d99/ABC/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ACB\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "acb\n"
+    },
+    {
+      "id": "upstream-sed-translate-ranges",
+      "command": "sed",
+      "args": [
+        "2,3y/ab/ba/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ba\nba\nab\nab\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "ba\nab\nba\nab\n"
+    },
+    {
+      "id": "upstream-sed-translate-utf8",
+      "command": "sed",
+      "args": [
+        "y/中é/🙂A/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "🙂-A-🙂\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "中-é-中\n"
+    },
+    {
+      "id": "upstream-sed-translate-overlap",
+      "command": "sed",
+      "args": [
+        "y/aa/AB/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "B\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "a\n"
+    },
+    {
+      "id": "upstream-sed-translate-hold",
+      "command": "sed",
+      "args": [
+        "N;y/\\n#/#\\n/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n#b\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": true,
+      "stdin_text": "a#\nb\n"
+    },
+    {
+      "id": "upstream-sed-translate-unequal",
+      "command": "sed",
+      "args": [
+        "y/a/bc/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: strings for `y' command are different lengths\n",
+      "comparison": "contract",
+      "coverage": [
+        "expression"
+      ],
+      "oracle": false,
+      "stdin_text": "abc"
+    },
+    {
+      "id": "upstream-sed-separate-last",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "$p",
+        "first",
+        "empty",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "b\ne\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-line-numbers",
+      "command": "sed",
+      "args": [
+        "--separate",
+        "-n",
+        "=",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "1\n2\n1\n2\n3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-numeric-ranges",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "1,2p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-hold",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "x;p;x;h",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "\na\n\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-next",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "N;p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-quit",
+      "command": "sed",
+      "args": [
+        "-s",
+        "1q",
+        "first",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-missing-terminator",
+      "command": "sed",
+      "args": [
+        "-s",
+        "p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a"
+        },
+        {
+          "path": "last",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\nb\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-zero-range",
+      "command": "sed",
+      "args": [
+        "-n",
+        "0,/a/p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "expression"
+      ],
+      "stdin_hex": "610a620a610a",
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-zero-range",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "0,/c/p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "last",
+          "content_text": "c\nd\ne\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-separate-retains-previous-pattern",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "1{/a/p;};2s//X/p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\na\n"
+        },
+        {
+          "path": "last",
+          "content_text": "ba\nba\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nX\nba\nbX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-records",
+      "command": "sed",
+      "args": [
+        "-z",
+        "s/a/A/g"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610a6200636100",
+      "expected_status": 0,
+      "expected_stdout_hex": "410a6200634100",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-multiline",
+      "command": "sed",
+      "args": [
+        "--null-data",
+        "-n",
+        "N;P;D"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610062006300",
+      "expected_status": 0,
+      "expected_stdout_hex": "61006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-hold",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "1h;2{H;g;p;}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610a41006200",
+      "expected_status": 0,
+      "expected_stdout_hex": "610a41006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-n-and-print",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "n;p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "6100620063",
+      "expected_status": 0,
+      "expected_stdout_hex": "6200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-unterminated",
+      "command": "sed",
+      "args": [
+        "-z",
+        "s/b/B/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610062",
+      "expected_status": 0,
+      "expected_stdout_hex": "610042",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-append-insert",
+      "command": "sed",
+      "args": [
+        "-z",
+        "-e",
+        "1i INSERT",
+        "-e",
+        "1a APPEND",
+        "-e",
+        "="
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "61006200",
+      "expected_status": 0,
+      "expected_stdout_hex": "494e534552540031006100415050454e440a32006200",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-range-change",
+      "command": "sed",
+      "args": [
+        "-z",
+        "1,2c CHANGED"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "610062006300",
+      "expected_status": 0,
+      "expected_stdout_hex": "4348414e474544006300",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-control-data",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "p"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data"
+      ],
+      "stdin_hex": "000a00ff00",
+      "expected_status": 0,
+      "expected_stdout_hex": "000a00ff00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-nul-separate",
+      "command": "sed",
+      "args": [
+        "-szn",
+        "$p",
+        "first",
+        "last"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "content_hex": "61006200"
+        },
+        {
+          "path": "last",
+          "content_hex": "630a0064"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "null-data",
+        "separate"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_hex": "620064",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-unbuffered",
+      "command": "sed",
+      "args": [
+        "-u",
+        "2q"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "one\ntwo\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "unbuffered"
+      ]
+    },
+    {
+      "id": "upstream-sed-unbuffered-null",
+      "command": "sed",
+      "args": [
+        "--unbuffered",
+        "-z",
+        "s/a/A/g"
+      ],
+      "stdin_text": "a\u0000ba\u0000",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "A\u0000bA\u0000",
+      "expected_stderr_text": "",
+      "coverage": [
+        "unbuffered",
+        "null-data"
+      ]
+    },
+    {
+      "id": "upstream-sed-follow-symlinks-stdout",
+      "command": "sed",
+      "args": [
+        "--follow-symlinks",
+        "s/a/A/"
+      ],
+      "stdin_text": "a\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "A\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "follow-symlinks"
+      ]
+    },
+    {
+      "id": "upstream-sed-in-place-backup-boundary",
+      "command": "sed",
+      "args": [
+        "--follow-symlinks",
+        "-i.bak",
+        "s/a/A/",
+        "file"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "file",
+          "content_text": "a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: in-place editing requires preserving file ownership and mode\n",
+      "coverage": [
+        "in-place",
+        "follow-symlinks"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "content_text": "a\n"
+        },
+        {
+          "path": "file.bak",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "in-place editing requires preserving file ownership and mode"
+    },
+    {
+      "id": "upstream-sed-shared-pipe",
+      "command": "sed",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "scenario",
+      "host_platforms": [
+        "posix"
+      ],
+      "normalizations": [],
+      "coverage": [
+        "unbuffered"
+      ]
+    },
+    {
+      "id": "upstream-sed-list-plain",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abcdefg$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-automatic",
+      "command": "sed",
+      "args": [
+        "l"
+      ],
+      "stdin_text": "item\nnext",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "item$\nitem\nnext$\nnext",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-empty",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "\n\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "$\n$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-empty-input",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-raw-bytes",
+      "command": "sed",
+      "args": [
+        "-nl0",
+        "l"
+      ],
+      "stdin_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\\000\\001\\002\\003\\004\\005\\006\\a\\b\\t$\n\\v\\f\\r\\016\\017\\020\\021\\022\\023\\024\\025\\026\\027\\030\\031\\032\\033\\034\\035\\036\\037 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\\177\\200\\201\\202\\203\\204\\205\\206\\207\\210\\211\\212\\213\\214\\215\\216\\217\\220\\221\\222\\223\\224\\225\\226\\227\\230\\231\\232\\233\\234\\235\\236\\237\\240\\241\\242\\243\\244\\245\\246\\247\\250\\251\\252\\253\\254\\255\\256\\257\\260\\261\\262\\263\\264\\265\\266\\267\\270\\271\\272\\273\\274\\275\\276\\277\\300\\301\\302\\303\\304\\305\\306\\307\\310\\311\\312\\313\\314\\315\\316\\317\\320\\321\\322\\323\\324\\325\\326\\327\\330\\331\\332\\333\\334\\335\\336\\337\\340\\341\\342\\343\\344\\345\\346\\347\\350\\351\\352\\353\\354\\355\\356\\357\\360\\361\\362\\363\\364\\365\\366\\367\\370\\371\\372\\373\\374\\375\\376\\377$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-utf8",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "Aé文🌓\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "A\\303\\251\\346\\226\\207\\360\\237\\214\\223$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-default-boundary",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx$\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx$\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\nx$\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\nxx$\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\nx$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-control-boundary",
+      "command": "sed",
+      "args": [
+        "-nl5",
+        "l"
+      ],
+      "stdin_text": "abc\t\\\u0001\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\\\n\\t\\\\\\\n\\001$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-one",
+      "command": "sed",
+      "args": [
+        "-n",
+        "-l",
+        "1",
+        "l"
+      ],
+      "stdin_text": "\u0001ab\\\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\\\n\\001\\\na\\\nb\\\n\\\\$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-zero",
+      "command": "sed",
+      "args": [
+        "-n",
+        "--line-length=0",
+        "l"
+      ],
+      "stdin_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-last-option",
+      "command": "sed",
+      "args": [
+        "-n",
+        "-l8",
+        "--line-length",
+        "4",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\\\ndef\\\ng$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-after-script",
+      "command": "sed",
+      "args": [
+        "-ne",
+        "l",
+        "-l3"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ab\\\ncd\\\nef\\\ng$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-local-width",
+      "command": "sed",
+      "args": [
+        "-n",
+        "-l",
+        "4",
+        "l 2;l;l0"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\\\nb\\\nc\\\nd\\\ne\\\nf\\\ng$\nabc\\\ndef\\\ng$\nabcdefg$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-zero-padding",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l 0004"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\\\ndef\\\ng$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-query-env",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "abcdefghi\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLS": "6"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abcd\\\nefgh\\\ni$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-override-env",
+      "command": "sed",
+      "args": [
+        "-nl4",
+        "l"
+      ],
+      "stdin_text": "abcdefghi\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLS": "10"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\\\ndef\\\nghi$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-env-one",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLS": "1"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\nxxxx$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-env-prefix",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l"
+      ],
+      "stdin_text": "abcdefghi\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLS": " +6x"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abcd\\\nefgh\\\ni$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-negative-width",
+      "command": "sed",
+      "args": [
+        "-n",
+        "--line-length=-4",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abcdefg$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-prefix-width",
+      "command": "sed",
+      "args": [
+        "-n",
+        "--line-length=  +04tail",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\\\ndef\\\ng$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-invalid-width",
+      "command": "sed",
+      "args": [
+        "-n",
+        "--line-length=word",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abcdefg$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-blank-width",
+      "command": "sed",
+      "args": [
+        "-n",
+        "--line-length=",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abcdefg$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-wide-number",
+      "command": "sed",
+      "args": [
+        "-n",
+        "--line-length=4294967299",
+        "l"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ab\\\ncd\\\nef\\\ng$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-wrap-script-number",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l 4294967299"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ab\\\ncd\\\nef\\\ng$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-join",
+      "command": "sed",
+      "args": [
+        "-n",
+        "N;l 5"
+      ],
+      "stdin_text": "ab\ncd\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ab\\n\\\ncd$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-null",
+      "command": "sed",
+      "args": [
+        "-nz",
+        "l 4"
+      ],
+      "stdin_hex": "61626300645c090a00",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_hex": "6162632400645c5c5c005c745c005c6e2400",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-null-join",
+      "command": "sed",
+      "args": [
+        "-nz",
+        "N;l 8"
+      ],
+      "stdin_hex": "6162630064656600",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_hex": "6162635c3030305c006465662400",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-hold",
+      "command": "sed",
+      "args": [
+        "-n",
+        "h;s/a/aa/;l;x;l"
+      ],
+      "stdin_text": "a\tb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "aa\\tb$\na\\tb$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-addresses",
+      "command": "sed",
+      "args": [
+        "-n",
+        "1,2l 3;3!p"
+      ],
+      "stdin_text": "abc\ndef\nghi\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ab\\\nc$\nabc\nde\\\nf$\ndef\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-selected",
+      "command": "sed",
+      "args": [
+        "-n",
+        "/./{l 4;p;}"
+      ],
+      "stdin_text": "a\tb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\\t\\\nb$\na\tb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-missing-delimiter",
+      "command": "sed",
+      "args": [
+        "p;l 3"
+      ],
+      "stdin_text": "abc",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\nab\\\nc$\nabc",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-invalid-command-width",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l -1"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-list-junk-after-number",
+      "command": "sed",
+      "args": [
+        "-ne",
+        "p",
+        "-e",
+        "l2x"
+      ],
+      "stdin_text": "abcdefg\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #2, char 3: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-list-file-diagnostic",
+      "command": "sed",
+      "args": [
+        "-nf",
+        "script"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "script",
+          "content_text": "# one\nl 3x\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file script line 2: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-list-unicode-position",
+      "command": "sed",
+      "args": [
+        "-ne",
+        "s/é/e/;l2x"
+      ],
+      "stdin_text": "é\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 11: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-list-stdin-script",
+      "command": "sed",
+      "args": [
+        "-n",
+        "-f",
+        "-",
+        "data"
+      ],
+      "stdin_text": "l 3\n",
+      "files": [
+        {
+          "path": "data",
+          "content_text": "hi\tworld\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "hi\\\n\\t\\\nwo\\\nrl\\\nd$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-stdin-script-error",
+      "command": "sed",
+      "args": [
+        "-n",
+        "-f",
+        "-",
+        "data"
+      ],
+      "stdin_text": "# first\nl q\n",
+      "files": [
+        {
+          "path": "data",
+          "content_text": "unchanged\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file - line 2: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-list-multi-script-input",
+      "command": "sed",
+      "args": [
+        "-n",
+        "-e",
+        "h",
+        "-f",
+        "-",
+        "-e",
+        "x;l",
+        "data"
+      ],
+      "stdin_text": "s/a/b/;l\n",
+      "files": [
+        {
+          "path": "data",
+          "content_text": "a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b$\na$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-list-long-escaped",
+      "command": "sed",
+      "args": [
+        "-n",
+        "l 7"
+      ],
+      "stdin_hex": "01020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102010201020102",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "line-length"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002\\\n\\001\\\n\\002$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-stdin",
+      "command": "sed",
+      "args": [
+        "-n",
+        "F"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "-\n-\n-\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-explicit-stdin",
+      "command": "sed",
+      "args": [
+        "-n",
+        "F",
+        "-"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "-\n-\n-\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-unicode",
+      "command": "sed",
+      "args": [
+        "-n",
+        "F",
+        "文件"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "文件\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-many",
+      "command": "sed",
+      "args": [
+        "-n",
+        "F",
+        "empty",
+        "first",
+        "second",
+        "empty"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "first\nsecond\nsecond\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-last-address",
+      "command": "sed",
+      "args": [
+        "-n",
+        "$F",
+        "first",
+        "second",
+        "empty"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "empty\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-not-last",
+      "command": "sed",
+      "args": [
+        "-n",
+        "$!F",
+        "first",
+        "second",
+        "empty"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "second\nsecond\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-number",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2F",
+        "first",
+        "second"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "second\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-separate",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "$F",
+        "first",
+        "empty",
+        "second"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression",
+        "separate"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "first\nsecond\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-join",
+      "command": "sed",
+      "args": [
+        "-n",
+        "N;F",
+        "first",
+        "second"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "second\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-after-last-check",
+      "command": "sed",
+      "args": [
+        "-n",
+        "$p;F",
+        "first",
+        "second",
+        "empty"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "second\nsecond\nc\nempty\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-null",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "F"
+      ],
+      "stdin_hex": "78007900",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression",
+        "null-data"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_hex": "2d002d00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-bad-suffix",
+      "command": "sed",
+      "args": [
+        "F xxx"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-filename-with-output",
+      "command": "sed",
+      "args": [
+        "F"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "-\none\n-\ntwo\n-\nthree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-filename-files-stdin",
+      "command": "sed",
+      "args": [
+        "-n",
+        "F",
+        "-",
+        "first",
+        "-"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "-\n-\n-\nfirst\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-status",
+      "command": "sed",
+      "args": [
+        "2q7"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 7,
+      "expected_stdout_text": "one\ntwo\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-quiet",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2q 15"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 15,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-explicit",
+      "command": "sed",
+      "args": [
+        "-n",
+        "p;2Q 17"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 17,
+      "expected_stdout_text": "one\ntwo\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-no-print",
+      "command": "sed",
+      "args": [
+        "Q"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-no-print-after-first",
+      "command": "sed",
+      "args": [
+        "2Q 17"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 17,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-empty-input",
+      "command": "sed",
+      "args": [
+        "Q 42"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-no-input-after",
+      "command": "sed",
+      "args": [
+        "1q23",
+        "first",
+        "absent"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 23,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-missing-before",
+      "command": "sed",
+      "args": [
+        "q7",
+        "absent",
+        "first"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "sed: can't read absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sed-quit-missing-before-separate",
+      "command": "sed",
+      "args": [
+        "-s",
+        "Q 7",
+        "absent",
+        "second"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "first",
+          "content_text": "a\n"
+        },
+        {
+          "path": "second",
+          "content_text": "b\nc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "文件",
+          "content_text": "一\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression",
+        "separate"
+      ],
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: can't read absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sed-quit-last-no-newline",
+      "command": "sed",
+      "args": [
+        "q"
+      ],
+      "stdin_text": "first",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "first\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-quiet-no-newline",
+      "command": "sed",
+      "args": [
+        "-n",
+        "p;Q"
+      ],
+      "stdin_text": "first",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "first",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-flush-text",
+      "command": "sed",
+      "args": [
+        "-e",
+        "a appended",
+        "-e",
+        "q 12"
+      ],
+      "stdin_text": "first",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 12,
+      "expected_stdout_text": "first\nappended\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-drop-text",
+      "command": "sed",
+      "args": [
+        "-e",
+        "a appended",
+        "-e",
+        "Q 12"
+      ],
+      "stdin_text": "first",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 12,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-null-output",
+      "command": "sed",
+      "args": [
+        "-z",
+        "q 15"
+      ],
+      "stdin_hex": "6f6e65",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression",
+        "null-data"
+      ],
+      "normalizations": [],
+      "expected_status": 15,
+      "expected_stdout_hex": "6f6e6500",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-max-status",
+      "command": "sed",
+      "args": [
+        "q 255"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 255,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-truncate-status",
+      "command": "sed",
+      "args": [
+        "Q 257"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-zero-modulo",
+      "command": "sed",
+      "args": [
+        "q256"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-explicit-overflow",
+      "command": "sed",
+      "args": [
+        "q 4294967295"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quit-negative-status",
+      "command": "sed",
+      "args": [
+        "Q -1"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-quit-invalid-status",
+      "command": "sed",
+      "args": [
+        "q 1x"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-quit-reject-range",
+      "command": "sed",
+      "args": [
+        "1,2q"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-quit-quiet-reject-range",
+      "command": "sed",
+      "args": [
+        "1,$Q2"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-quit-script-file-line",
+      "command": "sed",
+      "args": [
+        "-f",
+        "expr"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [
+        {
+          "path": "expr",
+          "content_text": "p\n2,4Q3\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "file"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file expr line 2: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-script-file-missing",
+      "command": "sed",
+      "args": [
+        "-f",
+        "absent"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "file"
+      ],
+      "normalizations": [],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: couldn't open file absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sed-clear-default",
+      "command": "sed",
+      "args": [
+        "z"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\n\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-no-newline",
+      "command": "sed",
+      "args": [
+        "z"
+      ],
+      "stdin_text": "end",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-address",
+      "command": "sed",
+      "args": [
+        "2,3z"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "one\n\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-join",
+      "command": "sed",
+      "args": [
+        "-n",
+        "N;z;l"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-hold",
+      "command": "sed",
+      "args": [
+        "-n",
+        "h;z;G;l"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\\none$\n\\ntwo$\n\\nthree$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-test-flag",
+      "command": "sed",
+      "args": [
+        "-n",
+        "s/one/one/;z;t found;b end;:found;l;:end"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "$\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-null",
+      "command": "sed",
+      "args": [
+        "-z",
+        "z"
+      ],
+      "stdin_hex": "78007900",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression",
+        "null-data"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_hex": "0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-quit",
+      "command": "sed",
+      "args": [
+        "z;q"
+      ],
+      "stdin_text": "word",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-clear-bad-suffix",
+      "command": "sed",
+      "args": [
+        "zz"
+      ],
+      "stdin_text": "one\ntwo\nthree\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "expression"
+      ],
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-execute",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-execute-text",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "e printf ignored"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-read",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "r input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-read-one",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "R input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-write",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-write-one",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "W out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-read-without-name",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "r"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-write-without-name",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "w"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-range",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "1,2r input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-line-zero-read",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "0r input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-line-zero-execute",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "0e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: invalid usage of line address 0\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-line-zero-write",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "0w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: invalid usage of line address 0\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-negated",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "2!w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-regex-address",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "/x/r input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-nested",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "1{2{w out}}"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 5: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-before-permitted-output",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "p; w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-after-quit",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "q;e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-multiline",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "p\n  R input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 5: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-comment-line",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "# e, r, w\np; e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 14: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-write",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-write-no-name",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/w"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-next",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/e;p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-global",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/eg"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-print",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/ep"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-case",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/eI"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-multiline",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/eM"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-repeated",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/ee"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-write",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/ew out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-write-first",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/we ignored"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-comment",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/e# comment"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-trailing-space",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/e   "
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 10: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-spaces",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/ e  p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 11: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-crlf",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/e\r\np"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-invalid-flag",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/ez"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-double-print",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/epp"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: multiple `p' options to `s' command\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-double-global",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/egg"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: multiple `g' options to `s' command\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-zero",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/e00"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: number option to `s' command may not be zero\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-two-numbers",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/Y/2e3"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: multiple number options to `s' command\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-eval-bad-reference",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/\\1/e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: invalid reference \\1 on `s' command's RHS\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-sub-literal-e",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/ewe/p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ewe\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-comments",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "# e/r/w\ns/x/y/"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-insert",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "i e/r/w"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "e/r/w\ne/r/w\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-append",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "a r input"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "r input\nr input\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-translate",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "y/x/w/"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-hold",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "h;s/x/z/;G"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-group",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "/x/{s/x/e/;p}"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "e\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-branch",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "b end\ne\n:end"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-unmatched-address",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "2,3w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-existing-file",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "w out"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "preserved\n"
+        }
+      ],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "preserved\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-input-before-execution",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "p",
+        "-e",
+        "e",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #2, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-before-missing-script",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "w out",
+        "-f",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-after-missing-script",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-f",
+        "missing",
+        "-e",
+        "w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: couldn't open file missing: No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-unresolved-label-before-missing",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "b later",
+        "-f",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: couldn't open file missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-open-group-before-missing",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "{",
+        "-f",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: couldn't open file missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-earlier-script",
+      "command": "sed",
+      "args": [
+        "-e",
+        "p",
+        "--sandbox",
+        "-e",
+        "R src"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #2, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-file-line",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-f",
+        "rules"
+      ],
+      "files": [
+        {
+          "path": "rules",
+          "content_text": "# header\n/x/p\n  w out\n"
+        }
+      ],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file rules line 3: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-multiple-expression-position",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "# comment",
+        "-e",
+        "s/x/Y/; r data"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #2, char 9: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-file-eval-eol",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-f",
+        "rules"
+      ],
+      "files": [
+        {
+          "path": "rules",
+          "content_text": "p\ns/x/Y/e\np\n"
+        }
+      ],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file rules line 3: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-safe-script-file",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "-f",
+        "rules",
+        "data"
+      ],
+      "files": [
+        {
+          "path": "rules",
+          "content_text": "s/x/e/p\n"
+        },
+        {
+          "path": "data",
+          "content_text": "x\ny\n"
+        }
+      ],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "e\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-script-from-stdin",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-f",
+        "-",
+        "data"
+      ],
+      "files": [
+        {
+          "path": "data",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "p\nW out\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file - line 2: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-earlier-permitted-script",
+      "command": "sed",
+      "args": [
+        "-e",
+        "s/x/y/",
+        "--sandbox",
+        "-n",
+        "-e",
+        "p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "y\nsecond\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-early-action-after-rejection",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "e",
+        "--help"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-option-after-positional",
+      "command": "sed",
+      "args": [
+        "p; W out",
+        "--sandbox"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-abbreviation",
+      "command": "sed",
+      "args": [
+        "--sa",
+        "-n",
+        "s/x/Y/p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Y\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-abbreviation-rejection",
+      "command": "sed",
+      "args": [
+        "--sand",
+        "e"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-repeated",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "--sandbox",
+        "w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-escaped-delimiter",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s|x|ew/r|p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ew/r\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-permitted-case-flag",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/X/result/I p"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "result\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-empty-input",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "W out"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-nul-records",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-zn",
+        "s/x/e/p"
+      ],
+      "files": [],
+      "stdin_text": "x\u0000y\u0000",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "e\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-byte-location",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-e",
+        "s/猫/x/;w out"
+      ],
+      "files": [],
+      "stdin_text": "x\nsecond\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 10: e/r/w commands disabled in sandbox mode\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-global",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/A/Ig p"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "AAA\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-class",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/[a-z]/_/gi p"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "___\n__\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-capture",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/\\(x\\)/[\\1]/i p"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[X]xX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-number",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/z/2i p"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "XzX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-empty",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s//Y/i"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 6: cannot specify modifiers on empty regexp\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-empty-address",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "/x/s//Y/I"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: cannot specify modifiers on empty regexp\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-fold-empty-eval",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s//Y/eI"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: cannot specify modifiers on empty regexp\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-empty-multiline",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s//Y/M"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 6: cannot specify modifiers on empty regexp\n"
+    },
+    {
+      "id": "upstream-sed-sandbox-eval-escaped-backref",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "-n",
+        "s/x/\\\\1/e"
+      ],
+      "files": [],
+      "stdin_text": "XxX\nyZ\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "normalizations": [],
+      "coverage": [
+        "sandbox"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 9: e/r/w commands disabled in sandbox mode\n"
     }
   ]
 }

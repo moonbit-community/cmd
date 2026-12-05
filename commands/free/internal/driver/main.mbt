@@ -1,50 +1,72 @@
 ///|
-async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(metadata_help())
-    return
-  }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("free \{MODULE_VERSION}\n")
-    return
-  }
-  guard parsed.operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + parsed.operands[0])
-  }
+async fn show(settings : Settings) -> Unit {
   guard @async.platform is Linux else {
     raise Failure::Failure("query requires Linux procfs")
   }
-  let unit = match parsed.last_occurrence(["bytes", "kibi", "mebi", "gibi"]) {
-    Some("bytes") => 1L
-    Some("mebi") => 1048576L
-    Some("gibi") => 1073741824L
-    _ => 1024L
+  let mut remaining = settings.count
+  let mut second = None
+  let mut sample = ""
+  while true {
+    let now = @env.now() / 1000UL
+    if second != Some(now) {
+      let data = @fs.read_text("/proc/meminfo") catch {
+        @os_error.OsError(NotFound, ..) =>
+          raise Failure::Failure(
+            "Memory information file /proc/meminfo does not exist",
+          )
+        _ => raise Failure::Failure("Unable to create meminfo structure")
+      }
+      sample = @memory.report(data, settings.scale, settings.layout)
+      second = Some(now)
+    }
+    if remaining == Some(1) {
+      @stdio.stdout.text.write(sample)
+      break
+    }
+    if settings.layout is Line {
+      @stdio.stdout.text.write(sample[:sample.length() - 1].to_owned())
+    } else {
+      @stdio.stdout.text.write(sample)
+    }
+    remaining = remaining.map(n => n - 1)
+    @async.sleep(settings.interval_ms)
+    @stdio.stdout.text.write("\n")
   }
-  @stdio.stdout.text.write(
-    report(
-      @fs.read_text("/proc/meminfo"),
-      unit,
-      parsed.contains("wide"),
-      parsed.contains("total"),
-    ),
-  )
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  run() catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("free: \{message}: '\{option}'\n")
+  match
+    arguments(
+      @env.args()[1:],
+      posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    ) {
+    Help => @stdio.stdout.text.write(metadata_help())
+    PackageVersion => @stdio.stdout.text.write("free \{MODULE_VERSION}\n")
+    ProcpsVersion => @stdio.stdout.text.write("free from procps-ng 4.0.4\n")
+    Invalid(message) => {
+      @stdio.stderr.text.write("free: " + message + "\n")
       @env.exit(1)
     }
-    Failure::Failure(message) => {
-      @stdio.stderr.text.write("free: \{message}\n")
+    Usage(message) => {
+      if message is Some(text) {
+        @stdio.stderr.text.write("free: " + text + "\n")
+      }
+      @stdio.stderr.text.write(
+        "\nUsage:\n " + metadata_help()["Usage: ".length():].to_owned(),
+      )
       @env.exit(1)
     }
-    err => {
-      @stdio.stderr.text.write("free: \{err}\n")
-      @env.exit(1)
-    }
+    Report(settings) =>
+      show(settings) catch {
+        Failure::Failure(message) => {
+          @stdio.stderr.text.write("free: " + message + "\n")
+          @env.exit(1)
+        }
+        err => {
+          @stdio.stderr.text.write("free: \{err}\n")
+          @env.exit(1)
+        }
+      }
   }
 }

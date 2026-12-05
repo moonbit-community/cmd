@@ -4,8 +4,14 @@ import {
 
 import {
   "cli/core/cli",
+  "cli/core/platform",
+  "cli/core/terminal",
+  "cli/core/fswalk",
   "cli/core/bytere",
   "cli/core/time_zone",
+  "cli/core/textwidth",
+  "cli/core/quoting",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",

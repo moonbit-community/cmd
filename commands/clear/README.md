@@ -18,11 +18,12 @@ moonx cli/clear -T xterm
 | `-T VALUE` | Use the specified terminal description. |
 | `-x` | Preserve scrollback. |
 | `--help` | Show help. |
+| `-V` | Print the emulated ncurses version. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Reads the directory-format ncurses database selected by TERM, TERMINFO or TERMINFO_DIRS. Redirected stdout receives the same bytes. Padding-dependent commands are rejected. Windows requires an explicitly installed directory database.
+`-V` prints the pinned ncurses compatibility version, and `--version` prints the command package version. The command reads the directory-format ncurses database selected by TERM, TERMINFO or TERMINFO_DIRS. Redirected stdout receives the same bytes. Padding-dependent commands are rejected. Windows requires an explicitly installed directory database.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

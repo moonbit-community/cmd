@@ -16,7 +16,7 @@ fn filtered_headers(
       ) {
       continue
     }
-    if strip_entity && (name == "content-length" || name == "content-type") {
+    if strip_entity && name == "content-length" {
       continue
     }
     result.push(header)
@@ -35,18 +35,21 @@ fn rewritten_request(
   request_method : HttpMethod,
   body : RequestBody,
   preserve_method : Bool,
+  keep_post~ : Bool = false,
 ) -> (HttpMethod, RequestBody, Bool) {
-  if code == 307 || code == 308 || request_method == Head {
+  if code == 307 || code == 308 || (keep_post && body is BytesBody(_)) {
     return (request_method, body, false)
   }
   if preserve_method {
     return match body {
       EmptyBody => (request_method, body, false)
+      FileBody(_) | StdinBody if code == 303 =>
+        (request_method, EmptyBody, true)
       FileBody(_) | StdinBody => (request_method, body, false)
       BytesBody(_) => (request_method, EmptyBody, true)
     }
   }
-  if code == 303 || ((code == 301 || code == 302) && request_method == Post) {
+  if request_method != Head && (code == 303 || request_method == Post) {
     (Get, EmptyBody, true)
   } else {
     (request_method, body, false)

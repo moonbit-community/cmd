@@ -12,6 +12,7 @@ tests/cases/generated/*.json text eol=lf
 tests/coverage/review/*.json text eol=lf
 tests/coverage/generated/* text eol=lf
 tests/release/*.json text eol=lf
+docs/upstream-options.md text eol=lf
 
 # Preserve the exact upstream PSL bytes and deterministic generated output.
 tests/fixtures/psl/public_suffix_list.dat -text

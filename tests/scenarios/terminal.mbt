@@ -1,4 +1,28 @@
 ///|
+async fn tty_full_output(work : String, root : String) -> Unit {
+  let argv = @harness.command_line(root, "tty", [])
+  for command in [["tty"], argv] {
+    let run = async fn(options : Array[String]) {
+      @harness.run(
+        "/bin/sh",
+        ["-c", "exec \"$@\" > /dev/full", "sh", ..command, ..options],
+        cwd=work,
+        stdin=b"redirected",
+        extra_env={ "LC_ALL": "C" },
+      )
+    }
+    let failed = run([])
+    assert_eq(failed.status, 3)
+    assert_eq(failed.stdout, b"")
+    assert_eq(failed.stderr, b"tty: write error: No space left on device\n")
+    let quiet = run(["--quiet"])
+    assert_eq(quiet.status, 1)
+    assert_eq(quiet.stdout, b"")
+    assert_eq(quiet.stderr, b"")
+  }
+}
+
+///|
 async fn tty_pty(work : String, root : String) -> Unit {
   let run = async fn(argv : Array[String]) {
     @harness.run(

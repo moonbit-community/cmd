@@ -2,15 +2,25 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: install [-D] [-m MODE] SOURCE DEST\n       install -d [-m MODE] DIRECTORY...\n  -d, --directory  Create directories.\n  -D  Create missing leading directories for the destination.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular file installation, existing target directories, -D leading directories and -d directories with numeric modes. A distinct regular destination is unlinked and recreated. Equal or unavailable file identities and existing symbolic links are refused. The destination tree must remain under caller control. Windows permission application requires additional APIs.\n"
+  "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
+    @cli.flag("backup", short='b').with_spellings(["-b"]),
+    @cli.optional("backup-control").with_spellings(["--backup"]),
+    @cli.option("suffix", short='S'),
+    @cli.flag("copy", short='c').with_spellings(["-c"]),
+    @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
+    @cli.optional("context").with_spellings(["--context"]),
+    @cli.flag("leading", short='D').with_spellings(["-D"]),
     @cli.flag("directory", short='d'),
-    @cli.flag("leading", short='D'),
     @cli.option("mode", short='m'),
+    @cli.option("target-directory", short='t', repeatable=false),
+    @cli.flag("no-target-directory", short='T'),
+    @cli.flag("verbose", short='v'),
+    @cli.flag("preserve-context"),
     @cli.flag("help"),
     @cli.flag("version"),
   ]

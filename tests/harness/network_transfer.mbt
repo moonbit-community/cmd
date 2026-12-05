@@ -59,6 +59,56 @@ fn transfer_fixture_response(
   let fixed = "HTTP/1.1 200 OK\r\nConnection: close\r\n"
   let chunked = fixed + "Transfer-Encoding: chunked\r\n\r\n"
   match path {
+    "/transfer-etag-tagged" =>
+      Some(fixed + "ETag: W/\"current\"\r\nContent-Length: 5\r\n\r\nhello")
+    "/transfer-etag-repeated" =>
+      Some(
+        fixed +
+        "eTaG:\t\"first-longer\" \t\r\nETag: \t\r\nETAG: W/\"v2\"\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-etag-empty" =>
+      Some(fixed + "ETag: \t\r\nContent-Length: 0\r\n\r\n")
+    "/transfer-etag-interim" =>
+      Some(
+        "HTTP/1.1 103 Early Hints\r\nETag: \"early\"\r\n\r\n" +
+        fixed +
+        "ETag: \"final\"\r\nContent-Length: 0\r\n\r\n",
+      )
+    "/transfer-etag-redirect" =>
+      Some(
+        "HTTP/1.1 302 Found\r\nETag: \"redirect\"\r\nLocation: /transfer-etag-tagged\r\nContent-Length: 0\r\n\r\n",
+      )
+    "/transfer-etag-unchanged" =>
+      Some("HTTP/1.1 304 Not Modified\r\nETag: \"unchanged\"\r\n\r\n")
+    "/transfer-etag-error" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nETag: \"error\"\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-etag-trailer" =>
+      Some(
+        fixed +
+        "ETag: \"initial\"\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\nETag: \"trailer\"\r\n\r\n",
+      )
+    "/transfer-etag-partial" =>
+      Some(fixed + "ETag: \"kept\"\r\nContent-Length: 9\r\n\r\nhello")
+    "/transfer-etag-invalid-length" =>
+      Some(fixed + "ETag: \"kept\"\r\nContent-Length: wrong\r\n\r\n")
+    "/transfer-cd-extended" =>
+      Some(
+        fixed +
+        "Content-Disposition: attachment; filename*=UTF-8''encoded.txt\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-cd-mixed" =>
+      Some(
+        fixed +
+        "Content-Disposition: attachment; filename*=UTF-8''alt; filename=\"sub/final;name\"\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-early-hints" =>
+      Some(
+        "HTTP/1.1 103 Early Hints\r\nLink: </style.css>\r\n\r\n" +
+        fixed +
+        "Content-Length: 5\r\n\r\nhello",
+      )
     "/transfer-chunk-initial-eof" => Some(chunked)
     "/transfer-fixed-empty" => Some(fixed + "Content-Length: 9\r\n\r\n")
     "/transfer-fixed-prefix" => Some(fixed + "Content-Length: 9\r\n\r\nhello")
@@ -82,6 +132,84 @@ fn transfer_fixture_response(
       Some(chunked + "5\r\nhello\r\n0\r\nX-Trace: fixture\r\n")
     "/transfer-chunk-invalid" => Some(chunked + "not-hex\r\n")
     "/transfer-fixed-complete" => Some(fixed + "Content-Length: 5\r\n\r\nhello")
+    "/transfer-length-short" => Some(fixed + "Content-Length: 2\r\n\r\nhello")
+    "/transfer-length-overflow" =>
+      Some(
+        fixed +
+        "Content-Length: 9223372036854775808\r\nX-After: yes\r\n\r\nhello",
+      )
+    "/transfer-length-invalid" =>
+      Some(fixed + "Content-Length: nope\r\nX-After: yes\r\n\r\nhello")
+    "/transfer-length-repeated" =>
+      Some(fixed + "Content-Length: 5, 5\r\nContent-Length: 5\r\n\r\nhello")
+    "/transfer-length-conflict" =>
+      Some(
+        fixed +
+        "Content-Length: 5\r\nContent-Length: 7\r\nX-After: yes\r\n\r\nhello",
+      )
+    "/transfer-length-and-chunks" =>
+      Some(
+        fixed +
+        "Content-Length: 99\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+      )
+    "/transfer-length-redirect" =>
+      Some(
+        "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: /transfer-fixed-complete\r\nContent-Length: 12\r\n\r\nintermediate",
+      )
+    "/transfer-length-prefix" =>
+      Some(fixed + "Content-Length: 3tail\r\n\r\nhello")
+    "/transfer-length-negative" =>
+      Some(fixed + "Content-Length: -3\r\n\r\nhello")
+    "/transfer-length-signed" => Some(fixed + "Content-Length: +3\r\n\r\nhello")
+    "/transfer-length-empty-field" =>
+      Some(fixed + "Content-Length:\r\n\r\nhello")
+    "/transfer-length-last-buffer-digit" =>
+      Some(
+        fixed + "Content-Length: " + String::make(510, '0') + "3\r\n\r\nhello",
+      )
+    "/transfer-length-past-buffer" =>
+      Some(
+        fixed + "Content-Length: " + String::make(511, '0') + "3\r\n\r\nhello",
+      )
+    "/transfer-no-content-payload" =>
+      Some(
+        "HTTP/1.1 204 No Content\r\nConnection: close\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-reset-content" =>
+      Some(
+        "HTTP/1.1 205 Reset Content\r\nConnection: close\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-length-first-short" =>
+      Some(fixed + "Content-Length: 2\r\nContent-Length: 5\r\n\r\nhello")
+    "/transfer-length-short-chunked" =>
+      Some(
+        fixed +
+        "Transfer-Encoding: chunked\r\nContent-Length: 2\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+      )
+    "/transfer-error-short" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 12\r\n\r\nerror",
+      )
+    "/transfer-error-chunked" =>
+      Some(
+        "HTTP/1.1 403 Forbidden\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nerror\r\n0\r\n\r\n",
+      )
+    "/transfer-error-bad-chunk-size" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nab\r\nnot-hex\r\n",
+      )
+    "/transfer-error-chunk-eof" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nab",
+      )
+    "/transfer-error-auth" =>
+      Some(
+        "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nWWW-Authenticate: Basic realm=\"fixture\"\r\nContent-Length: 5\r\n\r\nerror",
+      )
+    "/transfer-error-no-challenge" =>
+      Some(
+        "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 5\r\n\r\nerror",
+      )
     "/transfer-empty-complete" => Some(fixed + "Content-Length: 0\r\n\r\n")
     "/transfer-chunk-complete" => Some(chunked + "5\r\nhello\r\n0\r\n\r\n")
     "/transfer-trailer-complete" =>
@@ -249,7 +377,17 @@ pub async fn serve_transfer_fixture(
   let upload = request.path == "/transfer-stdin-retry" ||
     request.path == "/transfer-stdin-redirect" ||
     request.path == "/transfer-stdin-replayed"
-  let response = if transfer_retry_fixture_response(request.path, requests)
+  let response = if request.path == "/transfer-etag-condition" {
+    let condition = request.headers.get("If-None-Match").unwrap_or("<absent>")
+    if condition == "W/\"current\"" {
+      Some("HTTP/1.1 304 Not Modified\r\nETag: W/\"current\"\r\n\r\n")
+    } else {
+      Some(
+        "HTTP/1.1 200 OK\r\nETag: W/\"current\"\r\nContent-Length: \{@utf8.encode(condition).length()}\r\n\r\n" +
+        condition,
+      )
+    }
+  } else if transfer_retry_fixture_response(request.path, requests)
     is Some(response) {
     Some(response)
   } else {

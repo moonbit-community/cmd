@@ -32,6 +32,7 @@ async test "Windows equal-time updates reject aliases before rename" {
 fn link_move_options() -> MvOptions {
   {
     no_copy: false,
+    exchange: false,
     no_clobber: false,
     interactive: false,
     no_target_directory: true,
@@ -43,11 +44,18 @@ fn link_move_options() -> MvOptions {
 }
 
 ///|
+let windows_link_observer : @semaphore.Semaphore = @semaphore.Semaphore(1)
+
+///|
 async fn assert_windows_link_type(
   path : String,
   expected : String,
   target? : String,
 ) -> Unit {
+  // Concurrent cold PowerShell starts can exhaust the CI runner before any
+  // script reaches Get-Item. Queue observations outside the child deadline.
+  windows_link_observer.acquire()
+  defer windows_link_observer.release()
   let trace = @fs.tmpdir(prefix="mv-link-observer-")
   defer @fs.rmdir(trace, recursive=true)
   let script = "$ErrorActionPreference = 'Stop'; " +
@@ -66,7 +74,7 @@ async fn assert_windows_link_type(
     "launch_ms": Json(@env.now()),
   }
   let result : Result[(Int32, String), Error] = Ok(
-    @async.with_timeout(10000, () => {
+    @async.with_timeout(45000, () => {
       @async.with_task_group(group => {
         let child = @process.spawn(
           group,
@@ -207,7 +215,7 @@ async fn check_link_move(directory : Bool, force_symlink : Bool) -> Unit {
     assert_eq(@fs.realpath(source), referent_path)
     assert_windows_link_type(source, expected_link_type)
   } else {
-    assert_true(move_one(source, moved, link_move_options()) is Moved)
+    assert_true(move_one(source, moved, link_move_options()) is Moved(_))
     assert_true(@fsops.kind_if_exists(source) is None)
     assert_true(@fs.kind(moved, follow_symlink=false) is SymLink)
     assert_eq(@fs.realpath(moved), referent_path)
@@ -265,7 +273,7 @@ async test "mv backup preserves a destination link referent or rejects before mu
     assert_eq(@fs.realpath(destination), referent_path)
     assert_true(@fsops.kind_if_exists(destination + "~") is None)
   } else {
-    assert_true(move_one(source, destination, options) is Moved)
+    assert_true(move_one(source, destination, options) is Moved(_))
     assert_true(@fsops.kind_if_exists(source) is None)
     assert_eq(@fs.read_file(destination).binary(), b"new\n")
     assert_true(@fs.kind(destination + "~", follow_symlink=false) is SymLink)
@@ -332,7 +340,7 @@ async test "mv replacing an existing target reads the dangling source link times
       assert_eq(@fs.read_file(destination).binary(), b"old target\n")
       assert_true(@fsops.kind_if_exists(destination + "~") is None)
     } else {
-      assert_true(move_one(source, destination, options) is Moved)
+      assert_true(move_one(source, destination, options) is Moved(_))
       assert_true(@fsops.kind_if_exists(source) is None)
       assert_true(@fs.kind(destination, follow_symlink=false) is SymLink)
       if backup == @fsops.SimpleBackup {

@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/chmod/internal/mode"
+
+// Values
+pub fn parse(String) -> Selection raise ModeError
+
+// Errors
+pub(all) suberror ModeError {
+  Invalid
+  ExistingBits
+  OmittedClasses
+}
+
+// Types and methods
+pub(all) enum Selection {
+  Numeric(Int32)
+  Symbolic(Int32)
+}
+
+// Type aliases
+
+// Traits

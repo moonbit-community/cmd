@@ -56,6 +56,8 @@ fn Parser::parse_multiplicative(self : Parser) -> @ast.Expr raise ParseError {
 fn Parser::parse_unary(self : Parser) -> @ast.Expr raise ParseError {
   if self.consume(TNot) {
     Not
+  } else if self.consume(TMinus) {
+    Negate(self.parse_unary())
   } else {
     self.parse_postfix()
   }

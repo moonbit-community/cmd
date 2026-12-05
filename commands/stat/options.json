@@ -1,12 +1,16 @@
 {
   "schema": 1,
   "command": "stat",
-  "help": "Usage: stat [-L] -c FORMAT FILE...\n{{help:format:0}}\n{{help:dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse --format with %n, %F, %s, %X, %Y, %Z and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n",
+  "help": "Usage: stat [-L] -c FORMAT FILE...\n{{help:format:0}}\n{{help:dereference:0}}\n{{help:printf:0}}\n{{help:cached:0}}\n{{help:file-system:0}}\n{{help:terse:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n",
   "catalog_options": [
     "format",
     "dereference",
     "help",
-    "version"
+    "version",
+    "printf",
+    "cached",
+    "file-system",
+    "terse"
   ],
   "options": [
     {
@@ -64,6 +68,62 @@
       "help_lines": [
         "  --version  Show the package version."
       ]
+    },
+    {
+      "name": "printf",
+      "aliases": [
+        "--printf"
+      ],
+      "value": "required",
+      "description": "Interpret byte escapes and use the supplied record terminator.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --printf=FORMAT  Interpret escapes and omit the implicit newline."
+      ]
+    },
+    {
+      "name": "cached",
+      "aliases": [
+        "--cached"
+      ],
+      "value": "required",
+      "description": "Use the default file-attribute cache policy; forcing refresh or caching needs host support.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --cached=MODE  Only the host default cache policy is available."
+      ]
+    },
+    {
+      "name": "file-system",
+      "aliases": [
+        "-f",
+        "--file-system"
+      ],
+      "value": "none",
+      "description": "Filesystem capacity and identity require a host filesystem-statistics operation.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f",
+      "help_lines": [
+        "  -f, --file-system  Requires filesystem statistics, unavailable on MoonX."
+      ]
+    },
+    {
+      "name": "terse",
+      "aliases": [
+        "-t",
+        "--terse"
+      ],
+      "value": "none",
+      "description": "The default terse record requires raw mode, identity and block counts.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "t",
+      "help_lines": [
+        "  -t, --terse  Default terse output requires unavailable mode and identity metadata."
+      ]
     }
   ],
   "tables": [
@@ -74,7 +134,11 @@
         "format",
         "dereference",
         "help",
-        "version"
+        "version",
+        "printf",
+        "cached",
+        "file-system",
+        "terse"
       ]
     }
   ]

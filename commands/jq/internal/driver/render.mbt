@@ -1,4 +1,27 @@
 ///|
+fn ascii_json(text : String) -> String {
+  let out = StringBuilder()
+  let mut start = 0
+  for index in 0..<text.length() {
+    let unit = text[index].to_int()
+    if unit < 0x80 {
+      continue
+    }
+    out.write_stringview(text[start:index])
+    out.write_string("\\u")
+    for shift in [12, 8, 4, 0] {
+      out.write_char("0123456789abcdef".get_char((unit >> shift) & 15).unwrap())
+    }
+    start = index + 1
+  }
+  if start == 0 {
+    return text
+  }
+  out.write_stringview(text[start:])
+  out.to_string()
+}
+
+///|
 fn default_colors() -> Array[String] {
   ["0;90", "0;39", "0;39", "0;39", "0;32", "1;39", "1;39", "1;34"].map(code => {
     "\u{1b}[" + code + "m"
@@ -116,6 +139,15 @@ fn render_json(
         newline(depth)
         color(tone)
         output.write_char('}')
+      }
+      Number(n, repr=None) if n == 0 && n.reinterpret_as_int64() < 0L =>
+        output.write_string("-0")
+      Number(n, repr=None) if n.is_nan() => output.write_string("null")
+      Number(n, repr=None) if n.is_inf() => {
+        if n < 0 {
+          output.write_char('-')
+        }
+        output.write_string("1.7976931348623157e+308")
       }
       _ => output.write_string(value.stringify())
     }

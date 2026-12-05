@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "realpath",
-  "help": "Usage: realpath [OPTION]... NAME...\n{{help:canonicalize-existing:0}}\n{{help:canonicalize:0}}\n{{help:canonicalize-missing:0}}\n{{help:strip:0}}\n{{help:relative-to:0}}\n{{help:relative-base:0}}\n{{help:quiet:0}}\n{{help:zero:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: realpath [OPTION]... NAME...\n{{help:canonicalize-existing:0}}\n{{help:canonicalize:0}}\n{{help:canonicalize-missing:0}}\n{{help:logical:0}}\n{{help:physical:0}}\n{{help:strip:0}}\n{{help:relative-to:0}}\n{{help:relative-base:0}}\n{{help:quiet:0}}\n{{help:zero:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "canonicalize",
     "canonicalize-existing",
@@ -11,9 +11,20 @@
     "relative-to",
     "strip",
     "no-symlinks",
-    "zero"
+    "zero",
+    "logical",
+    "physical"
   ],
-  "readme_options": ["canonicalize-existing","canonicalize-missing","strip","relative-to","zero","help","version"],
+  "readme_options": [
+    "canonicalize-existing",
+    "canonicalize-missing",
+    "strip",
+    "relative-to",
+    "zero",
+    "help",
+    "version",
+    "logical"
+  ],
   "options": [
     {
       "name": "canonicalize-existing",
@@ -166,6 +177,36 @@
       "help_lines": [
         "      --version               display version and exit"
       ]
+    },
+    {
+      "name": "logical",
+      "aliases": [
+        "-L",
+        "--logical"
+      ],
+      "value": "none",
+      "description": "Fold .. before resolving symbolic links.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "L",
+      "help_lines": [
+        "  -L, --logical                resolve .. before symbolic links"
+      ]
+    },
+    {
+      "name": "physical",
+      "aliases": [
+        "-P",
+        "--physical"
+      ],
+      "value": "none",
+      "description": "Resolve symbolic links as each component is visited (default).",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "P",
+      "help_lines": [
+        "  -P, --physical               resolve symbolic links before .. (default)"
+      ]
     }
   ],
   "tables": [
@@ -183,7 +224,9 @@
         "relative-to",
         "relative-base",
         "help",
-        "version"
+        "version",
+        "logical",
+        "physical"
       ]
     }
   ]

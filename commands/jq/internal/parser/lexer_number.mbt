@@ -27,6 +27,18 @@ fn Lexer::lex_number(self : Lexer) -> Unit raise LexError {
       _ => break
     }
   }
+  if self.current() is (Some('e') | Some('E')) {
+    self.advance()
+    if self.current() is (Some('+') | Some('-')) {
+      self.advance()
+    }
+    guard self.current() is Some(c) && is_digit(c) else {
+      raise InvalidNumber(start, self.input[start:self.pos].to_owned())
+    }
+    while self.current() is Some(c) && is_digit(c) {
+      self.advance()
+    }
+  }
   let text = self.input[start:self.pos].to_owned()
   let n = @string.parse_double(text) catch {
     _ => raise InvalidNumber(start, text)

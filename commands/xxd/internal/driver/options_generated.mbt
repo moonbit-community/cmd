@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n-h/--help use the project metadata contract: stdout and status 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n"
+  "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n  -C, -capitalize      capitalize C include variable names\n  -d                   print decimal offsets\n  -h, -help            write usage to stderr and exit 1\n  -v, -version         write version information to stderr\n  -R WHEN              colorize the dump (always, auto or never)\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n"
 }
 
 ///|
@@ -22,7 +22,12 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("len", short='l'),
     @cli.option("seek", short='s'),
     @cli.option("name", short='n'),
-    @cli.flag("help", short='h'),
+    @cli.flag("help"),
+    @cli.flag("capitalize", short='C'),
+    @cli.flag("decimal", short='d'),
+    @cli.flag("usage"),
+    @cli.flag("vim-version", short='v'),
+    @cli.option("color", short='R').with_spellings(["-R"]),
   ]
 }
 

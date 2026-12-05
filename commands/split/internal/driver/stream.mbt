@@ -1,12 +1,13 @@
 ///|
 async fn record_segments(
   reader : &@io.Reader,
+  separator : Byte,
   consume : async (BytesView, Bool) -> Unit,
 ) -> Unit {
   while reader.read_some(max_len=65536) is Some(bytes) {
     let mut start = 0
     for index in 0..<bytes.length() {
-      if bytes[index] == b'\n' {
+      if bytes[index] == separator {
         consume(bytes[start:index + 1], true)
         start = index + 1
       }
@@ -85,7 +86,10 @@ async fn split_lines(
 ) -> Unit {
   let piece : Ref[Piece?] = Ref(None)
   let mut records = 0L
-  record_segments(reader, async fn(bytes, end_record) {
+  record_segments(reader, outputs.names.options.separator, async fn(
+    bytes,
+    end_record,
+  ) {
     write_piece(outputs, piece, bytes)
     if end_record {
       records += 1
@@ -175,7 +179,10 @@ async fn split_chunks(
   let mut index = 0L
   let mut position = 0L
   let mut record_start = 0L
-  record_segments(reader, async fn(bytes, end_record) {
+  record_segments(reader, outputs.names.options.separator, async fn(
+    bytes,
+    end_record,
+  ) {
     let target = partition_index(size, count, record_start)
     if selected != 0 {
       if target + 1 > selected {
@@ -225,7 +232,10 @@ async fn split_round_robin(
 ) -> Unit {
   let pieces : Map[Int64, Piece] = Map([])
   let mut index = 0L
-  record_segments(reader, async fn(bytes, end_record) {
+  record_segments(reader, outputs.names.options.separator, async fn(
+    bytes,
+    end_record,
+  ) {
     if selected == 0 {
       let piece = match pieces.get(index) {
         Some(piece) => piece
@@ -326,7 +336,7 @@ async fn split_line_bytes(
       }
       let mut line_end : Int32? = None
       for index in start..<(start + rest) {
-        if bytes[index] == b'\n' {
+        if bytes[index] == outputs.names.options.separator {
           line_end = Some(index)
         }
       }

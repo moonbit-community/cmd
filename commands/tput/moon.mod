@@ -1,6 +1,6 @@
 name = "cli/tput"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -15,5 +15,6 @@ preferred_target = "wasm"
 description = "Query or expand a compiled terminal capability."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.58",
+  "cstoooo/terminfo@0.1.0",
 }

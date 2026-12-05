@@ -1,5 +1,7 @@
 import {
   "cli/core/cli",
+  "cli/core/quoting",
+  "cli/core/pathresolve",
   "cli/core/fsops",
   "moonbitlang/async",
   "moonbitlang/async/fs",
@@ -11,6 +13,7 @@ import {
 
 import {
   "moonbitlang/async/process",
+  "moonbitlang/async/semaphore",
   "moonbitlang/core/json",
 } for "wbtest"
 

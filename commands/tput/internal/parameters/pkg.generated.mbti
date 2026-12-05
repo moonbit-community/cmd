@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/tput/internal/parameters"
+
+// Values
+pub fn expand(Bytes, String, ArrayView[String]) -> (Bytes, Int32, Int32) raise
+
+pub fn number(String, auto_base~ : Bool) -> Int64?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

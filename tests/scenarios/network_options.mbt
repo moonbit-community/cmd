@@ -49,7 +49,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
             {
               "path": "/inspect",
               "method": "POST",
-              "body": "name=a%20b%26%C3%A9",
+              "body": "name=a+b%26%C3%A9",
               "auth": "",
             } : Json),
         ),
@@ -89,8 +89,11 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
     let header_server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => header_server.close())
     let headers : Array[Json] = []
+    let request_lines : Array[String] = []
     group.spawn_bg(no_wait=true, () => {
       header_server.run_forever((connection, _) => {
+        guard connection.read_until("\r\n") is Some(start) else { return }
+        request_lines.push(start)
         let fields : Array[Json] = []
         while connection.read_until("\r\n") is Some(line) && line != "" {
           let lower = line.to_lower()
@@ -99,10 +102,44 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
           }
         }
         headers.push(Json(fields))
-        connection.write("HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello")
+        if start.has_prefix("GET /version-redirect ") {
+          connection.write(
+            "HTTP/1.1 302 Found\r\nLocation: /inspect\r\nContent-Length: 0\r\n\r\n",
+          )
+        } else {
+          connection.write("HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello")
+        }
       })
     })
     let header_url = "http://127.0.0.1:\{header_server.addr.port()}/inspect"
+    for
+      (flags, wire_version) in [
+        (["-0"], "HTTP/1.0"),
+        (["--http1.1"], "HTTP/1.1"),
+        (["--http1.1", "--http1.0"], "HTTP/1.0"),
+        (["--http1.0", "--http1.1"], "HTTP/1.1"),
+      ] {
+      request_lines.clear()
+      let result = scenario_run(
+        work,
+        root,
+        "curl",
+        [
+          "-qsSL",
+          ..flags,
+          "http://127.0.0.1:\{header_server.addr.port()}/version-redirect",
+        ],
+        cwd=work,
+        extra_env={ "NO_PROXY": "*", "no_proxy": "*" },
+      )
+      assert_eq(result.status, 0)
+      assert_eq(result.stdout, b"hello")
+      assert_eq(result.stderr, b"")
+      assert_eq(request_lines, [
+        "GET /version-redirect " + wire_version,
+        "GET /inspect " + wire_version,
+      ])
+    }
     for command in ["curl", "wget"] {
       headers.clear()
       let args = if command == "curl" {

@@ -116,6 +116,27 @@ test "fixture substitutions preserve binary stdin and enforce every fragment" {
 }
 
 ///|
+test "HTTP fixture selection follows text stdin and environment expansion" {
+  let fixture = sample_case("http-stdin", "curl")
+  let base = "http://127.0.0.1:12345"
+  let input = { ..fixture, stdin_text: Some("${HTTP_BASE}/one"), }
+  assert_true(is_network_case(input))
+  assert_eq(
+    input.input(root="/case", http_base=base),
+    b"http://127.0.0.1:12345/one",
+  )
+  let environment : Map[String, String] = { "URL": "${HTTP_BASE}/two" }
+  assert_true(is_network_case({ ..fixture, environment, }))
+  assert_eq(
+    expand_environment(environment, "/case", http_base=base)["URL"],
+    base + "/two",
+  )
+  let literal = { ..fixture, stdin_hex: Some("247b485454505f424153457d"), }
+  assert_false(is_network_case(literal))
+  assert_eq(literal.input(root="/case", http_base=base), b"${HTTP_BASE}")
+}
+
+///|
 async test "file contracts detect changed content absent paths and wrong types" {
   let root = @fs.tmpdir(prefix="mooncmd-effects-test")
   defer (@fs.rmdir(root, recursive=true) catch { _ => () })
@@ -128,7 +149,12 @@ async test "file contracts detect changed content absent paths and wrong types" 
     "expected_status": 0,
     "normalizations": [],
     "expected_files": [
-      { "path": "file", "kind": "file", "content_hex": "00ff" },
+      {
+        "path": "file",
+        "kind": "file",
+        "content_hex": "00ff",
+        "size_bytes": "2",
+      },
       { "path": "missing", "exists": false },
     ],
   })
@@ -137,6 +163,9 @@ async test "file contracts detect changed content absent paths and wrong types" 
   @fs.write_file(root + "/file", b"changed")
   assert_true(
     check_expected_files(fixture, root).contains("file: content differs"),
+  )
+  assert_true(
+    check_expected_files(fixture, root).contains("file: size differs"),
   )
   @fs.write_file(root + "/missing", b"")
   assert_true(
@@ -350,6 +379,7 @@ test "absent file expectations cannot silently discard content or metadata asser
       { ..absent, content_text: Some("unobserved"), },
       { ..absent, kind: Some("file"), },
       { ..absent, mode: Some(384), },
+      { ..absent, size_bytes: Some(0L), },
       { ..absent, target: Some("target"), },
       { ..absent, same_identity_as: Some("other"), },
     ] {

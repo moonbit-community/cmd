@@ -1,10 +1,18 @@
 {
   "schema": 1,
   "command": "gzip",
-  "help": "Usage: gzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:no-name:0}}\n{{help:quiet:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nNamed-file gzip compression requires -cn.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nIn-place replacement, saved-name metadata and recursion are unsupported.\n",
+  "help": "Usage: gzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:rsyncable:0}}\n{{help:synchronous:0}}\n{{help:force:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:license:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:bits:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
   "catalog_options": [
     "stdout",
+    "rsyncable",
+    "synchronous",
+    "force",
     "decompress",
+    "ascii",
+    "keep",
+    "list",
+    "license",
+    "verbose",
     "test",
     "no-name",
     "quiet",
@@ -16,15 +24,56 @@
     "6",
     "7",
     "8",
-    "best"
+    "best",
+    "bits",
+    "name",
+    "suffix",
+    "recursive"
   ],
-  "readme_options": ["stdout","decompress","test","no-name","fast","best","help","version"],
+  "readme_options": [
+    "stdout",
+    "rsyncable",
+    "synchronous",
+    "force",
+    "decompress",
+    "ascii",
+    "keep",
+    "list",
+    "license",
+    "verbose",
+    "test",
+    "no-name",
+    "fast",
+    "best",
+    "bits",
+    "help",
+    "version",
+    "name",
+    "suffix",
+    "recursive"
+  ],
   "options": [
+    {
+      "name": "ascii",
+      "aliases": [
+        "-a",
+        "--ascii"
+      ],
+      "value": "none",
+      "description": "Translate native Windows text line endings. POSIX issues a warning unless quiet.",
+      "short": "a",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -a, --ascii        Translate text line endings on Windows."
+      ]
+    },
     {
       "name": "stdout",
       "aliases": [
         "-c",
-        "--stdout"
+        "--stdout",
+        "--to-stdout"
       ],
       "value": "none",
       "description": "Write to stdout and keep input files.",
@@ -32,14 +81,16 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -c, --stdout       Write to stdout and keep input files."
-      ]
+        "  -c, --stdout, --to-stdout  Write to stdout and keep input files."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "decompress",
       "aliases": [
         "-d",
-        "--decompress"
+        "--decompress",
+        "--uncompress"
       ],
       "value": "none",
       "description": "Decompress (default for gunzip and zcat).",
@@ -47,22 +98,84 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -d, --decompress   Decompress (default for gunzip and zcat)."
-      ]
+        "  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat)."
+      ],
+      "parser_spellings": true
     },
     {
-      "name": "test",
+      "name": "force",
       "aliases": [
-        "-t",
-        "--test"
+        "-f",
+        "--force"
       ],
       "value": "none",
-      "description": "Validate compressed input without output.",
-      "short": "t",
+      "short": "f",
+      "description": "Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -t, --test         Validate compressed input without output."
+        "  -f, --force        Pass uncompressed input through during stream decompression."
+      ]
+    },
+    {
+      "name": "help",
+      "aliases": [
+        "--help",
+        "-h",
+        "-H"
+      ],
+      "value": "none",
+      "description": "Show help / package version.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, -H, --help     display this help and exit"
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "keep",
+      "aliases": [
+        "-k",
+        "--keep"
+      ],
+      "value": "none",
+      "description": "Keep named inputs. Verbose stream output reports the created destination.",
+      "short": "k",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -k, --keep         Keep input files. Named output needs filesystem metadata."
+      ]
+    },
+    {
+      "name": "list",
+      "aliases": [
+        "-l",
+        "--list"
+      ],
+      "value": "none",
+      "description": "Validate each stream and list compressed size, uncompressed size, ratio and name.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --list         List the sizes, compression ratio and uncompressed name."
+      ]
+    },
+    {
+      "name": "license",
+      "aliases": [
+        "-L",
+        "--license"
+      ],
+      "value": "none",
+      "short": "L",
+      "description": "Print the pinned GNU gzip license notice and exit.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -L, --license      Print the GNU gzip license notice."
       ]
     },
     {
@@ -81,19 +194,124 @@
       ]
     },
     {
+      "name": "name",
+      "aliases": [
+        "-N",
+        "--name"
+      ],
+      "value": "none",
+      "description": "Save the original name and modification time.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "N",
+      "help_lines": [
+        "  -N, --name         Save the original name and modification time."
+      ]
+    },
+    {
       "name": "quiet",
       "aliases": [
         "-q",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
-      "description": "Suppress trailing-garbage warnings.",
+      "description": "Suppress warnings about trailing data, directories and timestamps.",
       "short": "q",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -q, --quiet        Suppress trailing-garbage warnings."
+        "  -q, --quiet, --silent  Suppress warnings."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "synchronous",
+      "aliases": [
+        "--synchronous"
+      ],
+      "value": "none",
+      "description": "Synchronize regular-file standard output after processing on Linux and macOS.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --synchronous  Synchronize regular-file standard output on POSIX."
       ]
+    },
+    {
+      "name": "recursive",
+      "aliases": [
+        "-r",
+        "--recursive"
+      ],
+      "short": "r",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "description": "Process directory entries recursively, including hidden files.",
+      "help_lines": [
+        "  -r, --recursive    Process files in directory trees."
+      ]
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "-S",
+        "--suffix"
+      ],
+      "value": "required",
+      "description": "Try this suffix first when looking for compressed input.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input."
+      ]
+    },
+    {
+      "name": "test",
+      "aliases": [
+        "-t",
+        "--test"
+      ],
+      "value": "none",
+      "description": "Validate compressed input without output.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -t, --test         Validate compressed input without output."
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v",
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Report compression or test results and show the checksum and time in listings.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --verbose      Show details about each file."
+      ]
+    },
+    {
+      "name": "version",
+      "aliases": [
+        "--version",
+        "-V"
+      ],
+      "value": "none",
+      "description": "Show help / package version.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -V, --version      display version and exit"
+      ],
+      "parser_spellings": true
     },
     {
       "name": "fast",
@@ -127,29 +345,31 @@
       ]
     },
     {
-      "name": "help",
+      "name": "bits",
       "aliases": [
-        "--help"
+        "-b",
+        "--bits"
       ],
-      "value": "none",
-      "description": "Show help / package version.",
+      "short": "b",
+      "value": "required",
       "repeatable": true,
-      "allow_attached": false,
+      "allow_attached": true,
+      "description": "Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level.",
       "help_lines": [
-        "      --help         display this help and exit"
+        "  -b, --bits=BITS    Accept a legacy LZW code width."
       ]
     },
     {
-      "name": "version",
+      "name": "rsyncable",
       "aliases": [
-        "--version"
+        "--rsyncable"
       ],
       "value": "none",
-      "description": "Show help / package version.",
+      "description": "Use content-dependent compression blocks for efficient rsync transfers.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version      display version and exit"
+        "      --rsyncable  Make rsync-friendly compressed output."
       ]
     },
     {
@@ -161,7 +381,8 @@
       "value": "none",
       "description": "Select compression level 2; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "3",
@@ -172,7 +393,8 @@
       "value": "none",
       "description": "Select compression level 3; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "4",
@@ -183,7 +405,8 @@
       "value": "none",
       "description": "Select compression level 4; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "5",
@@ -194,7 +417,8 @@
       "value": "none",
       "description": "Select compression level 5; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "6",
@@ -205,7 +429,8 @@
       "value": "none",
       "description": "Select compression level 6; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "7",
@@ -216,7 +441,8 @@
       "value": "none",
       "description": "Select compression level 7; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "8",
@@ -227,7 +453,8 @@
       "value": "none",
       "description": "Select compression level 8; ignored when decompressing or testing.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     }
   ],
   "tables": []

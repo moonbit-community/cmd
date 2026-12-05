@@ -19,9 +19,10 @@ fn GrepInput::new(
   reader : &@io.BinaryReader,
   delimiter : Byte,
   binary_mode : BinaryMode,
+  chunk_size~ : Int32 = @stream.chunk_size,
 ) -> GrepInput {
   {
-    reader: @stream.ChunkReader::new(reader),
+    reader: @stream.ChunkReader::new(reader, size=chunk_size),
     delimiter: Bytes::from_array([delimiter]),
     binary_mode,
     bytes: b"",
@@ -221,39 +222,52 @@ fn MatchEmitter::new(
 }
 
 ///|
+fn MatchEmitter::advance(
+  self : MatchEmitter,
+  start : Int32,
+  end : Int32,
+) -> Unit {
+  let position = if end > start { end } else { start + 1 }
+  self.hit = if position > self.record.data.length() {
+    None
+  } else {
+    (self.next)(position)
+  }
+}
+
+///|
 fn MatchEmitter::consume(
   self : MatchEmitter,
   path : String,
   options : GrepOptions,
   prefix_filename : Bool,
   buffer : @buffer.Buffer,
+  selected~ : Bool = true,
 ) -> Bool {
   let record = self.record
   while self.hit is Some((start, end)) {
-    let position = if end > start {
-      if prefix_filename {
-        buffer.write_string_utf8(path)
-        buffer.write_byte(b':')
-      }
-      if options.line_number {
-        buffer.write_string_utf8(record.number.to_string())
-        buffer.write_byte(b':')
-      }
-      if options.byte_offset {
-        buffer.write_string_utf8((record.offset + start.to_int64()).to_string())
-        buffer.write_byte(b':')
-      }
-      buffer.write_bytesview(record.data[start:end])
+    if end > start {
+      options.write_prefix(
+        buffer,
+        path,
+        prefix_filename,
+        record.number,
+        record.offset + start.to_int64(),
+        selected,
+        true,
+      )
+      options.write_field(
+        buffer,
+        if selected {
+          SelectedMatch
+        } else {
+          ContextMatch
+        },
+        record.data[start:end],
+      )
       buffer.write_byte(if options.zero_terminated { b'\x00' } else { b'\n' })
-      end
-    } else {
-      start + 1
     }
-    self.hit = if position > record.data.length() {
-      None
-    } else {
-      (self.next)(position)
-    }
+    self.advance(start, end)
     if buffer.length() >= @stream.chunk_size {
       return false
     }
@@ -303,6 +317,8 @@ async fn process_reader(
   matcher : Matcher,
   options : GrepOptions,
   prefix_filename : Bool,
+  preserve_offset~ : Bool = false,
+  previous_group~ : Ref[Bool] = Ref(false),
   stdout~ : &@io.BinaryWriter = @stdio.stdout,
   stderr~ : &@io.BinaryWriter = @stdio.stderr,
 ) -> Bool {
@@ -318,6 +334,7 @@ async fn process_reader(
     } else {
       options.binary_mode
     },
+    chunk_size=if preserve_offset { 1 } else { @stream.chunk_size },
   )
   let output = @io.BufferedWriter(stdout, size=65536)
   // Record output owns BufferedWriter; span output owns reset-before-write
@@ -350,21 +367,44 @@ async fn process_reader(
         continue i + n
       }
     }
-    write_record(record, path, options, prefix_filename, selected, output)
+    if options.only_matching {
+      if selected != options.invert {
+        let emitter = MatchEmitter::new(record, matcher, options)
+        while !emitter.consume(path, options, prefix_filename, spans, selected~) {
+          @stream.flush_binary(output, spans)
+        }
+        @stream.flush_binary(output, spans)
+      }
+    } else {
+      write_record(
+        record, matcher, path, options, prefix_filename, selected, output,
+      )
+    }
+    if options.line_buffered {
+      output.flush()
+    }
   }
   let execution = options.execution(prefix_filename)
   let emit_records = !(execution is Summary(_))
+  let unbounded = options.max_count is None
   for ;; {
+    let reached = options.max_count is Some(limit) && selected_count >= limit
+    if reached && after == 0 {
+      break
+    }
     if !options.invert && !options.context_enabled {
       input.skip_nonmatching(matcher, options.ignore_case)
     }
-    if !require_text &&
+    if unbounded &&
+      !require_text &&
       execution is BatchedRecords &&
       (!input.binary || options.binary_mode != Report) {
       selected_count += input.collect_records(matcher, options, spans)
       @stream.flush_binary(output, spans)
     }
-    if execution is MatchSpans &&
+    if unbounded &&
+      !options.line_buffered &&
+      execution is MatchSpans &&
       (!input.binary || options.binary_mode != Report) {
       selected_count += input.emit_buffered(
         path, matcher, options, prefix_filename, spans,
@@ -374,7 +414,7 @@ async fn process_reader(
         continue
       }
     }
-    if execution is Summary(true) {
+    if unbounded && execution is Summary(true) {
       selected_count += input.count_buffered(
         matcher,
         options.ignore_case,
@@ -391,18 +431,34 @@ async fn process_reader(
     guard record is Some(record) else { break }
     if execution is MatchSpans &&
       (!input.binary || options.binary_mode != Report) {
-      input.pending_match = Some(MatchEmitter::new(record, matcher, options))
+      let emitter = MatchEmitter::new(record, matcher, options)
+      if unbounded && !options.line_buffered {
+        input.pending_match = Some(emitter)
+      } else {
+        while !emitter.consume(path, options, prefix_filename, spans) {
+          @stream.flush_binary(stdout, spans)
+        }
+        if options.line_buffered {
+          @stream.flush_binary(stdout, spans)
+        }
+        if emitter.selected {
+          selected_count += 1UL
+        }
+      }
       continue
     }
     let matched = matcher.matches_record(record.data, options.ignore_case)
-    let keep = if options.invert { !matched } else { matched }
+    let keep = !reached && (if options.invert { !matched } else { matched })
     if keep {
       selected_count += 1UL
       if options.quiet {
         return true
       }
       if !options.count && options.files_with_matches {
-        output.write(@utf8.encode(path + "\n"))
+        let entry = @buffer.Buffer()
+        options.write_text(entry, Filename, path)
+        entry.write_byte(if options.null_filename { 0 } else { b'\n' })
+        output.write(entry.to_bytes())
         output.flush()
         return true
       }
@@ -416,18 +472,19 @@ async fn process_reader(
       }
       continue
     }
-    if options.only_matching {
-      continue
-    }
     if keep {
       let first = match before.front() {
         Some(record) => record.number
         None => record.number
       }
       if options.context_enabled &&
-        emitted_through > 0L &&
-        first > emitted_through + 1L {
-        output.write(b"--\n")
+        previous_group.val &&
+        (emitted_through == 0L || first > emitted_through + 1L) &&
+        options.group_separator is Some(separator) {
+        let group = @buffer.Buffer()
+        options.write_text(group, Separator, separator)
+        group.write_byte(b'\n')
+        output.write(group.to_bytes())
       }
       while before.pop_front() is Some(context) {
         if context.number > emitted_through {
@@ -436,6 +493,9 @@ async fn process_reader(
         }
       }
       print_line(record, true)
+      if options.context_enabled {
+        previous_group.val = true
+      }
       emitted_through = record.number
       after = options.after_context
     } else if after > 0 {
@@ -453,16 +513,24 @@ async fn process_reader(
   if input.binary && options.binary_mode == WithoutMatch {
     selected_count = 0UL
   }
-  if options.count {
-    let prefix = if prefix_filename { path + ":" } else { "" }
-    output.write(@utf8.encode("\{prefix}\{selected_count}\n"))
-  } else if options.files_without_match && selected_count == 0UL {
-    output.write(@utf8.encode(path + "\n"))
+  if options.count || (options.files_without_match && selected_count == 0UL) {
+    let summary = @buffer.Buffer()
+    if options.files_without_match || prefix_filename {
+      options.write_text(summary, Filename, path)
+      if options.null_filename {
+        summary.write_byte(0)
+      } else if options.count {
+        options.write_field(summary, Separator, b":")
+      }
+    }
+    if options.count {
+      summary.write_string_utf8(selected_count.to_string())
+    }
+    if options.count || !options.null_filename {
+      summary.write_byte(b'\n')
+    }
+    output.write(summary.to_bytes())
   }
   output.flush()
-  if options.files_without_match {
-    selected_count == 0UL
-  } else {
-    selected_count > 0UL
-  }
+  selected_count > 0UL
 }

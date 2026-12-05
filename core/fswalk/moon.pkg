@@ -1,5 +1,16 @@
 import {
   "moonbitlang/async/fs",
+  "cli/core/bytere",
+  "cli/core/stream",
+  "cli/core/pathresolve",
+  "moonbitlang/core/async/fs" @binary_fs,
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/buffer",
+  "cli/core/textwidth",
+  "moonbit-community/unicode-data" @unicode,
+  "moonbitlang/core/encoding/utf8",
 }
 
 import {

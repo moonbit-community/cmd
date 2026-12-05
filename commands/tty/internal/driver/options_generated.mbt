@@ -8,7 +8,7 @@ fn metadata_help() -> String {
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("silent", short='s'),
+    @cli.flag("silent", short='s').with_spellings(["-s", "--silent", "--quiet"]),
     @cli.flag("help"),
     @cli.flag("version", repeatable=false),
   ]

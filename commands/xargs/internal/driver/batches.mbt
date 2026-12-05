@@ -1,10 +1,4 @@
 ///|
-priv struct InputGroup {
-  values : Array[String]
-  bytes : Int64
-}
-
-///|
 priv struct BatchReader {
   input : ItemReader
   program : String
@@ -13,52 +7,34 @@ priv struct BatchReader {
   max_args : Int32
   max_lines : Int32
   max_bytes : Int64
+  strict_size : Bool
   replace : String?
   eof : String?
   no_empty : Bool
-  mut pending : InputGroup?
+  mut pending : (InputItem, Bool)?
   mut emitted : Bool
 }
 
 ///|
-async fn BatchReader::group(self : BatchReader) -> InputGroup? {
-  if self.pending is Some(group) {
+async fn BatchReader::item(self : BatchReader) -> (InputItem, Bool)? {
+  if self.pending is Some(item) {
     self.pending = None
-    return Some(group)
+    return Some(item)
   }
-  while self.input.next() is Some(raw) {
-    if self.input.mode is Delimited(_) {
-      let item = input_item(raw[:])
-      return Some({ values: [item.value], bytes: item.size, })
-    }
-    let text = input_text(raw)
-    let values = if self.replace is Some(_) {
-      let value = text.trim().to_owned()
-      if value.is_empty() {
-        continue
-      }
-      [value]
-    } else if self.input.mode is Lines {
-      parse_words(text)
-    } else {
-      [text]
-    }
-    if self.eof is Some(marker) && values.any(value => value == marker) {
-      self.input.ended = true
-      return None
-    }
-    if !values.is_empty() {
-      return Some({ values, bytes: @process.arguments_bytes(values), })
-    }
+  guard self.input.next() is Some((bytes, end_line)) else { return None }
+  let item = input_item(bytes)
+  if self.eof == Some(item.value) {
+    self.input.ended = true
+    return None
   }
-  None
+  Some((item, end_line))
 }
 
 ///|
 async fn BatchReader::next(self : BatchReader) -> Array[String]? {
   if self.replace is Some(marker) {
-    guard self.group() is Some(group) else { return self.empty() }
-    let arguments = replace_arguments(self.prefix, marker, group.values[0])
+    guard self.item() is Some((item, _)) else { return None }
+    let arguments = replace_arguments(self.prefix, marker, item.value)
     if @process.argument_bytes(self.program) +
       @process.arguments_bytes(arguments) >
       self.max_bytes {
@@ -70,21 +46,24 @@ async fn BatchReader::next(self : BatchReader) -> Array[String]? {
   let values : Array[String] = []
   let mut bytes = self.prefix_bytes
   let mut lines = 0
-  while self.group() is Some(group) {
-    let over_args = self.max_args > 0 &&
-      values.length() + group.values.length() > self.max_args
-    let over_bytes = bytes + group.bytes > self.max_bytes
-    if over_args || over_bytes {
-      if values.is_empty() ||
-        (over_bytes && self.max_lines > 0 && self.input.mode is Delimited(_)) {
-        raise XargsError("argument line too long")
+  while self.item() is Some((item, end_line)) {
+    if bytes + item.size > self.max_bytes {
+      if values.is_empty() {
+        raise XargsError(
+          "cannot fit single argument within argument list size limit",
+        )
       }
-      self.pending = Some(group)
+      if self.max_lines > 0 || (self.strict_size && self.max_args > 0) {
+        raise XargsError("argument list too long")
+      }
+      self.pending = Some((item, end_line))
       break
     }
-    values.append(group.values)
-    bytes += group.bytes
-    lines += 1
+    values.push(item.value)
+    bytes += item.size
+    if end_line {
+      lines += 1
+    }
     if (self.max_args > 0 && values.length() == self.max_args) ||
       (self.max_lines > 0 && lines == self.max_lines) {
       break

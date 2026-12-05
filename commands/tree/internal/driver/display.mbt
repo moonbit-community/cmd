@@ -125,40 +125,62 @@ fn tree_color(
 }
 
 ///|
-fn c_name(value : String) -> String {
-  let output = StringBuilder()
-  for byte in @utf8.encode(value) {
-    let simple = match byte {
-      7 => Some('a')
-      8 => Some('b')
-      9 => Some('t')
-      10 => Some('n')
-      11 => Some('v')
-      12 => Some('f')
-      13 => Some('r')
-      b'\\' => Some('\\')
-      b' ' => Some(' ')
-      _ => None
-    }
-    match simple {
-      Some(c) => {
-        output.write_char('\\')
-        output.write_char(c)
+fn write_name(out : StringBuilder, value : String, opts : TreeOptions) -> Unit {
+  if opts.quote_names {
+    out.write_char('"')
+  }
+  if opts.raw_names {
+    out.write_string(value)
+  } else if opts.name_locale == Utf8 {
+    for c in value {
+      if c.is_printable() {
+        out.write_char(c)
+      } else if opts.question_names {
+        out.write_char('?')
+      } else {
+        write_octal(out, c.to_int())
       }
-      None => {
-        let code = byte.to_int()
-        if byte >= 32 && byte < 127 {
-          output.write_char(code.unsafe_to_char())
-        } else {
-          output.write_char('\\')
-          output.write_char((48 + code / 64).unsafe_to_char())
-          output.write_char((48 + code / 8 % 8).unsafe_to_char())
-          output.write_char((48 + code % 8).unsafe_to_char())
+    }
+  } else {
+    for byte in @utf8.encode(value) {
+      let escape = match byte {
+        7 => Some('a')
+        8 => Some('b')
+        9 => Some('t')
+        10 => Some('n')
+        11 => Some('v')
+        12 => Some('f')
+        13 => Some('r')
+        b'\\' => Some('\\')
+        b'"' if opts.quote_names => Some('"')
+        b' ' if !opts.quote_names => Some(' ')
+        _ => None
+      }
+      match escape {
+        Some(c) => {
+          out.write_char('\\')
+          out.write_char(c)
         }
+        None if byte >= 32 && byte < 127 =>
+          out.write_char(byte.to_int().unsafe_to_char())
+        None if opts.question_names => out.write_char('?')
+        None => write_octal(out, byte.to_int())
       }
     }
   }
-  output.to_string()
+  if opts.quote_names {
+    out.write_char('"')
+  }
+}
+
+///|
+fn write_octal(out : StringBuilder, code : Int32) -> Unit {
+  out.write_char('\\')
+  let digits = code.to_string(radix=8)
+  for _ in digits.length()..<3 {
+    out.write_char('0')
+  }
+  out.write_string(digits)
 }
 
 ///|
@@ -235,7 +257,7 @@ fn write_text_label(
   if sequence is Some(sequence) && options.colors is Some(colors) {
     out.write_string(colors.codes["lc"] + sequence + colors.codes["rc"])
   }
-  out.write_string(c_name(node_label(node, options, root)))
+  write_name(out, node_label(node, options, root), options)
   if sequence is Some(_) && options.colors is Some(colors) {
     out.write_string(colors.codes["ec"])
   }

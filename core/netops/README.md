@@ -7,7 +7,7 @@ Perform one scoped HTTP exchange using public MoonBit TCP/TLS APIs.
 Build a `Request` with its target, method, headers and body, then call
 `with_response(request, transport, callback)`. Read the response inside the
 callback with `ResponseScope::read`; the connection closes on return, error
-or cancellation.
+or cancellation. The optional `http_version` argument selects HTTP/1.0 or HTTP/1.1. HTTP/1.1 is the default. An HTTP/1.0 upload needs a known body length.
 
 | API | Purpose |
 | --- | --- |
@@ -30,18 +30,25 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - HTTP/1.0 and HTTP/1.1 support fixed-length, chunked, close-delimited and
   bodyless responses. Content coding is not decoded. Earlier body bytes can
   be delivered before a later framing failure.
+- A header reader can supply its admitted body length through `response_length`.
+  Returning `None` permits reading until close. Chunked and bodyless framing
+  keep their HTTP precedence. The original fields remain available in the scope.
+- A command can select which final status codes have a body through `status_has_body`.
+  HEAD, interim responses and successful CONNECT exchanges always finish at the headers.
 - Upload chunk sizes use lowercase hexadecimal byte counts. Public-suffix
   lookup follows the generated table's lexical order. IDNA lookup includes
   both endpoints of each Unicode range.
 - Callers supply the complete request header list, including User-Agent.
   Raw response bytes remain available alongside readable header values.
   Response lines, cumulative headers, field counts and interim responses have
-  explicit size/count limits.
+  explicit size/count limits. A response reader can observe each validated chunked trailer, including its CRLF. The `head_response` option controls HEAD framing independently of the method token.
 - Redirects, retries, credential and cookie policies, resume decisions and output commitment
   belong to the curl/wget download packages. This API performs one request.
 - A response scope must not escape its callback for later reads.
   Transfer errors retain phase, framing and byte progress; a failed output
   write can have effects that the public writer API cannot count exactly.
+
+URL adapters can remove RFC 3986 dot segments while preserving repeated slashes. The `encoded_dots` option also recognizes `%2e` and `%2E` in complete dot segments. Other escapes stay intact.
 
 See the [compatibility guide](../../docs/compatibility.md) and
 [HTTP decisions](../../docs/adr/0005-transfer.md) for the supported profile.

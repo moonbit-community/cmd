@@ -2,15 +2,20 @@
 package "cli/truncate/internal/resize"
 
 // Values
-pub async fn apply(Size, String, no_create~ : Bool) -> Unit
+pub const USAGE_HINT : String = "\nTry 'truncate --help' for more information."
 
-pub async fn from_reference(String, Size?) -> Size
+pub async fn apply(Size, String, no_create~ : Bool, io_blocks? : Bool, reference? : Int64) -> Unit
 
-pub fn parse(String) -> Size raise
+pub fn parse(String, previous? : Size) -> Size raise
+
+pub async fn reference_size(String) -> Int64
 
 pub fn target(Size, Int64) -> Int64 raise
 
 // Errors
+pub(all) suberror SizeOverflow {
+  SizeOverflow
+}
 
 // Types and methods
 pub(all) enum Size {

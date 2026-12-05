@@ -3,16 +3,90 @@ package "cli/tar/internal/ustar"
 
 import {
   "cli/core/archivefs",
+  "cli/core/fswalk",
+  "cli/core/time_zone",
 }
 
 // Values
-pub fn read(BytesView) -> Array[@archivefs.Member] raise
+pub fn command_name(String, unquote~ : Bool) -> Bytes
 
-pub fn write(ArrayView[@archivefs.Member]) -> Bytes raise
+pub let default_options : MatchOptions
+
+pub fn excluded(ArrayView[PathPattern], String) -> Bool
+
+pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
+
+pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, (Record) -> Unit) -> Unit raise
+
+pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Encoded raise
 
 // Errors
 
 // Types and methods
+pub struct Encoded {
+  bytes : Bytes
+  flushed_length : Int32
+}
+
+pub struct Entry {
+  name : String
+  content : @archivefs.Content
+  header_block : Int32
+  // private fields
+}
+pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name~ : Bytes, quote_target~ : (BytesView) -> Bytes) -> Bytes raise
+pub fn Entry::strip_name(Self, Int32) -> String
+
+pub(all) struct MatchOptions {
+  recursive : Bool
+  anchored : Bool?
+  insensitive : Bool
+  wildcards : Wildcards
+  match_slash : Bool
+}
+
+pub(all) enum MissingMember {
+  ChangeDirectory(Int32)
+  NotFound(Bytes, warn~ : Bool)
+  MissingOccurrence(Bytes, warn~ : Bool)
+}
+
+pub(all) struct Operand {
+  name : Bytes
+  directory : Int32
+  options : MatchOptions
+  exclusions : Int32
+}
+pub fn Operand::new(String, MatchOptions, Int32, unquote~ : Bool, directory? : Int32) -> Self
+
+pub struct PathPattern {
+  // private fields
+}
+pub fn PathPattern::backups() -> Self
+pub fn PathPattern::exclude(ArrayView[String], MatchOptions) -> Self
+pub fn PathPattern::from_exclusions(@fswalk.Exclusions, MatchOptions) -> Self
+pub fn PathPattern::vcs() -> Self
+
+pub(all) enum Record {
+  ChangeDirectory(Int32)
+  Selected(Entry)
+  OmittedDirectory(String)
+  ZeroBlock(Int32)
+  EndOfFile(Int32)
+}
+
+pub struct Selection {
+  // private fields
+}
+pub fn Selection::missing(Self) -> Array[MissingMember]
+pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, options~ : MatchOptions, same_order~ : Bool, rules~ : Array[PathPattern], start? : String, last_directory? : Int32) -> Self
+
+#derive(Eq)
+pub(all) enum Wildcards {
+  Default
+  Enabled
+  Disabled
+}
 
 // Type aliases
 

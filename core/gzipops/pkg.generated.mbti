@@ -8,7 +8,9 @@ import {
 // Values
 pub async fn decode_reader(&@io.BinaryReader, &@io.BinaryWriter, Bool) -> Bool
 
-pub async fn encode(&@io.BinaryReader, &@io.BinaryWriter, level? : Int32) -> Unit
+pub async fn decode_report(&@io.BinaryReader, &@io.BinaryWriter, test_only~ : Bool, name_limit? : Int32, on_header? : async (Header) -> Unit, on_extra? : async (Int32) -> Unit, handling? : InputHandling, on_issue? : async (HeaderIssue) -> Unit) -> DecodeReport
+
+pub async fn encode(&@io.BinaryReader, &@io.BinaryWriter, level? : Int32, rsyncable? : Bool, original_name? : Bytes, mtime? : UInt32, os_code? : Byte, on_sizes? : async (Sizes) -> Unit) -> Unit
 
 // Errors
 pub suberror GzipError {
@@ -16,6 +18,42 @@ pub suberror GzipError {
 }
 
 // Types and methods
+pub(all) struct DecodeReport {
+  sizes : Sizes
+  crc : UInt32
+  tail : Tail
+}
+
+pub(all) struct Header {
+  mtime : UInt32
+  original_name : Bytes?
+  length : Int64
+}
+
+pub(all) enum HeaderIssue {
+  UnknownMethod(Byte)
+  Encrypted
+  ReservedFlags(Byte)
+  HeaderCrc(stored~ : UInt32, computed~ : UInt32)
+}
+
+pub(all) enum InputHandling {
+  GzipOnly
+  ForceStream
+  ForceList
+}
+
+pub(all) struct Sizes {
+  compressed : Int64
+  uncompressed : Int64
+  overhead : Int64
+}
+
+pub(all) enum Tail {
+  End
+  Zeros
+  Garbage
+}
 
 // Type aliases
 

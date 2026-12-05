@@ -56,8 +56,8 @@ fn validate_manifest(manifest : Manifest) -> Array[String] {
     failures.append(@harness.contract_errors(fixture))
     for dimension in fixture.observe.unwrap_or([]) {
       if ![
-          "content", "type", "mode", "identity", "symlink-target", "atime", "mtime",
-          "ctime",
+          "content", "type", "size", "mode", "identity", "symlink-target", "atime",
+          "mtime", "ctime",
         ].contains(dimension) {
         failures.push("unknown observation: " + dimension)
       }
@@ -153,9 +153,9 @@ fn validate_manifest(manifest : Manifest) -> Array[String] {
           "\{fixture.id}: unsupported normalization field '\{normalization.field}'",
         )
       }
-      if !["temporary-path", "path-separator", "working-directory"].contains(
-          normalization.rule,
-        ) {
+      if ![
+          "temporary-path", "path-separator", "working-directory", "pr-page-time",
+        ].contains(normalization.rule) {
         failures.push(
           "\{fixture.id}: unsupported normalization rule '\{normalization.rule}'",
         )

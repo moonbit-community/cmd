@@ -9,10 +9,10 @@ moonx cli/diff first.txt second.txt
 
 moonx cli/diff -u first.txt second.txt
 
-moonx cli/diff -r old-dir new-dir
+moonx cli/diff -r -x '*.o' old-dir new-dir
 ```
 
-Produce normal, unified or context differences. Exit 0 for equal input, 1 for differences and 2 for errors.
+Use `-y -W 80` to compare files side by side in 80 columns. Other output formats include normal, unified and context differences, ed scripts with `-e`, and RCS commands with `-n`. Exit 0 for equal input, 1 for differences and 2 for errors.
 
 ## Common options
 
@@ -28,12 +28,82 @@ Produce normal, unified or context differences. Exit 0 for equal input, 1 for di
 | `-w`, `--ignore-all-space` | Ignore whitespace differences. |
 | `-r`, `--recursive` | Compare directories recursively. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-v` | Show the version. |
+| `-E`, `--ignore-tab-expansion` | Compare tabs and the spaces up to the same stop as equal. |
+| `-t`, `--expand-tabs` | Expand input tabs to spaces in displayed differences. |
+| `-T`, `--initial-tab` | Align line markers and content with a tab. |
+| `--suppress-blank-empty` | Omit the layout space or tab on empty output lines. |
+| `--tabsize VALUE` | Set the distance between tab stops. The default is eight columns. |
+| `--normal` | Select normal output. |
+| `-d`, `--minimal` | Retain all lines in the search for a minimal edit script. |
+| `--horizon-lines VALUE` | Keep this many lines of matching prefix and suffix in the search. |
+| `-e`, `--ed` | Write a reverse-order ed script. |
+| `-n`, `--rcs` | Write forward RCS edit commands with line counts. |
+| `-x VALUE`, `--exclude VALUE` | Exclude matching entry names from directory comparisons. |
+| `-X VALUE`, `--exclude-from VALUE` | Read directory exclusion patterns from a file or standard input. |
+| `-S VALUE`, `--starting-file VALUE` | Start the top-level directory comparison at this filename. |
+| `--from-file VALUE` | Compare this file or directory to each operand. |
+| `--to-file VALUE` | Compare each operand to this file or directory. |
+| `--ignore-file-name-case` | Ignore case when comparing directory entry names. |
+| `--no-ignore-file-name-case` | Compare directory entry names case-sensitively. |
+| `-y`, `--side-by-side` | Display both inputs in parallel columns. |
+| `-W VALUE`, `--width VALUE` | Set the side-by-side output width in columns. The default is 130. |
+| `--left-column` | Display only the left side of common lines. |
+| `--suppress-common-lines` | Omit common lines in side-by-side output. |
+| `-I VALUE`, `--ignore-matching-lines VALUE` | Ignore changes in which every affected line matches a supplied basic regular expression. |
+| `-p`, `--show-c-function` | Show the preceding C function in each context or unified hunk header. |
+| `-F VALUE`, `--show-function-line VALUE` | Use a basic regular expression to select preceding lines for hunk headers. |
+| `-D VALUE`, `--ifdef VALUE` | Merge files with C preprocessor directives for the supplied name. |
+| `--line-format VALUE` | Set the output format for every line. |
+| `--old-line-format VALUE` | Set the format for lines from the old file. |
+| `--new-line-format VALUE` | Set the format for lines from the new file. |
+| `--unchanged-line-format VALUE` | Set the format for lines common to both inputs. |
+| `--old-group-format VALUE` | Set the output format for deleted groups. |
+| `--new-group-format VALUE` | Set the output format for inserted groups. |
+| `--changed-group-format VALUE` | Set the output format for changed groups. |
+| `--unchanged-group-format VALUE` | Set the output format for common groups. |
+| `--speed-large-files` | Use long matching runs to partition large comparisons with scattered changes. |
+| `--color[=VALUE]` | Color output always, never or automatically on a verified terminal. |
+| `--palette VALUE` | Set the color escape sequences used for headers, ranges and lines. |
+| `-l`, `--paginate` | Print each file comparison in pages with a timestamp, title and page number. |
+| `--no-dereference` | Inspect symbolic links without following their final path component. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--no-dereference` compares the kind of a symbolic link with the kind of the other operand. It handles dangling links and recognizes two spellings of the same directory entry. Comparing the stored target text of two distinct links reports exit status 2 because the public MoonX filesystem API cannot read that text.
+
+`diff -l old new` prints dated, numbered pages. Each page fits 56 lines of comparison output. When comparing directories, each changed file starts on page one and file-status messages follow the paginated output.
+
+`diff --color=always -u old new` emits ANSI colors even through a pipe. `--palette='hd=1:ln=36:de=31:ad=32'` sets the header, line number, deletion and addition colors. A bare `--color` selects `auto`. MoonX currently emits plain output in automatic mode because it cannot identify a terminal on stdout.
+
+`diff -D FEATURE old new` merges two files with C preprocessor directives. For custom output, each group can emit its old lines (`%<`), new lines (`%>`) or common lines (`%=`). In a line format, `%dn` is the line number, `%l` is the text, and `%L` includes the original line terminator. For example, `diff --unchanged-group-format='' --new-line-format='added %dn: %L' old new` hides common groups and labels inserted lines.
+
+`diff -u -L before -L after old new` uses the two labels as patch headers and omits the file timestamps. The first label applies to the old file and the second to the new file.
+
+`-p` shows the most recent preceding line beginning with a letter, `_` or `$` in each hunk header. It selects context output by default. `diff -U0 -F '^section ' old new` labels each unified hunk with a matching line from the old file. Repeated `-F` expressions can be combined with `-p`. Headers show up to 40 bytes after leading whitespace.
+
+`-I PATTERN` ignores a change when every inserted or deleted line in that change matches a supplied basic regular expression. Repeat `-I` for alternatives. One line that fails to match keeps the whole change visible. `-B` also permits blank lines. The expressions match the original line text with case preserved, including when `-i` controls line comparison.
+
+`-y` displays both original lines when they compare equal, including lines matched by `-i` or `-w`. Use `--left-column` to show the left copy of common lines or `--suppress-common-lines` to show only changes. `-W NUM` sets the total width, including the gutter. Fields are clipped at display-column boundaries. `-t` uses spaces for alignment.
+
+With common lines enabled, GNU diffutils 3.12 scans identically spelled directory operands through one directory handle. For example, `diff -y tree tree` reports each entry only in the first `tree`. Writing `diff -y tree ./tree` scans the directory independently for each operand.
+
+`diff --from-file=BASE A B` compares BASE to A, then BASE to B. `--to-file=BASE` reverses each pair. Both forms accept zero operands. Exit status is 0 when every pair matches, 1 when files differ and 2 when any comparison reports trouble. A missing path produces a diagnostic and later operands are still compared.
+
+GNU diffutils 3.12 retains the lookup directory for that side after matching a directory operand to a file's basename. It closes stdin after the first pair that uses `-`. Use a named file when the same input must be read for several comparisons.
+
+Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. An empty list filename reports a missing file. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
+
+`--ignore-file-name-case` pairs directory entries such as `Src/File` and `src/file` and preserves each name in the output. It also finds matching basenames when comparing a directory to a file. `-S` uses the final name comparison setting. Each `-x` or `-X` pattern keeps the case setting in effect when it was supplied. `--no-ignore-file-name-case` restores case-sensitive matching.
+
+`-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.
+
+`--speed-large-files` can reduce search time when long matching runs separate scattered changes. It can choose different hunk boundaries. Use `--minimal` when the smallest edit script matters. It overrides both the large-file shortcut and the normal search cost limit.
+
+`-E` compares a tab with the spaces up to its next stop. `-t` expands tabs in displayed lines. `--tabsize=N` sets the interval for both operations, with a default of eight columns. `-T` places a tab after the change marker, and `--suppress-blank-empty` omits that spacing on an empty line.
 
 - Inputs are retained in memory. Whitespace and case handling use the supported byte-oriented profile.
 - Directory comparisons requiring unavailable device metadata are rejected; complete GNU directory semantics are not claimed.

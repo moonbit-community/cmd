@@ -1,0 +1,12 @@
+import {
+  "cli/core/stream",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
+
+supported_targets = "wasm"

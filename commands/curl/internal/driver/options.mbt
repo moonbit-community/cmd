@@ -1,34 +1,61 @@
 ///|
-priv enum DataKind {
-  FormData
-  RawData
-  BinaryData
-  UrlEncodedData
+priv enum HttpFailure {
+  Allow
+  DropBody
+  KeepBody
 }
 
 ///|
-priv struct DataSpec {
-  kind : DataKind
-  value : String
+fn http_failure(parsed : @cli.ParsedArgs) -> HttpFailure {
+  match
+    parsed.last_occurrence([
+      "fail", "no-fail", "fail-with-body", "no-fail-with-body",
+    ]) {
+    Some("fail") => DropBody
+    Some("fail-with-body") => KeepBody
+    _ => Allow
+  }
 }
 
 ///|
 priv struct Options {
   urls : Array[String]
-  output_specs : Array[String]
-  mut remote_name : Bool
+  mut url_count : Int32
+  urls_from_file : Set[Int32]
+  outputs : Array[OutputName]
+  uploads : Array[String]
+  mut output_dir : String?
+  mut file_mode : @download.TransferFileMode
+  mut create_dirs : Bool
+  mut skip_existing : Bool
   mut remote_header_name : Bool
   mut silent : Bool
   mut show_error : Bool
-  mut fail : Bool
+  mut fail : HttpFailure
+  mut progress_meter : Bool
+  keep_post : Array[Int32]
+  mut referer : String?
+  mut auto_referer : Bool
+  mut fail_early : Bool
+  mut get : Bool
+  mut version : Bool
+  mut user_agent : String?
   mut location : Bool
   mut max_redirects : Int32
   mut head : Bool
+  mut show_headers : Bool
+  mut dump_header : String?
+  mut etag_compare : String?
+  mut etag_save : String?
   mut request_method : @netops.HttpMethod?
+  mut http_version : @netops.HttpVersion
+  mut path_as_is : Bool
   headers : Array[@netops.HttpHeader]
   suppressed_headers : Array[String]
-  data_specs : Array[DataSpec]
-  mut upload_file : String?
+  mut body : @netops.RequestBody
+  mut query : String?
+  mut range : @download.ByteRange?
+  mut json : Bool
   mut retry_count : Int32
   mut retry_delay_ms : Int32
   mut retry_max_time_ms : Int32?
@@ -36,6 +63,8 @@ priv struct Options {
   mut retry_all_errors : Bool
   mut connect_timeout_ms : Int32
   mut max_time_ms : Int32?
+  mut max_file_size : Int64
+  mut ignore_content_length : Bool
   mut idle_timeout_ms : Int32
   mut insecure : Bool
   mut proxy_url : String?
@@ -50,7 +79,20 @@ priv struct Options {
 ///|
 priv suberror UsageError {
   UsageError(String)
+  MethodConflict(String, String, quiet~ : Bool)
 }
+
+///|
+const GET_OPTION = "GET (-G, --get)"
+
+///|
+const HEAD_OPTION = "HEAD (-I, --head)"
+
+///|
+const POST_OPTION = "POST (-d, --data)"
+
+///|
+const PUT_OPTION = "PUT (-T, --upload-file)"
 
 ///|
 fn parse_nonnegative(value : String, option : String) -> Int32 raise UsageError {
@@ -140,20 +182,46 @@ fn parse_header(
 fn default_options() -> Options {
   {
     urls: [],
-    output_specs: [],
-    remote_name: DEFAULT_REMOTE_NAME,
+    url_count: 0,
+    urls_from_file: Set([]),
+    outputs: [],
+    uploads: [],
+    output_dir: None,
+    file_mode: @download.Truncate,
+    create_dirs: false,
+    skip_existing: false,
     remote_header_name: DEFAULT_REMOTE_HEADER_NAME,
     silent: DEFAULT_SILENT,
     show_error: DEFAULT_SHOW_ERROR,
-    fail: DEFAULT_FAIL,
+    fail: if DEFAULT_FAIL {
+      DropBody
+    } else {
+      Allow
+    },
+    progress_meter: true,
+    keep_post: [],
+    referer: None,
+    auto_referer: false,
+    fail_early: false,
+    get: false,
+    version: false,
+    user_agent: None,
     location: DEFAULT_LOCATION,
     max_redirects: DEFAULT_MAX_REDIRECTS,
     head: DEFAULT_HEAD,
+    show_headers: DEFAULT_HEAD,
+    dump_header: None,
+    etag_compare: None,
+    etag_save: None,
     request_method: None,
+    http_version: Http11,
+    path_as_is: false,
     headers: [],
     suppressed_headers: [],
-    data_specs: [],
-    upload_file: None,
+    body: @netops.EmptyBody,
+    query: None,
+    range: None,
+    json: false,
     retry_count: DEFAULT_RETRY_COUNT,
     retry_delay_ms: DEFAULT_RETRY_DELAY_MS,
     retry_max_time_ms: None,
@@ -161,6 +229,8 @@ fn default_options() -> Options {
     retry_all_errors: DEFAULT_RETRY_ALL_ERRORS,
     connect_timeout_ms: DEFAULT_CONNECT_TIMEOUT_MS,
     max_time_ms: None,
+    max_file_size: 0L,
+    ignore_content_length: false,
     idle_timeout_ms: DEFAULT_IDLE_TIMEOUT_MS,
     insecure: DEFAULT_INSECURE,
     proxy_url: None,
@@ -189,22 +259,75 @@ fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
 fn parse_options(
   args : ArrayView[String],
   file_headers~ : Set[Int32] = Set([]),
+  data~ : RequestData = RequestData::new(),
+  options~ : Options = default_options(),
 ) -> Options raise UsageError {
   let parsed = @cli.parse(args, option_specs()) catch {
     @cli.CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
-  let options = default_options()
+  for raw in parsed.values("max-filesize") {
+    match parse_file_size(raw) {
+      Ok(size) => options.max_file_size = size
+      Err(reason) => raise UsageError("--max-filesize: " + reason)
+    }
+  }
   options.urls.append(parsed.operands)
   options.urls.append(parsed.values("url"))
-  options.output_specs.append(parsed.values("output"))
-  options.remote_name = enabled(parsed, "remote-name")
+  options.outputs.append(
+    transfer_outputs(parsed, from_list=options.urls_from_file),
+  )
+  options.uploads.append(parsed.values("upload-file"))
+  options.output_dir = parsed.last_value("output-dir")
+  options.file_mode = match parsed.last_occurrence(["clobber", "no-clobber"]) {
+    Some("clobber") => @download.Clobber
+    Some("no-clobber") => @download.Numbered
+    _ => @download.Truncate
+  }
+  options.create_dirs = enabled(parsed, "create-dirs")
+  options.skip_existing = enabled(parsed, "skip-existing")
+  options.ignore_content_length = enabled(parsed, "ignore-content-length")
   options.remote_header_name = enabled(parsed, "remote-header-name")
   options.silent = enabled(parsed, "silent")
   options.show_error = enabled(parsed, "show-error")
-  options.fail = enabled(parsed, "fail")
+  options.fail = http_failure(parsed)
+  options.progress_meter = parsed.last_occurrence([
+      "progress-meter", "no-progress-meter",
+    ]) !=
+    Some("no-progress-meter")
+  for code in [301, 302, 303] {
+    if enabled(parsed, "post" + code.to_string()) {
+      options.keep_post.push(code)
+    }
+  }
+  if parsed.last_value("referer") is Some(value) {
+    let initial = if value.strip_suffix(";auto") is Some(prefix) {
+      options.auto_referer = true
+      prefix
+    } else {
+      value[:]
+    }
+    if !initial.is_empty() {
+      options.referer = Some(initial.to_owned())
+    }
+  }
+  options.fail_early = enabled(parsed, "fail-early")
+  options.get = enabled(parsed, "get")
+  options.version = parsed.contains("version")
+  options.user_agent = parsed.last_value("user-agent")
   options.location = enabled(parsed, "location")
+  options.path_as_is = enabled(parsed, "path-as-is")
+  if parsed.last_occurrence(["http1.0", "http1.1"]) == Some("http1.0") {
+    options.http_version = Http10
+  }
   options.head = enabled(parsed, "head")
+  options.show_headers = parsed.last_occurrence([
+      "head", "no-head", "include", "show-headers", "no-show-headers", "no-include",
+    ])
+    is Some("head" | "include" | "show-headers")
+  options.dump_header = parsed.last_value("dump-header")
+  options.etag_compare = parsed.last_value("etag-compare")
+  options.etag_save = parsed.last_value("etag-save")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.retry_all_errors = enabled(parsed, "retry-all-errors")
   options.insecure = enabled(parsed, "insecure")
@@ -238,27 +361,19 @@ fn parse_options(
       },
     )
   }
-  let data_positions : Map[String, Int32] = Map([])
-  for name in parsed.order {
-    if name == "data" ||
-      name == "data-raw" ||
-      name == "data-binary" ||
-      name == "data-urlencode" {
-      let position = data_positions.get(name).unwrap_or(0)
-      let value = parsed.values(name)[position]
-      data_positions[name] = position + 1
-      options.data_specs.push({
-        kind: match name {
-          "data" => FormData
-          "data-raw" => RawData
-          "data-binary" => BinaryData
-          _ => UrlEncodedData
-        },
-        value,
-      })
+  options.range = data.range
+  options.json = parsed.contains("json")
+  options.query = data.query.map(buffer => {
+    query_text(buffer.to_bytes()) catch {
+      _ =>
+        raise UsageError(
+          "--url-query: raw query contains non-UTF-8 bytes; use an encoded field",
+        )
     }
+  })
+  if data.post is Some(buffer) {
+    options.body = @netops.BytesBody(buffer.to_bytes())
   }
-  options.upload_file = parsed.last_value("upload-file")
   if parsed.last_value("retry") is Some(value) {
     options.retry_count = parse_nonnegative(value, "--retry")
   }
@@ -286,11 +401,29 @@ fn parse_options(
   }
   options.proxy_url = parsed.last_value("proxy")
   options.no_proxy = parsed.last_value("noproxy")
-  if options.data_specs.length() > 0 && options.upload_file is Some(_) {
-    raise UsageError("--data and --upload-file are mutually exclusive")
-  }
-  if options.remote_header_name && !options.remote_name {
-    raise UsageError("--remote-header-name requires --remote-name")
+  if !options.version && !options.help {
+    let mut selected = match parsed.last_occurrence(["head", "no-head"]) {
+      Some("head") => Some(HEAD_OPTION)
+      Some(_) => Some(GET_OPTION)
+      None => None
+    }
+    if parsed.order.any(is_post_option) {
+      let requested = if !options.get {
+        POST_OPTION
+      } else if options.head {
+        HEAD_OPTION
+      } else {
+        GET_OPTION
+      }
+      if selected is Some(previous) && previous != requested {
+        raise MethodConflict(requested, previous, quiet=options.silent)
+      }
+      selected = Some(requested)
+    }
+    if options.uploads.any(path => !path.is_empty()) &&
+      selected is Some(previous) {
+      raise MethodConflict(PUT_OPTION, previous, quiet=options.silent)
+    }
   }
   options
 }

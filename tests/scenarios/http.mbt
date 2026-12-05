@@ -167,9 +167,9 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     ])
     record_result(
       curl_show_error.status == 22 &&
-      @harness.contains_bytes(
+      @harness.bytes_equal(
         curl_show_error.stderr,
-        "HTTP status 404 Not Found",
+        b"curl: (22) The requested URL returned error: 404\n",
       ),
       "curl: -sS did not restore the HTTP error",
       failures,
@@ -390,7 +390,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_encoded.status == 0 &&
       @harness.bytes_equal(curl_encoded.stdout, b"field=a%0D%0Ab%00c") &&
       curl_empty_data.status == 0 &&
-      @harness.bytes_equal(curl_empty_data.stdout, b"&a%20b"),
+      @harness.bytes_equal(curl_empty_data.stdout, b"a+b"),
       "curl: data file/raw/binary/urlencode behavior mismatch",
       failures,
     )
@@ -404,6 +404,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     ])
     let curl_upload_twice = @harness.run_command(bin_root, "curl", [
       "-s",
+      "-T",
+      upload_path,
       "-T",
       upload_path,
       base + "/echo-body",
@@ -478,6 +480,9 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     let encoded_path = @path.Path(named_root)
       .join(Path("encoded.txt"))
       .to_string()
+    let url_name = @path.Path(named_root)
+      .join(Path("named-encoded"))
+      .to_string()
     let curl_encoded_name = @harness.run_command(
       bin_root,
       "curl",
@@ -497,7 +502,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_basename.status == 0 &&
       @harness.bytes_equal(@fs.read_file(basename_path).binary(), b"hello") &&
       curl_encoded_name.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(encoded_path).binary(), b"hello") &&
+      !@fs.exists(encoded_path) &&
+      @harness.bytes_equal(@fs.read_file(url_name).binary(), b"hello") &&
       curl_named_partial.status == 18 &&
       !@fs.exists(named_partial_path),
       "curl: remote filename, collision, or named cleanup mismatch",
@@ -852,7 +858,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_retry_limited.status == 22 &&
       curl_retry_limited_attempts == 1 &&
       curl_refused.status == 7 &&
-      wget_retry_limited.status == 8 &&
+      wget_retry_limited.status == 4 &&
       wget_retry_limited_attempts == 2 &&
       wget_refused.status == 4,
       "curl/wget retry classification, limits, or final status mismatch",

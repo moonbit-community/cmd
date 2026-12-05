@@ -166,7 +166,7 @@
         "help"
       ],
       "source_version": "workspace cli/xxd@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n-h/--help use the project metadata contract: stdout and status 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
+      "expected_stdout_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n  -C, -capitalize      capitalize C include variable names\n  -d                   print decimal offsets\n  -h, -help            write usage to stderr and exit 1\n  -v, -version         write version information to stderr\n  -R WHEN              colorize the dump (always, auto or never)\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
       "expected_stderr_text": ""
     },
     {
@@ -185,7 +185,7 @@
         "version"
       ],
       "source_version": "workspace cli/xxd@0.2.5 metadata contract",
-      "expected_stdout_text": "xxd 0.2.8\n",
+      "expected_stdout_text": "xxd 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -2081,15 +2081,15 @@
       "stdin_text": "",
       "files": [],
       "environment": {},
-      "expected_status": 0,
+      "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
       "coverage": [
         "help"
       ],
-      "source_version": "Issue #22 project metadata alias: exact help bytes, stdout, status0 and empty stderr.",
-      "expected_stdout_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n-h/--help use the project metadata contract: stdout and status 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
-      "expected_stderr_text": "",
+      "source_version": "Workspace usage text on stderr with Vim xxd status 1.",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n  -C, -capitalize      capitalize C include variable names\n  -d                   print decimal offsets\n  -h, -help            write usage to stderr and exit 1\n  -v, -version         write version information to stderr\n  -R WHEN              colorize the dump (always, auto or never)\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
       "aliases": [],
       "oracle": false
     },
@@ -2193,6 +2193,878 @@
       ],
       "expected_stderr_contains": "xxd",
       "diagnostic_reason": "The local error is exact. Vim emits its full usage instead: only command identification is shared, while status1, empty stdout and unchanged sentinel remain exact independent comparisons. This is not message/category parity."
+    },
+    {
+      "id": "upstream-xxd-capitalize-short",
+      "command": "xxd",
+      "args": [
+        "-C",
+        "-i",
+        "a-b"
+      ],
+      "files": [
+        {
+          "path": "a-b",
+          "content_hex": "61"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "unsigned char A_B[] = {\n  0x61\n};\nunsigned int A_B_LEN = 1;\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "capitalize"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-xxd-capitalize-long",
+      "command": "xxd",
+      "args": [
+        "-capitalize",
+        "-i",
+        "a-b"
+      ],
+      "files": [
+        {
+          "path": "a-b",
+          "content_hex": "61"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "unsigned char A_B[] = {\n  0x61\n};\nunsigned int A_B_LEN = 1;\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "capitalize"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-xxd-offset-decimal",
+      "command": "xxd",
+      "args": [
+        "-d",
+        "-o10",
+        "-c1"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "00000010: 41  A\n00000011: 42  B\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "decimal"
+      ],
+      "oracle": true,
+      "stdin_text": "AB"
+    },
+    {
+      "id": "upstream-xxd-version-short",
+      "command": "xxd",
+      "args": [
+        "-v"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "xxd 0.2.10\n",
+      "comparison": "contract",
+      "coverage": [
+        "vim-version"
+      ],
+      "oracle": false
+    },
+    {
+      "id": "upstream-xxd-color-ascii-classes",
+      "command": "xxd",
+      "args": [
+        "-R",
+        "always",
+        "-c8"
+      ],
+      "stdin_hex": "002041090a0d7fff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;37m00\u001b[0m\u001b[1;32m20\u001b[0m \u001b[1;32m41\u001b[0m\u001b[1;33m09\u001b[0m \u001b[1;33m0a\u001b[0m\u001b[1;33m0d\u001b[0m \u001b[1;31m7f\u001b[0m\u001b[1;34mff\u001b[0m  \u001b[1;37m.\u001b[0m\u001b[1;32m \u001b[0m\u001b[1;32mA\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;31m.\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-control-and-printable-boundaries",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-c12",
+        "-g1"
+      ],
+      "stdin_hex": "1f20212d2e307e7f8081feff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;31m1f\u001b[0m \u001b[1;32m20\u001b[0m \u001b[1;32m21\u001b[0m \u001b[1;32m2d\u001b[0m \u001b[1;32m2e\u001b[0m \u001b[1;32m30\u001b[0m \u001b[1;32m7e\u001b[0m \u001b[1;31m7f\u001b[0m \u001b[1;31m80\u001b[0m \u001b[1;31m81\u001b[0m \u001b[1;31mfe\u001b[0m \u001b[1;34mff\u001b[0m  \u001b[1;31m.\u001b[0m\u001b[1;32m \u001b[0m\u001b[1;32m!\u001b[0m\u001b[1;32m-\u001b[0m\u001b[1;32m.\u001b[0m\u001b[1;32m0\u001b[0m\u001b[1;32m~\u001b[0m\u001b[1;31m.\u001b[0m\u001b[1;31m.\u001b[0m\u001b[1;31m.\u001b[0m\u001b[1;31m.\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-partial-row",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-c4"
+      ],
+      "stdin_hex": "4109ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;32m41\u001b[0m\u001b[1;33m09\u001b[0m \u001b[1;34mff\u001b[0m \u001b[1;31m \u001b[0m  \u001b[1;32mA\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-default-width-single-byte",
+      "command": "xxd",
+      "args": [
+        "-Ralways"
+      ],
+      "stdin_hex": "00",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;37m00\u001b[0m                      \u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m  \u001b[1;37m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-ebcdic-categories",
+      "command": "xxd",
+      "args": [
+        "-E",
+        "-Ralways",
+        "-c8"
+      ],
+      "stdin_hex": "00050d25ff404bc1",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;37m00\u001b[0m\u001b[1;33m05\u001b[0m \u001b[1;33m0d\u001b[0m\u001b[1;33m25\u001b[0m \u001b[1;34mff\u001b[0m\u001b[1;32m40\u001b[0m \u001b[1;32m4b\u001b[0m\u001b[1;32mc1\u001b[0m  \u001b[1;37m.\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;34m.\u001b[0m\u001b[1;32m \u001b[0m\u001b[1;32m.\u001b[0m\u001b[1;32mA\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-ebcdic-punctuation",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-E",
+        "-c12",
+        "-u"
+      ],
+      "stdin_hex": "4b505a616b6f797f9aadbdc0d0e0",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;32m4B\u001b[0m\u001b[1;32m50\u001b[0m \u001b[1;32m5A\u001b[0m\u001b[1;32m61\u001b[0m \u001b[1;32m6B\u001b[0m\u001b[1;32m6F\u001b[0m \u001b[1;32m79\u001b[0m\u001b[1;32m7F\u001b[0m \u001b[1;32m9A\u001b[0m\u001b[1;32mAD\u001b[0m \u001b[1;32mBD\u001b[0m\u001b[1;32mC0\u001b[0m  \u001b[1;32m.\u001b[0m\u001b[1;32m&\u001b[0m\u001b[1;32m!\u001b[0m\u001b[1;32m/\u001b[0m\u001b[1;32m,\u001b[0m\u001b[1;32m?\u001b[0m\u001b[1;32m`\u001b[0m\u001b[1;32m\"\u001b[0m\u001b[1;32m^\u001b[0m\u001b[1;32m[\u001b[0m\u001b[1;32m]\u001b[0m\u001b[1;32m{\u001b[0m\n0000000c: \u001b[1;32mD0\u001b[0m\u001b[1;32mE0\u001b[0m                \u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m \u001b[1;32m}\u001b[0m\u001b[1;32m\\\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-binary",
+      "command": "xxd",
+      "args": [
+        "-b",
+        "-R",
+        "always",
+        "-c4",
+        "-g2"
+      ],
+      "stdin_hex": "004109ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 0000000001000001 0000100111111111  \u001b[1;37m.\u001b[0m\u001b[1;32mA\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-binary-partial",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-b",
+        "-c5"
+      ],
+      "stdin_hex": "0041ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 00000000 01000001 11111111                    \u001b[1;37m.\u001b[0m\u001b[1;32mA\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-little-endian-full",
+      "command": "xxd",
+      "args": [
+        "-e",
+        "-g4",
+        "-c4",
+        "-Ralways"
+      ],
+      "stdin_hex": "c04109ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;34mff\u001b[0m\u001b[1;33m09\u001b[0m\u001b[1;32m41\u001b[0m\u001b[1;31mc0\u001b[0m   \u001b[1;31m.\u001b[0m\u001b[1;32mA\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-little-endian-partial",
+      "command": "xxd",
+      "args": [
+        "-e",
+        "-g4",
+        "-c8",
+        "-Ralways"
+      ],
+      "stdin_hex": "c04109ffcc",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;34mff\u001b[0m\u001b[1;33m09\u001b[0m\u001b[1;32m41\u001b[0m\u001b[1;31mc0\u001b[0m \u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m   \u001b[1;31mcc\u001b[0m   \u001b[1;31m.\u001b[0m\u001b[1;32mA\u001b[0m\u001b[1;33m.\u001b[0m\u001b[1;34m.\u001b[0m\u001b[1;31m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-little-endian-odd-width",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-e",
+        "-c3",
+        "-g2"
+      ],
+      "stdin_hex": "41424344454667",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;32m42\u001b[0m\u001b[1;32m41\u001b[0m              \u001b[1;32m43\u001b[0m0m\u001b[1;32mB\u001b[0m\u001b[1;32mC\u001b[0m\n00000003: \u001b[1;32m45\u001b[0m\u001b[1;32m44\u001b[0m              \u001b[1;32m46\u001b[0m0m\u001b[1;32mE\u001b[0m\u001b[1;32mF\u001b[0m\n00000006: \u001b[1;31m \u001b[0m \u001b[1;32m67\u001b[0m  \u001b[1;31m \u001b[0m   \u001b[1;32mg\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-grouping-disabled",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-g0",
+        "-c5"
+      ],
+      "stdin_hex": "abcd09",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;31mab\u001b[0m\u001b[1;31mcd\u001b[0m\u001b[1;33m09\u001b[0m  \u001b[1;31m \u001b[0m\u001b[1;31m \u001b[0m  \u001b[1;31m.\u001b[0m\u001b[1;31m.\u001b[0m\u001b[1;33m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-decimal-offset-and-upper",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-u",
+        "-d",
+        "-o10",
+        "-c2"
+      ],
+      "stdin_hex": "ffabcd",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000010: \u001b[1;34mFF\u001b[0m\u001b[1;31mAB\u001b[0m  \u001b[1;34m.\u001b[0m\u001b[1;31m.\u001b[0m\n00000012: \u001b[1;31mCD\u001b[0m \u001b[1;31m \u001b[0m  \u001b[1;31m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-autoskip",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-a",
+        "-c1"
+      ],
+      "stdin_hex": "000000000041",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;37m00\u001b[0m  \u001b[1;37m.\u001b[0m\n*\n00000005: \u001b[1;32m41\u001b[0m  \u001b[1;32mA\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-plain-hex",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-p",
+        "-c2"
+      ],
+      "stdin_hex": "4100ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "4100\nff\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-include",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-i",
+        "-n",
+        "sample",
+        "-c2"
+      ],
+      "stdin_hex": "4100ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "unsigned char sample[] = {\n  0x41, 0x00,\n  0xff\n};\nunsigned int sample_len = 3;\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-reverse-plain",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-r",
+        "-p"
+      ],
+      "stdin_hex": "30306666203039",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_hex": "00ff09",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-reverse-addressed",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-r"
+      ],
+      "stdin_hex": "30303030303030303a2034313432202041420a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "AB",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-never",
+      "command": "xxd",
+      "args": [
+        "-R",
+        "never",
+        "-c2"
+      ],
+      "stdin_hex": "4100ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 4100  A.\n00000002: ff    .\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-auto-redirected",
+      "command": "xxd",
+      "args": [
+        "-Rauto",
+        "-c2"
+      ],
+      "stdin_hex": "4100ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 4100  A.\n00000002: ff    .\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-last-always",
+      "command": "xxd",
+      "args": [
+        "-Rnever",
+        "-Ralways",
+        "-c2"
+      ],
+      "stdin_hex": "4100ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;32m41\u001b[0m\u001b[1;37m00\u001b[0m  \u001b[1;32mA\u001b[0m\u001b[1;37m.\u001b[0m\n00000002: \u001b[1;34mff\u001b[0m \u001b[1;31m \u001b[0m  \u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-last-auto",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-Rauto",
+        "-c2"
+      ],
+      "stdin_hex": "4100ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 4100  A.\n00000002: ff    .\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-prefix-mode",
+      "command": "xxd",
+      "args": [
+        "--Ralways-extra",
+        "-c1"
+      ],
+      "stdin_hex": "ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;34mff\u001b[0m  \u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-no-color-default",
+      "command": "xxd",
+      "args": [
+        "-c2"
+      ],
+      "stdin_hex": "41ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "NO_COLOR": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 41ff  A.\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-no-color-forced",
+      "command": "xxd",
+      "args": [
+        "-R",
+        "always",
+        "-c2"
+      ],
+      "stdin_hex": "41ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "NO_COLOR": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: \u001b[1;32m41\u001b[0m\u001b[1;34mff\u001b[0m  \u001b[1;32mA\u001b[0m\u001b[1;34m.\u001b[0m\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-no-color-auto",
+      "command": "xxd",
+      "args": [
+        "-Rauto",
+        "-c2"
+      ],
+      "stdin_hex": "41ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "NO_COLOR": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "00000000: 41ff  A.\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-empty-input",
+      "command": "xxd",
+      "args": [
+        "-Ralways"
+      ],
+      "stdin_hex": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-named-output",
+      "command": "xxd",
+      "args": [
+        "-Ralways",
+        "-c2",
+        "-",
+        "out"
+      ],
+      "stdin_hex": "41ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "00000000: \u001b[1;32m41\u001b[0m\u001b[1;34mff\u001b[0m  \u001b[1;32mA\u001b[0m\u001b[1;34m.\u001b[0m\n"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-xxd-color-named-auto-output",
+      "command": "xxd",
+      "args": [
+        "-Rauto",
+        "-c2",
+        "-",
+        "out"
+      ],
+      "stdin_hex": "41ff",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "color"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "00000000: 41ff  A.\n"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "xxd-color-usage-missing",
+      "command": "xxd",
+      "args": [
+        "-R"
+      ],
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n  -C, -capitalize      capitalize C include variable names\n  -d                   print decimal offsets\n  -h, -help            write usage to stderr and exit 1\n  -v, -version         write version information to stderr\n  -R WHEN              colorize the dump (always, auto or never)\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
+      "source_version": "Workspace usage text on stderr with Vim xxd status 1.",
+      "coverage": [
+        "color"
+      ]
+    },
+    {
+      "id": "xxd-color-usage-invalid",
+      "command": "xxd",
+      "args": [
+        "-R",
+        "sometimes"
+      ],
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n  -C, -capitalize      capitalize C include variable names\n  -d                   print decimal offsets\n  -h, -help            write usage to stderr and exit 1\n  -v, -version         write version information to stderr\n  -R WHEN              colorize the dump (always, auto or never)\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
+      "source_version": "Workspace usage text on stderr with Vim xxd status 1.",
+      "coverage": [
+        "color"
+      ]
+    },
+    {
+      "id": "xxd-color-usage-invalid-before-valid",
+      "command": "xxd",
+      "args": [
+        "-Rbad",
+        "-Rnever"
+      ],
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: xxd [OPTION]... [INFILE [OUTFILE]]\nDisplay bytes or reverse an addressed, plain, or binary dump.\n  -a, --autoskip       toggle suppression of zero lines\n  -b, --bits           binary digit display\n  -e, --little         little-endian groups\n  -E, --ebcdic         EBCDIC character display\n  -g, --group=N        bytes per group\n  -u, --upper          uppercase hexadecimal digits\n  -o, --offset=N       add N to displayed offsets\n  -p, -ps, --plain     plain hexadecimal display\n  -i, --include        C include display\n  -r, --reverse        reverse a dump\n  -c, --cols=N         bytes per line\n  -l, --len=N          maximum input bytes\n  -s, --seek=[+][-]N   input seek or reverse address adjustment\n  -n, --name=NAME      C include symbol\n  -C, -capitalize      capitalize C include variable names\n  -d                   print decimal offsets\n  -h, -help            write usage to stderr and exit 1\n  -v, -version         write version information to stderr\n  -R WHEN              colorize the dump (always, auto or never)\n      --help           display this help and exit\n      --version        display version and exit\n\nProject aliases: --little/-littleendian select -e; --ebcdic/-ebcdic select -E.\nProject long-option syntax also accepts =VALUE for --cols, --group, --len,\n--name, --offset and --seek; these forms are not Vim xxd argument equivalence.\n--help writes project help to stdout and exits 0.\n\nUsage errors exit 1; runtime errors retain their command-specific statuses.\nOption values and operands after -- remain literal.\n",
+      "source_version": "Workspace usage text on stderr with Vim xxd status 1.",
+      "coverage": [
+        "color"
+      ]
     }
   ]
 }

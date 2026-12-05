@@ -31,7 +31,7 @@ fn normalized_args(
     if options {
       if [
           "--key", "--field-separator", "--output", "--random-source", "--sort",
-          "--buffer-size", "--temporary-directory", "--batch-size",
+          "--buffer-size", "--temporary-directory", "--batch-size", "--files0-from",
         ].contains(arg) {
         value_next = true
       } else if arg.has_prefix("-") && !arg.has_prefix("--") {
@@ -138,7 +138,7 @@ async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
   if check && output_path is Some(_) {
     raise @order.CliError("sort: options '-\{check_letter}o' are incompatible")
   }
-  let sources = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
+  let sources = input_files(parsed)
   if check && sources.length() > 1 {
     raise @order.CliError(
       "sort: extra operand '\{sources[1]}' not allowed with -\{check_letter}",

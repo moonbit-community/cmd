@@ -28,7 +28,7 @@ test "in(array) checks index bounds" {
   json_inspect(coverage_eval("0 | in([10, 20])", "null"), content=[true])
   json_inspect(coverage_eval("1 | in([10, 20])", "null"), content=[true])
   json_inspect(coverage_eval("2 | in([10, 20])", "null"), content=[false])
-  json_inspect(coverage_eval("-1 | in([10, 20])", "null"), content=[true])
+  json_inspect(coverage_eval("-1 | in([10, 20])", "null"), content=[false])
 }
 
 ///|
@@ -57,7 +57,7 @@ test "function definitions cannot capture later caller bindings" {
 
 ///|
 test "function call validates argument count" {
-  assert_coverage_eval_error("def add(a; b): a + b; add(1)", "null")
+  assert_coverage_eval_error("def add_pair(a; b): a + b; add_pair(1)", "null")
 }
 
 ///|

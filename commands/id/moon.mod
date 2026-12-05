@@ -1,6 +1,6 @@
 name = "cli/id"
 
-version = "0.1.1"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -12,8 +12,8 @@ keywords = [ "command-line", "moonx", "wasm" ]
 
 preferred_target = "wasm"
 
-description = "Print the current process credentials on Linux."
+description = "Print Linux process or local account credentials."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.58",
 }

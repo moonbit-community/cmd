@@ -29,6 +29,7 @@ fn Literal::to_runtime_json(self : Literal) -> Json {
   match self {
     Null => null
     Bool(b) => Json::boolean(b)
+    Number(n) if n == 0 => Json::number(0.0, repr="0")
     Number(n) => Json::number(n)
     String(s) => Json::string(s)
   }

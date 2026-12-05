@@ -19,11 +19,22 @@ async fn run_command(
 ) -> Int32 {
   let modern = fixed is None
   let command = fixed.map(a => a.label().to_lower() + "sum").unwrap_or("cksum")
-  let specs = checksum_options(modern)
-  let parsed = @args.parse(args, specs) catch {
-    @args.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
-      return 1
+  let (parsed, algorithm, length) = if fixed is Some(fixed) {
+    let parsed = @args.parse(args, common_options()) catch {
+      @args.CliError(option~, message~, ..) => {
+        @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
+        return 1
+      }
+    }
+    (parsed, Digest::Fixed(fixed), 0L)
+  } else {
+    parse_cksum(args) catch {
+      @args.CliError(kind~, option~, message~) =>
+        return usage_error(
+          command,
+          message,
+          trailer=!(kind is InvalidValue && option == "length"),
+        )
     }
   }
   if parsed.contains("help") {
@@ -39,43 +50,7 @@ async fn run_command(
   let raw = parsed.contains("raw")
   let base64 = parsed.contains("base64")
   let selection = parsed.last_value("algorithm")
-  let mut selected_algorithm : Digest? = None
-  for name in parsed.values("algorithm") {
-    selected_algorithm = match named_algorithm(name) {
-      Some(algorithm) => Some(algorithm)
-      None => {
-        @stdio.stderr.text.write(
-          "cksum: invalid argument '\{name}' for '--algorithm'\n",
-        )
-        @stdio.stderr.text.write(
-          "Valid arguments are:\n  - 'bsd'\n  - 'sysv'\n  - 'crc'\n  - 'crc32b'\n  - 'md5'\n  - 'sha1'\n  - 'sha224'\n  - 'sha256'\n  - 'sha384'\n  - 'sha512'\n  - 'sha2'\n  - 'sha3'\n  - 'blake2b'\n  - 'sm3'\n",
-        )
-        @stdio.stderr.text.write("Try 'cksum --help' for more information.\n")
-        return 1
-      }
-    }
-  }
-  let algorithm : Digest = if fixed is Some(fixed) {
-    Fixed(fixed)
-  } else {
-    selected_algorithm.unwrap_or(Crc)
-  }
   let length_text = parsed.last_value("length")
-  let mut length = 0L
-  for value in parsed.values("length") {
-    let parsed_length = @string.parse_int64(value[:]) catch {
-      _ =>
-        return usage_error(command, "invalid length: '\{value}'", trailer=false)
-    }
-    if parsed_length < 0L {
-      return usage_error(
-        command,
-        "invalid length: '\{value}': Value too large to be stored in data type",
-        trailer=false,
-      )
-    }
-    length = parsed_length
-  }
   if length != 0L && !(algorithm is (Sha2 | Sha3 | Blake2b)) {
     return usage_error(
       command,
@@ -94,11 +69,11 @@ async fn run_command(
     if (!check || length_text is Some(_)) &&
       !(length is (224L | 256L | 384L | 512L)) {
       @stdio.stderr.text.write(
-        "\{command}: invalid length: '\{length_text.unwrap_or("")}'\n",
+        "\{command}: invalid length: \{@quoting.locale_word(length_text.unwrap_or(""))}\n",
       )
       return usage_error(
         command,
-        "digest length for '\{algorithm.label()}' must be 224, 256, 384, or 512",
+        "digest length for \{@quoting.locale_word(algorithm.label())} must be 224, 256, 384, or 512",
         trailer=false,
       )
     }
@@ -106,17 +81,17 @@ async fn run_command(
   if algorithm is Blake2b {
     if length > 512L {
       @stdio.stderr.text.write(
-        "\{command}: invalid length: '\{length_text.unwrap_or("")}'\n",
+        "\{command}: invalid length: \{@quoting.locale_word(length_text.unwrap_or(""))}\n",
       )
       return usage_error(
         command,
-        "maximum digest length for 'BLAKE2b' is 512 bits",
+        "maximum digest length for \{@quoting.locale_word(algorithm.label())} is 512 bits",
         trailer=false,
       )
     }
     if length % 8L != 0L {
       @stdio.stderr.text.write(
-        "\{command}: invalid length: '\{length_text.unwrap_or("")}'\n",
+        "\{command}: invalid length: \{@quoting.locale_word(length_text.unwrap_or(""))}\n",
       )
       return usage_error(
         command,
@@ -246,8 +221,20 @@ async fn run_command(
       }
     }
   } else {
+    let mut report_crc = parsed.contains("debug") && algorithm is Crc
+    let report_crc32b = parsed.contains("debug") && algorithm is Crc32b
+    async fn report_backend() {
+      if report_crc {
+        @stdio.stderr.text.write("cksum: using software CRC lookup table\n")
+        report_crc = false
+      } else if report_crc32b {
+        @stdio.stderr.text.write(
+          "cksum: using slicing-by-8 CRC32B software support\n",
+        )
+      }
+    }
     for source in sources {
-      let (digest, count) = digest_source(spec, source) catch {
+      let (digest, count) = digest_source(spec, source, on_open=report_backend) catch {
         error => {
           @stdio.stderr.text.write(
             "\{command}: \{quote_name(source)}: \{error_message(error)}\n",

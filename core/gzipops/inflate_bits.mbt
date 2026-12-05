@@ -6,6 +6,7 @@ priv struct Bits {
   buffer : FixedArray[Byte]
   mut position : Int32
   mut end : Int32
+  mut base : Int64
   mut eof : Bool
   mut pending : UInt32
   mut available : Int32
@@ -18,6 +19,7 @@ fn Bits::new(reader : &@io.BinaryReader) -> Bits {
     buffer: FixedArray::make(65536, b'\x00'),
     position: 0,
     end: 0,
+    base: 0L,
     eof: false,
     pending: 0U,
     available: 0,
@@ -32,6 +34,7 @@ async fn Bits::refill(self : Bits) -> Bool {
   if self.eof {
     return false
   }
+  self.base += self.end.to_int64()
   self.end = self.reader.read_into(self.buffer.mut_view())
   self.position = 0
   self.eof = self.end == 0

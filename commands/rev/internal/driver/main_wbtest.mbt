@@ -251,7 +251,7 @@ async test "rev wide copies preserve unaligned records tails and ASCII control b
   for offset in 0..<16 {
     for length in 0..<32 {
       let storage = b"\xff" + Bytes::make(offset + length, b'a') + b"\xff"
-      assert_true(!invalid_c_record(storage[1 + offset:1 + offset + length]))
+      assert_true(!contains_non_ascii(storage[1 + offset:1 + offset + length]))
       for bad in 0..<length {
         let source = Bytes::makei(length, index => {
           if index == bad {
@@ -260,7 +260,7 @@ async test "rev wide copies preserve unaligned records tails and ASCII control b
             b'a'
           }
         })
-        assert_true(invalid_c_record(source))
+        assert_true(contains_non_ascii(source))
       }
     }
   }

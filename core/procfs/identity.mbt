@@ -68,26 +68,8 @@ pub async fn local_names(
     Group => "group"
   }
   let config = @fs.read_text("/etc/nsswitch.conf")
-  let mut files_first = false
-  for line in config.split("\n") {
-    let entry = line.split("#").next().unwrap().trim()
-    let parts = entry.split(":").to_array()
-    if parts is [key, sources] && key.trim() == name[:] {
-      let words = sources
-        .trim()
-        .split(" ")
-        .flat_map(word => word.split("\t"))
-        .filter(word => !word.is_empty())
-        .to_array()
-      files_first = words is ["files", ..] &&
-        !(words is [_, next, ..] && next.has_prefix("["))
-      break
-    }
-  }
-  guard files_first else {
-    raise Failure::Failure(
-      "cannot resolve " + name + " through the configured name service",
-    )
+  guard name_sources(config).get(name) is Some(Files | FilesFirst) else {
+    raise name_service(name)
   }
   let names : Map[String, String] = Map([])
   for line in @fs.read_text("/etc/" + name).split("\n") {

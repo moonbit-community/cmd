@@ -3,6 +3,10 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "cli/core/terminal",
+  "cli/core/quoting",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async",
+  "cli/core/stream",
 }
 
 supported_targets = "wasm"

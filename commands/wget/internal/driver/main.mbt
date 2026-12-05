@@ -159,10 +159,15 @@ fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
     @netops.HttpStatusFailure => 8
     @netops.AuthenticationFailure => 6
     @netops.TlsFailure => 5
-    @netops.InputFailure | @netops.RewindFailure | @netops.OutputFailure => 3
+    @netops.InputFailure
+    | @netops.UploadFailure
+    | @netops.RewindFailure
+    | @netops.OutputFailure => 3
     @netops.UnsupportedProtocol | @netops.InvalidUrl => 1
-    @netops.InvalidMethod | @netops.ProtocolFailure | @netops.RedirectFailure =>
-      7
+    @netops.InvalidMethod
+    | @netops.ProtocolFailure
+    | @netops.RedirectFailure
+    | @netops.FileSizeFailure => 7
     @netops.ConnectionFailure
     | @netops.ReceiveFailure
     | @netops.MalformedReplyFailure
@@ -180,14 +185,11 @@ fn can_retry(
   status : Int32?,
   message : String,
 ) -> Bool {
-  let retry_http = match status {
-    Some(value) => options.retry_http_statuses.contains(value)
-    None => false
-  }
-  if retry_http {
-    return true
-  }
-  if !@download.retryable_failure(kind, status) {
+  if !@download.retryable_failure(
+      kind,
+      status,
+      retry_on_status=options.retry_http_statuses,
+    ) {
     return false
   }
   kind != @netops.ConnectionFailure ||
@@ -202,6 +204,9 @@ async fn output_for(
   selected_name? : String,
   defer_resume~ : Bool = false,
 ) -> (@download.TransferOutput, String, Int64?) {
+  if options.spider {
+    return (@download.HeadersOnly, url, None)
+  }
   match options.output_document {
     Some("-") => (@download.StandardOutput, "stdout", None)
     Some(path) =>
@@ -313,6 +318,36 @@ async fn observe_transfer(
 }
 
 ///|
+async fn observe_probe(
+  log : LogDestination,
+  event : @download.TransferEvent,
+) -> Unit {
+  match event {
+    @download.Redirected(status~, to~, ..) =>
+      log.write("Location: \{to} [following HTTP \{status}]\n")
+    @download.ResponseStarted(status~, reason~, content_length~, headers~, ..) => {
+      log.write("HTTP request sent, awaiting response... \{status} \{reason}\n")
+      if status >= 200 && status < 300 {
+        let format = headers
+          .iter()
+          .find_first(field => field.name.to_lower() == "content-type")
+          .map(field => {
+            " [" +
+            field.value.split(";").next().unwrap().trim().to_owned() +
+            "]"
+          })
+          .unwrap_or("")
+        let length = content_length
+          .map(n => n.to_string())
+          .unwrap_or("unspecified")
+        log.write("Length: " + length + format + "\n")
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
 fn progress_text(
   label : String,
   received : Int64,
@@ -339,7 +374,8 @@ async fn download_one(
   basic_hosts~ : Map[String, Bool] = Map([]),
   lookup_env~ : (String) -> String? = @env.get_env_var,
 ) -> Int32 {
-  let mut discover_name = options.continue_download &&
+  let mut discover_name = !options.spider &&
+    options.continue_download &&
     options.content_disposition &&
     options.output_document is None &&
     options.request_method == @netops.Get
@@ -355,17 +391,24 @@ async fn download_one(
   }
   let mut label = initial_label
   let headers = options.headers.copy()
-  if !headers.any(header => header.name.to_lower() == "user-agent") {
-    headers.push(@netops.http_header("User-Agent", "Wget/1.25.0"))
+  if options.user_agent != "" && !@netops.has_header(headers, "User-Agent") {
+    headers.push(@netops.http_header("User-Agent", options.user_agent))
+  }
+  if options.referer is Some(value) && !@netops.has_header(headers, "Referer") {
+    headers.push(@netops.http_header("Referer", value))
   }
   if !headers.any(header => header.name.to_lower() == "accept") {
     headers.push(@netops.http_header("Accept", "*/*"))
   }
-  if options.timestamping && options.output_document is None {
-    match timestamp_header(label) {
-      Some(header) => headers.push(header)
-      None => ()
-    }
+  let conditional = if !options.spider &&
+    options.timestamping &&
+    options.output_document is None {
+    timestamp_header(label)
+  } else {
+    None
+  }
+  if conditional is Some(header) {
+    headers.push(header)
   }
   let interactive = !options.quiet &&
     options.log_file is None &&
@@ -375,9 +418,13 @@ async fn download_one(
     downloaded: resume_from.unwrap_or(0L),
     response_offset: 0L,
   }
+  let mut probe_head = options.spider
   let mut attempt = 0
   for ;; {
     attempt += 1
+    if probe_head {
+      log.write("Spider mode enabled. Check if remote file exists.\n")
+    }
     log.write("--  \{url}\n")
     let proxy_url = proxy_for(
       url,
@@ -388,22 +435,28 @@ async fn download_one(
     try {
       let mut request_options = @download.options(
         utf8_hosts=options.utf8_hosts,
-        request_method=options.request_method,
+        request_method=if probe_head {
+          @netops.Head
+        } else {
+          options.request_method
+        },
         headers~,
-        body=options.body,
+        body=if probe_head { @netops.EmptyBody } else { options.body },
         redirects=@download.FollowRedirects(options.max_redirects),
         verify_tls=!options.no_check_certificate,
         proxy_url?,
         connect_timeout_ms=options.connect_timeout_ms,
         idle_timeout_ms=options.read_timeout_ms,
         fail_on_http_error=true,
-        http_error_statuses=if options.timestamping { [] } else { [304] },
+        content_on_error=options.content_on_error,
+        ignore_length=options.ignore_length,
+        http_error_statuses=if conditional is Some(_) { [] } else { [304] },
         resume_from?=if progress.downloaded > 0L {
           Some(progress.downloaded)
         } else {
           None
         },
-        keep_output_on_not_modified=options.timestamping,
+        keep_output_on_not_modified=conditional is Some(_),
         cookie_jar?=jar,
         basic_user?=options.user,
         basic_password?=options.password,
@@ -437,12 +490,46 @@ async fn download_one(
         request_options = { ..request_options, resume_from: selected_resume, }
         discover_name = false
       }
-      @download.transfer(url, progress.output, request_options, observer=event => {
-        progress.observe(event)
-        observe_transfer(log, interactive, label, event)
+      let response = @download.transfer(url, progress.output, request_options, observer=event => {
+        if options.spider {
+          observe_probe(log, event)
+        } else {
+          progress.observe(event)
+          observe_transfer(log, interactive, label, event)
+        }
       })
+      if options.spider {
+        let content_type = response.headers
+          .iter()
+          .find_first(field => field.name.to_lower() == "content-type")
+          .map(field => {
+            field.value.split(";").next().unwrap().trim().to_lower().to_owned()
+          })
+        log.write(
+          if content_type
+            is (None | Some("text/html" | "application/xhtml+xml" | "text/css")) {
+            "Remote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n"
+          } else {
+            "Remote file exists.\n\n"
+          },
+        )
+      }
     } catch {
       @netops.TransferError(kind~, message~, status~, ..) => {
+        if probe_head && status is Some(500 | 501) {
+          if options.tries != 0 && attempt >= options.tries {
+            return 4
+          }
+          probe_head = false
+          if options.retry_delay_ms > 0 {
+            @async.sleep(options.retry_delay_ms)
+          }
+          continue
+        }
+        if options.spider && kind == @netops.HttpStatusFailure {
+          log.write("Remote file does not exist -- broken link!!!\n\n")
+          return 8
+        }
         let retryable = can_retry(options, kind, status, message)
         if retryable &&
           !(options.body is @netops.StdinBody) &&
@@ -454,6 +541,9 @@ async fn download_one(
           continue
         }
         log.write("wget: \{message}\n")
+        if retryable && kind == @netops.HttpStatusFailure {
+          return 4
+        }
         return exit_code(kind)
       }
       err => {
@@ -565,6 +655,13 @@ pub async fn run_main() -> Unit {
     return
   }
   let options = parse_options(configured_arguments(@env.args()[1:])) catch {
+    ShowUsage => {
+      @stdio.stderr.write(
+        "Usage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n",
+      )
+      @env.exit(2)
+      return
+    }
     UsageError(message) => {
       @stdio.stderr.write("wget: \{message}\n")
       @env.exit(2)

@@ -1,6 +1,6 @@
 name = "cli/install"
 
-version = "0.1.1"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -15,6 +15,7 @@ preferred_target = "wasm"
 description = "Copy regular files and create directories with a requested POSIX mode."
 
 import {
+  "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
-  "cli/core@0.11.12",
+  "cli/core@0.11.58",
 }

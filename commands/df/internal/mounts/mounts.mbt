@@ -2,6 +2,7 @@
 priv struct Mount {
   id : String
   parent : String
+  device : String
   target : String
   source : String
   kind : String
@@ -12,6 +13,7 @@ pub(all) enum Column {
   Source
   Type
   Target
+  File
 }
 
 ///|
@@ -29,6 +31,7 @@ pub fn columns(text : String) -> Array[Column] raise {
         "source" => Source
         "fstype" => Type
         "target" => Target
+        "file" => File
         _ => raise Failure("unsupported output column: " + name)
       },
     )
@@ -67,6 +70,7 @@ fn parse(text : String) -> Array[Mount] raise {
     mounts.push({
       id: parts[0].to_owned(),
       parent: parts[1].to_owned(),
+      device: parts[2].to_owned(),
       target: unescape(parts[4]),
       source: unescape(parts[i + 2]),
       kind: unescape(parts[i + 1]),
@@ -109,6 +113,63 @@ fn locate(mounts : ArrayView[Mount], path : String) -> Mount raise {
 }
 
 ///|
+fn Mount::dummy(self : Mount) -> Bool {
+  match self.kind {
+    "autofs"
+    | "proc"
+    | "subfs"
+    | "debugfs"
+    | "devpts"
+    | "fusectl"
+    | "fuse.portal"
+    | "mqueue"
+    | "rpc_pipefs"
+    | "sysfs"
+    | "devfs"
+    | "kernfs" => true
+    _ => false
+  }
+}
+
+///|
+fn display_mount(mounts : ArrayView[Mount], path : String) -> Mount raise {
+  let visible = locate(mounts, path)
+  if !visible.dummy() {
+    return visible
+  }
+  // GNU df first prefers a real filesystem on the path. If its device
+  // differs, it selects the last visible mount with the operand's device.
+  let mut best : Mount? = None
+  for mount in mounts {
+    guard mount.target == "/" ||
+      path == mount.target ||
+      path.has_prefix(mount.target + "/") else {
+      continue
+    }
+    if best is Some(previous) &&
+      (
+        (!previous.dummy() && mount.dummy()) ||
+        previous.target.length() > mount.target.length()
+      ) {
+      continue
+    }
+    best = Some(mount)
+  }
+  if best is Some(preferred) && preferred.device == visible.device {
+    return visible
+  }
+  let mut chosen = visible
+  for mount in mounts {
+    if mount.device == visible.device &&
+      (chosen.dummy() || !mount.dummy()) &&
+      locate(mounts, mount.target).device == visible.device {
+      chosen = mount
+    }
+  }
+  chosen
+}
+
+///|
 pub async fn table(
   fields : ArrayView[Column],
   paths : ArrayView[String],
@@ -122,6 +183,7 @@ pub async fn table(
       Source => "Filesystem"
       Type => "Type"
       Target => "Mounted on"
+      File => "File"
     }
   })
   let widths = fields.map(field => {
@@ -129,16 +191,18 @@ pub async fn table(
       Source => 14
       Type => 4
       Target => 10
+      File => 4
     }
   })
   let rows = [header]
   for path in paths {
-    let mount = locate(mounts, @fs.realpath(path))
+    let mount = display_mount(mounts, @fs.realpath(path))
     let row = fields.map(field => {
       match field {
         Source => mount.source
         Type => mount.kind
         Target => mount.target
+        File => path
       }
     })
     for i, cell in row {

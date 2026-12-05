@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-08
+Updated: 2026-12-04
 
 ## Decision
 
@@ -23,10 +23,12 @@ implement a faithful kill command.
 
 ## Command contracts
 
-`tput` and `clear` emit compiled ncurses bytes even on redirected stdout. The directory database supports portable profiles with explicitly installed entries. ncurses defines extended capability-name offsets relative to the end of string values, which the adapter converts for cstoooo/terminfo 0.1.0. POSIX files, pipes and sockets prove negative tty results. Character-device identity, termios, PTY resize, full-screen watch and arbitrary PID signal delivery still require public Wasm primitives. Shell redirections are evaluated against the shell session streams, so an OS standard descriptor cannot classify them.
+`zip -T -TT COMMAND` runs an explicitly supplied archive verifier through the shared MoonBit shell. The verifier receives a private candidate archive. The driver waits for its result before writing the destination and removes the temporary directory on success or failure. Ordinary archive verification runs inside the command.
+
+`tput` and `clear` emit compiled ncurses bytes even on redirected stdout. `tput` uses a positive `COLUMNS` or `LINES` for implicit dimensions. When the public descriptor API identifies all standard streams as redirected on POSIX, it can also use the database size and ncurses defaults. `-T` queries the database directly on all hosts. The directory database supports portable profiles with explicitly installed entries. ncurses defines extended capability-name offsets relative to the end of string values, which the adapter converts for cstoooo/terminfo 0.1.0. POSIX files, pipes and sockets prove negative tty results. Character-device identity, termios, PTY resize, full-screen watch and arbitrary PID signal delivery still require public Wasm primitives. Shell redirections are evaluated against the shell session streams, so an OS standard descriptor cannot classify them.
 Selected Linux process columns come from one `/proc/PID/stat` read, with PID width from the kernel PID limit. The default `id` report requires names from authoritative local sources and omits a security context only when the POSIX report or kernel support permits it.
 
-Linux system queries use the procfs/sysfs view of the running Wasm host. Account names require an authoritative local files source. CPU counts use affinity, cgroup v2 quotas and OpenMP settings. Memory and uptime are kernel-wide values. The Linux contracts compare against same-host GNU coreutils, hostname and procps-ng commands so the reference shares credentials and namespaces. Cross-platform identity, NSS, UTS fields, accounting records and process enumeration require additional public APIs. See the [system query profiles](../compatibility.md#system-information).
+Linux system queries use the procfs/sysfs view of the running Wasm host. Named operands of `id` and `groups` resolve successful local file lookups where `files` is authoritative. A miss with a later NSS provider remains unresolved. Full supplementary membership requires a files-only `initgroups` configuration or an equivalent `group` fallback. An unreadable database reports an error. CPU counts use affinity, cgroup v2 quotas and OpenMP settings. Memory and uptime are kernel-wide values. `free` refreshes its counters once per wall-clock second, as in procps-ng 4.0.4. Fractional sample intervals round up to the released async timer’s millisecond resolution. Revisit submillisecond waits when a public higher-resolution timer is available. The Linux contracts compare against same-host GNU coreutils, hostname and procps-ng commands so the reference shares credentials and namespaces. The pinned Coreutils 9.11 `id` executable has no libselinux or SMACK support. Its default report omits security context and `-Z` reports that support is unavailable. An SELinux-enabled build can translate the raw process label according to host policy. Revisit that profile when a public API returns the translated context. Cross-platform identity, NSS, UTS fields, accounting records and process enumeration require additional public APIs. See the [system query profiles](../compatibility.md#system-information).
 
 | Command | Ownership and boundary |
 | --- | --- |
@@ -36,6 +38,7 @@ Linux system queries use the procfs/sysfs view of the running Wasm host. Account
 | env -C/--chdir | Preserve filesystem path components before directory lookup and child launch. Do not use lexical Path.join/normalize: on POSIX missing/.. must fail and link/.. follows the link first; Windows retains native normalization. The four option spellings share this rule; the last requested directory is relative to the invocation cwd. |
 | xargs -0/-d | Last delimiter option wins; preserve raw-byte scanning. Invalid UTF-8 argv prefixes reject before launch until a public raw-byte argv API exists. |
 | xargs -p | Use an independent confirmation channel, never argument stdin. Hosts without a channel reject before input/launch; this includes the documented empty -r preflight. Windows CONIN$ availability and empty-input success have separate contracts. |
+| xargs -o | Open `/dev/tty` or `CONIN$` when launching each child. Windows children must inherit the console for their standard input handle to support console operations. A missing controlling terminal exits 125 with the host error. GNU findutils 4.10.0 can also print a child assertion on this failure. [Windows console handles](https://learn.microsoft.com/en-us/windows/console/console-handles) and [process creation flags](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags). |
 | xargs -P | Reuse each completed child slot within the concurrency limit. Distinguish ordinary child exits 126/127 from actual launch failures; stop admission on fatal outcomes and await active children. Serialize diagnostics and prompts. See [execution algorithms](../performance/execution.md). |
 | yes | Repeated bounded output stops on real write failure. Do not swallow that failure; exact SIGPIPE status/diagnostic parity remains unverified. |
 | which | POSIX regular-file plus public can_execute, preserving PATH order, empty entries and symlinks. Windows uses PATHEXT. Never execute a candidate to test access or claim another shell's alias/function state. |

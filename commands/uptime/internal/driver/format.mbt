@@ -1,4 +1,14 @@
 ///|
+fn boot_seconds(stat : String) -> Int64 raise {
+  for line in stat.split("\n") {
+    if line.strip_prefix("btime ") is Some(value) {
+      return @string.parse_int64(value.trim())
+    }
+  }
+  raise Failure::Failure("Linux procfs did not report the boot time")
+}
+
+///|
 fn pretty(seconds : Double) -> String {
   let mut remaining = seconds
   let parts = []

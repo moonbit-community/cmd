@@ -3,6 +3,8 @@ fn sed_test_runtime(writer : &@io.BinaryWriter) -> Runtime {
   {
     previous: None,
     missing_newline: false,
+    quit_status: None,
+    delimiter: b'\n',
     output: @stream.BlockWriter::from_binary(writer),
   }
 }
@@ -57,6 +59,31 @@ impl @io.BinaryWriterImpl for SedOutput with fn raw_write_impl(
   }
   self.budget -= count
   count
+}
+
+///|
+async test "list writes long escaped records across output blocks" {
+  let output : SedOutput = {
+    controller: @io.BinaryWriterController(),
+    bytes: [],
+    calls: 0,
+    budget: 25000,
+  }
+  let runtime = sed_test_runtime(output)
+  runtime.missing_newline = true
+  let input = Bytes::makei(6000, i => if i % 2 == 0 { b'\x01' } else { b'\xff' })
+  runtime.list(Space::from_bytes(input, false), 0)
+  runtime.output.flush()
+  let pattern = b"\\001\\377"
+  let expected = Bytes::makei(24003, i => {
+    match i {
+      0 | 24002 => b'\n'
+      24001 => b'$'
+      _ => pattern[(i - 1) % 8]
+    }
+  })
+  assert_eq(Bytes::from_array(output.bytes), expected)
+  assert_false(runtime.missing_newline)
 }
 
 ///|

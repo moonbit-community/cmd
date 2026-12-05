@@ -41,3 +41,16 @@ async test "a bad selected member leaves the extraction directory absent" {
     assert_false(@fs.exists(output))
   }
 }
+
+///|
+test "extraction detects conflicts across overlapping destination directories" {
+  let plan = ExtractionPlan::new()
+  let entry : Member = { name: "sub/a", content: Regular(b"first"), }
+  ignore(plan.add(entry, directory="outer"))
+  ignore(plan.add({ ..entry, name: "a", }, directory="other"))
+  try plan.add({ ..entry, name: "a", }, directory="outer/sub") catch {
+    ArchiveError(message) => assert_eq(message, "conflicting member: a")
+  } noraise {
+    _ => fail("overlapping file destinations were accepted")
+  }
+}

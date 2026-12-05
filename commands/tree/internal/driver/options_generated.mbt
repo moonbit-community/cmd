@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tree [-adfJCnsh] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n      --help      display this help and exit\n      --version   display version and exit\n  -J emits JSON; -H BASE emits escaped HTML; -T TITLE selects its title.\n  -P includes files; -I excludes names/subtrees; --ignore-case changes matching.\n  --matchdirs includes matching directory contents; --prune removes empty branches.\n  --filelimit N limits entries before traversal; --noreport omits totals.\n  -s, -h, --si and --du use public size metadata; unsupported host metadata reports an error.\n  -C forces explicit type/extension colors; -n disables unforced color.\n  Symlinks are named leaves; -d selects real child directories, retaining explicit operands.\n  Symlink target text/sizes and mode-based colors require unavailable public metadata APIs.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n--json = -J; --html = -H; --title = -T; --pattern = -P; --ignore = -I.\n--size = -s; --human-readable = -h; --color = -C; --no-color = -n.\n"
+  "Usage: tree [-adfJCnsh] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n      --sort=KEY        select a directory entry sort order\n  -t                   sort by modification time\n  -c                   sort by status-change time\n  -v                   sort by version\n  -U                   keep directory enumeration order\n  -r                   reverse the selected sort order\n      --dirsfirst      list directories first\n      --filesfirst     list files first\n  -i                   omit indentation\n  -N                   print file names literally\n  -Q                   quote displayed names\n  -q                   replace unprintable characters with ?\n      --help      display this help and exit\n      --version   display version and exit\n  -J emits JSON; -H BASE emits escaped HTML; -T TITLE selects its title.\n  -P includes files; -I excludes names/subtrees; --ignore-case changes matching.\n  --matchdirs includes matching directory contents; --prune removes empty branches.\n  --filelimit N limits entries before traversal; --noreport omits totals.\n  -s, -h, --si and --du use public size metadata; unsupported host metadata reports an error.\n  -C forces explicit type/extension colors; -n disables unforced color.\n  Nested links are named leaves; -d includes directory links and explicit directory-link operands list their contents.\n  Sizes measure each link itself. Link-target text and mode-based colors require additional filesystem metadata.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n--json = -J; --html = -H; --title = -T; --pattern = -P; --ignore = -I.\n--size = -s; --human-readable = -h; --color = -C; --no-color = -n.\n"
 }
 
 ///|
@@ -30,6 +30,18 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("no-color", short='n'),
     @cli.flag("help"),
     @cli.flag("version"),
+    @cli.option("sort").with_spellings(["--sort"]),
+    @cli.flag("mtime-sort", short='t').with_spellings(["-t"]),
+    @cli.flag("ctime-sort", short='c').with_spellings(["-c"]),
+    @cli.flag("version-sort", short='v').with_spellings(["-v"]),
+    @cli.flag("unsorted", short='U').with_spellings(["-U"]),
+    @cli.flag("reverse", short='r').with_spellings(["-r"]),
+    @cli.flag("dirsfirst").with_spellings(["--dirsfirst"]),
+    @cli.flag("filesfirst").with_spellings(["--filesfirst"]),
+    @cli.flag("no-indent", short='i').with_spellings(["-i"]),
+    @cli.flag("literal", short='N').with_spellings(["-N"]),
+    @cli.flag("quote-name", short='Q').with_spellings(["-Q"]),
+    @cli.flag("question-marks", short='q').with_spellings(["-q"]),
   ]
 }
 

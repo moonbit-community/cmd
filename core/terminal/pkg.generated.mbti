@@ -2,11 +2,16 @@
 package "cli/core/terminal"
 
 import {
+  "cli/core/cli",
   "cstoooo/terminfo",
   "moonbitlang/x/fs",
 }
 
 // Values
+pub const CURSES_VERSION : String = "ncurses 6.4.20240113"
+
+pub fn arguments(ArrayView[String], ArrayView[@cli.OptionSpec]) -> @cli.ParsedArgs raise
+
 pub fn capability(@terminfo.Entry, String, ArrayView[String], Bool) -> Bytes raise
 
 pub fn clear(@terminfo.Entry, Bool) -> Bytes raise
@@ -15,9 +20,17 @@ pub fn descriptor_kind(Int32) -> @fs.FileKind raise
 
 pub async fn lookup(String?) -> @terminfo.Entry
 
+pub fn option_diagnostic(@cli.ErrorKind, String) -> String
+
+pub fn palette_component(Bytes, Int32, stop_at_equals? : Bool) -> (Bytes, Int32)?
+
+pub fn regular_stdin_mtime() -> Int64? raise
+
 pub fn regular_stdin_size() -> Int64? raise
 
 pub fn require_redirected(Int32) -> Unit raise
+
+pub fn sync_stdout() -> Unit raise
 
 // Errors
 pub(all) suberror TerminalError {

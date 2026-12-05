@@ -1,6 +1,8 @@
 import {
   "cli/core/netops",
   "cli/core/fsops",
+  "cli/core/time_zone",
+  "moonbitlang/async/io",
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/stdio",
@@ -8,6 +10,7 @@ import {
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
+  "moonbitlang/core/int64",
   "moonbitlang/x/time",
 }
 

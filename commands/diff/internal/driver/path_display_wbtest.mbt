@@ -4,27 +4,27 @@ test "directory headers quote operands and retain original option spelling" {
     command_prefix([
       "-rN", "--label", "old file", "--label=new", "left", "right",
     ]),
-    "diff -rN --label 'old file' --label=new",
+    "diff -rN --label 'old file' '--label=new'",
   )
-  assert_eq(quoted("a'b"), "'a'\\''b'")
-  assert_eq(directory_operand("left space/a file"), "\"left space/a file\"")
-  assert_eq(directory_operand("a\tb"), "\"a\\tb\"")
-  assert_eq(directory_operand("caf\u00e9"), "\"caf\\303\\251\"")
+  assert_eq(@quoting.shell_word("a'b"), "\"a'b\"")
+  assert_eq(@quoting.c_name("left space/a file"), "\"left space/a file\"")
+  assert_eq(@quoting.c_name("a\tb"), "\"a\\tb\"")
+  assert_eq(@quoting.c_name("caf\u00e9", profile=CBytes), "\"caf\\303\\251\"")
   assert_eq(path_parts("left/name"), ("left", "name"))
 }
 
 ///|
 test "diagnostic paths use GNU C shell escaping" {
-  assert_eq(diagnostic_path("plain/name"), "plain/name")
-  assert_eq(diagnostic_path("missing left"), "'missing left'")
-  assert_eq(diagnostic_path("missing'quote"), "\"missing'quote\"")
+  assert_eq(@quoting.shell_name("plain/name"), "plain/name")
+  assert_eq(@quoting.shell_name("missing left"), "'missing left'")
+  assert_eq(@quoting.shell_name("missing'quote"), "\"missing'quote\"")
   assert_eq(
-    diagnostic_path("missing'quote=complex"),
+    @quoting.shell_name("missing'quote=complex"),
     "'missing'\\''quote=complex'",
   )
-  assert_eq(diagnostic_path("tab\there"), "'tab'$'\\t''here'")
-  assert_eq(diagnostic_path("line\nhere"), "'line'$'\\n''here'")
-  assert_eq(diagnostic_path("é"), "''$'\\303\\251'")
-  assert_eq(diagnostic_path("#missing"), "'#missing'")
-  assert_eq(directory_operand("has space"), "\"has space\"")
+  assert_eq(@quoting.shell_name("tab\there"), "'tab'$'\\t''here'")
+  assert_eq(@quoting.shell_name("line\nhere"), "'line'$'\\n''here'")
+  assert_eq(@quoting.shell_name("é", profile=CBytes), "''$'\\303\\251'")
+  assert_eq(@quoting.shell_name("#missing"), "'#missing'")
+  assert_eq(@quoting.c_name("has space"), "\"has space\"")
 }

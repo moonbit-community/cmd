@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/blocksize"
+
+// Values
+pub fn parse(String, option~ : String) -> UnitSize raise Failure
+
+pub fn threshold(String, option~ : String) -> Int64 raise Failure
+
+// Errors
+
+// Types and methods
+pub(all) enum UnitSize {
+  Fixed(UInt64)
+  Labelled(UInt64, String)
+  Human
+  Si
+}
+pub fn UnitSize::format(Self, UInt64, inodes~ : Bool) -> String
+
+// Type aliases
+
+// Traits

@@ -2,25 +2,21 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --help      display this help and exit\n      --version   display version and exit\nIn C.UTF-8, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @argparse.FlagArg("lines", short='l'),
-    @argparse.FlagArg("words", short='w'),
-    @argparse.FlagArg("bytes", short='c'),
-    @argparse.FlagArg("chars", short='m'),
-    @argparse.FlagArg("max-line-length", short='L'),
-    @argparse.FlagArg("help"),
-  ]
-}
-
-///|
-fn command_options() -> Array[@argparse.OptionArg] {
-  [
-    @argparse.OptionArg("files0-from", action=Append, allow_hyphen_values=true),
-    @argparse.OptionArg("total", action=Append, allow_hyphen_values=true),
+    @cli.flag("bytes", short='c'),
+    @cli.flag("chars", short='m'),
+    @cli.flag("lines", short='l'),
+    @cli.flag("words", short='w'),
+    @cli.flag("debug"),
+    @cli.option("files0-from"),
+    @cli.flag("max-line-length", short='L'),
+    @cli.option("total"),
+    @cli.flag("help"),
+    @cli.flag("version"),
   ]
 }

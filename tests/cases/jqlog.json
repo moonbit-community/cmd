@@ -180,7 +180,7 @@
         "version"
       ],
       "source_version": "workspace cli/jqlog@0.2.5 metadata contract",
-      "expected_stdout_text": "jqlog 0.2.12\n",
+      "expected_stdout_text": "jqlog 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -362,6 +362,120 @@
       "expected_stdout_text": "",
       "expected_stderr_text": "",
       "source_version": "Shared jq value-filter contract; JSONL admission and per-record output are command-owned"
+    },
+    {
+      "id": "upstream-jqlog-computed-membership",
+      "command": "jqlog",
+      "args": [
+        "\"ok\" as $k | has($k)"
+      ],
+      "stdin_text": "{\"ok\":0}\n{\"x\":0}\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "true\nfalse\n"
+    },
+    {
+      "id": "upstream-jqlog-any-predicate",
+      "command": "jqlog",
+      "args": [
+        "any(. > 2)"
+      ],
+      "stdin_text": "[1,3]\n[]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "true\nfalse\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jqlog-all-predicate",
+      "command": "jqlog",
+      "args": [
+        "all(. > 0)"
+      ],
+      "stdin_text": "{\"x\":1,\"y\":2}\n[]\n[1,0]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "true\ntrue\nfalse\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jqlog-isempty-generators",
+      "command": "jqlog",
+      "args": [
+        "[isempty(empty),isempty(false),isempty(null),isempty((1,error(\"late\")))]"
+      ],
+      "stdin_text": "null\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "[true,false,false,false]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jqlog-add-generator",
+      "command": "jqlog",
+      "args": [
+        "add(.[])"
+      ],
+      "stdin_text": "[1,2,3]\n[]\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "6\nnull\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-jqlog-numeric-filters",
+      "command": "jqlog",
+      "args": [
+        "[frexp,modf]"
+      ],
+      "stdin_text": "1.5\n-5.75\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "[[0.75,1],[0.5,1]]\n[[-0.71875,3],[-0.75,-5]]\n",
+      "expected_stderr_text": ""
     }
   ]
 }

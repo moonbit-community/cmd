@@ -1,32 +1,4 @@
 ///|
-fn digit(value : Int32) -> Char {
-  if value < 10 {
-    ('0'.to_int() + value).to_char().unwrap()
-  } else {
-    ('a'.to_int() + value - 10).to_char().unwrap()
-  }
-}
-
-///|
-fn radix_string(value : Int64, radix : Int32) -> String {
-  if value == 0 {
-    return "0"
-  }
-  let mut number = value
-  let mut result = ""
-  while number > 0 {
-    result = digit((number % radix.to_int64()).to_int()).to_string() + result
-    number /= radix.to_int64()
-  }
-  result
-}
-
-///|
-fn printable(byte : Byte, eight_bit : Bool) -> Bool {
-  byte == 0x09 || (byte >= 0x20 && byte <= 0x7E) || (eight_bit && byte >= 0x80)
-}
-
-///|
 fn parse_radix(value : String) -> Int32? {
   match value {
     "d" => Some(10)
@@ -37,197 +9,199 @@ fn parse_radix(value : String) -> Int32? {
 }
 
 ///|
-fn record_prefix(
-  path : String,
-  offset : Int64,
-  prefix : Bool,
-  radix : Int32?,
-) -> String {
-  let mut line = ""
-  if prefix {
-    line += (if path == "-" { "{standard input}" } else { path }) + ": "
-  }
-  match radix {
-    Some(base) => {
-      let address = radix_string(offset, base)
-      line += " ".repeat((7 - address.length()).max(0)) + address + " "
-    }
-    None => ()
-  }
-  line
-}
-
-///|
-// Deferred output remains cancellable if the downstream writer stalls.
-#warnings("-cancellable_defer")
-async fn emit_stream(
-  reader : &@io.BinaryReader,
-  writer : &@io.BinaryWriter,
-  path : String,
-  minimum : Int32,
-  prefix : Bool,
-  radix : Int32?,
-  eight_bit : Bool,
-  separator~ : String = "\n",
-) -> Unit {
-  let chunks = @stream.ChunkReader::new(reader)
-  let separator_bytes = @utf8.encode(separator)
-  let pending : Array[Byte] = []
-  let mut offset : Int64 = 0
-  let mut start : Int64 = 0
-  let mut emitting = false
-  for ;; {
-    let chunk = {
-      errdefer (if emitting { writer.write(separator_bytes) })
-      chunks.read()
-    }
-    guard chunk is Some(chunk) else { break }
-    let mut index = 0
-    while index < chunk.length() {
-      if !printable(chunk[index], eight_bit) {
-        if emitting {
-          writer.write(separator_bytes)
-        }
-        pending.clear()
-        emitting = false
-        index += 1
-        start = offset + index.to_int64()
-        continue
-      }
-      let segment = index
-      while index < chunk.length() && printable(chunk[index], eight_bit) {
-        index += 1
-      }
-      if emitting {
-        writer.write(chunk[segment:index])
-      } else if pending.length() + index - segment >= minimum {
-        writer.write(@utf8.encode(record_prefix(path, start, prefix, radix)))
-        if !pending.is_empty() {
-          writer.write(Bytes::from_array(pending))
-          pending.clear()
-        }
-        writer.write(chunk[segment:index])
-        emitting = true
-      } else {
-        for byte in chunk[segment:index] {
-          pending.push(byte)
-        }
-      }
-    }
-    offset += chunk.length().to_int64()
-  }
-  if emitting {
-    writer.write(separator_bytes)
-  }
-}
-
-///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("strings \{MODULE_VERSION}\n")
-    return
-  }
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
+  let (args, numeric) = normalize(@env.args()[1:])
+  let parsed = @cli.parse(args, option_specs()) catch {
     @cli.CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("strings: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(metadata_help())
-    return
+  let lengths = parsed.values("bytes").iter()
+  let encodings = parsed.values("encoding").iter()
+  let radices = parsed.values("radix").iter()
+  let displays = parsed.values("unicode").iter()
+  let mut unicode : @extract.UnicodeDisplay? = None
+  let mut minimum = DEFAULT_BYTES.to_int64()
+  let mut encoding = Some(@extract.SevenBit)
+  let mut radix : Int32? = None
+  let mut data_only = false
+  for option in parsed.order {
+    match option {
+      "help" => {
+        @stdio.stdout.text.write(metadata_help())
+        return
+      }
+      "version" => {
+        @stdio.stdout.text.write("strings \{MODULE_VERSION}\n")
+        return
+      }
+      "bytes" =>
+        minimum = minimum_length(lengths.next().unwrap()) catch {
+          Failure(message) => {
+            @stdio.stderr.text.write("strings: \{message}\n")
+            @env.exit(1)
+            return
+          }
+        }
+      "encoding" => {
+        let value = encodings.next().unwrap()
+        if value.length() > 1 {
+          @stdio.stderr.text.write("strings: invalid encoding\n")
+          @env.exit(1)
+          return
+        }
+        encoding = @extract.Encoding::parse(value)
+      }
+      "unicode" => {
+        let value = displays.next().unwrap()
+        unicode = match value {
+          "default" | "d" => None
+          "locale" | "l" => Some(Locale)
+          "invalid" | "i" => Some(Invalid)
+          "hex" | "x" => Some(Hex)
+          "escape" | "e" => Some(Escape(highlight=false))
+          "highlight" | "h" =>
+            Some(
+              Escape(
+                highlight=@platform.terminal_output_enabled(IfTerminal, Stdout),
+              ),
+            )
+          _ => {
+            @stdio.stderr.text.write(
+              "strings: invalid argument to -U/--unicode: \{value}\n",
+            )
+            @env.exit(1)
+            return
+          }
+        }
+      }
+      "radix" => {
+        radix = parse_radix(radices.next().unwrap())
+        if radix is None {
+          @stdio.stderr.text.write("strings: invalid radix\n")
+          @env.exit(1)
+          return
+        }
+      }
+      "octal" => radix = Some(8)
+      "data" => data_only = true
+      "all" => data_only = false
+      _ => ()
+    }
   }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("strings \{MODULE_VERSION}\n")
-    return
-  }
-  let minimum = @string.parse_int(
-    parsed.last_value("bytes").unwrap_or(DEFAULT_BYTES),
-  ) catch {
-    _ => 0
-  }
-  if minimum < 1 {
-    @stdio.stderr.text.write("strings: invalid minimum string length\n")
-    @env.exit(1)
-    return
-  }
-  if parsed
-    .values("encoding")
-    .any(value => !["s", "S", "b", "l", "B", "L"].contains(value)) {
-    @stdio.stderr.text.write("strings: invalid encoding\n")
-    @env.exit(1)
-    return
-  }
-  if parsed.values("encoding").any(value => value != "s" && value != "S") {
-    @stdio.stderr.text.write(
-      "strings: unsupported encoding; use s (7-bit) or S (8-bit)\n",
-    )
-    @env.exit(2)
-    return
-  }
-  if parsed.values("radix").any(value => parse_radix(value) is None) {
-    @stdio.stderr.text.write("strings: invalid radix\n")
-    @env.exit(1)
-    return
-  }
-  let radix = if parsed.last_occurrence(["octal", "radix"]) == Some("octal") {
-    Some(8)
-  } else if parsed.contains("radix") {
-    match parse_radix(parsed.last_value("radix").unwrap_or(DEFAULT_RADIX)) {
-      Some(value) => Some(value)
-      None => {
-        @stdio.stderr.text.write("strings: invalid radix\n")
+  if numeric is Some(value) {
+    minimum = minimum_length(value) catch {
+      Failure(message) => {
+        @stdio.stderr.text.write("strings: \{message}\n")
         @env.exit(1)
         return
       }
     }
-  } else {
-    None
   }
-  // GNU's bare '-' selects whole-file scanning, rather than adding stdin
-  // between file operands. With no remaining files, read stdin once.
-  let files = parsed.operands.filter(path => path != "-")
-  let sources = if files.is_empty() { ["-"] } else { files }
+  if unicode is Some(display) {
+    encoding = Some(Unicode(display))
+  }
+  guard encoding is Some(encoding) else {
+    @stdio.stderr.text.write("strings: invalid encoding\n")
+    @env.exit(1)
+    return
+  }
+  let whitespace = parsed.contains("include-all-whitespace")
+  let target = match parsed.last_value("target") {
+    None => @env.get_env_var("GNUTARGET")
+    value => value
+  }
   let prefix = parsed.contains("print-file-name")
   let separator = parsed
     .last_value("output-separator")
     .unwrap_or(DEFAULT_OUTPUT_SEPARATOR)
   let writer = @io.BufferedWriter(@stdio.stdout, size=65536)
+  async fn scan(
+    reader : &@io.BinaryReader,
+    path : String,
+    section : (Int64, Int64)?,
+  ) -> Unit {
+    @extract.write_runs(
+      reader,
+      writer,
+      path,
+      minimum,
+      prefix,
+      radix,
+      encoding,
+      whitespace~,
+      separator~,
+      section?,
+    )
+  }
   let mut failed = false
-  for path in sources {
-    try {
-      if path == "-" {
-        emit_stream(
-          @stdio.stdin,
-          writer,
-          path,
-          minimum,
-          prefix,
-          radix,
-          parsed.last_value("encoding") == Some("S"),
-          separator~,
-        )
-      } else {
-        let file = @fs.open(path, mode=ReadOnly)
-        defer file.close()
-        emit_stream(
-          file,
-          writer,
-          path,
-          minimum,
-          prefix,
-          radix,
-          parsed.last_value("encoding") == Some("S"),
-          separator~,
-        )
-      }
-    } catch {
+  if parsed.operands.is_empty() {
+    scan(@stdio.stdin, "-", None) catch {
       err => {
         @stdio.stderr.text.write(
-          "strings: \{path}: \{@stream.transport_cause(err)}\n",
+          "strings: -: \{@stream.transport_cause(err)}\n",
         )
+        failed = true
+      }
+    }
+  } else if parsed.operands.iter().all(path => path == "-") {
+    @stdio.stderr.text.write(metadata_help())
+    @env.exit(1)
+    return
+  }
+  for path in parsed.operands {
+    if path == "-" {
+      data_only = false
+      continue
+    }
+    try {
+      let kind = @fs.kind(path, follow_symlink=true)
+      if kind is Directory {
+        @stdio.stderr.text.write("strings: Warning: '\{path}' is a directory\n")
+        failed = true
+        continue
+      }
+      let file = @fs.open(path, mode=ReadOnly)
+      defer file.close()
+      if data_only && file.kind() is Regular {
+        let sections = @object.sections(file, path, target, message => {
+          @stdio.stderr.text.write("strings: \{message}\n")
+        })
+        if !sections.is_empty() {
+          for section in sections {
+            match section {
+              FileRange(offset, length) =>
+                scan(file.at(offset), path, Some((offset, length)))
+              Records(format, offset, length) => {
+                let input = @io.MemoryReader(writer => {
+                  @object.write_records(file, format, offset, length, writer)
+                })
+                defer input.close()
+                scan(input, path, Some((offset, length)))
+              }
+              TekSection(image, address, length) => {
+                let input = @io.MemoryReader(writer => {
+                  image.write_section(address, length, writer)
+                })
+                defer input.close()
+                scan(input, path, Some((0L, length)))
+              }
+            }
+          }
+          continue
+        }
+      }
+      scan(file, path, None)
+    } catch {
+      err => {
+        let message = match @stream.transport_cause(err) {
+          @os_error.OsError(NotFound, ..) => "'\{path}': No such file"
+          @os_error.OsError(AccessDenied, ..) => "\{path}: Permission denied"
+          cause => "\{path}: \{cause}"
+        }
+        @stdio.stderr.text.write("strings: \{message}\n")
         failed = true
       }
     }

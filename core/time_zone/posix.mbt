@@ -106,7 +106,10 @@ fn Cursor::rule(self : Cursor) -> Rule raise {
 }
 
 ///|
-fn parse_rules(text : String) -> Rules raise {
+fn parse_rules(
+  text : String,
+  allow_missing_dates~ : Bool = false,
+) -> Rules raise {
   let parser = { source: text, index: 0, }
   let name = parser.name()
   let seconds = -parser.clock(24)
@@ -121,6 +124,9 @@ fn parse_rules(text : String) -> Rules raise {
     seconds + 3600
   }
   let daylight = Some({ seconds, name, dst: true, })
+  if allow_missing_dates && parser.index == text.length() {
+    return { standard, daylight, start: None, end: None, }
+  }
   guard parser.take(',') else {
     fail("POSIX DST timezone requires explicit transition rules")
   }

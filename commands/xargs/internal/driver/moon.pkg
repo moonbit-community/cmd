@@ -1,14 +1,17 @@
 import {
   "cli/core/process",
+  "cli/core/quoting",
   "cli/core/stream",
   "moonbitlang/core/async",
   "moonbitlang/core/async/semaphore",
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process" @async_process,
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/core/int",
   "moonbitlang/core/string",
 }
 

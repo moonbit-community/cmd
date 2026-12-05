@@ -1,4 +1,7 @@
 import {
+  "cli/core/textwidth",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
 }
 
 supported_targets = "wasm"

@@ -8,6 +8,8 @@ Decompress gzip data through MoonX.
 moonx cli/gunzip -c input.txt.gz > restored.txt
 
 moonx cli/gunzip -t input.txt.gz
+
+moonx cli/gunzip -lvN input.txt.gz
 ```
 
 Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. Use `-c` to preserve file operands and write stdout.
@@ -19,18 +21,49 @@ Decode gzip members and check each member's IEEE CRC-32 and uncompressed size. U
 
 | Option | Description |
 | --- | --- |
-| `-c`, `--stdout` | Write to stdout and keep input files. |
+| `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
+| `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
+| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
+| `--help`, `-h`, `-H` | Show help. |
+| `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
+| `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
+| `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
+| `-q`, `--quiet`, `--silent` | Suppress warnings about trailing data, directories and timestamps. |
+| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
+| `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
+| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
 | `-t`, `--test` | Validate compressed input without output. |
-| `-q`, `--quiet` | Suppress trailing-garbage warnings. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
+| `--version`, `-V` | Show the version. |
+| `-b VALUE`, `--bits VALUE` | Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level. |
+| `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-- Corrupt input can produce a valid prefix before failure. Named-file replacement and metadata preservation have filesystem limits.
+`GZIP=--synchronous` enables synchronous output. Compression-level settings in `GZIP` can be shared with gzip.
+
+`gunzip` decompresses rsyncable streams normally. It accepts `--rsyncable` when passed the same options as gzip.
+
+`--synchronous` flushes a redirected regular output file on Linux and macOS after processing. Pipes need no file synchronization. On Windows, the command reports the unavailable inherited-output operation before writing any data.
+
+`-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
+
+`gunzip -cf` copies plain input and trailing raw bytes to standard output. `-tf` accepts plain input without writing it. `-ff` continues past reserved gzip flags or a header checksum mismatch and returns status 1. ZIP, pack, Unix compress and LZH inputs report their unsupported format. Named output still requires the filesystem metadata operations described below.
+
+On Windows, `--ascii` writes CRLF for every decoded LF. Integrity checks still use the original bytes in the archive. On POSIX the option warns unless quiet mode is active.
+
+`gunzip -kvc FILE.gz` keeps the input and reports `created stdout`. Use `gunzip -kc FILE.gz > FILE` to choose the output path. Automatic creation of a named sibling requires filesystem metadata operations.
+
+`-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
+
+`-l` validates and lists each input. `-lv` adds the last member's CRC-32 and the file's modification time. With `-N`, the list uses the first stored basename and the last nonzero stored timestamp. Verbose integrity tests write their results to stderr.
+
+When decompressing, testing or listing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
+
+- `-c` and `-t` accept `-N` and `-n`. Stored names and timestamps have no effect when writing to stdout or checking an archive. A bad trailer can leave bytes already written to stdout. Test mode continues to check later named files after a bad trailer. Named-file replacement requires filesystem metadata operations.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

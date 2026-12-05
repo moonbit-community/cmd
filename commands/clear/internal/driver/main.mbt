@@ -1,6 +1,9 @@
 ///|
+const USAGE : String = "Usage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n"
+
+///|
 async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
+  let parsed = @terminal.arguments(@env.args()[1:], option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -9,10 +12,28 @@ async fn run() -> Unit {
     @stdio.stdout.text.write("clear \{MODULE_VERSION}\n")
     return
   }
-  guard parsed.operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + parsed.operands[0])
+  if parsed.contains("curses-version") {
+    @stdio.stdout.text.write(@terminal.CURSES_VERSION + "\n")
+    return
   }
-  let entry = @terminal.lookup(parsed.last_value("terminal"))
+  guard parsed.operands.is_empty() else {
+    @stdio.stderr.text.write(USAGE)
+    @env.exit(1)
+  }
+  let selected = parsed.last_value("terminal")
+  let entry = @terminal.lookup(selected) catch {
+    @terminal.TerminalError(code, reason) as err => {
+      if code == 2 || reason.has_prefix("unknown terminal '") {
+        let term = selected.unwrap_or_else(() => {
+          @env.get_env_var("TERM").unwrap_or("")
+        })
+        @stdio.stderr.text.write("'" + term + "': unknown terminal type.\n")
+        @env.exit(1)
+      }
+      raise err
+    }
+    error => raise error
+  }
   @stdio.stdout.write(
     @terminal.clear(entry, parsed.contains("keep-scrollback")),
   )
@@ -27,8 +48,9 @@ pub async fn run_main() -> Unit {
       }
       @env.exit(code)
     }
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("clear: \{message}: '\{option}'\n")
+    @cli.CliError(kind~, option~, ..) => {
+      let diagnostic = @terminal.option_diagnostic(kind, option)
+      @stdio.stderr.text.write("clear: " + diagnostic + "\n" + USAGE)
       @env.exit(1)
     }
     Failure::Failure(message) => {

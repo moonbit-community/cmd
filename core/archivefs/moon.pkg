@@ -3,10 +3,16 @@ import {
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
+  "moonbitlang/core/archive/zip",
   "moonbitlang/core/buffer",
+  "cli/core/platform",
 }
 
 supported_targets = "wasm"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/archive/zip" ],
+)
 
 import {
   "moonbitlang/core/async",

@@ -2,24 +2,41 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: du {-b|-A|--inodes} [-asclL0] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n"
+  "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
-    @cli.flag("bytes", short='b'),
-    @cli.flag("apparent-size", short='A'),
-    @cli.option("block-size", short='B'),
-    @cli.flag("kilobytes", short='k'),
     @cli.flag("all", short='a'),
-    @cli.flag("summarize", short='s'),
-    @cli.flag("inodes"),
-    @cli.flag("total", short='c'),
+    @cli.flag("apparent-size", short='A'),
+    @cli.option("block-size-short", short='B').with_spellings(["-B"]),
+    @cli.option("block-size").with_spellings(["--block-size"]),
+    @cli.flag("bytes", short='b'),
     @cli.flag("count-links", short='l'),
     @cli.flag("dereference", short='L'),
+    @cli.flag("dereference-args", short='D'),
+    @cli.flag("dereference-args", short='H').with_spellings(["-H"]),
+    @cli.option("exclude"),
+    @cli.option("exclude-from", short='X'),
+    @cli.option("files0-from"),
+    @cli.flag("human-readable", short='h'),
+    @cli.flag("inodes"),
+    @cli.flag("si"),
+    @cli.option("max-depth", short='d'),
     @cli.flag("null", short='0'),
+    @cli.flag("no-dereference", short='P'),
+    @cli.flag("one-file-system", short='x'),
+    @cli.flag("separate-dirs", short='S'),
+    @cli.flag("summarize", short='s'),
+    @cli.flag("total", short='c'),
+    @cli.option("threshold-short", short='t').with_spellings(["-t"]),
+    @cli.option("threshold").with_spellings(["--threshold"]),
+    @cli.optional("time"),
+    @cli.option("time-style"),
     @cli.flag("help"),
     @cli.flag("version"),
+    @cli.flag("kilobytes", short='k'),
+    @cli.flag("megabytes", short='m').with_spellings(["-m"]),
   ]
 }

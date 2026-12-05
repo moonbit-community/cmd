@@ -6,6 +6,7 @@ The call path is [invocation](../../commands/sort/internal/driver/invocation.mbt
 [input batching](../../commands/sort/internal/driver/input.mbt),
 [key preparation](../../commands/sort/internal/order/keys.mbt),
 [comparison](../../commands/sort/internal/order/compare.mbt),
+[filename-version ordering shared with `ls`](../../core/filevercmp/compare.mbt),
 [external runs](../../commands/sort/internal/driver/external.mbt) and
 [output](../../commands/sort/internal/driver/output.mbt).
 
@@ -43,11 +44,25 @@ collisions and all six integer/fractional/spill controls. See the
 
 ## Diff and patch: bytes, keys and edit scripts
 
+Pagination scans the rendered patch once and writes slices from its original byte buffer. A page holds 56 body lines. Input form feeds advance the page and can consume the following newline. Deferred file-status messages use memory proportional to their combined length. [Page rendering](../../commands/diff/internal/driver/pagination.mbt) · [Process tests](../../tests/cases/diff.json)
+
 [Diff comparison](../../commands/diff/internal/compare/compare.mbt) separates original records
 from comparison keys. Byte equality and delimiter scans avoid text round trips.
 Identical outer records can leave the active search domain while retaining
 context and absolute hunk positions. Sparse repeated-anchor
-[discard rules](../../commands/diff/internal/compare/discard.mbt) precede the Myers search.
+[discard rules](../../commands/diff/internal/compare/discard.mbt) precede the Myers search. `--minimal` retains every line for the search. `--horizon-lines` keeps matching lines at both edges available as alignment choices.
+
+The forward and backward searches share two arrays whose total size is proportional to the retained input. A frontier intersection proves the shortest edit path on both sides. After 200 edit steps, `--speed-large-files` can split at a run of at least 20 matching records when the frontier has covered enough distance. The default search can also split when its cost reaches a size-dependent limit of at least 4,096 steps. After either shortcut the search preserves the shortest path on the side already explored and continues on the other side. `--minimal` always searches to an intersection. [Myers search](../../commands/diff/internal/compare/search.mbt) · [Process tests](../../tests/cases/diff.json)
+
+With `-E`, each horizontal run contributes one tab per crossed stop and the remaining spaces to the comparison key. Key size therefore grows with input length even when `--tabsize` is large. Rendering with `-t` expands only the lines selected for output. RCS output emits delete and append counts in forward order. Ed output retains changed ranges and visits them in reverse order so that edits preserve the original line numbers. [Tab handling](../../commands/diff/internal/compare/tabs.mbt) · [Process tests](../../tests/cases/diff.json)
+
+Side-by-side output walks the edit script and indexes the original records on each side. This retains both spellings when comparison ignores case or whitespace. Each field tracks the input cursor and the last printed column, so a backspace can bring clipped text back into view. Rendering takes time proportional to the records inspected and bytes emitted. The output buffer grows with the result. [Column rendering](../../commands/diff/internal/compare/side_by_side.mbt) · [Process tests](../../tests/cases/diff.json)
+
+For `-I`, diff compiles the supplied expressions before reading operands. It tests changed records until it finds a visible line in each group. Context output records each group's position and visibility, then joins groups according to their distance. An ignored group joins a preceding hunk when it falls inside its trailing context. Group storage is linear in the number of contiguous changes. [Line patterns](../../commands/diff/internal/compare/line_pattern.mbt) · [Hunk construction](../../commands/diff/internal/compare/compare.mbt)
+
+For function headings, each hunk scans backward in the original left file and reuses the previous heading when there is no newer match. The search stops at the preceding hunk’s search boundary, so each eligible record is tested at most once. The renderer keeps a view of the selected record. [Header rendering](../../commands/diff/internal/compare/output.mbt)
+
+Merged output compiles its group and line formats once per invocation. Conditional branches use forward jumps, and literals borrow slices of the encoded format. The renderer traverses the same original record ranges as side-by-side output. Runtime depends on the format instructions visited and bytes written. Repeating a line placeholder intentionally repeats that part of the output. [Format parsing](../../commands/diff/internal/compare/format_program.mbt) · [Merge rendering](../../commands/diff/internal/compare/merge_format.mbt)
 
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain

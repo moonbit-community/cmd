@@ -63,6 +63,7 @@ pub(all) enum TransferErrorKind {
   ReceiveFailure
   MalformedReplyFailure
   PartialBodyFailure
+  FileSizeFailure
   TlsFailure
   ProxyFailure
   TimeoutFailure
@@ -70,6 +71,7 @@ pub(all) enum TransferErrorKind {
   HttpStatusFailure
   AuthenticationFailure
   InputFailure
+  UploadFailure
   RewindFailure
   OutputFailure
   ProtocolFailure

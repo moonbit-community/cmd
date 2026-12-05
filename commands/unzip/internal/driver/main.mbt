@@ -1,6 +1,8 @@
 ///|
 priv enum Action {
   Names
+  Comment
+  List
   Pipe
   Test
   Extract
@@ -8,11 +10,8 @@ priv enum Action {
 
 ///|
 async fn unzip(args : ArrayView[String]) -> Int32 {
-  let normalized = args.to_owned()
-  if normalized.get(0) == Some("-Z1") {
-    normalized[0] = "--names"
-  }
-  let parsed = @cli.parse(normalized, option_specs())
+  let invocation = parse_args(args)
+  let parsed = invocation.options
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0
@@ -21,16 +20,33 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     @stdio.stdout.text.write("unzip \{MODULE_VERSION}\n")
     return 0
   }
-  guard parsed.operands is [archive, .. wanted] else {
+  guard invocation.archive is Some(archive) else {
+    if parsed.contains("verbose") {
+      @stdio.stdout.text.write("unzip " + MODULE_VERSION + "\n")
+      return 0
+    }
     raise @archivefs.ArchiveError("missing archive")
   }
   let actions = ["names", "pipe", "test"].filter(name => parsed.contains(name))
-  let action : Action = match actions {
-    [] => Extract
-    ["names"] => Names
-    ["pipe"] => Pipe
-    ["test"] => Test
-    _ => raise @archivefs.ArchiveError("choose one of -Z1, -p or -t")
+  let action : Action = if parsed.contains("comment") {
+    Comment
+  } else {
+    match actions {
+      [] if parsed.contains("list") || parsed.contains("verbose") => List
+      [] => Extract
+      ["names"] => Names
+      ["pipe"] => Pipe
+      ["test"] => Test
+      _ => raise @archivefs.ArchiveError("choose one of -Z1, -p or -t")
+    }
+  }
+  if invocation.directory is Some(_) && !(action is Extract) {
+    let warning = "caution:  not extracting; -d ignored\n"
+    if action is Test {
+      @stdio.stdout.text.write(warning)
+    } else {
+      @stdio.stderr.text.write(warning)
+    }
   }
   let file = if archive == "-" {
     None
@@ -45,34 +61,61 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     None => Memory(@archivefs.read_bounded(@stdio.stdin, @archivefs.MAX_BYTES))
   }
   let directory = source.directory()
-  let requested : Map[String, Int32] = Map([])
-  let matched = Array::make(wanted.length(), false)
-  // Info-ZIP credits the first matching operand for each directory entry.
-  for index, name in wanted {
-    ignore(requested.get_or_init(name, () => index))
+  let quiet = parsed.order.filter(name => name == "quiet").length()
+  if action is (Test | Extract | Comment | List) && quiet == 0 {
+    @stdio.stdout.text.write("Archive:  " + archive + "\n")
+    @listing.print_comment(directory.comment())
+  } else if action is Comment {
+    @listing.print_comment(directory.comment())
   }
+  if action is Comment {
+    return 0
+  }
+  if directory.entries().is_empty() {
+    let warning = "warning [" + archive + "]:  zipfile is empty\n"
+    match action {
+      Names => @stdio.stdout.text.write("Empty zipfile.\n")
+      Test => @stdio.stdout.text.write(warning)
+      _ => @stdio.stderr.text.write(warning)
+    }
+    return 1
+  }
+  let insensitive = parsed.contains("ignore-case")
+  let includes = @zip_glob.Patterns::new(invocation.includes, insensitive~)
+  let excludes = @zip_glob.Patterns::new(invocation.excludes, insensitive~)
   let selected : Array[Int32] = []
   let entries = directory.entries()
   let mut remaining = @archivefs.MAX_BYTES.to_uint64()
   for index, entry in entries {
-    let position = requested.get(entry.name())
-    if wanted.is_empty() || position is Some(_) {
-      if !(action is Names) {
-        let size = entry.uncompressed_size()
-        guard size <= remaining else {
-          raise @archivefs.ArchiveError("uncompressed size limit exceeded")
-        }
-        remaining -= size
+    if !invocation.includes.is_empty() || !invocation.excludes.is_empty() {
+      let bytes = @utf8.encode(entry.name())
+      if !invocation.includes.is_empty() && !includes.credit(bytes) {
+        continue
       }
-      if position is Some(i) {
-        matched[i] = true
+      if !invocation.excludes.is_empty() && excludes.credit(bytes) {
+        continue
       }
-      selected.push(index)
     }
+    if !(action is (Names | List)) {
+      let size = entry.uncompressed_size()
+      guard size <= remaining else {
+        raise @archivefs.ArchiveError("uncompressed size limit exceeded")
+      }
+      remaining -= size
+    }
+    selected.push(index)
   }
-  let quiet = parsed.order.filter(name => name == "quiet").length()
-  if action is Test && quiet == 0 {
-    @stdio.stdout.text.write("Archive:  " + archive + "\n")
+  if action is List {
+    @listing.table(
+      directory,
+      selected,
+      source.size().to_int(),
+      (offset, n) => source.read_at(offset, n),
+      verbose=parsed.contains("verbose") ||
+        parsed.order.filter(name => name == "list").length() > 1,
+      quiet~,
+    )
+    return if selected.is_empty() { 11 } else { 0 }
   }
   let members : Array[@archivefs.Member] = []
   let scratch = FixedArray::make(
@@ -87,6 +130,7 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     let entry = entries[index]
     let name = entry.name()
     match action {
+      Comment | List => ()
       Names => @stdio.stdout.text.write(name + "\n")
       Pipe => {
         if special_entry(entry) {
@@ -119,20 +163,44 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
       }
     }
   }
-  if action is Extract && (!members.is_empty() || wanted.is_empty()) {
+  if action is Extract {
     @archivefs.extract(
       members,
-      parsed.last_value("directory").unwrap_or("."),
+      invocation.directory.unwrap_or("."),
       skip_existing=parsed.contains("never-overwrite"),
+      junk_paths=parsed.contains("junk-paths"),
+      on_create=(i, raw_path) => {
+        if quiet > 0 {
+          return
+        }
+        let path = if invocation.directory is None && raw_path.has_prefix("./") {
+          raw_path[2:].to_owned()
+        } else {
+          raw_path
+        }
+        let entry = entries[selected[i]]
+        if entry.is_directory() {
+          @stdio.stdout.text.write("   creating: " + path + "\n")
+        } else {
+          let verb = if entry.method_id() == 0 {
+            " extracting: "
+          } else {
+            "  inflating: "
+          }
+          let pad = " ".repeat((22 - @utf8.encode(path).length()).max(0) + 2)
+          @stdio.stdout.text.write(verb + path + pad + "\n")
+        }
+      },
     )
-    if quiet == 0 {
-      @stdio.stdout.text.write("Archive:  " + archive + "\n")
-    }
   }
-  let unmatched = matched.contains(false)
-  for index, name in wanted {
-    if !matched[index] {
-      let warning = "caution: filename not matched:  " + name + "\n"
+  let missing = includes.unmatched()
+  for
+    (prefix, names) in [
+      ("filename", missing),
+      ("excluded filename", excludes.unmatched()),
+    ] {
+    for name in names {
+      let warning = "caution: " + prefix + " not matched:  " + name + "\n"
       if action is Test {
         @stdio.stdout.text.write(warning)
       } else {
@@ -141,9 +209,11 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     }
   }
   if action is Test && quiet < 2 {
-    let summary = if unmatched {
+    let summary = if !missing.is_empty() {
       "At least one error was detected in " + archive
-    } else if wanted.is_empty() {
+    } else if selected.is_empty() {
+      "Caution:  zero files tested in " + archive
+    } else if invocation.all_files {
       "No errors detected in compressed data of " + archive
     } else {
       let n = selected.length()
@@ -155,7 +225,7 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     }
     @stdio.stdout.text.write(summary + ".\n")
   }
-  if unmatched && (!(action is Names) || selected.is_empty()) {
+  if selected.is_empty() || (!missing.is_empty() && !(action is Names)) {
     11
   } else {
     0
@@ -165,6 +235,10 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let (status, message) = try unzip(@env.args()[1:]) catch {
+    ParameterError(msg) => {
+      @stdio.stderr.text.write("error:  " + msg + "\n")
+      (10, None)
+    }
     @archivefs.ArchiveError(msg) => (1, Some(msg))
     @cli.CliError(option~, message~, ..) => (1, Some(message + ": " + option))
     error => (1, Some(error.to_string()))

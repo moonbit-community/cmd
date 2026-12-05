@@ -11,60 +11,6 @@ priv struct CpOptions {
 }
 
 ///|
-fn normalized_args(
-  args : ArrayView[String],
-) -> Array[String] raise @cli.CliError {
-  let result : Array[String] = []
-  let mut options = true
-  let mut value_next = false
-  for arg in args {
-    if value_next {
-      result.push(arg)
-      value_next = false
-      continue
-    }
-    if options &&
-      ["--update-mode", "--backup-control"].any(name => {
-        arg == name || arg.has_prefix(name + "=")
-      }) {
-      raise @cli.CliError(
-        kind=UnknownOption,
-        option=arg,
-        message="unknown option",
-      )
-    }
-    if options && arg == "--" {
-      options = false
-      result.push(arg)
-    } else if options && arg == "--update" {
-      result.push("--update-mode=older")
-    } else if options && arg.has_prefix("--update=") {
-      result.push("--update-mode=" + arg[9:].to_owned())
-    } else if options && arg == "--backup" {
-      result.push("--backup-control=existing")
-    } else if options && arg.has_prefix("--backup=") {
-      result.push("--backup-control=" + arg[9:].to_owned())
-    } else if options && arg.has_prefix("--preserve=") {
-      result.push("--preserve")
-    } else {
-      result.push(arg)
-    }
-    if options {
-      value_next = ["--suffix", "--no-preserve"].contains(arg)
-      if arg.has_prefix("-") && !arg.has_prefix("--") {
-        for offset in 1..<arg.length() {
-          if arg[offset] == 'S' {
-            value_next = offset + 1 == arg.length()
-            break
-          }
-        }
-      }
-    }
-  }
-  result
-}
-
-///|
 async fn replacement_decision(
   source : String,
   target : String,
@@ -97,10 +43,13 @@ async fn copy_one(
   // A no-op selected by the command does not require copy capabilities.
   let kind = @fs.kind(source) catch {
     @os_error.OSError(_) as err if options.remove_destination && err.is_ENOENT() =>
-      raise RemoveDestinationError(
-        "cannot stat '\{source}': No such file or directory",
-      )
+      raise CopyDiagnostic("cannot stat '\{source}': No such file or directory")
+    @os_error.OSError(_) as err if err.is_ENOTDIR() =>
+      raise CopyDiagnostic("cannot stat '\{source}': Not a directory")
     error => raise error
+  }
+  if kind != Directory && @fsops.strip_source_slashes(source) != source {
+    raise CopyDiagnostic("cannot stat '\{source}': Not a directory")
   }
   if kind == Regular {
     match replacement_decision(source, target, options) {
@@ -133,14 +82,42 @@ async fn copy_one(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("cp \{MODULE_VERSION}\n")
-    return
+  let preservation : Preservation = {
+    metadata: Set([]),
+    source_mode: true,
+    require_context: false,
+    require_xattr: false,
   }
-  let parsed = @cli.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("cp: \{message}: '\{option}'\n")
+  let mut context_warnings = 0
+  let result = Ok(
+    @fsops.parse_transfer_options("cp", @env.args()[1:], option_specs(), observe=(
+      name,
+      value,
+    ) => {
+      match name {
+        "archive" => preservation.apply("all", preserve=true)
+        "preserve" | "preserve-attributes" =>
+          preservation.apply(
+            value.unwrap_or("mode,ownership,timestamps"),
+            preserve=true,
+          )
+        "no-preserve" => preservation.apply(value.unwrap(), preserve=false)
+        "context" if value is Some(_) => context_warnings += 1
+        _ => ()
+      }
+    }),
+  ) catch {
+    @fsops.FsOpError(message) => Err(message)
+  }
+  for _ in 0..<context_warnings {
+    @stdio.stderr.write(
+      "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n",
+    )
+  }
+  let (parsed, update) = match result {
+    Ok(options) => options
+    Err(message) => {
+      @stdio.stderr.write("cp: " + message + "\n")
       @env.exit(1)
       return
     }
@@ -149,53 +126,54 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write(metadata_help())
     return
   }
-  if parsed.contains("preserve") || parsed.contains("archive") {
+  if parsed.contains("version") {
+    @stdio.stdout.write("cp \{MODULE_VERSION}\n")
+    return
+  }
+  let no_clobber = parsed.last_occurrence(["interactive", "no-clobber"]) ==
+    Some("no-clobber")
+  let backup = @fsops.transfer_backup("cp", parsed, update, no_clobber~) catch {
+    @fsops.FsOpError(message) => {
+      @stdio.stderr.write("cp: " + message + "\n")
+      @env.exit(1)
+      return
+    }
+  }
+  if preservation.require_context || preservation.require_xattr {
+    @stdio.stderr.write(
+      if preservation.require_context {
+        "cp: cannot preserve security context without an SELinux-enabled kernel\n"
+      } else {
+        "cp: cannot preserve extended attributes, cp is built without xattr support\n"
+      },
+    )
+    @env.exit(1)
+    return
+  }
+  let (sources, destination) = @fsops.transfer_operands(
+    "cp",
+    parsed.operands,
+    parsed.values("target-directory"),
+    no_target_directory=parsed.contains("no-target-directory"),
+  ) catch {
+    @fsops.FsOpError(message) => {
+      @stdio.stderr.write("cp: \{message}\n")
+      @env.exit(1)
+      return
+    }
+  }
+  if !preservation.metadata.is_empty() {
     @stdio.stderr.write(
       "cp: metadata and symbolic-link preservation are unavailable in the portable filesystem profile\n",
     )
     @env.exit(1)
     return
   }
-  if parsed.last_value("no-preserve") is Some(value) && value != "mode" {
-    @stdio.stderr.write("cp: only --no-preserve=mode is currently supported\n")
-    @env.exit(1)
-    return
-  }
-  let operands = parsed.operands
-  if operands.length() < 2 {
-    @stdio.stderr.write("cp: missing source or destination operand\n")
-    @env.exit(1)
-    return
-  }
-  let update_text = match parsed.last_occurrence(["update", "update-mode"]) {
-    Some("update") => "older"
-    Some("update-mode") => parsed.last_value("update-mode").unwrap()
-    _ => "all"
-  }
-  let update = @fsops.parse_update_mode(update_text) catch {
-    @fsops.FsOpError(message) => {
-      @stdio.stderr.write("cp: \{message}\n")
-      @env.exit(1)
-      return
-    }
-  }
-  let backup_text = match parsed.last_occurrence(["backup", "backup-control"]) {
-    Some("backup") => "existing"
-    Some("backup-control") => parsed.last_value("backup-control").unwrap()
-    _ => "none"
-  }
-  let backup = @fsops.parse_backup_control(backup_text) catch {
-    @fsops.FsOpError(message) => {
-      @stdio.stderr.write("cp: \{message}\n")
-      @env.exit(1)
-      return
-    }
-  }
   let remove_destination = parsed.contains("remove-destination")
-  let recursive = parsed.contains("recursive")
+  let recursive = parsed.contains("recursive") || parsed.contains("archive")
   if remove_destination &&
     (
-      operands.length() != 2 ||
+      sources.length() != 1 ||
       recursive ||
       parsed.contains("interactive") ||
       backup != NoBackup
@@ -208,67 +186,61 @@ pub async fn run_main() -> Unit {
   }
   let traversal = match
     parsed.last_occurrence([
-      "dereference-command-line", "dereference", "no-dereference",
+      "dereference-command-line", "dereference", "no-dereference", "archive",
     ]) {
     Some("dereference-command-line") => LinkTraversal::FollowCommandLineLinks
     Some("dereference") => LinkTraversal::FollowAllLinks
-    Some("no-dereference") => LinkTraversal::NeverFollowLinks
+    Some("no-dereference") | Some("archive") => LinkTraversal::NeverFollowLinks
     _ => if recursive { NeverFollowLinks } else { FollowCommandLineLinks }
   }
   let options : CpOptions = {
     remove_destination,
     recursive,
-    no_clobber: parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
-    Some("no-clobber"),
+    no_clobber,
     no_target_directory: parsed.contains("no-target-directory"),
     verbose: parsed.contains("verbose"),
     traversal,
     update,
-    preserve_permissions: !parsed.contains("no-preserve"),
+    preserve_permissions: preservation.source_mode,
   }
-  let destination = operands[operands.length() - 1]
-  let sources = operands[0:operands.length() - 1]
-  if options.no_target_directory && sources.length() > 1 {
-    @stdio.stderr.write("cp: -T cannot be used with multiple sources\n")
-    @env.exit(1)
-    return
-  }
-  let destination_kind = try {
-    let kind = @fsops.kind_if_exists(destination)
-    if remove_destination &&
-      !options.no_target_directory &&
-      kind is Some(SymLink) {
-      Some(@fs.kind(destination)) catch {
-        @os_error.OSError(_) as err if err.is_ENOENT() => kind
-        error => raise error
+  let destination_kind : @fs.FileKind? = if sources.length() > 1 ||
+    parsed.contains("target-directory") {
+    Some(Directory)
+  } else {
+    @fsops.transfer_destination_kind(
+      destination,
+      follow_directory_link=!options.no_target_directory,
+    ) catch {
+      error => {
+        @stdio.stderr.write(
+          "cp: cannot inspect " +
+          @quoting.shell_name(destination, force=true) +
+          ": " +
+          error.to_string() +
+          "\n",
+        )
+        @env.exit(1)
+        return
       }
-    } else {
-      kind
     }
-  } catch {
-    err => {
-      @stdio.stderr.write("cp: cannot inspect '\{destination}': \{err}\n")
-      @env.exit(1)
-      return
-    }
-  }
-  if sources.length() > 1 && destination_kind != Some(Directory) {
-    @stdio.stderr.write(
-      "cp: destination is not a directory: '\{destination}'\n",
-    )
-    @env.exit(1)
-    return
   }
   let mut failed = false
-  for source in sources {
-    let target = if sources.length() > 1 ||
-      (!options.no_target_directory && destination_kind == Some(Directory)) {
+  let into_directory = !options.no_target_directory &&
+    destination_kind == Some(Directory)
+  let strip = into_directory && parsed.contains("strip-trailing-slashes")
+  for operand in sources {
+    let source = if strip {
+      @fsops.strip_source_slashes(operand)
+    } else {
+      operand
+    }
+    let target = if into_directory {
       @fsops.destination_in(destination, source)
     } else {
       destination
     }
     let copied = copy_one(source, target, options) catch {
-      RemoveDestinationError(message) => {
+      CopyDiagnostic(message) => {
         @stdio.stderr.write("cp: \{message}\n")
         failed = true
         false

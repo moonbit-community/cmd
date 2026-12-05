@@ -2,8 +2,14 @@ import {
   "moonbitlang/core/archive/zip",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/fs",
+  "cli/zip/internal/encoding",
+  "cli/zip/internal/inputs",
   "cli/core/cli",
   "cli/core/archivefs",
+  "cli/core/tempio",
+  "cli/core/shell",
 }
 
 supported_targets = "wasm"

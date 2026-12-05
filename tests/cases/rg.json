@@ -1354,11 +1354,11 @@
       "stdin_text": "alpha\n",
       "files": [],
       "environment": {},
-      "expected_status": 2,
+      "expected_status": 0,
       "normalizations": [],
       "comparison": "contract",
-      "expected_stdout_text": "",
-      "expected_stderr_text": "rg: compressed search (-z/--search-zip) is deferred in cli/rg\n"
+      "expected_stdout_text": "alpha\n",
+      "expected_stderr_text": ""
     },
     {
       "id": "rg-boundary-compression-long",
@@ -1370,11 +1370,11 @@
       ],
       "files": [],
       "environment": {},
-      "expected_status": 2,
+      "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "rg: compressed search (-z/--search-zip) is deferred in cli/rg\n"
+      "expected_stderr_text": ""
     },
     {
       "id": "rg-compression-disabled",
@@ -1434,7 +1434,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "rg 0.1.6\n",
+      "expected_stdout_text": "rg 0.1.7\n",
       "expected_stderr_text": ""
     },
     {
@@ -1454,7 +1454,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_sha256": "73a4b6b37ef83f050357f9d91cae891cdafd4b09f03e3525a790b33a2a4b5e86",
+      "expected_stdout_sha256": "213c1b8c1e153cca8528e955bfc072b03b244a6c61ae31dd9a9d94e121207cf6",
       "expected_stderr_text": ""
     },
     {
@@ -3791,6 +3791,93 @@
       "comparison": "contract",
       "expected_stderr_text": "",
       "stdin_text": ""
+    },
+    {
+      "id": "upstream-rg-gzip-member",
+      "command": "rg",
+      "args": [
+        "-z",
+        "alpha",
+        "notes.gz"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "notes.gz",
+          "content_hex": "1f8b08000000000000034bcc29c84854c8cf4be54a4a2d49e402000243fcde0f000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "alpha one\n",
+      "coverage": [
+        "search-zip"
+      ]
+    },
+    {
+      "id": "upstream-rg-gzip-concatenated",
+      "command": "rg",
+      "args": [
+        "-z",
+        "alpha",
+        "archive.tgz"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "archive.tgz",
+          "content_hex": "1f8b08000000000000034bcc29c84854c8cf4be54a4a2d49e402000243fcde0f0000001f8b08000000000000034bcc29c848542829cfe7020009c2cbc60a000000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "alpha one\nalpha two\n",
+      "coverage": [
+        "search-zip"
+      ]
+    },
+    {
+      "id": "upstream-rg-plain-with-zip",
+      "command": "rg",
+      "args": [
+        "-z",
+        "alpha",
+        "text.txt"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "text.txt",
+          "content_hex": "616c7068610a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "alpha\n",
+      "coverage": [
+        "search-zip"
+      ]
     }
   ]
 }

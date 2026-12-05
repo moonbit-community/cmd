@@ -1,6 +1,7 @@
 ///|
 priv suberror CliError {
   CliError(Int32, String)
+  Usage
 }
 
 ///|
@@ -16,7 +17,10 @@ priv struct Options {
   cols : Int32
   group : Int32
   upper : Bool
+  capitalize : Bool
+  decimal : Bool
   ebcdic : Bool
+  color : Bool
   autoskip : Bool
   reverse : Bool
   limit : Int64?
@@ -125,7 +129,10 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
       "-autoskip" => "--autoskip"
       "-bits" => "--bits"
       "-littleendian" => "--little"
-      "-ebcdic" => "--ebcdic"
+      "-ebcdic" | "-EBCDIC" => "--ebcdic"
+      "-capitalize" => "--capitalize"
+      "-help" | "-h" => "--usage"
+      "-version" => "--vim-version"
       "-groupsize" | "-group" => "--group"
       "-offset" => "--offset"
       "-cols" => "--cols"
@@ -134,6 +141,7 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
       "-name" => "--name"
       "-upper" => "--upper"
       "-include" => "--include"
+      _ if arg.has_prefix("--R") => arg[1:].to_owned()
       _ => arg
     }
     result.push(normalized)
@@ -143,7 +151,7 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
       ].contains(normalized)
       if normalized.has_prefix("-") && !normalized.has_prefix("--") {
         for offset in 1..<normalized.length() {
-          if normalized[offset] is ('g' | 'o' | 'c' | 's' | 'l' | 'n') {
+          if normalized[offset] is ('g' | 'o' | 'c' | 's' | 'l' | 'n' | 'R') {
             value_next = offset + 1 == normalized.length()
             break
           }
@@ -166,6 +174,19 @@ fn options(parsed : @cli.ParsedArgs) -> Options raise CliError {
       "little" => style = Little
       "autoskip" => autoskip = !autoskip
       _ => ()
+    }
+  }
+  let mut color = @env.get_env_var("NO_COLOR").unwrap_or("").is_empty() &&
+    @platform.terminal_output_enabled(IfTerminal, Stdout)
+  for when in parsed.values("color") {
+    color = if when.has_prefix("always") {
+      true
+    } else if when.has_prefix("never") {
+      false
+    } else if when.has_prefix("auto") {
+      @platform.terminal_output_enabled(IfTerminal, Stdout)
+    } else {
+      raise Usage
     }
   }
   let default_cols = match style {
@@ -211,7 +232,10 @@ fn options(parsed : @cli.ParsedArgs) -> Options raise CliError {
     cols,
     group,
     upper: parsed.contains("upper"),
+    capitalize: parsed.contains("capitalize"),
+    decimal: parsed.contains("decimal"),
     ebcdic: parsed.contains("ebcdic"),
+    color,
     autoskip,
     reverse: parsed.contains("reverse"),
     seek,

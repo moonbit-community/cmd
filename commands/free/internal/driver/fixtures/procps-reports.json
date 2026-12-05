@@ -1,0 +1,233 @@
+{
+  "source": "procps-ng 4.0.4 / Ubuntu 24.04",
+  "meminfo": "MemTotal:       16376384 kB\nMemFree:         2363412 kB\nMemAvailable:   10850652 kB\nBuffers:          684148 kB\nCached:          2398116 kB\nSReclaimable:     226616 kB\nShmem:              9312 kB\nHighTotal:       1200224 kB\nHighFree:         697153 kB\nLowTotal:       15176160 kB\nLowFree:         1666259 kB\nSwapTotal:       1048576 kB\nSwapFree:         710738 kB\nCommitLimit:     9236768 kB\nCommitted_AS:   12400877 kB\n",
+  "reports": [
+    {
+      "id": "table",
+      "args": [],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:        16376384     5525732     2363412        9312     3308880    10850652\nSwap:        1048576      337838      710738\n"
+    },
+    {
+      "id": "bytes",
+      "args": [
+        "-b"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:     16769417216  5658349568  2420133888     9535488  3388293120 11111067648\nSwap:     1073741824   345946112   727795712\n"
+    },
+    {
+      "id": "kilobytes",
+      "args": [
+        "--kilo"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:        16769417     5658349     2420133        9535     3388293    11111067\nSwap:        1073741      345946      727795\n"
+    },
+    {
+      "id": "megabytes",
+      "args": [
+        "--mega"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:           16769        5658        2420           9        3388       11111\nSwap:           1073         345         727\n"
+    },
+    {
+      "id": "gigabytes",
+      "args": [
+        "--giga"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:              16           5           2           0           3          11\nSwap:              1           0           0\n"
+    },
+    {
+      "id": "terabytes",
+      "args": [
+        "--tera"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:               0           0           0           0           0           0\nSwap:              0           0           0\n"
+    },
+    {
+      "id": "petabytes",
+      "args": [
+        "--peta"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:               0           0           0           0           0           0\nSwap:              0           0           0\n"
+    },
+    {
+      "id": "kibibytes",
+      "args": [
+        "--kibi"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:        16376384     5525732     2363412        9312     3308880    10850652\nSwap:        1048576      337838      710738\n"
+    },
+    {
+      "id": "mebibytes",
+      "args": [
+        "--mebi"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:           15992        5396        2308           9        3231       10596\nSwap:           1024         329         694\n"
+    },
+    {
+      "id": "gibibytes",
+      "args": [
+        "--gibi"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:              15           5           2           0           3          10\nSwap:              1           0           0\n"
+    },
+    {
+      "id": "tebibytes",
+      "args": [
+        "--tebi"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:               0           0           0           0           0           0\nSwap:              0           0           0\n"
+    },
+    {
+      "id": "pebibytes",
+      "args": [
+        "--pebi"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:               0           0           0           0           0           0\nSwap:              0           0           0\n"
+    },
+    {
+      "id": "decimal-base",
+      "args": [
+        "--si",
+        "-m"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:           16769        5658        2420           9        3388       11111\nSwap:           1073         345         727\n"
+    },
+    {
+      "id": "decimal-default",
+      "args": [
+        "--si"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:        16769417     5658349     2420133        9535     3388293    11111067\nSwap:        1073741      345946      727795\n"
+    },
+    {
+      "id": "decimal-bytes",
+      "args": [
+        "--si",
+        "-b"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:     16769417216  5658349568  2420133888     9535488  3388293120 11111067648\nSwap:     1073741824   345946112   727795712\n"
+    },
+    {
+      "id": "binary-human",
+      "args": [
+        "-h"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       5.3Gi       2.3Gi       9.1Mi       3.2Gi        10Gi\nSwap:          1.0Gi       329Mi       694Mi\n"
+    },
+    {
+      "id": "decimal-human",
+      "args": [
+        "--human",
+        "--si"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:             16G        5.7G        2.4G        9.5M        3.4G         11G\nSwap:           1.1G        345M        727M\n"
+    },
+    {
+      "id": "human-explicit",
+      "args": [
+        "--giga",
+        "-h"
+      ],
+      "output": "               total        used        free      shared  buff/cache   available\nMem:             16G        5.7G        2.4G        9.5M        3.4G         11G\nSwap:           1.1G        345M        727M\n"
+    },
+    {
+      "id": "bytes-all-rows",
+      "args": [
+        "-bvlwt"
+      ],
+      "output": "               total        used        free      shared     buffers       cache   available\nMem:     16769417216  5658349568  2420133888     9535488   700567552  2687725568 11111067648\nLow:     15540387840 13834138624  1706249216\nHigh:     1229029376   515144704   713884672\nSwap:     1073741824   345946112   727795712\nTotal:   17843159040  6004295680  3147929600\nComm:     9458450432 12698498048 -3240047616\n"
+    },
+    {
+      "id": "decimal-all-rows",
+      "args": [
+        "--kilo",
+        "--total",
+        "--lohi",
+        "--wide",
+        "--committed"
+      ],
+      "output": "               total        used        free      shared     buffers       cache   available\nMem:        16769417     5658349     2420133        9535      700567     2687725    11111067\nLow:        15540387    13834138     1706249\nHigh:        1229029      515144      713884\nSwap:        1073741      345946      727795\nTotal:      17843159     6004295     3147929\nComm:        9458450    12698498    -3240047\n"
+    },
+    {
+      "id": "human-all-rows",
+      "args": [
+        "-hvlwt"
+      ],
+      "output": "               total        used        free      shared     buffers       cache   available\nMem:            15Gi       5.3Gi       2.3Gi       9.1Mi       668Mi       2.5Gi        10Gi\nLow:            14Gi        12Gi       1.6Gi\nHigh:          1.1Gi       491Mi       680Mi\nSwap:          1.0Gi       329Mi       694Mi\nTotal:          16Gi       5.6Gi       2.9Gi\nComm:          8.8Gi        11Gi        -3Gi\n"
+    },
+    {
+      "id": "pebi-all-rows",
+      "args": [
+        "--pebi",
+        "-vlwt"
+      ],
+      "output": "               total        used        free      shared     buffers       cache   available\nMem:               0           0           0           0           0           0           0\nLow:               0           0           0\nHigh:              0           0           0\nSwap:              0           0           0\nTotal:             0           0           0\nComm:              0           0           0\n"
+    },
+    {
+      "id": "line",
+      "args": [
+        "-L"
+      ],
+      "output": "SwapUse      337838 CachUse     3308880  MemUse     5525732 MemFree     2363412 \n"
+    },
+    {
+      "id": "line-suppresses-table",
+      "args": [
+        "-Lwltv"
+      ],
+      "output": "SwapUse      337838 CachUse     3308880  MemUse     5525732 MemFree     2363412 \n"
+    },
+    {
+      "id": "line-decimal",
+      "args": [
+        "--line",
+        "--kilo"
+      ],
+      "output": "SwapUse      345946 CachUse     3388293  MemUse     5658349 MemFree     2420133 \n"
+    },
+    {
+      "id": "line-human",
+      "args": [
+        "-Lh",
+        "--si"
+      ],
+      "output": "SwapUse        345M CachUse        3.4G  MemUse        5.7G MemFree        2.4G \n"
+    },
+    {
+      "id": "line-binary",
+      "args": [
+        "-Lhg"
+      ],
+      "output": "SwapUse       329Mi CachUse       3.2Gi  MemUse       5.3Gi MemFree       2.3Gi \n"
+    },
+    {
+      "id": "comma-seconds",
+      "args": [
+        "-L",
+        "-s,001",
+        "-c1"
+      ],
+      "output": "SwapUse      337838 CachUse     3308880  MemUse     5525732 MemFree     2363412 \n"
+    },
+    {
+      "id": "wrapped-count",
+      "args": [
+        "-c4294967297",
+        "--pebi",
+        "-L"
+      ],
+      "output": "SwapUse           0 CachUse           0  MemUse           0 MemFree           0 \n"
+    },
+    {
+      "id": "human-half",
+      "args": [
+        "--hum",
+        "--loh",
+        "--commi",
+        "--wid",
+        "--tot"
+      ],
+      "output": "               total        used        free      shared     buffers       cache   available\nMem:            15Gi       5.3Gi       2.3Gi       9.1Mi       668Mi       2.5Gi        10Gi\nLow:            14Gi        12Gi       1.6Gi\nHigh:          1.1Gi       491Mi       680Mi\nSwap:          1.0Gi       329Mi       694Mi\nTotal:          16Gi       5.6Gi       2.9Gi\nComm:          8.8Gi        11Gi        -3Gi\n"
+    }
+  ]
+}

@@ -31,18 +31,20 @@ async fn render_json(
   counts : TreeCounts,
   output : TreeOutput,
 ) -> Unit {
-  output.write("[\n")
+  let nl = if options.no_indent { "" } else { "\n" }
+  let pad = if options.no_indent { "" } else { "  " }
+  output.write("[" + nl)
   let pending : Array[JsonJob] = []
   for index = roots.length() - 1; index >= 0; index = index - 1 {
-    pending.push(Text(if index + 1 < roots.length() { ",\n" } else { "\n" }))
+    pending.push(Text(if index + 1 < roots.length() { "," + nl } else { nl }))
     pending.push(Node(roots[index], 0, true))
   }
   while pending.pop() is Some(job) {
     match job {
       Text(text) => output.write(text)
-      End(depth) => output.write("  ".repeat(depth + 1) + "]}")
+      End(depth) => output.write(pad.repeat(depth + 1) + "]}")
       Node(node, depth, root) => {
-        let indent = "  ".repeat(depth + 1)
+        let indent = pad.repeat(depth + 1)
         let out = StringBuilder()
         out.write_string(
           indent +
@@ -62,15 +64,15 @@ async fn render_json(
           )
         }
         if !node.children.is_empty() {
-          out.write_string(",\"contents\":[\n")
+          out.write_string(",\"contents\":[" + nl)
           pending.push(End(depth))
           for index = node.children.length() - 1; index >= 0; index = index - 1 {
             pending.push(
               Text(
                 if index + 1 < node.children.length() {
-                  ",\n"
+                  "," + nl
                 } else {
-                  "\n"
+                  nl
                 },
               ),
             )
@@ -80,7 +82,8 @@ async fn render_json(
           out.write_string(
             ",\"contents\":[{\"error\": " +
             json_string(note) +
-            "}\n" +
+            "}" +
+            nl +
             indent +
             "]}",
           )
@@ -93,7 +96,7 @@ async fn render_json(
   }
   let out = StringBuilder()
   if !options.no_report {
-    out.write_string(",\n  {\"type\":\"report\"")
+    out.write_string("," + nl + pad + "{\"type\":\"report\"")
     if options.disk_usage {
       out.write_string(",\"size\":" + counts.size.to_string())
     }
@@ -103,7 +106,7 @@ async fn render_json(
     }
     out.write_char('}')
   }
-  out.write_string("\n]\n")
+  out.write_string(nl + "]\n")
   output.write(out.to_string())
 }
 
@@ -172,7 +175,7 @@ fn html_node_line(
 ) -> String {
   let out = StringBuilder()
   out.write_char('\t')
-  if !root {
+  if !root && !options.no_indent {
     out.write_string(prefix + (if last { "`-- " } else { "|-- " }))
   }
   if node.size is Some(size) {
@@ -237,7 +240,7 @@ async fn render_html(
     output.write(
       html_node_line(node, options, base, root_path, prefix, last, root),
     )
-    let child_prefix = if root {
+    let child_prefix = if root || options.no_indent {
       ""
     } else {
       prefix + (if last { "&nbsp;&nbsp;&nbsp; " } else { "|   " })

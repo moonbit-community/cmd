@@ -1,6 +1,6 @@
 name = "cli/groups"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -12,8 +12,8 @@ keywords = [ "command-line", "moonx", "wasm" ]
 
 preferred_target = "wasm"
 
-description = "Print the current process group names on Linux."
+description = "Print Linux process or local account group memberships."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.58",
 }

@@ -2,22 +2,26 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\n"
+  "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n  -S, --stop  Cancel an earlier --keep-going.\n      --no-silent  Restore recipe echoing.\n  -b, -m      Accept these historical compatibility switches.\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n"
 }
 
 ///|
 fn metadata_option_matches(name : String, spelling : String) -> Bool {
   match name {
-    "file" => ["-f", "--file"].contains(spelling)
+    "file" => ["-f", "--file", "--makefile"].contains(spelling)
     "C" => ["-C"].contains(spelling)
-    "just-print" => ["-n", "--just-print"].contains(spelling)
-    "silent" => ["-s", "--silent"].contains(spelling)
+    "just-print" =>
+      ["-n", "--just-print", "--dry-run", "--recon"].contains(spelling)
+    "silent" => ["-s", "--silent", "--quiet"].contains(spelling)
     "always-make" => ["-B", "--always-make"].contains(spelling)
     "j" => ["-j", "--jobs"].contains(spelling)
     "k" => ["-k", "--keep-going"].contains(spelling)
-    "W" => ["-W", "--what-if"].contains(spelling)
+    "W" => ["-W", "--what-if", "--assume-new", "--new-file"].contains(spelling)
     "help" => ["--help", "-h"].contains(spelling)
-    "version" => ["--version"].contains(spelling)
+    "version" => ["--version", "-v"].contains(spelling)
+    "stop" => ["-S", "--stop", "--no-keep-going"].contains(spelling)
+    "no-silent" => ["--no-silent"].contains(spelling)
+    "compatibility" => ["-b", "-m"].contains(spelling)
     _ => false
   }
 }

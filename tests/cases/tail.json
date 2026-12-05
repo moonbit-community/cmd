@@ -254,7 +254,7 @@
         "help"
       ],
       "source_version": "workspace cli/tail@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n  -F  follow regular files by name and retry on Linux and macOS\n  -z, --zero-terminated  use NUL as the record delimiter\nStreamed last-N selection retains selected records, including an unfinished final record.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n  -F  follow regular files by name and retry on Linux and macOS\n  -z, --zero-terminated  use NUL as the record delimiter\nStreamed last-N selection retains selected records, including an unfinished final record.\n  -q, --quiet, --silent  Suppress file headers.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": ""
     },
     {
@@ -273,7 +273,7 @@
         "version"
       ],
       "source_version": "workspace cli/tail@0.2.5 metadata contract",
-      "expected_stdout_text": "tail 0.2.10\n",
+      "expected_stdout_text": "tail 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -678,6 +678,75 @@
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_stderr_contains": "option",
       "diagnostic_reason": "Both implementations identify an option error; local text, empty stdout and status are exact, while upstream help trailers differ."
+    },
+    {
+      "id": "upstream-tail-silent-multi",
+      "command": "tail",
+      "args": [
+        "-v",
+        "--silent",
+        "a",
+        "b"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "quiet",
+        "verbose"
+      ]
+    },
+    {
+      "id": "upstream-tail-verbose-after-silent",
+      "command": "tail",
+      "args": [
+        "--silent",
+        "-v",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        },
+        {
+          "path": "b",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "==> a <==\na\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "quiet",
+        "verbose"
+      ]
     }
   ]
 }

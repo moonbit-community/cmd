@@ -2,32 +2,53 @@
 package "cli/diff/internal/compare"
 
 import {
+  "cli/core/bytere",
+  "cli/core/textwidth",
   "moonbitlang/core/debug",
 }
 
 // Values
-pub fn compare_options(ignore_case? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool) -> CompareOptions
+pub fn compare_options(ignore_case? : Bool, complete_records? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool, ignore_lines? : LinePattern, ignore_tab_expansion? : Bool, expand_tabs? : Bool, initial_tab? : Bool, suppress_blank_empty? : Bool, tabsize? : Int64) -> CompareOptions
 
-pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32) -> EditScript
+pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32, minimal? : Bool, speed_large_files? : Bool) -> EditScript
 
 pub fn lines(Bytes) -> Array[Line]
 
 pub fn meaningful(Edit, CompareOptions) -> Bool
 
-pub fn normal(Array[Edit], options? : CompareOptions, offset? : Int32) -> Bytes
+pub fn normal(Array[Edit], colors? : PatchColors, options? : CompareOptions, offset? : Int32) -> Bytes
 
-pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, options? : CompareOptions, offset? : Int32) -> Bytes
+pub fn script_output(Array[Edit], ScriptFormat, options? : CompareOptions, offset? : Int32) -> Bytes
+
+pub fn side_by_side(Array[Line], Array[Line], EditScript, colors? : PatchColors, width~ : Int64, common~ : CommonLines, options~ : CompareOptions) -> Bytes
+
+pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, function_lines? : (Array[Line], LinePattern), colors? : PatchColors, options? : CompareOptions, offset? : Int32) -> Bytes
 
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) enum CommonLines {
+  Both
+  Left
+  Omit
+}
+
 pub struct CompareOptions {
   ignore_case : Bool
   ignore_all_space : Bool
   ignore_space_change : Bool
   ignore_trailing_space : Bool
   strip_trailing_cr : Bool
+  complete_records : Bool
   ignore_blank_lines : Bool
+  ignore_lines : LinePattern?
+  ignore_tab_expansion : Bool
+  expand_tabs : Bool
+  initial_tab : Bool
+  suppress_blank_empty : Bool
+  tabsize : Int64
+  profile : @textwidth.Profile
 }
 
 pub enum Edit {
@@ -51,6 +72,30 @@ pub fn Line::hash(Self) -> Int32
 pub fn Line::hash_combine(Self, Hasher) -> Unit
 pub fn Line::not_equal(Self, Self) -> Bool
 pub fn Line::to_repr(Self) -> @debug.Repr
+
+pub enum LinePattern {
+  BytePattern(@bytere.RecordMatcher)
+  UnicodePattern(@bytere.Utf8Pattern)
+}
+pub fn LinePattern::compile(String, @textwidth.Profile) -> Self raise
+
+pub struct MergeFormats {
+  shows_common : Bool
+  // private fields
+}
+pub fn MergeFormats::new(Map[String, String]) -> Self
+pub fn MergeFormats::render(Self, Array[Line], Array[Line], EditScript, options~ : CompareOptions) -> Bytes
+
+pub struct PatchColors {
+  // private fields
+}
+pub fn PatchColors::parse(String) -> (Self, Bytes)
+
+#derive(Eq)
+pub(all) enum ScriptFormat {
+  Ed
+  Rcs
+}
 
 // Type aliases
 

@@ -1,6 +1,6 @@
 name = "cli/date"
 
-version = "0.1.8"
+version = "0.1.9"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "date command for MoonX."
 
 import {
-  "cli/core@0.11.3",
+  "cli/core@0.11.58",
   "moonbitlang/x@0.5.9",
 }

@@ -69,6 +69,11 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(args) catch {
+    @cli.CliError(kind=MissingOptionValue, option="color", ..) => {
+      @stdio.stderr.text.write(metadata_help())
+      @env.exit(1)
+      return
+    }
     @cli.CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("xxd: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -79,12 +84,25 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write(metadata_help())
     return
   }
+  if parsed.contains("usage") {
+    @stdio.stderr.text.write(metadata_help())
+    @env.exit(1)
+    return
+  }
+  if parsed.contains("vim-version") {
+    @stdio.stderr.text.write("xxd \{MODULE_VERSION}\n")
+    return
+  }
   if parsed.operands.length() > 2 {
     @stdio.stderr.text.write("xxd: extra operand: '\{parsed.operands[2]}'\n")
     @env.exit(1)
     return
   }
   execute(parsed, options(parsed)) catch {
+    Usage => {
+      @stdio.stderr.text.write(metadata_help())
+      @env.exit(1)
+    }
     CliError(status, message) => {
       @stdio.stderr.text.write(message + "\n")
       @env.exit(status)

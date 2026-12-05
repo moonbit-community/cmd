@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/float",
+  "moonbitlang/core/string",
+}
+
+supported_targets = "wasm"

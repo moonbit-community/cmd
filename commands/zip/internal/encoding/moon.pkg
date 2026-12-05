@@ -1,0 +1,24 @@
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/compress/flate",
+  "moonbitlang/core/encoding/utf8",
+  "justjavac/crc32",
+  "cli/core/archivefs",
+  "cli/core/time_zone",
+  "cli/zip/internal/inputs",
+}
+
+import {
+  "moonbitlang/core/archive/zip",
+  "moonbitlang/core/async",
+} for "wbtest"
+
+supported_targets = "wasm"
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/compress/flate",
+    "moonbitlang/core/archive/zip",
+  ],
+)

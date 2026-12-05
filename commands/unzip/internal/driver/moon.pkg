@@ -4,6 +4,9 @@ import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "cli/unzip/internal/listing",
+  "cli/core/zip_glob",
   "cli/core/cli",
   "cli/core/archivefs",
 }

@@ -841,8 +841,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/wget@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: wget [OPTION]... [URL]...\n      --help      display this help and exit\n      --version   display version and exit\n  -q, --quiet                     quiet (no output)\n  -O, --output-document=FILE      write documents to FILE\n  -o, --output-file=FILE          log messages to FILE\n  -a, --append-output=FILE        append messages to FILE\n  -i, --input-file=FILE           download URLs found in FILE\n  -c, --continue                  resume after the already written prefix\n  -N, --timestamping              do not re-retrieve unchanged files\n  -t, --tries=NUMBER              set number of retries (0 means unlimited)\n      --retry-connrefused         retry even if the connection is refused\n      --retry-on-http-error=CODES retry comma-separated HTTP status codes\n      --waitretry=SECONDS         wait between retries\n                                 partial bytes survive retries and failures\n      --max-redirect=NUMBER       maximum redirects (default 20)\n      --content-disposition       honor Content-Disposition filenames\n      --header=STRING             set a request header; last same-name value wins\n      --config=FILE               use this configuration file\n      --no-config                 skip startup configuration\n  -e, --execute=COMMAND           apply a configuration setting\n      --user=USER                 HTTP Basic user name\n      --password=PASSWORD         HTTP Basic password\n      --http-user=USER            HTTP-specific user, before --user fallback\n      --http-password=PASSWORD    HTTP-specific password, before --password fallback\n      --auth-no-challenge[=on|off] send Basic credentials before a challenge when enabled\n      --load-cookies=FILE         load a Netscape cookie jar\n      --header='Cookie: ...'      override jar cookies, including on redirects\n      --save-cookies=FILE         save persistent cookies\n      --keep-session-cookies      also save session cookies\n      --no-cookies                disable cookie storage\n      --method=HTTPMethod         use a supported HTTP method\n      --body-data=STRING          send STRING with an explicit --method\n      --body-file=FILE            send FILE with an explicit --method\n      --no-check-certificate      disable TLS certificate verification\n      --no-proxy                  do not use proxy environment variables\n      --local-encoding=ENCODING   URL host input: UTF-8 or ASCII (default ASCII)\n  -T, --timeout=SECONDS           set connect and read timeouts\n      --connect-timeout=SECONDS   set connection timeout\n      --read-timeout=SECONDS      set response inactivity timeout\n      --idle-timeout=SECONDS      extension: response inactivity timeout\n\nCompatibility limits: HTTP/HTTPS only; --method accepts GET, HEAD, POST,\nPUT, DELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded\nby the runtime millisecond timer range.\nThe passive_ftp configuration boolean is accepted without affecting HTTP.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\nRaw space/TAB/CR/LF/DEL in URL paths or queries uses uppercase percent escapes.\nRedirect spaces use %20 and TAB uses %09; existing escapes remain encoded.\nSet-Cookie without '=' or a valid Max-Age numeric prefix is ignored.\nWget expiry accepts decimal/hex floating prefixes; exactly -1 rejects an update.\nZero requests deletion; nonzero negative values retain stale domain-chain entries.\nOverflow follows the fixed Linux/amd64 profile; saved expiry digits round via binary64.\nExpires uses four C-locale date formats, UTC normalization and the 69 year pivot.\nMissing/GMT/signed-digit timezone tails are accepted without applying offsets.\nGNU chunk payload/trailer EOF rules apply; missing size lines or CRLF fail.\nHTTP 416 succeeds without opening transfer output; -O is initialized first.\nUnsolicited 304 exits 8. Continued GET with --content-disposition selects\nthe filename with HEAD before choosing that file's resume offset.\nMultiple URL failures retain the lowest nonzero transfer exit code.\nBasic challenges are recognized across repeated fields and quoted comma lists.\nURL credentials take field-wise precedence; omitted and empty passwords differ.\nURL credentials wait for each hop's challenge; global credentials cache by hostname.\nHTTP 401 returns 6, including missing or unsupported challenges; other HTTP errors return 8.\nASCII response cookie domains use the complete pinned ICANN/PRIVATE suffix list.\nNon-ASCII domains/hosts use the fixed non-NLS Wget label/byte-length heuristic.\nAdmission strips leading dots separately from stored Domain identity.\nRejected domains discard a matching stored cookie after request-path validation.\nCookie request paths use raw prefix matching; missing Path uses the URL directory.\nImported cookie files retain Wget's separate admission policy.\nHost-only cookies isolate nondefault ports and preserve them in saved jars.\nCookie parameters accept quoted values; Secure ignores its value, HttpOnly is ignored.\nJar lookup skips single-label parent domains and hosts with more than 32 labels.\nUTF-8 URL hosts use pinned Unicode 15 IDNA with whole-host transitional fallback.\nHost brackets mapped colons and omits the scheme's default port.\nFailed conversion retains the raw host; other input encodings are unsupported.\n",
+      "source_version": "workspace cli/wget@0.2.16 metadata contract",
+      "expected_stdout_text": "Usage: wget [OPTION]... [URL]...\n      --help      display this help and exit\n      --version   display version and exit\n  -q, --quiet                     quiet (no output)\n  -O, --output-document=FILE      write documents to FILE\n  -o, --output-file=FILE          log messages to FILE\n  -a, --append-output=FILE        append messages to FILE\n  -i, --input-file=FILE           download URLs found in FILE\n  -c, --continue                  resume after the already written prefix\n  -N, --timestamping              do not re-retrieve unchanged files\n  -t, --tries=NUMBER              set number of retries (0 means unlimited)\n      --retry-connrefused         retry even if the connection is refused\n      --retry-on-http-error=CODES retry comma-separated HTTP status codes\n      --waitretry=SECONDS         wait between retries\n                                 partial bytes survive retries and failures\n      --max-redirect=NUMBER       maximum redirects (default 20)\n      --content-disposition       honor Content-Disposition filenames\n  -U, --user-agent=AGENT          set the HTTP User-Agent\n      --referer=URL               set the HTTP Referer\n      --spider                    check the resource without saving its body\n      --no-spider                 resume normal downloads\n      --ignore-length[=on|off]    ignore the advertised HTTP response length\n      --no-ignore-length          honor the advertised response length\n      --content-on-error[=on|off] save HTTP error response bodies\n      --no-content-on-error       discard HTTP error response bodies\n      --header=STRING             set a request header; last same-name value wins\n      --config=FILE               use this configuration file\n      --no-config                 skip startup configuration\n  -e, --execute=COMMAND           apply a configuration setting\n      --user=USER                 HTTP Basic user name\n      --password=PASSWORD         HTTP Basic password\n      --http-user=USER            HTTP-specific user, before --user fallback\n      --http-password=PASSWORD    HTTP-specific password, before --password fallback\n      --auth-no-challenge[=on|off] send Basic credentials before a challenge when enabled\n      --load-cookies=FILE         load a Netscape cookie jar\n      --header='Cookie: ...'      override jar cookies, including on redirects\n      --save-cookies=FILE         save persistent cookies\n      --keep-session-cookies      also save session cookies\n      --no-cookies                disable cookie storage\n      --method=HTTPMethod         use a supported HTTP method\n      --body-data=STRING          send STRING with an explicit --method\n      --body-file=FILE            send FILE with an explicit --method\n      --no-check-certificate      disable TLS certificate verification\n      --no-proxy                  do not use proxy environment variables\n      --local-encoding=ENCODING   URL host input: UTF-8 or ASCII (default ASCII)\n  -T, --timeout=SECONDS           set connect and read timeouts\n      --connect-timeout=SECONDS   set connection timeout\n      --read-timeout=SECONDS      set response inactivity timeout\n      --idle-timeout=SECONDS      extension: response inactivity timeout\n\nCompatibility limits: HTTP/HTTPS only; --method accepts GET, HEAD, POST,\nPUT, DELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded\nby the runtime millisecond timer range.\nThe passive_ftp configuration boolean is accepted without affecting HTTP.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\nRaw space/TAB/CR/LF/DEL in URL paths or queries uses uppercase percent escapes.\nRedirect spaces use %20 and TAB uses %09; existing escapes remain encoded.\nSet-Cookie without '=' or a valid Max-Age numeric prefix is ignored.\nWget expiry accepts decimal/hex floating prefixes; exactly -1 rejects an update.\nZero requests deletion; nonzero negative values retain stale domain-chain entries.\nOverflow follows the fixed Linux/amd64 profile; saved expiry digits round via binary64.\nExpires uses four C-locale date formats, UTC normalization and the 69 year pivot.\nMissing/GMT/signed-digit timezone tails are accepted without applying offsets.\nGNU chunk payload/trailer EOF rules apply; missing size lines or CRLF fail.\nHTTP 416 succeeds without opening transfer output; -O is initialized first.\nUnsolicited 304 exits 8. Continued GET with --content-disposition selects\nthe filename with HEAD before choosing that file's resume offset.\nMultiple URL failures retain the lowest nonzero transfer exit code.\nBasic challenges are recognized across repeated fields and quoted comma lists.\nURL credentials take field-wise precedence; omitted and empty passwords differ.\nURL credentials wait for each hop's challenge; global credentials cache by hostname.\nHTTP 401 returns 6, including missing or unsupported challenges; other HTTP errors return 8.\nASCII response cookie domains use the complete pinned ICANN/PRIVATE suffix list.\nNon-ASCII domains/hosts use the fixed non-NLS Wget label/byte-length heuristic.\nAdmission strips leading dots separately from stored Domain identity.\nRejected domains discard a matching stored cookie after request-path validation.\nCookie request paths use raw prefix matching; missing Path uses the URL directory.\nImported cookie files retain Wget's separate admission policy.\nHost-only cookies isolate nondefault ports and preserve them in saved jars.\nCookie parameters accept quoted values; Secure ignores its value, HttpOnly is ignored.\nJar lookup skips single-label parent domains and hosts with more than 32 labels.\nUTF-8 URL hosts use pinned Unicode 15 IDNA with whole-host transitional fallback.\nHost brackets mapped colons and omits the scheme's default port.\nFailed conversion retains the raw host; other input encodings are unsupported.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-306"
@@ -865,8 +865,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/wget@0.2.5 metadata contract",
-      "expected_stdout_text": "wget 0.2.13\n",
+      "source_version": "workspace cli/wget@0.2.16 metadata contract",
+      "expected_stdout_text": "wget 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -1387,6 +1387,7227 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": true
+    },
+    {
+      "id": "wget-explicit-user-agent",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "-U",
+        "My Agent/1.0",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "My Agent/1.0\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-last-user-agent-wins",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "-Uold",
+        "--user-agent=new",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "new\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-omit-user-agent",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--user-agent=",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "<absent>\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-explicit-referer",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--referer=origin",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "Wget/1.25.0\norigin\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-empty-referer-keeps-field",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--referer=",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "Wget/1.25.0\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-custom-headers-override-settings",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--header=User-Agent: fixed",
+        "--header=Referer: alternate",
+        "-U",
+        "ignored",
+        "--referer=ignored",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "fixed\nalternate\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-empty-user-header-overrides-agent",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--header=User-Agent:",
+        "-Uignored",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "\n<absent>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-reset-headers-restores-configured-values",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--header=Referer: old",
+        "--header=",
+        "--referer=selected",
+        "-Uchosen",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "chosen\nselected\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-referer-follows-redirects",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "--referer",
+        "origin",
+        "${HTTP_BASE}/referer-start-chain"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "origin",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-request-header-config-and-cli-precedence",
+      "command": "wget",
+      "args": [
+        "--config=wgetrc",
+        "-qO-",
+        "-Ucommand",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "user_agent = config\nreferer = config-ref\n"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "command\nconfig-ref\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-request-header-execute",
+      "command": "wget",
+      "args": [
+        "-qO-",
+        "-e",
+        "useragent = exec",
+        "-e",
+        "referer = from-exec",
+        "${HTTP_BASE}/wget-request-headers"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "exec\nfrom-exec\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-head-method",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--header=X-Expected: HEAD",
+        "${HTTP_BASE}/method-check"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "method-check",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-rejects-required-get",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--header=X-Expected: GET",
+        "${HTTP_BASE}/method-check"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "method-check",
+          "exists": false
+        }
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-overrides-body-method",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--method=POST",
+        "--body-data=text",
+        "--header=X-Expected: HEAD",
+        "${HTTP_BASE}/method-check"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "method-check",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-follows-redirect",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "${HTTP_BASE}/redirect"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "redirect",
+          "exists": false
+        },
+        {
+          "path": "fixed",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-failure-avoids-file",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "${HTTP_BASE}/forbidden"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "forbidden",
+          "exists": false
+        }
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-keeps-existing-default-output",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "fixed",
+          "content_text": "original"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "content_text": "original",
+          "unchanged": true
+        },
+        {
+          "path": "fixed.1",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-explicit-output-truncated",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-O",
+        "dest",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "dest",
+          "content_text": "original"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dest",
+          "content_text": ""
+        },
+        {
+          "path": "fixed",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-no-stdout",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-O-",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-fallback-after-500",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t2",
+        "--waitretry=0",
+        "${HTTP_BASE}/wget-probe-500"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-500",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-fallback-after-501",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t2",
+        "--waitretry=0",
+        "${HTTP_BASE}/wget-probe-501"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-501",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-405-without-fallback",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t2",
+        "--waitretry=0",
+        "${HTTP_BASE}/wget-probe-405"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-405",
+          "exists": false
+        }
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-fallback-counts-as-attempt",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "-t1",
+        "${HTTP_BASE}/wget-probe-501"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "wget-probe-501",
+          "exists": false
+        }
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-no-spider-restores-download",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--no-spider",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "content_text": "hello"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-config-and-cli",
+      "command": "wget",
+      "args": [
+        "--config=wgetrc",
+        "-q",
+        "--no-spider",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "spider = on\n"
+        }
+      ],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "content_text": "hello"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-spider-execute-setting",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-e",
+        "spider=on",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "fixed",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-zero-minutes",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=0m",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-seconds",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=2s",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-fractional-minutes",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=0.5m",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wget-retry-interval-negative",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=-1",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --waitretry: Negative time period '-1'\n"
+    },
+    {
+      "id": "wget-retry-interval-invalid-unit",
+      "command": "wget",
+      "args": [
+        "-q",
+        "--spider",
+        "--waitretry=1ms",
+        "${HTTP_BASE}/fixed"
+      ],
+      "files": [],
+      "environment": {},
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --waitretry: Invalid time period '1ms'\n"
+    },
+    {
+      "id": "upstream-wget-http-body-fixed-complete-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-fixed-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-fixed-complete-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-fixed-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-fixed-prefix-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-fixed-prefix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-fixed-prefix-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-fixed-prefix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-fixed-empty-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-fixed-empty"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-fixed-empty-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-fixed-empty"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-short-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-short-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-repeated-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-repeated"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-repeated-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-repeated"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-conflict-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-conflict"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-conflict-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-conflict"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-first-short-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-first-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-first-short-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-first-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-invalid-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-invalid"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-invalid-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-invalid"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-prefix-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-prefix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hel",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-prefix-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-prefix"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-negative-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-negative"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-negative-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-negative"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-signed-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-signed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hel",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-signed-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-signed"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-empty-field-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-empty-field"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-empty-field-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-empty-field"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-overflow-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-overflow"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-overflow-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-overflow"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-last-buffer-digit-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-last-buffer-digit"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hel",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-last-buffer-digit-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-last-buffer-digit"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-past-buffer-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-past-buffer"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-past-buffer-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-past-buffer"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-and-chunks-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-and-chunks"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-and-chunks-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-and-chunks"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-short-chunked-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-short-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-short-chunked-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-short-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-chunk-complete-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-chunk-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-chunk-complete-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-chunk-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-chunk-payload-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-chunk-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-chunk-payload-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-chunk-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-chunk-data-crlf-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-chunk-data-crlf"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-chunk-data-crlf-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-chunk-data-crlf"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-close-complete-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-close-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-close-complete-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-close-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-redirect-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-redirect-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-reset-content-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-reset-content-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-no-content-payload-declared",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-no-content-payload-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-404-body-complete-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-404-body-complete-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-404-body-complete-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-404-empty-incomplete-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-empty-incomplete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-404-empty-incomplete-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-empty-incomplete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-404-empty-incomplete-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-empty-incomplete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-500-body-complete-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-500-body-complete-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-500-body-complete-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-304-body-complete-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-304-body-complete-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-cd-status-304-body-complete-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-short-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-short-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-short-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-chunked-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-chunked-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-chunked-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-auth-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-auth-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-auth-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-no-challenge-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-no-challenge-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-no-challenge-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-no-content-payload-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-no-content-payload-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-no-content-payload-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-reset-content-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-reset-content-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-reset-content-body-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-last-length-on",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-last-length-off",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-last-error-on",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-last-error-off",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-after-redirect",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-redirect"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-head-ignores-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--method=HEAD",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error",
+        "method"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-head-error",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--method=HEAD",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "method"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-spider-missing",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--spider",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "spider"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-auth-basic",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--user=guest",
+        "--password=example",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-connection-default",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "${HTTP_BASE}/wget-request-connection"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Keep-Alive",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-connection-ignore",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "${HTTP_BASE}/wget-request-connection"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Close",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-connection-restored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--no-ignore-length",
+        "${HTTP_BASE}/wget-request-connection"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Keep-Alive",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-connection-override",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "--header=Connection: custom",
+        "${HTTP_BASE}/wget-request-connection"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "header"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "custom",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-execute-on",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "-e",
+        "ignore_length = YES",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "execute"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-execute-off",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length",
+        "-e",
+        "ignorelength=off",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "execute"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-override-execute",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "-e",
+        "ignorelength=off",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "execute"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-execute-content",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "-e",
+        "content_on_error=1",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "execute"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-execute-content-off",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-e",
+        "contentonerror=0",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "execute"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-bad-execute",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "-e",
+        "ignore_length=x",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "execute"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: ignore_length: Invalid boolean 'x'; use `on' or `off'.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-invalid-first",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=x",
+        "--ignore-length=on",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --ignore-length: Invalid boolean 'x'; use `on' or `off'.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-explicit-then-bare",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=off",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-explicit-then-negative",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=yes",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-negative-then-explicit",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "--content-on-error=1",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-negative-takes-no-value",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length=on",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-negative-content-takes-no-value",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error=off",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-on",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=on",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-on",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=on",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-yes",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=YeS",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-yes",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=YeS",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-one",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=1",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-one",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=1",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-off",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=OFF",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-off",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=OFF",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-no",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=no",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-no",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=no",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-zero",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=0",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-zero",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=0",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-empty",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --ignore-length: Invalid boolean ''; use `on' or `off'.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-empty",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --content-on-error: Invalid boolean ''; use `on' or `off'.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-length-value-invalid",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--ignore-length=maybe",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --ignore-length: Invalid boolean 'maybe'; use `on' or `off'.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-content-value-invalid",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error=maybe",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: --content-on-error: Invalid boolean 'maybe'; use `on' or `off'.\n"
+    },
+    {
+      "id": "upstream-wget-http-body-startup-length",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "ignore_length = on\n",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "WGETRC": "${WORK}/wgetrc"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-startup-command-override",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "ignorelength=on\n",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "WGETRC": "${WORK}/wgetrc"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "he",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-startup-error",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "content_on_error = yes\n",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "WGETRC": "${WORK}/wgetrc"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-startup-execute",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "-e",
+        "contentonerror=no",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "wgetrc",
+          "content_text": "contentonerror=on\n",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "WGETRC": "${WORK}/wgetrc"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "execute"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-selected-config",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--config",
+        "settings",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [
+        {
+          "path": "settings",
+          "content_text": "ignore_length=yes\n",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "config"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-invalid-selected-config",
+      "command": "wget",
+      "args": [
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--config",
+        "settings",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "settings",
+          "content_text": "# test\ncontent_on_error=other\n",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "config"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "wget: content_on_error: Invalid boolean 'other'; use `on' or `off'.\nwget: Error in settings at line 2.\nExiting due to error in settings\n"
+    },
+    {
+      "id": "upstream-wget-http-body-missing-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-missing-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-missing-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete.1",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-missing-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": "hello"
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-unconditional-304-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-unconditional-304-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-unconditional-304-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete.1",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-unconditional-304-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": "hello"
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-forbidden-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-chunked",
+          "content_text": "error"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-forbidden-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-chunked",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-forbidden-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [
+        {
+          "path": "transfer-error-chunked",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-chunked",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-error-chunked.1",
+          "content_text": "error"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-forbidden-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": "error"
+        },
+        {
+          "path": "transfer-error-chunked",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-partial-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-short",
+          "content_text": "error"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-partial-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-short",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-partial-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [
+        {
+          "path": "transfer-error-short",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-short",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-error-short.1",
+          "content_text": "error"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-partial-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-error-short"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": "error"
+        },
+        {
+          "path": "transfer-error-short",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-auth-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-no-challenge",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-auth-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-no-challenge",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-auth-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [
+        {
+          "path": "transfer-error-no-challenge",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-error-no-challenge",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-error-no-challenge.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-auth-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": ""
+        },
+        {
+          "path": "transfer-error-no-challenge",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-204-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-no-content-payload",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-204-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-no-content-payload",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-204-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [
+        {
+          "path": "transfer-no-content-payload",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-no-content-payload",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-no-content-payload.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-204-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-no-content-payload"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": ""
+        },
+        {
+          "path": "transfer-no-content-payload",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-205-new",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-reset-content",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-205-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-reset-content",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-205-numbered",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [
+        {
+          "path": "transfer-reset-content",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-reset-content",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-reset-content.1",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-205-named-output",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-on-error",
+        "-O",
+        "archive",
+        "${HTTP_BASE}/transfer-reset-content"
+      ],
+      "files": [
+        {
+          "path": "archive",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "archive",
+          "content_text": "hello"
+        },
+        {
+          "path": "transfer-reset-content",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-selected",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-disposition",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error",
+        "content-disposition"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "old"
+        },
+        {
+          "path": "selected.bin.1",
+          "content_text": "hello"
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-selected-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-disposition",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error",
+        "content-disposition"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "old"
+        },
+        {
+          "path": "selected.bin.1",
+          "exists": false
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-selected-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "--content-disposition",
+        "--content-on-error",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "selected.bin",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error",
+        "content-disposition"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "selected.bin",
+          "content_text": "old"
+        },
+        {
+          "path": "selected.bin.1",
+          "content_text": "hello"
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-timestamp-missing",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-N",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "hello"
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-timestamp-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-N",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "exists": false
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-timestamp-existing",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-N",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-timestamp-existing-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-N",
+        "--ignore-length",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old"
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-resume-existing",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-c",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-304-body-complete"
+      ],
+      "files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-304-body-complete",
+          "content_text": "oldlo"
+        },
+        {
+          "path": "transfer-cd-status-304-body-complete.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-resume-saved-error",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-c",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "old",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-cd-status-404-body-complete",
+          "content_text": "oldlo"
+        },
+        {
+          "path": "transfer-cd-status-404-body-complete.1",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-resume-length",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-c",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [
+        {
+          "path": "transfer-length-short",
+          "content_text": "he",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "transfer-length-short",
+          "content_text": "hello"
+        }
+      ]
+    },
+    {
+      "id": "upstream-wget-http-body-mixed-success",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete",
+        "${HTTP_BASE}/transfer-length-short"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hellohe",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-mixed-auth",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete",
+        "${HTTP_BASE}/transfer-error-no-challenge"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-missing-once",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--retry-on-http-error=404",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-missing-twice",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=404",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-missing-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=404",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-missing-other",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=502",
+        "${HTTP_BASE}/transfer-cd-status-404-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-server-once",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--retry-on-http-error=500",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-server-twice",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=500",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-server-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=500",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-server-other",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=502",
+        "${HTTP_BASE}/transfer-cd-status-500-body-complete"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "hello",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-forbidden-once",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--retry-on-http-error=403",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-forbidden-twice",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=403",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-forbidden-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=403",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 4,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-forbidden-other",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=502",
+        "${HTTP_BASE}/transfer-error-chunked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "error",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-auth-once",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--retry-on-http-error=401",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-auth-twice",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=401",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-auth-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=401",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-retry-auth-other",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "-t2",
+        "--waitretry=0",
+        "--retry-on-http-error=502",
+        "${HTTP_BASE}/transfer-error-auth"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 6,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-bad-chunk-size-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-bad-chunk-size"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "ab",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-bad-chunk-size-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-bad-chunk-size"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-bad-chunk-size-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-error-bad-chunk-size"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "ab",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-chunk-eof-body",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "${HTTP_BASE}/transfer-error-chunk-eof"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "ab",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-chunk-eof-hidden",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--no-content-on-error",
+        "${HTTP_BASE}/transfer-error-chunk-eof"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "no-content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wget-http-body-error-chunk-eof-ignored",
+      "command": "wget",
+      "args": [
+        "--no-config",
+        "-q",
+        "-t",
+        "1",
+        "-T",
+        "2",
+        "-O",
+        "-",
+        "--content-on-error",
+        "--ignore-length",
+        "${HTTP_BASE}/transfer-error-chunk-eof"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU Wget 1.25.0",
+      "coverage": [
+        "ignore-length",
+        "content-on-error"
+      ],
+      "expected_status": 8,
+      "expected_stdout_text": "ab",
+      "expected_stderr_text": ""
     }
   ]
 }

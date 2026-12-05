@@ -6,6 +6,8 @@ Create and reverse hexadecimal dumps through MoonX.
 
 ```sh
 moonx cli/xxd input.bin
+moonx cli/xxd -i -C input.bin
+moonx cli/xxd -R always -c 8 input.bin
 
 moonx cli/xxd -p input.bin > hex.txt
 
@@ -21,20 +23,22 @@ Read files or stdin and write a formatted dump. Reverse mode accepts supported d
 
 | Option | Description |
 | --- | --- |
-| `-p`, `--plain` | plain hexadecimal display |
-| `-r`, `--reverse` | reverse a dump |
-| `-g VALUE`, `--group VALUE` | bytes per group |
-| `-c VALUE`, `--cols VALUE` | bytes per line |
-| `-l VALUE`, `--len VALUE` | maximum input bytes |
-| `-s VALUE`, `--seek VALUE` | input seek or reverse address adjustment |
-| `-h`, `--help` | Show help. |
+| `-p`, `--plain`, `-ps`, `-postscript`, `-plain`, `--postscript` | plain hexadecimal display |
+| `-r`, `--reverse`, `-revert`, `--revert` | reverse a dump |
+| `-g VALUE`, `--group VALUE`, `-groupsize VALUE`, `-group VALUE` | bytes per group |
+| `-c VALUE`, `--cols VALUE`, `-cols VALUE` | bytes per line |
+| `-l VALUE`, `--len VALUE`, `-len VALUE` | maximum input bytes |
+| `-s VALUE`, `--seek VALUE`, `-skip VALUE`, `-seek VALUE`, `--skip VALUE` | input seek or reverse address adjustment |
+| `--help` | Show help. |
 | `--version` | Show the version. |
+| `-R VALUE` | Color bytes by character class using always, auto or never. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
+- `-R always` colors individual bytes in an addressed dump. Binary dumps color the character column. `-R never` and redirected `-R auto` produce plain output. The MoonX host cannot detect a terminal on stdout, so automatic color also stays off in a terminal. A 256-column forced-color row retains all 256 bytes and characters. The fixed Vim 9.1.0000 reference truncated this wide row.
 - Backward seeks on stdin are unsupported. Existing output-file identity and mode guarantees are limited; use a new output path when possible.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.

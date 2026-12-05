@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "curl",
-  "help": "Usage: curl [options...] <url>\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:output:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nAn existing selected filename exits 23 untouched; retries retain the first name.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nCompatibility limits: HTTP/HTTPS only; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:http1.0:0}}\n{{help:http1.1:0}}\n{{help:json:0}}\n{{help:range:0}}\n{{help:url-query:0}}\n{{help:referer:0}}\n{{help:post301:0}}\n{{help:post302:0}}\n{{help:post303:0}}\n{{help:fail-with-body:0}}\n{{help:no-progress-meter:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:out-null:0}}\n{{help:remote-name-all:0}}\n{{help:path-as-is:0}}\n{{help:output:0}}\n{{help:output-dir:0}}\n{{help:create-dirs:0}}\n{{help:skip-existing:0}}\n{{help:no-clobber:0}}\n{{help:clobber:0}}\n{{help:etag-compare:0}}\n{{help:etag-save:0}}\n{{help:max-filesize:0}}\n{{help:ignore-content-length:0}}\n{{help:no-ignore-content-length:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:show-headers:0}}\n{{help:include:0}}\n{{help:dump-header:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nBy default an existing server-selected name exits 23. Retries reuse the opened file.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
   "catalog_options": [
     "connect-timeout",
     "data",
@@ -36,9 +36,91 @@
     "cookie-jar",
     "config",
     "disable",
-    "url"
+    "url",
+    "data-ascii",
+    "user-agent",
+    "get",
+    "no-get",
+    "fail-early",
+    "no-fail-early",
+    "variable",
+    "expand-parameters",
+    "json",
+    "url-query",
+    "referer",
+    "post301",
+    "no-post301",
+    "post302",
+    "no-post302",
+    "post303",
+    "no-post303",
+    "fail-with-body",
+    "no-fail-with-body",
+    "progress-meter",
+    "no-progress-meter",
+    "http1.0",
+    "http1.1",
+    "range",
+    "out-null",
+    "no-out-null",
+    "remote-name-all",
+    "no-remote-name-all",
+    "path-as-is",
+    "no-path-as-is",
+    "show-headers",
+    "include",
+    "no-include",
+    "no-show-headers",
+    "dump-header",
+    "output-dir",
+    "create-dirs",
+    "no-create-dirs",
+    "skip-existing",
+    "no-skip-existing",
+    "no-clobber",
+    "clobber",
+    "max-filesize",
+    "ignore-content-length",
+    "no-ignore-content-length",
+    "etag-compare",
+    "etag-save"
   ],
-  "readme_options": ["location","output","request","header","data","data-binary","user","cookie-jar","help","version"],
+  "readme_options": [
+    "location",
+    "output",
+    "request",
+    "header",
+    "data",
+    "data-binary",
+    "user",
+    "cookie-jar",
+    "help",
+    "version",
+    "variable",
+    "get",
+    "user-agent",
+    "json",
+    "url-query",
+    "referer",
+    "fail-with-body",
+    "http1.0",
+    "http1.1",
+    "range",
+    "out-null",
+    "remote-name-all",
+    "path-as-is",
+    "show-headers",
+    "dump-header",
+    "output-dir",
+    "create-dirs",
+    "skip-existing",
+    "no-clobber",
+    "clobber",
+    "max-filesize",
+    "ignore-content-length",
+    "etag-compare",
+    "etag-save"
+  ],
   "options": [
     {
       "name": "disable",
@@ -76,11 +158,11 @@
         "--url"
       ],
       "value": "required",
-      "description": "add a URL, including from a configuration file",
+      "description": "Add one URL or read a list of URLs from @FILE or @-.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "      --url <url>              add a URL, including in configuration files"
+        "      --url <url|@file>        add a URL or read one URL per line"
       ]
     },
     {
@@ -624,28 +706,32 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
-      ]
+        "  -h, --help  Display help and exit."
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
-      ]
+        "  -V, --version  Display the version and exit."
+      ],
+      "short": "V"
     },
     {
       "name": "no-silent",
@@ -756,6 +842,622 @@
       "description": "Disable --remove-on-error.",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "data-ascii",
+      "aliases": [
+        "--data-ascii"
+      ],
+      "value": "required",
+      "description": "Send POST data using the same input processing as -d.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --data-ascii DATA  Send form data as with -d."
+      ]
+    },
+    {
+      "name": "user-agent",
+      "aliases": [
+        "-A",
+        "--user-agent"
+      ],
+      "value": "required",
+      "description": "Set the HTTP User-Agent header.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "A",
+      "help_lines": [
+        "  -A, --user-agent NAME  Set the HTTP User-Agent header."
+      ]
+    },
+    {
+      "name": "get",
+      "aliases": [
+        "-G",
+        "--get"
+      ],
+      "value": "none",
+      "description": "Append the data fields to the URL query string.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "G",
+      "help_lines": [
+        "  -G, --get  Send data fields in the URL query string."
+      ]
+    },
+    {
+      "name": "no-get",
+      "aliases": [
+        "--no-get"
+      ],
+      "value": "none",
+      "description": "Disable query-string data mode.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "fail-early",
+      "aliases": [
+        "--fail-early"
+      ],
+      "value": "none",
+      "description": "Stop after the first transfer error.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --fail-early  Stop after the first transfer error."
+      ]
+    },
+    {
+      "name": "no-fail-early",
+      "aliases": [
+        "--no-fail-early"
+      ],
+      "value": "none",
+      "description": "Continue with the remaining URLs after an error.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "variable",
+      "aliases": [
+        "--variable"
+      ],
+      "value": "required",
+      "description": "Define a byte string from text, a file, stdin or an environment variable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --variable NAME=TEXT|NAME@FILE  Define a command-line variable."
+      ]
+    },
+    {
+      "name": "expand-parameters",
+      "aliases": [
+        "--expand-config",
+        "--expand-url",
+        "--expand-output",
+        "--expand-max-redirs",
+        "--expand-header",
+        "--expand-user",
+        "--expand-cookie",
+        "--expand-cookie-jar",
+        "--expand-request",
+        "--expand-data",
+        "--expand-data-raw",
+        "--expand-data-binary",
+        "--expand-data-urlencode",
+        "--expand-upload-file",
+        "--expand-retry",
+        "--expand-retry-delay",
+        "--expand-retry-max-time",
+        "--expand-connect-timeout",
+        "--expand-max-time",
+        "--expand-proxy",
+        "--expand-noproxy",
+        "--expand-variable",
+        "--expand-data-ascii",
+        "--expand-user-agent",
+        "--expand-json",
+        "--expand-url-query",
+        "--expand-referer",
+        "--expand-range",
+        "--expand-dump-header",
+        "--expand-output-dir",
+        "--expand-max-filesize",
+        "--expand-etag-compare",
+        "--expand-etag-save"
+      ],
+      "value": "required",
+      "description": "Expand variables in the arguments of these options.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --expand-OPTION VALUE  Expand variables in a supported option argument."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "json",
+      "aliases": [
+        "--json"
+      ],
+      "value": "required",
+      "description": "Send JSON bytes from text or @FILE and default the Accept and Content-Type headers to application/json.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --json DATA              send JSON data, using @FILE or @- to read bytes"
+      ]
+    },
+    {
+      "name": "url-query",
+      "aliases": [
+        "--url-query"
+      ],
+      "value": "required",
+      "description": "Append a URL query field. Encode its value or prefix it with + to send it unchanged.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --url-query FIELD        append an encoded field to the URL query"
+      ]
+    },
+    {
+      "name": "referer",
+      "aliases": [
+        "-e",
+        "--referer"
+      ],
+      "value": "required",
+      "description": "Set the Referer header. Append ;auto to use the previous URL after each redirect.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "e",
+      "help_lines": [
+        "  -e, --referer URL[;auto]     set the Referer for HTTP requests"
+      ]
+    },
+    {
+      "name": "post301",
+      "aliases": [
+        "--post301"
+      ],
+      "value": "none",
+      "description": "Keep the POST method and body when following HTTP 301.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --post301                keep POST when following HTTP 301"
+      ]
+    },
+    {
+      "name": "no-post301",
+      "aliases": [
+        "--no-post301"
+      ],
+      "value": "none",
+      "description": "Restore the default POST rewrite on HTTP 301.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "post302",
+      "aliases": [
+        "--post302"
+      ],
+      "value": "none",
+      "description": "Keep the POST method and body when following HTTP 302.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --post302                keep POST when following HTTP 302"
+      ]
+    },
+    {
+      "name": "no-post302",
+      "aliases": [
+        "--no-post302"
+      ],
+      "value": "none",
+      "description": "Restore the default POST rewrite on HTTP 302.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "post303",
+      "aliases": [
+        "--post303"
+      ],
+      "value": "none",
+      "description": "Keep the POST method and body when following HTTP 303.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --post303                keep POST when following HTTP 303"
+      ]
+    },
+    {
+      "name": "no-post303",
+      "aliases": [
+        "--no-post303"
+      ],
+      "value": "none",
+      "description": "Restore the default POST rewrite on HTTP 303.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "fail-with-body",
+      "aliases": [
+        "--fail-with-body"
+      ],
+      "value": "none",
+      "description": "Return status 22 for HTTP errors and keep the response body.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --fail-with-body         keep HTTP error bodies and return status 22"
+      ]
+    },
+    {
+      "name": "no-fail-with-body",
+      "aliases": [
+        "--no-fail-with-body"
+      ],
+      "value": "none",
+      "description": "Return normal status on completed HTTP error responses.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "progress-meter",
+      "aliases": [
+        "--progress-meter"
+      ],
+      "value": "none",
+      "description": "Enable the transfer progress meter.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-progress-meter",
+      "aliases": [
+        "--no-progress-meter"
+      ],
+      "value": "none",
+      "description": "Hide the transfer progress meter while retaining warnings and errors.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]progress-meter    enable or suppress transfer progress"
+      ]
+    },
+    {
+      "name": "http1.0",
+      "aliases": [
+        "-0",
+        "--http1.0"
+      ],
+      "value": "none",
+      "description": "Use HTTP/1.0 for requests.",
+      "short": "0",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -0, --http1.0                use HTTP/1.0 for requests"
+      ]
+    },
+    {
+      "name": "http1.1",
+      "aliases": [
+        "--http1.1"
+      ],
+      "value": "none",
+      "description": "Use HTTP/1.1 for requests.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --http1.1                use HTTP/1.1 for requests"
+      ]
+    },
+    {
+      "name": "range",
+      "aliases": [
+        "-r",
+        "--range"
+      ],
+      "value": "required",
+      "description": "Request a byte range over HTTP or read a byte range from a local file.",
+      "short": "r",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -r, --range RANGE            request byte ranges or select local file bytes"
+      ]
+    },
+    {
+      "name": "out-null",
+      "aliases": [
+        "--out-null"
+      ],
+      "value": "none",
+      "description": "Discard the response for the next unassigned output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]out-null          discard one URL's output"
+      ]
+    },
+    {
+      "name": "no-out-null",
+      "aliases": [
+        "--no-out-null"
+      ],
+      "value": "none",
+      "description": "Consume one output slot and discard its response, as in curl 8.22.0.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "remote-name-all",
+      "aliases": [
+        "--remote-name-all"
+      ],
+      "value": "none",
+      "description": "Use the URL basename by default for subsequently allocated transfers.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]remote-name-all   use remote names by default for subsequent URLs"
+      ]
+    },
+    {
+      "name": "no-remote-name-all",
+      "aliases": [
+        "--no-remote-name-all"
+      ],
+      "value": "none",
+      "description": "Use standard output by default for subsequently allocated transfers.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "path-as-is",
+      "aliases": [
+        "--path-as-is"
+      ],
+      "value": "none",
+      "description": "Preserve dot segments in the initial request path.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]path-as-is        preserve dot segments in the initial URL path"
+      ]
+    },
+    {
+      "name": "no-path-as-is",
+      "aliases": [
+        "--no-path-as-is"
+      ],
+      "value": "none",
+      "description": "Remove dot segments in the initial URL path.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-headers",
+      "aliases": [
+        "-i",
+        "--show-headers"
+      ],
+      "value": "none",
+      "description": "Include response headers in the selected output.",
+      "short": "i",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --[no-]show-headers      include response headers with the body"
+      ]
+    },
+    {
+      "name": "include",
+      "aliases": [
+        "--include"
+      ],
+      "value": "none",
+      "description": "Include response headers with the body.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]include           alias for --[no-]show-headers"
+      ]
+    },
+    {
+      "name": "no-include",
+      "aliases": [
+        "--no-include"
+      ],
+      "value": "none",
+      "description": "Hide response headers in the selected output.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-show-headers",
+      "aliases": [
+        "--no-show-headers"
+      ],
+      "value": "none",
+      "description": "Hide response headers in the selected output.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "dump-header",
+      "aliases": [
+        "-D",
+        "--dump-header"
+      ],
+      "value": "required",
+      "description": "Write response headers to a file, stdout (-) or stderr (%).",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -D, --dump-header FILE       write response headers to FILE, - or %"
+      ]
+    },
+    {
+      "name": "output-dir",
+      "aliases": [
+        "--output-dir"
+      ],
+      "value": "required",
+      "description": "Place named download outputs in the selected directory.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --output-dir DIR         write named outputs under DIR"
+      ]
+    },
+    {
+      "name": "create-dirs",
+      "aliases": [
+        "--create-dirs"
+      ],
+      "value": "none",
+      "description": "Create missing parent directories for output files and header dumps.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]create-dirs       create parent directories for output and header files"
+      ]
+    },
+    {
+      "name": "no-create-dirs",
+      "aliases": [
+        "--no-create-dirs"
+      ],
+      "value": "none",
+      "description": "Require output parent directories to exist.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "skip-existing",
+      "aliases": [
+        "--skip-existing"
+      ],
+      "value": "none",
+      "description": "Skip the transfer when its local output path already exists.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --[no-]skip-existing     skip a transfer whose local output exists"
+      ]
+    },
+    {
+      "name": "no-skip-existing",
+      "aliases": [
+        "--no-skip-existing"
+      ],
+      "value": "none",
+      "description": "Perform the transfer even when the local output exists.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-clobber",
+      "aliases": [
+        "--no-clobber"
+      ],
+      "value": "none",
+      "description": "Create a numbered output when the requested name already exists.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-clobber             save to the first unused name through FILE.99"
+      ]
+    },
+    {
+      "name": "clobber",
+      "aliases": [
+        "--clobber"
+      ],
+      "value": "none",
+      "description": "Allow overwriting, including a filename from Content-Disposition.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --clobber                allow overwriting a server-selected filename"
+      ]
+    },
+    {
+      "name": "max-filesize",
+      "aliases": [
+        "--max-filesize"
+      ],
+      "value": "required",
+      "description": "Limit downloaded body bytes. A binary unit accepts a decimal fraction, and zero disables the limit.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --max-filesize <size>    limit download size in bytes or binary units"
+      ]
+    },
+    {
+      "name": "ignore-content-length",
+      "aliases": [
+        "--ignore-content-length"
+      ],
+      "value": "none",
+      "description": "Read HTTP bodies through the terminating chunk or connection close, ignoring the advertised length.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --ignore-content-length   ignore the HTTP Content-Length for framing"
+      ]
+    },
+    {
+      "name": "no-ignore-content-length",
+      "aliases": [
+        "--no-ignore-content-length"
+      ],
+      "value": "none",
+      "description": "Use the advertised HTTP content length.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-ignore-content-length  use the advertised HTTP length"
+      ]
+    },
+    {
+      "name": "etag-compare",
+      "aliases": [
+        "--etag-compare"
+      ],
+      "value": "required",
+      "description": "Read an ETag from a file and send it in If-None-Match for one URL.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --etag-compare <file>    read the conditional request ETag from a file"
+      ]
+    },
+    {
+      "name": "etag-save",
+      "aliases": [
+        "--etag-save"
+      ],
+      "value": "required",
+      "description": "Save HTTP response ETags in a file, or write them to stdout with -.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --etag-save <file>       save the response ETag or use - for stdout"
+      ]
     }
   ],
   "tables": [
@@ -798,7 +1500,55 @@
         "proxy",
         "noproxy",
         "remove-on-error",
-        "help"
+        "help",
+        "data-ascii",
+        "user-agent",
+        "get",
+        "no-get",
+        "fail-early",
+        "no-fail-early",
+        "variable",
+        "expand-parameters",
+        "version",
+        "json",
+        "url-query",
+        "referer",
+        "post301",
+        "no-post301",
+        "post302",
+        "no-post302",
+        "post303",
+        "no-post303",
+        "fail-with-body",
+        "no-fail-with-body",
+        "progress-meter",
+        "no-progress-meter",
+        "http1.0",
+        "http1.1",
+        "range",
+        "out-null",
+        "no-out-null",
+        "remote-name-all",
+        "no-remote-name-all",
+        "path-as-is",
+        "no-path-as-is",
+        "show-headers",
+        "include",
+        "no-include",
+        "no-show-headers",
+        "dump-header",
+        "output-dir",
+        "create-dirs",
+        "no-create-dirs",
+        "skip-existing",
+        "no-skip-existing",
+        "no-clobber",
+        "clobber",
+        "max-filesize",
+        "ignore-content-length",
+        "no-ignore-content-length",
+        "etag-compare",
+        "etag-save"
       ]
     },
     {

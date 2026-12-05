@@ -1,4 +1,11 @@
 ///|
+/// HTTP version sent on the request line.
+pub(all) enum HttpVersion {
+  Http10
+  Http11
+}
+
+///|
 /// One wire request. Command adapters resolve credentials, cookies, redirects,
 /// host spelling and entity headers before entering the transport scope.
 pub(all) struct Request {
@@ -112,8 +119,9 @@ fn Transport::timeout(
 pub async fn ResponseScope::read(
   self : ResponseScope,
   max_len~ : Int32 = 65536,
+  receive_trailer? : async (Bytes) -> Unit,
 ) -> BodyRead {
-  self.read_body(max_len~) catch {
+  self.read_body(max_len~, receive_trailer?) catch {
     TransferError(..) as error =>
       raise with_failure_context(
         error,
@@ -132,6 +140,7 @@ pub async fn ResponseScope::read(
 async fn ResponseScope::read_body(
   self : ResponseScope,
   max_len~ : Int32,
+  receive_trailer? : async (Bytes) -> Unit,
 ) -> BodyRead {
   guard !self.closed && max_len > 0 else {
     raise transfer_error(
@@ -144,7 +153,7 @@ async fn ResponseScope::read_body(
     "response body",
   )
   let result = @async.with_timeout_opt(timeout, () => {
-    self.wire.read_some(max_len~)
+    self.wire.read_some(max_len~, receive_trailer?)
   }) catch {
     @io.ReaderError::UnexpectedEof =>
       return Incomplete(
@@ -179,10 +188,18 @@ async fn ResponseScope::read_body(
 }
 
 ///|
+/// A header reader may supply the length it admitted for each response block.
+/// Returning None selects close-delimited input unless another framing applies.
+/// A client may also select which final status codes carry a body. HEAD and
+/// successful CONNECT requests always keep their method-specific framing.
 pub async fn[T] with_response(
   request : Request,
   transport : Transport,
   consume : async (ResponseScope) -> T,
+  http_version~ : HttpVersion = Http11,
+  head_response? : Bool,
+  response_length? : () -> Int64?,
+  status_has_body? : (Int32) -> Bool,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> T {
   guard transport.connect_timeout_ms > 0 && transport.idle_timeout_ms > 0 else {
@@ -199,7 +216,15 @@ pub async fn[T] with_response(
     wire,
     request,
     transport,
+    http_version,
+    framing_method=match head_response {
+      Some(true) => Head
+      Some(false) if request.request_method is Head => Get
+      _ => request.request_method
+    },
     receive_header?,
+    response_length?,
+    status_has_body?,
   )
   let scope = {
     wire,

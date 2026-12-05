@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [PATH...] [EXPRESSION]\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, depth controls, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [PATH...] [EXPRESSION]\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -16,9 +16,24 @@
     "readable",
     "writable",
     "executable",
-    "xtype"
+    "xtype",
+    "iname",
+    "ipath",
+    "printf",
+    "quit"
   ],
-  "readme_options": ["name","type","maxdepth","print","print0","help","version"],
+  "readme_options": [
+    "name",
+    "type",
+    "maxdepth",
+    "print",
+    "print0",
+    "help",
+    "version",
+    "iname",
+    "printf",
+    "quit"
+  ],
   "options": [
     {
       "name": "name",
@@ -247,7 +262,8 @@
     {
       "name": "depth",
       "aliases": [
-        "-depth"
+        "-depth",
+        "-d"
       ],
       "value": "none",
       "description": "Control traversal.",
@@ -310,27 +326,29 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-help"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
+        "  -help, --help      display this help and exit"
       ]
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-version"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "  -version, --version   display version and exit"
       ]
     },
     {
@@ -384,6 +402,59 @@
       "description": "Combine expressions with logical OR.",
       "repeatable": true,
       "allow_attached": false
+    },
+    {
+      "name": "iname",
+      "aliases": [
+        "-iname"
+      ],
+      "value": "required",
+      "description": "Match the entry name without regard to case.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -iname PATTERN  Match entry names case-insensitively."
+      ]
+    },
+    {
+      "name": "ipath",
+      "aliases": [
+        "-ipath",
+        "-iwholename"
+      ],
+      "value": "required",
+      "description": "Match the whole path without regard to case.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ipath, -iwholename PATTERN  Match paths case-insensitively."
+      ]
+    },
+    {
+      "name": "printf",
+      "aliases": [
+        "-printf"
+      ],
+      "value": "required",
+      "description": "Write the requested fields and escapes without adding a newline.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes."
+      ]
+    },
+    {
+      "name": "quit",
+      "aliases": [
+        "-quit"
+      ],
+      "value": "none",
+      "description": "End traversal and run pending command batches.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -quit  Stop traversing and flush pending batches."
+      ]
     }
   ],
   "tables": []

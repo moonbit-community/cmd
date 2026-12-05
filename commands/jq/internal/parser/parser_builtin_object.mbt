@@ -11,19 +11,15 @@ fn Parser::parse_builtin_object(
   match name {
     "has" => {
       self.expect(TLeftParen)
-      match self.current() {
-        Some(TString(key)) => {
-          self.advance()
-          self.expect(TRightParen)
-          Some(Has(key))
-        }
-        Some(TNumber(n)) => {
-          self.advance()
-          self.expect(TRightParen)
-          Some(Has(n.to_string()))
-        }
-        _ => raise InvalidSyntax("has expects string or number argument")
-      }
+      let key = self.parse_pipe()
+      self.expect(TRightParen)
+      Some(Has(key))
+    }
+    "bsearch" => {
+      self.expect(TLeftParen)
+      let key = self.parse_pipe()
+      self.expect(TRightParen)
+      Some(SearchSorted(key))
     }
     "in" => {
       self.expect(TLeftParen)

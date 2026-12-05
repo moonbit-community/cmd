@@ -1,18 +1,5 @@
 ///|
 pub async fn current(cred : @procfs.Credentials) -> String {
-  if @env.get_env_var("POSIXLY_CORRECT") is None {
-    let filesystems = @fs.read_text("/proc/filesystems")
-    if filesystems
-      .split("\n")
-      .any(line => {
-        line.trim().has_suffix("\tselinuxfs") ||
-        line.trim().has_suffix("\tsmackfs")
-      }) {
-      raise Failure::Failure(
-        "security context is unavailable; POSIXLY_CORRECT selects the POSIX report",
-      )
-    }
-  }
   guard cred.real_gid == cred.effective_gid else {
     raise Failure::Failure(
       "default report for differing real and effective groups is unavailable",

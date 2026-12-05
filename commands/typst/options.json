@@ -22,7 +22,17 @@
     "update",
     "completions"
   ],
-  "readme_options": ["root","input","font-path","ignore-system-fonts","format-compile","pages","features","help","version"],
+  "readme_options": [
+    "root",
+    "input",
+    "font-path",
+    "ignore-system-fonts",
+    "format-compile",
+    "pages",
+    "features",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "root",
@@ -1725,7 +1735,8 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "description": "Show help / package version.",
@@ -1735,7 +1746,8 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",

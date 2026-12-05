@@ -14,7 +14,7 @@ moonx cli/realpath -m missing/path
 moonx cli/realpath --relative-to=. existing.txt
 ```
 
-Resolve path components and symbolic links. Select existing-only, missing-component or lexical normalization behavior explicitly.
+With `-L`, `link/../file` removes `link/..` before expanding links. With `-P`, a link to `dir/child` makes the same operand resolve to `dir/file`. The last of `-L`, `-P` and `-s` applies to operands and relative bases.
 
 ## Common options
 
@@ -30,6 +30,7 @@ Resolve path components and symbolic links. Select existing-only, missing-compon
 | `--relative-to VALUE` | print relative to DIR |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-L`, `--logical` | Fold .. before resolving symbolic links. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

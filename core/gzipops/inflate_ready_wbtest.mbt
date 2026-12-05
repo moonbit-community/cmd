@@ -26,7 +26,7 @@ async test "gzip synchronous decoding preserves exact full literal buffers and t
     let expected = Bytes::make(count, b'A')
     assert_eq(Bytes::from_array(output.bytes), expected)
     assert_eq(checksum, expected_crc)
-    assert_eq(size, count.reinterpret_as_uint())
+    assert_eq(size, count.to_int64())
     for byte in b"trailer" {
       assert_eq(bits.next_byte(), Some(byte))
     }
@@ -54,6 +54,6 @@ async test "gzip synchronous match tail preserves overlap across a full output b
   let expected = Bytes::make(65535 + 258, b'A')
   assert_eq(Bytes::from_array(output.bytes), expected)
   assert_eq(checksum, 0xa647c320U)
-  assert_eq(size, 65793U)
+  assert_eq(size, 65793L)
   assert_eq(bits.next_byte(), Some(b't'))
 }

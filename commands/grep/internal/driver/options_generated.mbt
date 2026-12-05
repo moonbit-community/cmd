@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n-r and -R recurse without following symbolic links.\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n"
+  "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n"
 }
 
 ///|
@@ -19,13 +19,13 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("count", short='c'),
     @cli.flag("files-with-matches", short='l'),
     @cli.flag("files-without-match", short='L'),
-    @cli.flag("quiet", short='q'),
+    @cli.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
     @cli.flag("with-filename", short='H'),
     @cli.flag("no-filename", short='h'),
     @cli.flag("line-regexp", short='x'),
     @cli.flag("word-regexp", short='w'),
     @cli.flag("recursive", short='r'),
-    @cli.flag("recursive", short='R'),
+    @cli.flag("dereference-recursive", short='R'),
     @cli.flag("no-messages", short='s'),
     @cli.flag("null-data", short='z'),
     @cli.flag("without-match", short='I'),
@@ -39,6 +39,20 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("regexp", short='e'),
     @cli.option("file", short='f'),
     @cli.flag("help"),
+    @cli.option("max-count", short='m'),
+    @cli.option("label"),
+    @cli.flag("null", short='Z'),
+    @cli.option("group-separator"),
+    @cli.flag("no-group-separator"),
+    @cli.flag("no-ignore-case"),
+    @cli.option("directories", short='d'),
+    @cli.option("devices", short='D'),
+    @cli.option("exclude-dir"),
+    @cli.option("exclude-from"),
+    @cli.flag("line-buffered"),
+    @cli.flag("binary", short='U'),
+    @cli.flag("initial-tab", short='T'),
+    @cli.optional("color").with_spellings(["--color", "--colour"]),
   ]
 }
 

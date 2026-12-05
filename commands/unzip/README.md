@@ -6,7 +6,8 @@ List, verify and extract stored or deflated ZIP entries.
 
 ```sh
 moonx cli/unzip -Z1 bundle.zip
-moonx cli/unzip -p bundle.zip notes.txt
+moonx cli/unzip -l bundle.zip
+moonx cli/unzip -C -p bundle.zip '*.txt' -x 'drafts/*'
 moonx cli/unzip -qn -d unpacked bundle.zip
 ```
 
@@ -25,11 +26,20 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 | `-d VALUE` | Choose the extraction directory. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-qq` | Suppress the test summary as well as per-entry output. |
+| `-C` | Match member patterns without regard to ASCII case. |
+| `-x` | Exclude matching members after the archive and include patterns. |
+| `-j` | Extract files directly into the destination directory. |
+| `-z` | Print the archive comment. |
+| `-l` | List member sizes, modification times and names. |
+| `-v` | List compression methods, sizes, ratios and checksums. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Selection uses exact member names. The 0.1.0 release validates the full archive before selection. Damage to another member can prevent reading a good one, and a missing name makes `-p` exit 1 before output. In the 0.1.1 source build, `-Z1` reads the central directory, and `-p`, `-t` and extraction decode only selected members. In that build, `-p` with a partial match writes the matching data, warns about missing names and exits 11. A listing with at least one match returns 0.
+Member patterns use `*`, `?`, bracket ranges and backslash escapes. Quote patterns in the shell. Wildcards can cross `/`. Use `-C` before the archive for ASCII case-insensitive selection and `-x` after the archive to exclude matches. An unmatched include pattern makes `-p` write the matching data and exit 11. An unmatched exclusion emits a warning. With `-j`, files are extracted by basename and directory entries are skipped. `-nj` keeps the first of repeated basenames.
+
+`-Z1`, `-l` and `-v` read the central directory. `-z` displays the archive comment. Extended timestamps use `TZ` or the system timezone file, with UTC as the fallback. Testing, piping and extraction decode only the selected members.
 
 Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 

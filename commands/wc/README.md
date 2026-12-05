@@ -29,15 +29,18 @@ Default output gives line, word and byte counts. Multiple inputs include totals;
 | `--help` | Show help. |
 | `--files0-from VALUE` | Read NUL-delimited filenames; - selects stdin. |
 | `--version` | Show the version. |
+| `--debug` | Report the WebAssembly SIMD128 line-counting implementation on standard error. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
+`wc --debug -l FILE` identifies the WebAssembly SIMD128 newline counter on standard error and prints the usual counts on standard output. It reports the implementation once when the first input opens. Word counts and display-width counts use a different path.
+
 With `moonx cli/wc@0.2.10`, multiple count columns on redirected stdin use a minimum width of seven. The 0.2.11 source build uses the file size for regular stdin on Linux and macOS. Pipes keep the minimum of seven.
 
-- Set `LC_ALL=C.UTF-8` or `C.utf8` for Unicode counts. Other locale names, including `zh_CN.UTF-8` and `en_US.UTF-8`, select the byte profile. For example, `中文` followed by a newline counts as 3 with the Unicode profile and 7 with the byte profile.
+- `-m` counts Unicode characters when the first nonempty `LC_ALL`, `LC_CTYPE` or `LANG` selects UTF-8. For example, `中文` followed by a newline counts as 3 in `zh_CN.UTF-8` and 7 in `C`.
 - Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.

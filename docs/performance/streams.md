@@ -50,6 +50,12 @@ is not automatically faster: the recorded separate-fragment sed trial regressed
 and was restored. A future change must preserve the same visibility and failed-
 write assertions and qualify both hit and miss workloads.
 
+## Printable strings in byte, fixed-width and UTF-8 input
+
+For byte encodings, `strings` sends contiguous printable spans to the writer directly. For 16-bit and 32-bit input it tests each code unit in the selected byte order. An accepted unit advances by its width. A rejected unit terminates the run and advances by one byte, so the next run can begin at a different alignment. At most three undecoded bytes span successive input chunks. The scanner retains printable characters until it reaches the requested minimum, then emits the run incrementally. It computes displayed offsets from positions in the original byte stream. Runtime is linear in the number of input bytes, with memory bounded by the minimum length and one input chunk. [Scanner](../../commands/strings/internal/extract/scanner.mbt) · [Boundary tests](../../commands/strings/internal/extract/scanner_wbtest.mbt)
+
+Unicode modes validate the byte structure and count each complete multibyte sequence once. A truncated prefix stays in a carry buffer of at most three bytes. Rendering groups adjacent characters within each chunk. Binutils 2.44 reports stream offsets with an unsigned 32-bit read count and replays the first noncontinuation byte after a malformed prefix. The scanner tracks the last accepted run’s read position to reproduce those offsets. [Unicode scanner](../../commands/strings/internal/extract/unicode.mbt)
+
 ## Tail suffix retention
 
 [TailWindow](../../commands/tail/internal/driver/window.mbt) stores immutable chunks in a deque,

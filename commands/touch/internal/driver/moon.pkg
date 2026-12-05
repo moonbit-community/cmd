@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/argparse",
   "moonbitlang/async/fs",
+  "moonbitlang/async/os_error",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
 }

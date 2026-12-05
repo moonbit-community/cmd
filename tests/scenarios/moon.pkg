@@ -6,7 +6,7 @@ import {
   "mooxCLI/cmd-tests/harness",
   "moonbitlang/async",
   "moonbitlang/async/fs",
-  "moonbitlang/async/gzip",
+  "moonbitlang/core/compress/gzip",
   "moonbitlang/async/http",
   "moonbitlang/async/io",
   "moonbitlang/async/os_error",
@@ -21,3 +21,7 @@ import {
 }
 
 supported_targets = "native"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/compress/gzip" ],
+)

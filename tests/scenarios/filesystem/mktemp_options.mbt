@@ -150,6 +150,23 @@ pub async fn check_mktemp_options(
 
     receipts.push(Json(receipt))
   }
+  for (flag, name) in [("-u", "dry-run-short"), ("--dry-run", "dry-run-long")] {
+    let dry = work + "/" + name
+    @fs.mkdir(dry)
+    let run = launch([flag, "name.XXXX"], dry, { "TMPDIR": dry })
+    assert_eq(run.status, 0)
+    assert_eq(run.stderr, b"")
+    let result = @utf8.decode(run.stdout)
+    assert_true(
+      result.has_prefix("name.") &&
+      result.has_suffix("\n") &&
+      result.length() == 10,
+    )
+    assert_true(
+      result[5:9].iter().all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9')),
+    )
+    assert_eq(@fs.readdir(dry, include_hidden=true).length(), 0)
+  }
   @fs.write_file(
     work + "/mktemp-relations.json",
     @harness.canonical_json({ "cases": Json(receipts) }),

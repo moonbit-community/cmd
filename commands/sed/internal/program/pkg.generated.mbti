@@ -6,11 +6,15 @@ import {
 }
 
 // Values
-pub fn compile(String, Bool) -> Array[Command] raise
+pub fn compile(String, Bool, list_width? : Int32, sandbox_from? : Int32, complete? : Bool) -> Array[Command] raise
 
 pub fn substitute(@bytere.Pattern, String, String, Bool, Int32) -> (String, Bool) raise
 
 // Errors
+pub(all) suberror ScriptError {
+  ScriptError(offset~ : Int32, message~ : String)
+}
+
 pub(all) suberror SedError {
   SedError(String)
 }
@@ -22,10 +26,14 @@ pub(all) suberror SedLabelError {
 // Types and methods
 pub(all) enum Action {
   Print
+  List(Int32)
   Delete
-  Quit
+  Quit(Int32, flush_cycle~ : Bool)
   Number
+  Filename
+  Clear
   Substitute(PatternRef, String, Bool, Int32, Bool)
+  Transliterate(Translation)
   HoldCopy
   HoldAppend
   Get
@@ -77,10 +85,15 @@ pub(all) struct Space {
   data : BytesView?
   terminated : Bool
 }
-pub fn Space::append(Self, Self) -> Self
+pub fn Space::append(Self, Self, separator? : String) -> Self
 pub fn Space::from_bytes(BytesView, Bool) -> Self
 pub fn Space::from_text(String, Bool) -> Self
 pub fn Space::text(Self) -> String
+
+pub struct Translation {
+  // private fields
+}
+pub fn Translation::apply(Self, Space) -> Space
 
 // Type aliases
 

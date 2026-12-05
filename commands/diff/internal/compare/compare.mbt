@@ -43,17 +43,32 @@ pub struct CompareOptions {
   ignore_space_change : Bool
   ignore_trailing_space : Bool
   strip_trailing_cr : Bool
+  complete_records : Bool
   ignore_blank_lines : Bool
+  ignore_lines : LinePattern?
+  ignore_tab_expansion : Bool
+  expand_tabs : Bool
+  initial_tab : Bool
+  suppress_blank_empty : Bool
+  tabsize : Int64
+  profile : @textwidth.Profile
 }
 
 ///|
 pub fn compare_options(
   ignore_case~ : Bool = false,
+  complete_records~ : Bool = false,
   ignore_all_space~ : Bool = false,
   ignore_space_change~ : Bool = false,
   ignore_trailing_space~ : Bool = false,
   strip_trailing_cr~ : Bool = false,
   ignore_blank_lines~ : Bool = false,
+  ignore_lines? : LinePattern,
+  ignore_tab_expansion~ : Bool = false,
+  expand_tabs~ : Bool = false,
+  initial_tab~ : Bool = false,
+  suppress_blank_empty~ : Bool = false,
+  tabsize~ : Int64 = 8L,
 ) -> CompareOptions {
   {
     ignore_case,
@@ -62,6 +77,18 @@ pub fn compare_options(
     ignore_trailing_space,
     strip_trailing_cr,
     ignore_blank_lines,
+    ignore_lines,
+    complete_records,
+    ignore_tab_expansion,
+    expand_tabs,
+    initial_tab,
+    suppress_blank_empty,
+    tabsize,
+    profile: if expand_tabs || ignore_tab_expansion {
+      @textwidth.current()
+    } else {
+      CBytes
+    },
   }
 }
 
@@ -92,6 +119,15 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
     }
   }
   let value = line.value[:end]
+  if options.ignore_tab_expansion &&
+    !options.ignore_all_space &&
+    !options.ignore_space_change &&
+    value.iter().any(b => b is (b' ' | b'\t')) {
+    return {
+      value: tab_comparison_key(value, options)[:],
+      terminated: line.terminated || ignore_space || options.complete_records,
+    }
+  }
   let transformed = (
       options.ignore_case ||
       options.ignore_all_space ||
@@ -107,7 +143,10 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
       )
     })
   if !transformed {
-    return { value, terminated: line.terminated || ignore_space, }
+    return {
+      value,
+      terminated: line.terminated || ignore_space || options.complete_records,
+    }
   }
   let out = FixedArray::make(end, b'\x00')
   let mut length = 0
@@ -136,7 +175,7 @@ fn comparison_key(line : Line, options : CompareOptions) -> Line {
   }
   {
     value: out.unsafe_reinterpret_as_bytes()[:length],
-    terminated: line.terminated || ignore_space,
+    terminated: line.terminated || ignore_space || options.complete_records,
   }
 }
 
@@ -243,91 +282,6 @@ fn align_changes(
 }
 
 ///|
-/// Bidirectional Myers frontiers meet on a shortest path. The two work arrays
-/// are reused for every partition; the explicit partition stack holds no traces.
-fn middle(
-  a : Array[Int32],
-  b : Array[Int32],
-  first_a : Int32,
-  last_a : Int32,
-  first_b : Int32,
-  last_b : Int32,
-  forward : Array[Int32],
-  backward : Array[Int32],
-) -> (Int32, Int32) {
-  let offset = b.length() + 1
-  let low = first_a - last_b
-  let high = last_a - first_b
-  let mut fl = first_a - first_b
-  let mut fh = fl
-  let mut bl = last_a - last_b
-  let mut bh = bl
-  let odd = ((fl - bl) & 1) != 0
-  forward[fl + offset] = first_a
-  backward[bl + offset] = last_a
-  for ;; {
-    if fl > low {
-      fl -= 1
-      forward[fl - 1 + offset] = -1
-    } else {
-      fl += 1
-    }
-    if fh < high {
-      fh += 1
-      forward[fh + 1 + offset] = -1
-    } else {
-      fh -= 1
-    }
-    for diagonal = fh; diagonal >= fl; diagonal = diagonal - 2 {
-      let before = forward[diagonal - 1 + offset]
-      let after = forward[diagonal + 1 + offset]
-      let mut x = if before < after { after } else { before + 1 }
-      let mut y = x - diagonal
-      while x < last_a && y < last_b && a[x] == b[y] {
-        x += 1
-        y += 1
-      }
-      forward[diagonal + offset] = x
-      if odd &&
-        diagonal >= bl &&
-        diagonal <= bh &&
-        backward[diagonal + offset] <= x {
-        return (x, y)
-      }
-    }
-    if bl > low {
-      bl -= 1
-      backward[bl - 1 + offset] = 2147483647
-    } else {
-      bl += 1
-    }
-    if bh < high {
-      bh += 1
-      backward[bh + 1 + offset] = 2147483647
-    } else {
-      bh -= 1
-    }
-    for diagonal = bh; diagonal >= bl; diagonal = diagonal - 2 {
-      let before = backward[diagonal - 1 + offset]
-      let after = backward[diagonal + 1 + offset]
-      let mut x = if before < after { before } else { after - 1 }
-      let mut y = x - diagonal
-      while x > first_a && y > first_b && a[x - 1] == b[y - 1] {
-        x -= 1
-        y -= 1
-      }
-      backward[diagonal + offset] = x
-      if !odd &&
-        diagonal >= fl &&
-        diagonal <= fh &&
-        x <= forward[diagonal + offset] {
-        return (x, y)
-      }
-    }
-  }
-}
-
-///|
 pub(all) struct EditScript {
   changes : Array[Edit]
   prefix : Int32
@@ -339,6 +293,8 @@ pub fn edit_script(
   b : Array[Line],
   options~ : CompareOptions = compare_options(),
   context~ : Int32 = 0,
+  minimal~ : Bool = false,
+  speed_large_files~ : Bool = false,
 ) -> EditScript {
   let mut common_prefix = 0
   while common_prefix < a.length() &&
@@ -386,49 +342,58 @@ pub fn edit_script(
     }
     keys.push(values)
   }
-  let counts = [
-    Array::make(classes.length(), 0),
-    Array::make(classes.length(), 0),
-  ]
-  for side in 0..<2 {
-    for i in first..<ends[side] {
-      counts[side][keys[side][i]] += 1
-    }
-  }
   let flags = [Array::make(a.length(), false), Array::make(b.length(), false)]
-  let indexes : Array[Array[Int32]] = []
-  let retained : Array[Array[Int32]] = []
-  for side in 0..<2 {
-    let index : Array[Int32] = []
-    let values : Array[Int32] = []
-    let discarded = discarded_lines(
-      keys[side],
-      first,
-      ends[side],
-      counts[1 - side],
-    )
-    for i in first..<ends[side] {
-      let key = keys[side][i]
-      if discarded[i] {
-        flags[side][i] = true
-      } else {
-        index.push(i)
-        values.push(key)
+  let (indexes, retained) = if minimal {
+    (keys.map(side => Array::makei(side.length(), i => i)), keys)
+  } else {
+    let counts = [
+      Array::make(classes.length(), 0),
+      Array::make(classes.length(), 0),
+    ]
+    for side in 0..<2 {
+      for i in first..<ends[side] {
+        counts[side][keys[side][i]] += 1
       }
     }
-    indexes.push(index)
-    retained.push(values)
+    let indexes : Array[Array[Int32]] = []
+    let retained : Array[Array[Int32]] = []
+    for side in 0..<2 {
+      let index : Array[Int32] = []
+      let values : Array[Int32] = []
+      let discarded = discarded_lines(
+        keys[side],
+        first,
+        ends[side],
+        counts[1 - side],
+      )
+      for i in first..<ends[side] {
+        let key = keys[side][i]
+        if discarded[i] {
+          flags[side][i] = true
+        } else {
+          index.push(i)
+          values.push(key)
+        }
+      }
+      indexes.push(index)
+      retained.push(values)
+    }
+    (indexes, retained)
   }
   let left = retained[0]
   let right = retained[1]
-  let forward = Array::make(left.length() + right.length() + 3, 0)
-  let backward = Array::make(forward.length(), 0)
-  let pending = [(0, left.length(), 0, right.length())]
-  while pending.pop() is Some((start_a, end_a, start_b, end_b)) {
-    let mut start_a = start_a
-    let mut start_b = start_b
-    let mut end_a = end_a
-    let mut end_b = end_b
+  let search = Search::new(left, right, speed_large_files~)
+  let pending : Array[(SearchRange, Bool)] = [
+    (
+      { first_a: 0, last_a: left.length(), first_b: 0, last_b: right.length(), },
+      minimal,
+    ),
+  ]
+  while pending.pop() is Some((range, shortest)) {
+    let mut start_a = range.first_a
+    let mut start_b = range.first_b
+    let mut end_a = range.last_a
+    let mut end_b = range.last_b
     while start_a < end_a && start_b < end_b && left[start_a] == right[start_b] {
       start_a += 1
       start_b += 1
@@ -448,11 +413,20 @@ pub fn edit_script(
         flags[0][indexes[0][i]] = true
       }
     } else {
-      let (x, y) = middle(
-        left, right, start_a, end_a, start_b, end_b, forward, backward,
-      )
-      pending.push((x, end_a, y, end_b))
-      pending.push((start_a, x, start_b, y))
+      let trimmed : SearchRange = {
+        first_a: start_a,
+        last_a: end_a,
+        first_b: start_b,
+        last_b: end_b,
+      }
+      let (x, y, low_shortest, high_shortest) = match
+        search.middle(trimmed, shortest) {
+        Shortest(x, y) => (x, y, true, true)
+        From(Forward, x, y) => (x, y, true, false)
+        From(Backward, x, y) => (x, y, false, true)
+      }
+      pending.push(({ ..trimmed, first_a: x, first_b: y, }, high_shortest))
+      pending.push(({ ..trimmed, last_a: x, last_b: y, }, low_shortest))
     }
   }
   // Identical edges outside the requested context do not participate in either
@@ -485,17 +459,44 @@ fn record(
   out : PatchOutput,
   prefix : String,
   line : Line,
+  ink? : Ink,
   options~ : CompareOptions = compare_options(),
 ) -> Unit {
-  let value = if options.strip_trailing_cr &&
-    line.terminated &&
-    line.value.has_suffix(b"\r") {
-    line.value[:line.value.length() - 1]
+  let value = line.output_value(options)
+  let mark = if options.initial_tab ||
+    (options.suppress_blank_empty && value.is_empty()) {
+    let suppress = options.suppress_blank_empty && value.is_empty()
+    if prefix == " " || prefix == "  " {
+      if suppress {
+        ""
+      } else if prefix == " " {
+        "\t"
+      } else {
+        " \t"
+      }
+    } else {
+      let flag = prefix[:1].to_owned()
+      if suppress {
+        flag
+      } else {
+        flag + "\t"
+      }
+    }
   } else {
-    line.value
+    prefix
   }
-  out.write_string(prefix)
-  out.bytes.write_bytesview(value)
+  if ink is Some(tone) {
+    out.paint(tone)
+  }
+  out.write_string(mark)
+  if options.expand_tabs {
+    out.expanded(value, if prefix.length() == 2 { mark } else { "" }, options)
+  } else {
+    out.bytes.write_bytesview(value)
+  }
+  if ink is Some(_) {
+    out.paint(Reset)
+  }
   out.bytes.write_byte(b'\n')
   if !line.terminated {
     out.write_string("\\ No newline at end of file\n")
@@ -520,17 +521,20 @@ pub fn meaningful(edit : Edit, options : CompareOptions) -> Bool {
   match edit {
     Equal(_) => false
     Remove(line) | Add(line) =>
-      !options.ignore_blank_lines || !blank_line(line, options)
+      !(options.ignore_blank_lines && blank_line(line, options)) &&
+      !(options.ignore_lines is Some(pattern) &&
+      pattern.matches(line.output_value(options)))
   }
 }
 
 ///|
 pub fn normal(
   changes : Array[Edit],
+  colors? : PatchColors,
   options~ : CompareOptions = compare_options(),
   offset~ : Int32 = 0,
 ) -> Bytes {
-  let output = PatchOutput::new()
+  let output = PatchOutput::new(colors?)
   let mut i = 0
   let mut old_line = offset
   let mut new_line = offset
@@ -543,6 +547,7 @@ pub fn normal(
     }
     let removed : Array[Line] = []
     let added : Array[Line] = []
+    let start = i
     while i < changes.length() {
       match changes[i] {
         Equal(_) => break
@@ -551,9 +556,8 @@ pub fn normal(
       }
       i += 1
     }
-    if options.ignore_blank_lines &&
-      !removed.iter().any(line => !blank_line(line, options)) &&
-      !added.iter().any(line => !blank_line(line, options)) {
+    if (options.ignore_blank_lines || options.ignore_lines is Some(_)) &&
+      !changes[start:i].iter().any(edit => meaningful(edit, options)) {
       old_line += removed.length()
       new_line += added.length()
       continue
@@ -565,20 +569,21 @@ pub fn normal(
     } else {
       "c"
     }
-    output.write_string(
+    output.colored_text(
+      LineNumber,
       range(old_line, removed.length(), false) +
       operation +
-      range(new_line, added.length(), false) +
-      "\n",
+      range(new_line, added.length(), false),
     )
+    output.bytes.write_byte(b'\n')
     for line in removed {
-      record(output, "< ", line, options~)
+      record(output, "< ", line, ink=Deleted, options~)
     }
     if !removed.is_empty() && !added.is_empty() {
       output.write_string("---\n")
     }
     for line in added {
-      record(output, "> ", line, options~)
+      record(output, "> ", line, ink=Added, options~)
     }
     old_line += removed.length()
     new_line += added.length()
@@ -593,17 +598,21 @@ pub fn unified(
   label_a : String,
   label_b : String,
   context_format~ : Bool = false,
+  function_lines? : (Array[Line], LinePattern),
+  colors? : PatchColors,
   options~ : CompareOptions = compare_options(),
   offset~ : Int32 = 0,
 ) -> Bytes {
-  let output = PatchOutput::new()
-  output.write_string(
-    if context_format {
-      "*** " + label_a + "\n--- " + label_b + "\n"
-    } else {
-      "--- " + label_a + "\n+++ " + label_b + "\n"
-    },
-  )
+  let output = PatchOutput::new(colors?)
+  let (old_mark, new_mark) = if context_format {
+    ("*** ", "--- ")
+  } else {
+    ("--- ", "+++ ")
+  }
+  output.colored_text(Header, old_mark + label_a)
+  output.bytes.write_byte(b'\n')
+  output.colored_text(Header, new_mark + label_b)
+  output.bytes.write_byte(b'\n')
   let old_positions = [offset]
   let new_positions = [offset]
   for edit in changes {
@@ -614,62 +623,99 @@ pub fn unified(
       new_positions.last().unwrap() + (if edit is Remove(_) { 0 } else { 1 }),
     )
   }
-  let mut position = 0
-  while position < changes.length() {
-    while position < changes.length() && changes[position] is Equal(_) {
-      position += 1
-    }
-    if position == changes.length() {
-      break
-    }
-    let start = if position > context { position - context } else { 0 }
-    let mut last_change = position
-    let mut scan = position
-    while scan < changes.length() {
-      if !(changes[scan] is Equal(_)) {
-        last_change = scan
-      } else if scan - last_change > context * 2 {
-        break
-      }
-      scan += 1
-    }
-    let end = Int32::min(changes.length(), last_change + context + 1)
-    if !changes[start:end].iter().any(edit => meaningful(edit, options)) {
-      position = end
+  let groups : Array[(Int32, Int32, Bool)] = []
+  let mut i = 0
+  while i < changes.length() {
+    if changes[i] is Equal(_) {
+      i += 1
       continue
     }
+    let first = i
+    let mut visible = false
+    while i < changes.length() && !(changes[i] is Equal(_)) {
+      visible = visible || meaningful(changes[i], options)
+      i += 1
+    }
+    groups.push((first, i, visible))
+  }
+  let mut group = 0
+  let mut searched = 0
+  let mut heading : BytesView? = None
+  while group < groups.length() {
+    let (first, last, significant) = groups[group]
+    let mut last = last
+    let mut visible = significant
+    group += 1
+    while group < groups.length() {
+      let (next, after, significant) = groups[group]
+      // An ignored change joins the preceding hunk only if its first line
+      // falls inside that hunk's trailing context.
+      if next - last >= (if significant { 2 * context + 1 } else { context }) {
+        break
+      }
+      last = after
+      visible = visible || significant
+      group += 1
+    }
+    if !visible {
+      continue
+    }
+    let start = (first - context).max(0)
+    let end = last + context.min(changes.length() - last)
     let old_start = old_positions[start]
     let new_start = new_positions[start]
     if context_format {
-      output.write_string(
-        "***************\n*** " +
-        range(old_start, old_positions[end] - old_start, false) +
-        " ****\n",
-      )
-      context_side(output, changes[start:end], true, options)
-      output.write_string(
-        "--- " +
-        range(new_start, new_positions[end] - new_start, false) +
-        " ----\n",
-      )
-      context_side(output, changes[start:end], false, options)
+      output.write_string("***************")
     } else {
-      output.write_string(
+      output.colored_text(
+        LineNumber,
         "@@ -" +
         range(old_start, old_positions[end] - old_start, true) +
         " +" +
         range(new_start, new_positions[end] - new_start, true) +
-        " @@\n",
+        " @@",
       )
+    }
+    if function_lines is Some((original, pattern)) {
+      for i = old_start - 1; i >= searched; i = i - 1 {
+        let value = original[i].output_value(options)
+        if pattern.matches(value) {
+          heading = Some(value)
+          break
+        }
+      }
+      searched = old_start
+      if heading is Some(line) {
+        output.function_heading(line)
+      }
+    }
+    output.bytes.write_byte(b'\n')
+    if context_format {
+      output.colored_text(
+        LineNumber,
+        "*** " +
+        range(old_start, old_positions[end] - old_start, false) +
+        " ****",
+      )
+      output.bytes.write_byte(b'\n')
+      context_side(output, changes[start:end], true, options)
+      output.colored_text(
+        LineNumber,
+        "--- " +
+        range(new_start, new_positions[end] - new_start, false) +
+        " ----",
+      )
+      output.bytes.write_byte(b'\n')
+      context_side(output, changes[start:end], false, options)
+    } else {
       for j in start..<end {
         match changes[j] {
           Equal(line) => record(output, " ", line, options~)
-          Remove(line) => record(output, "-", line, options~)
-          Add(line) => record(output, "+", line, options~)
+          Remove(line) => record(output, "-", line, ink=Deleted, options~)
+          Add(line) => record(output, "+", line, ink=Added, options~)
         }
       }
     }
-    position = end
   }
   output.bytes.to_bytes()
 }
@@ -690,7 +736,13 @@ fn context_side(
   while i < changes.length() {
     match changes[i] {
       Equal(line) => {
-        record(output, "  ", line, options~)
+        record(
+          output,
+          "  ",
+          line,
+          ink=if old { Deleted } else { Added },
+          options~,
+        )
         i += 1
       }
       _ => {
@@ -714,8 +766,14 @@ fn context_side(
         }
         for j in start..<i {
           match changes[j] {
-            Remove(line) => if old { record(output, prefix, line, options~) }
-            Add(line) => if !old { record(output, prefix, line, options~) }
+            Remove(line) =>
+              if old {
+                record(output, prefix, line, ink=Deleted, options~)
+              }
+            Add(line) =>
+              if !old {
+                record(output, prefix, line, ink=Added, options~)
+              }
             _ => ()
           }
         }

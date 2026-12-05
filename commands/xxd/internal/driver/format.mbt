@@ -88,7 +88,13 @@ async fn dump_stream(
   let mut consumed = 0L
   let mut column = 0
   let name = if opts.style is Include {
-    include_name(path, opts.name)
+    include_name(path, opts.name).map(name => {
+      if opts.capitalize {
+        name.to_upper()
+      } else {
+        name
+      }
+    })
   } else {
     None
   }
@@ -179,7 +185,12 @@ async fn dump_stream(
       }
       if name is Some(name) {
         output.text(
-          "};\nunsigned int " + name + "_len = " + consumed.to_string() + ";\n",
+          "};\nunsigned int " +
+          name +
+          (if opts.capitalize { "_LEN" } else { "_len" }) +
+          " = " +
+          consumed.to_string() +
+          ";\n",
         )
       }
     }

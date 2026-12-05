@@ -7,6 +7,7 @@ Print selected GNU stat fields for filesystem entries.
 ```sh
 moonx cli/stat -c '%n %s' notes.txt
 moonx cli/stat -Lc '%F %Y' current
+moonx cli/stat -c '%y %n' notes.txt
 ```
 
 ## Common options
@@ -20,10 +21,14 @@ moonx cli/stat -Lc '%F %Y' current
 | `-L`, `--dereference` | Follow symbolic links. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `--printf VALUE` | Interpret byte escapes and use the supplied record terminator. |
+| `--cached VALUE` | Use the default file-attribute cache policy; forcing refresh or caching needs host support. |
+| `-f`, `--file-system` | Filesystem capacity and identity require a host filesystem-statistics operation. |
+| `-t`, `--terse` | The default terse record requires raw mode, identity and block counts. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Use --format with %n, %F, %s, %X, %Y, %Z and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.
+`%x`, `%y` and `%z` print access, modification and status-change times with nanoseconds and a numeric timezone. Uppercase `%X`, `%Y` and `%Z` print epoch seconds. `%B` is the 512-byte unit of a GNU block count. Device-number fields are zero for ordinary files. Raw device numbers for special files, permission bits, ownership, inode numbers and allocated block counts need additional metadata.
 
 See the [compatibility guide](../../docs/compatibility.md).

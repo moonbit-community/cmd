@@ -1,4 +1,29 @@
 ///|
+test "MAKEFLAGS applies the last keep-going and silent setting" {
+  let settings : Settings = {
+    cwd: ".",
+    jobs: 1,
+    jobserver: None,
+    expansion_lock: @async.Mutex(),
+    silent: false,
+    dry_run: false,
+    always_make: false,
+    keep_going: false,
+    what_if: Map([]),
+  }
+  let stop = apply_makefile_flags(settings, [
+    "-k", "--stop", "--quiet", "--no-silent",
+  ])
+  assert_false(stop.keep_going)
+  assert_false(stop.silent)
+  let keep = apply_makefile_flags(stop, [
+    "-S", "--keep-going", "--no-silent", "-s",
+  ])
+  assert_true(keep.keep_going)
+  assert_true(keep.silent)
+}
+
+///|
 async test "shell expansion keeps status newline rules and immediate assignment" {
   let variables : Map[String, Variable] = Map([])
   assert_eq(expand("$(shell printf 'a\\nb\\n\\n')", variables, {}, 0), "a b")
