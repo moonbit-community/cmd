@@ -236,7 +236,7 @@ async fn OperandBatch::compare(
     {
       left,
       right,
-      nested: false,
+      parent: None,
       left_present: true,
       right_present: true,
       left_ancestors: [],
@@ -246,7 +246,7 @@ async fn OperandBatch::compare(
   let mut status = 0
   while pending.pop() is Some(task) {
     let result = try {
-      let (l, r) = if task.nested {
+      let (l, r) = if task.parent is Some(_) {
         (
           if task.left_present {
             file_status(task.left.path)

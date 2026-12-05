@@ -19,11 +19,20 @@ pub fn normal(Array[Edit], options? : CompareOptions, offset? : Int32) -> Bytes
 
 pub fn script_output(Array[Edit], ScriptFormat, options? : CompareOptions, offset? : Int32) -> Bytes
 
+pub fn side_by_side(Array[Line], Array[Line], EditScript, width~ : Int64, common~ : CommonLines, options~ : CompareOptions) -> Bytes
+
 pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, options? : CompareOptions, offset? : Int32) -> Bytes
 
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) enum CommonLines {
+  Both
+  Left
+  Omit
+}
+
 pub struct CompareOptions {
   ignore_case : Bool
   ignore_all_space : Bool

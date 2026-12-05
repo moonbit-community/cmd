@@ -29,6 +29,7 @@ priv enum Style {
   Normal
   Unified
   Context
+  SideBySide
   Script(@compare.ScriptFormat)
 }
 
@@ -42,6 +43,8 @@ priv struct DiffSettings {
   horizon : Int32
   minimal : Bool
   context : Int32
+  width : Int64
+  common : @compare.CommonLines
   labels : Array[String]
   recursive : Bool
   exclusions : @fswalk.Exclusions
@@ -56,7 +59,7 @@ priv struct DiffSettings {
 priv struct Comparison {
   left : InputPath
   right : InputPath
-  nested : Bool
+  parent : String?
   left_present : Bool
   right_present : Bool
   left_ancestors : Array[String]
@@ -69,6 +72,7 @@ fn option_takes_next(arg : String) -> Bool {
     return arg
       is ("--label"
       | "--tabsize"
+      | "--width"
       | "--horizon-lines"
       | "--exclude"
       | "--exclude-from"
@@ -78,7 +82,7 @@ fn option_takes_next(arg : String) -> Bool {
   }
   if arg.has_prefix("-") {
     for i in 1..<arg.length() {
-      if arg[i] is ('U' | 'C' | 'x' | 'X' | 'S') {
+      if arg[i] is ('U' | 'C' | 'W' | 'x' | 'X' | 'S') {
         return i + 1 == arg.length()
       }
     }
@@ -167,19 +171,34 @@ async fn compare_files(
   let display_right = settings.labels
     .get(1)
     .unwrap_or_else(() => @quoting.shell_name(task.right.name))
-  if task.left.path == task.right.path && !missing_left && !missing_right {
+  async fn identical_status() -> Int32 {
     if settings.report_identical {
       @stdio.stdout.text.write(
         "Files \{display_left} and \{display_right} are identical\n",
       )
     }
-    return 0
+    0
+  }
+  let same_path = task.left.path == task.right.path &&
+    !missing_left &&
+    !missing_right
+  let show_common = settings.style is SideBySide &&
+    settings.common != Omit &&
+    !settings.brief
+  if same_path && !show_common {
+    return identical_status()
   }
   let a = if missing_left { b"" } else { source(task.left.path) }
-  let b = if missing_right { b"" } else { source(task.right.path) }
+  let b = if missing_right {
+    b""
+  } else if same_path {
+    a
+  } else {
+    source(task.right.path)
+  }
   let identical = a == b
   let ed = settings.style is Script(Ed) && !settings.brief
-  let binary = (!identical || ed) &&
+  let binary = (!identical || ed || show_common) &&
     !settings.text &&
     (a.find(b"\x00") is Some(_) || b.find(b"\x00") is Some(_))
   let incomplete = ed &&
@@ -196,12 +215,24 @@ async fn compare_files(
     }
     2
   }
+  let left = if !binary && (!identical || show_common) {
+    @compare.lines(a)
+  } else {
+    []
+  }
+  let right = if identical {
+    left
+  } else if !binary {
+    @compare.lines(b)
+  } else {
+    []
+  }
   let script = if identical || binary {
     @compare.EditScript::{ changes: [], prefix: 0, }
   } else {
     @compare.edit_script(
-      @compare.lines(a),
-      @compare.lines(b),
+      left,
+      right,
       options=settings.comparison,
       context=settings.horizon,
       minimal=settings.minimal,
@@ -213,16 +244,11 @@ async fn compare_files(
   } else {
     changes.iter().any(edit => @compare.meaningful(edit, settings.comparison))
   }
-  if !differs {
+  if !differs && (!show_common || binary) {
     if incomplete {
       return newline_errors()
     }
-    if settings.report_identical {
-      @stdio.stdout.text.write(
-        "Files \{display_left} and \{display_right} are identical\n",
-      )
-    }
-    return 0
+    return identical_status()
   }
   if settings.brief || binary {
     let word = if settings.brief { "Files" } else { "Binary files" }
@@ -231,7 +257,7 @@ async fn compare_files(
     )
     return 1
   }
-  if task.nested {
+  if task.parent is Some(_) {
     @stdio.stdout.text.write(
       settings.command +
       " " +
@@ -266,6 +292,20 @@ async fn compare_files(
         offset=script.prefix,
       ),
     )
+  } else if settings.style is SideBySide {
+    @stdio.stdout.write(
+      @compare.side_by_side(
+        left,
+        right,
+        script,
+        width=settings.width,
+        common=settings.common,
+        options=settings.comparison,
+      ),
+    )
+    if !differs {
+      return identical_status()
+    }
   } else if settings.style is Script(format) {
     @stdio.stdout.write(
       @compare.script_output(
@@ -320,12 +360,12 @@ async fn compare_path(
 ) -> Int32 {
   let allow_left = settings.new_file || settings.unidirectional
   let allow_right = settings.new_file
-  if task.nested &&
+  if task.parent is Some(parent) &&
     (
       (!task.left_present && !allow_left) ||
       (!task.right_present && !allow_right)
     ) {
-    let (parent, name) = path_parts(
+    let (_, name) = path_parts(
       if !task.left_present {
         task.right.name
       } else {
@@ -368,11 +408,11 @@ async fn compare_path(
       Regular
     },
   )
-  if task.nested && left_kind != right_kind {
+  if task.parent is Some(_) && left_kind != right_kind {
     return report_types(task, settings, left_kind, right_kind)
   }
   if left_kind != Directory {
-    if task.nested {
+    if task.parent is Some(_) {
       match left_kind {
         Pipe | Socket | Unknown =>
           return report_types(task, settings, left_kind, right_kind)
@@ -401,10 +441,12 @@ async fn compare_path(
   } else {
     Some(@fs.realpath(task.right.path))
   }
-  if left_real is Some(real) && right_real == Some(real) {
+  if left_real is Some(real) &&
+    right_real == Some(real) &&
+    !(settings.style is SideBySide && settings.common != Omit) {
     return 0
   }
-  if task.nested && !settings.recursive {
+  if task.parent is Some(_) && !settings.recursive {
     @stdio.stdout.text.write(
       "Common subdirectories: " +
       @quoting.shell_name(task.left.name) +
@@ -432,13 +474,16 @@ async fn compare_path(
     }
     right_ancestors.push(real)
   }
-  let start = if task.nested { None } else { settings.starting_file }
+  let start = if task.parent is Some(_) { None } else { settings.starting_file }
   let left_names = if left is Some(_) {
     directory_names(task.left.path, settings, start)
   } else {
     []
   }
-  let right_names = if right is Some(_) {
+  // Identically spelled directory operands share a directory handle in GNU
+  // diff. When common output is requested, the first scan consumes its entries.
+  let right_names = if right is Some(_) &&
+    (left is None || task.left.path != task.right.path) {
     directory_names(task.right.path, settings, start)
   } else {
     []
@@ -453,7 +498,7 @@ async fn compare_path(
     pending.push({
       left: task.left.child(left_name),
       right: task.right.child(right_name),
-      nested: true,
+      parent: Some(if left_present { task.left.name } else { task.right.name }),
       left_present,
       right_present,
       left_ancestors,
@@ -503,7 +548,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       is ("tabsize" | "horizon-lines" | "from-file" | "to-file") =>
       raise usage_error("option '--\{option}' requires an argument")
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
-      is ("exclude" | "exclude-from" | "starting-file") => {
+      is ("exclude" | "exclude-from" | "starting-file" | "width") => {
       let arg = normalized.last().unwrap()
       if arg.has_prefix("--") {
         raise usage_error("option '\{arg}' requires an argument")
@@ -527,8 +572,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut name_case : @textwidth.Profile? = None
   let mut starting_file : String? = None
   let tab_values = parsed.values("tabsize").iter()
+  let widths = parsed.values("width").iter()
   let horizon_values = parsed.values("horizon-lines").iter()
   let mut tabsize : Int64? = None
+  let mut width : Int64? = None
   let mut horizon = 0
   let mut style : Style? = None
   for mode in parsed.order {
@@ -552,6 +599,17 @@ async fn run(args : ArrayView[String]) -> Int32 {
           raise DiffError("conflicting tabsize options")
         }
         tabsize = Some(n)
+        continue
+      }
+      "width" => {
+        let raw = widths.next().unwrap()
+        guard decimal_argument(raw) is Some(n) && n > 0 else {
+          raise usage_error("invalid width " + @quoting.locale_word(raw))
+        }
+        if width is Some(old) && old != n {
+          raise DiffError("conflicting width options")
+        }
+        width = Some(n)
         continue
       }
       "horizon-lines" => {
@@ -615,6 +673,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
         continue
       }
       "normal" => Normal
+      "side-by-side" => SideBySide
       "unified" | "unified-lines" => Unified
       "context" | "context-lines" => Context
       "ed" => Script(Ed)
@@ -671,6 +730,14 @@ async fn run(args : ArrayView[String]) -> Int32 {
       horizon
     },
     minimal: parsed.contains("minimal"),
+    width: width.unwrap_or(130L),
+    common: if parsed.contains("suppress-common-lines") {
+      Omit
+    } else if parsed.contains("left-column") {
+      Left
+    } else {
+      Both
+    },
     context,
     labels,
     recursive: parsed.contains("recursive"),

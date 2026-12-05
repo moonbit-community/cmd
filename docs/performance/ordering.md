@@ -52,6 +52,8 @@ context and absolute hunk positions. Sparse repeated-anchor
 
 With `-E`, each horizontal run contributes one tab per crossed stop and the remaining spaces to the comparison key. Key size therefore grows with input length even when `--tabsize` is large. Rendering with `-t` expands only the lines selected for output. RCS output emits delete and append counts in forward order. Ed output retains changed ranges and visits them in reverse order so that edits preserve the original line numbers. [Tab handling](../../commands/diff/internal/compare/tabs.mbt) · [Process tests](../../tests/cases/diff.json)
 
+Side-by-side output walks the edit script and indexes the original records on each side. This retains both spellings when comparison ignores case or whitespace. Each field tracks the input cursor and the last printed column, so a backspace can bring clipped text back into view. Rendering takes time proportional to the records inspected and bytes emitted. The output buffer grows with the result. [Column rendering](../../commands/diff/internal/compare/side_by_side.mbt) · [Process tests](../../tests/cases/diff.json)
+
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain
 additional allocations, and difficult edit structure still affects work.

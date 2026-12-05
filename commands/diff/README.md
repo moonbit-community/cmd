@@ -12,7 +12,7 @@ moonx cli/diff -u first.txt second.txt
 moonx cli/diff -r -x '*.o' old-dir new-dir
 ```
 
-Produce normal, unified or context differences, an ed script with `-e`, or RCS commands with `-n`. Exit 0 for equal input, 1 for differences and 2 for errors.
+Use `-y -W 80` to compare files side by side in 80 columns. Other output formats include normal, unified and context differences, ed scripts with `-e`, and RCS commands with `-n`. Exit 0 for equal input, 1 for differences and 2 for errors.
 
 ## Common options
 
@@ -46,11 +46,19 @@ Produce normal, unified or context differences, an ed script with `-e`, or RCS c
 | `--to-file VALUE` | Compare each operand to this file or directory. |
 | `--ignore-file-name-case` | Ignore case when comparing directory entry names. |
 | `--no-ignore-file-name-case` | Compare directory entry names case-sensitively. |
+| `-y`, `--side-by-side` | Display both inputs in parallel columns. |
+| `-W VALUE`, `--width VALUE` | Set the side-by-side output width in columns. The default is 130. |
+| `--left-column` | Display only the left side of common lines. |
+| `--suppress-common-lines` | Omit common lines in side-by-side output. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-y` displays both original lines when they compare equal, including lines matched by `-i` or `-w`. Use `--left-column` to show the left copy of common lines or `--suppress-common-lines` to show only changes. `-W NUM` sets the total width, including the gutter. Fields are clipped at display-column boundaries. `-t` uses spaces for alignment.
+
+With common lines enabled, GNU diffutils 3.12 scans identically spelled directory operands through one directory handle. For example, `diff -y tree tree` reports each entry only in the first `tree`. Writing `diff -y tree ./tree` scans the directory independently for each operand.
 
 `diff --from-file=BASE A B` compares BASE to A, then BASE to B. `--to-file=BASE` reverses each pair. Both forms accept zero operands. Exit status is 0 when every pair matches, 1 when files differ and 2 when any comparison reports trouble. A missing path produces a diagnostic and later operands are still compared.
 
