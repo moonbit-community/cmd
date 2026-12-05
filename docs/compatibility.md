@@ -236,6 +236,8 @@ All three commands accept GNU gzip’s `-L` and `--license` action. It prints th
 
 With `-f`, stream decompression copies plain bytes, including bytes after the final gzip member. Integrity tests accept plain input and listings still require compressed input. A second `-f` permits decoding past reserved gzip flags and header checksum errors while retaining exit status 1. The decoder recognizes unsupported ZIP, pack, Unix compress and LZH input signatures before raw copying. Named-file replacement still requires filesystem metadata preservation.
 
+Gzip, gunzip and zcat support `--synchronous` for streams on Linux and macOS. A redirected regular file is synchronized before exit. Windows has no public file synchronization operation for the inherited standard output handle, so data processing with this option exits with status 2 before writing.
+
 On POSIX, `-a` and `--ascii` process binary data and warn unless quiet mode is active. On Windows, text compression maps CRLF to LF, preserves a lone CR and ends at Ctrl-Z. Text decompression expands each LF to CRLF after decoding. Checksums and sizes describe the uncompressed bytes in the gzip member. [Microsoft CRT text-mode translation](https://learn.microsoft.com/en-us/cpp/c-runtime-library/file-translation-constants?view=msvc-170)
 
 With `--keep`, verbose output for a named input streamed to stdout says `created stdout`. Creating a sibling file with `gzip -k FILE` or `gunzip -k FILE.gz` requires copying permissions, ownership and timestamps. Both commands report that limitation before creating the destination.

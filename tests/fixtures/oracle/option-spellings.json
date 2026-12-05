@@ -1649,11 +1649,11 @@
         "--recursive",
         "--to-stdout",
         "--decompress",
-        "--uncompress"
+        "--uncompress",
+        "--synchronous"
       ],
       "unmapped": [
-        "--rsyncable",
-        "--synchronous"
+        "--rsyncable"
       ]
     },
     "gzip": {
@@ -1706,11 +1706,11 @@
         "--recursive",
         "--to-stdout",
         "--decompress",
-        "--uncompress"
+        "--uncompress",
+        "--synchronous"
       ],
       "unmapped": [
-        "--rsyncable",
-        "--synchronous"
+        "--rsyncable"
       ]
     },
     "head": {
@@ -4355,11 +4355,11 @@
         "--recursive",
         "--to-stdout",
         "--decompress",
-        "--uncompress"
+        "--uncompress",
+        "--synchronous"
       ],
       "unmapped": [
-        "--rsyncable",
-        "--synchronous"
+        "--rsyncable"
       ]
     },
     "zip": {

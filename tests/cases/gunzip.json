@@ -185,8 +185,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/gunzip@0.1.16 metadata contract",
-      "expected_stdout_text": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n  -f, --force        Pass uncompressed input through during stream decompression.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -L, --license      Print the GNU gzip license notice.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+      "source_version": "workspace cli/gunzip@0.1.17 metadata contract",
+      "expected_stdout_text": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n      --synchronous  Synchronize regular-file standard output on POSIX.\n  -f, --force        Pass uncompressed input through during stream decompression.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -L, --license      Print the GNU gzip license notice.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
       "expected_stderr_text": ""
     },
     {
@@ -204,8 +204,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/gunzip@0.1.16 metadata contract",
-      "expected_stdout_text": "gunzip 0.1.16\n",
+      "source_version": "workspace cli/gunzip@0.1.17 metadata contract",
+      "expected_stdout_text": "gunzip 0.1.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -467,7 +467,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "gunzip 0.1.16\n",
+      "expected_stdout_text": "gunzip 0.1.17\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -6988,6 +6988,795 @@
       "expected_status": 1,
       "expected_stdout_hex": "202020202020202020636f6d707265737365642020202020202020756e636f6d707265737365642020726174696f20756e636f6d707265737365645f6e616d650a202020202020202020202020202020202032332020202020202020202020202020202020202033202d36362e37252074776f0a202020202020202020202020202020202032332020202020202020202020202020202020202033202d36362e37252028746f74616c73290a",
       "expected_stderr_text": "gzip: one is encrypted -- not supported\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-compressed-stdin",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-c"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-plain-stdin",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-f",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "6100ff",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "6100ff",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-empty-stdin",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-f",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-concatenated",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c2412435030000001f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-valid-short",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--syn"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-shorter",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--sy"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-twice",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-c",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-checked-stdin",
+      "command": "gunzip",
+      "args": [
+        "-t",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-checked-verbose",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-tv"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": " OK\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-bad-test",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-t"
+      ],
+      "files": [],
+      "stdin_hex": "0078",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "\ngzip: stdin: not in gzip format\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-list",
+      "command": "gunzip",
+      "args": [
+        "-l",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "202020202020202020636f6d707265737365642020202020202020756e636f6d707265737365642020726174696f20756e636f6d707265737365645f6e616d650a202020202020202020202020202020202032332020202020202020202020202020202020202033202d36362e3725207374646f75740a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-forced-list",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-fl"
+      ],
+      "files": [],
+      "stdin_hex": "616263",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "\ngzip: stdin: not in gzip format\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-named",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-c",
+        "data.gz"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "data.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-verbose",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "-v",
+        "--synchronous",
+        "data.gz"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "data.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": "data.gz:\t-66.7% -- replaced with stdout\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-suffix",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--synchronous",
+        "-d",
+        "-S.gz",
+        "data"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "data.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-multi",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "data.gz",
+        "--synchronous",
+        "data.gz"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+          "mtime": "200001011234.00"
+        }
+      ],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "data.gz",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "616263616263",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-missing",
+      "command": "gunzip",
+      "args": [
+        "-c",
+        "--synchronous",
+        "absent.gz"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "gzip: absent.gz: No such file or directory\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-failed-value",
+      "command": "gunzip",
+      "args": [
+        "--synchronous=yes"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "gzip: option '--synchronous' doesn't allow an argument\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-abbrev-failed-value",
+      "command": "gunzip",
+      "args": [
+        "--sync="
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "gzip: option '--synchronous' doesn't allow an argument\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-invalid-before",
+      "command": "gunzip",
+      "args": [
+        "--no-such",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "gzip: unrecognized option '--no-such'\nTry `gzip --help' for more information.\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-license",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-L"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "677a697020312e31340a436f70797269676874202843292032303235204672656520536f66747761726520466f756e646174696f6e2c20496e632e0a436f70797269676874202843292031393933204a65616e2d6c6f7570204761696c6c792e0a54686973206973206672656520736f6674776172652e2020596f75206d61792072656469737472696275746520636f70696573206f6620697420756e64657220746865207465726d73206f660a74686520474e552047656e6572616c205075626c6963204c6963656e7365203c68747470733a2f2f7777772e676e752e6f72672f6c6963656e7365732f67706c2e68746d6c3e2e0a5468657265206973204e4f2057415252414e54592c20746f2074686520657874656e74207065726d6974746564206279206c61772e0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-license-before",
+      "command": "gunzip",
+      "args": [
+        "-L",
+        "--synchronous=yes"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "677a697020312e31340a436f70797269676874202843292032303235204672656520536f66747761726520466f756e646174696f6e2c20496e632e0a436f70797269676874202843292031393933204a65616e2d6c6f7570204761696c6c792e0a54686973206973206672656520736f6674776172652e2020596f75206d61792072656469737472696275746520636f70696573206f6620697420756e64657220746865207465726d73206f660a74686520474e552047656e6572616c205075626c6963204c6963656e7365203c68747470733a2f2f7777772e676e752e6f72672f6c6963656e7365732f67706c2e68746d6c3e2e0a5468657265206973204e4f2057415252414e54592c20746f2074686520657874656e74207065726d6974746564206279206c61772e0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-gunzip-sync-bad-suffix-before",
+      "command": "gunzip",
+      "args": [
+        "-Sbad/",
+        "--synchronous"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "gzip: suffix contains '/'\n"
+    },
+    {
+      "id": "upstream-gunzip-sync-invalid-suffix",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-Sbad/"
+      ],
+      "files": [],
+      "stdin_hex": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU gzip 1.14",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "gzip: suffix contains '/'\n"
+    },
+    {
+      "id": "gunzip-sync-windows-stdin",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-dc"
+      ],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "files": [],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace inherited Windows output contract",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gunzip: cannot synchronize inherited standard output on Windows\n"
+    },
+    {
+      "id": "gunzip-sync-windows-list",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-l"
+      ],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "files": [],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace inherited Windows output contract",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gunzip: cannot synchronize inherited standard output on Windows\n"
+    },
+    {
+      "id": "gunzip-sync-windows-test",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-t"
+      ],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "files": [],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace inherited Windows output contract",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gunzip: cannot synchronize inherited standard output on Windows\n"
+    },
+    {
+      "id": "gunzip-sync-windows-pipe",
+      "command": "gunzip",
+      "args": [
+        "--synchronous",
+        "-dfc"
+      ],
+      "stdin_hex": "1f8b08000000000000034b4c4a0600c241243503000000",
+      "files": [],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace inherited Windows output contract",
+      "coverage": [
+        "synchronous"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "gunzip: cannot synchronize inherited standard output on Windows\n"
     }
   ]
 }

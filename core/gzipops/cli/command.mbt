@@ -110,6 +110,13 @@ pub async fn run(
     report_named_output(command, kept)
     return 2
   }
+  let synchronous = parsed.contains("synchronous")
+  if synchronous && windows {
+    @stdio.stderr.text.write(
+      "\{command}: cannot synchronize inherited standard output on Windows\n",
+    )
+    return 2
+  }
   let name_option = parsed.last_occurrence(["name", "no-name"])
   let save_metadata = name_option != Some("no-name")
   let output : &@io.BinaryWriter = if windows &&
@@ -317,6 +324,14 @@ pub async fn run(
   }
   if !quiet && parsed.operands.length() > 1 && listing is Some(list) {
     list.totals()
+  }
+  if synchronous {
+    @terminal.sync_stdout() catch {
+      err => {
+        @stdio.stderr.text.write("gzip: stdout: " + io_reason(err) + "\n")
+        return 1
+      }
+    }
   }
   status
 }

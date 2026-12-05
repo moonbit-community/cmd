@@ -333,6 +333,8 @@ Keeping the input with `gzip -k` or `gunzip -k` still requires copying the input
 
 The same metadata boundary applies to overwriting a named destination with `-f`. Forced stream decompression can copy raw input directly to standard output without changing either named file.
 
+Gzip can synchronize inherited regular-file output through `/proc/self/fd/1` on Linux and `/dev/fd/1` on macOS. File data is synchronized on a separately opened handle and the original output position is preserved. The public Windows API exposes the standard output descriptor but cannot borrow it as a synchronizable file or identify its kind. A public inherited-handle synchronization operation would permit Windows data processing with `--synchronous`.
+
 Readlink and realpath use the same component resolver. A resolved pathname
 answers canonicalization queries. Relative and dangling link text requires
 a binding that returns the bytes from the runtime. The released Preview 1

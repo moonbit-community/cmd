@@ -28,6 +28,8 @@ pub fn regular_stdin_size() -> Int64? raise
 
 pub fn require_redirected(Int32) -> Unit raise
 
+pub fn sync_stdout() -> Unit raise
+
 // Errors
 pub(all) suberror TerminalError {
   TerminalError(Int32, String)

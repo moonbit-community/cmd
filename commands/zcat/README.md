@@ -21,6 +21,7 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 
 | Option | Description |
 | --- | --- |
+| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
 | `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
@@ -37,6 +38,8 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--synchronous` flushes a redirected regular output file on Linux and macOS after processing. Pipes need no file synchronization. On Windows, the command reports the unavailable inherited-output operation before writing any data.
 
 `-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
 

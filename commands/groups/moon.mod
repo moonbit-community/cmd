@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print Linux process or local account group memberships."
 
 import {
-  "cli/core@0.11.47",
+  "cli/core@0.11.48",
 }

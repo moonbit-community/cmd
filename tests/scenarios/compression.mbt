@@ -105,6 +105,24 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
     assert_eq(redirected[3], b'\x00')
     assert_eq(redirected[4:8].to_owned(), named.stdout[4:8].to_owned())
     assert_eq(@gzip.decompress(redirected), original)
+    let dest = work + "/synced-output"
+    @fs.write_file(dest, b"prefix:")
+    let sync_status = @process.run(
+      @harness.command_program(),
+      @harness.command_args(root, "gunzip", [
+        "--synchronous", "-c", "from-stdin.gz",
+      ]),
+      cwd=work,
+      stdout=@process.redirect_to_file(
+        dest,
+        append=true,
+        create_mode=OpenExisting,
+      ),
+      stderr=@process.redirect_to_file(work + "/sync.err"),
+    )
+    assert_eq(sync_status, 0)
+    assert_eq(@fs.read_file(work + "/sync.err").binary(), b"")
+    assert_true(@fs.read_file(dest).binary() == b"prefix:" + original)
   }
   gzip_directory_order(root, work)
 }

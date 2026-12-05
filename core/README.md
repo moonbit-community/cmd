@@ -43,6 +43,8 @@ The gzip encoder accepts an original filename, a 32-bit modification time and th
 The gzip command driver processes short clusters and unambiguous long options in argument order. Its license action emits the reference gzip notice before opening an input.
 
 The gzip decoder can copy unrecognized bytes to the output after any complete gzip members. Its header-issue callback reports the stored and computed header CRC or the unsupported method and flags. A caller can continue past reserved flags and header CRC errors.
+
+The terminal package can synchronize regular-file standard output on Linux and macOS. It preserves the inherited file position and leaves pipes and sockets open.
 The gzip codec raises `GzipError` for malformed input and propagates errors
 from the supplied reader or writer.
 

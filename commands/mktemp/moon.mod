@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "mktemp command for MoonX."
 
 import {
-  "cli/core@0.11.47",
+  "cli/core@0.11.48",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }
