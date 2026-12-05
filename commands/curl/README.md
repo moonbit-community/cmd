@@ -63,7 +63,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Use `--etag-compare cache --etag-save cache URL` to send a stored ETag and record the server’s reply. A missing or empty input sends `If-None-Match: ""`. Only a 2xx or 3xx HTTP response with a nonempty ETag updates the file. `--etag-save -` writes each tag to stdout in response order. A shorter replacement in a regular file requires open-file truncation and exits with status 23, preserving the previous value.
+Use `--etag-compare cache --etag-save cache URL` to send a stored ETag and record the server’s reply. A missing or empty input sends `If-None-Match: ""`. Only a 2xx or 3xx HTTP response with a nonempty ETag updates the file. `--etag-save -` writes each tag to stdout in response order. Selecting a directory for ETag output skips the transfer and exits with status 26. A shorter replacement in a regular file requires open-file truncation and exits with status 23, preserving the previous value.
 
 `-0` and `--http1.0` use HTTP/1.0 for each request. `--http1.1` selects HTTP/1.1. The last version setting applies to all URLs and redirects. An attached value on a command-line flag is ignored, so `--http1.0=anything` still selects HTTP/1.0. HTTP/1.0 can upload a named file of known size. Uploading from a pipe with `-T -` exits with status 25.
 

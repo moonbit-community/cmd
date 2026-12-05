@@ -67,26 +67,31 @@ async fn EntityTagOutput::open(
     create_output_parents(path)
   }
   let normalized = @platform.normalize_input_separators(path)
-  let file = @fs.open(
-    normalized,
-    mode=WriteOnly,
-    create_mode=OpenOrCreate,
-    permission=0o666,
+  let file = Some(
+    @fs.open(
+      normalized,
+      mode=WriteOnly,
+      create_mode=OpenOrCreate,
+      permission=0o666,
+    ),
   ) catch {
-    @os_error.OSError(_) => {
-      if !options.silent {
-        config_diagnostic(
-          "Failed creating file for saving etags: \"" +
-          path +
-          "\". Skip this transfer",
-          prefix=b"Warning: ",
-        )
-      }
-      return None
-    }
+    @os_error.OSError(_) => None
     error => raise error
   }
-  Some(NamedFile(file))
+  match file {
+    Some(file) if file.kind() != Directory => return Some(NamedFile(file))
+    Some(directory) => directory.close()
+    None => ()
+  }
+  if !options.silent {
+    config_diagnostic(
+      "Failed creating file for saving etags: \"" +
+      path +
+      "\". Skip this transfer",
+      prefix=b"Warning: ",
+    )
+  }
+  None
 }
 
 ///|
