@@ -211,6 +211,10 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+GNU diff’s `--color=always` and `--palette` select byte sequences for normal, context, unified and side-by-side output. Scripts and merged text preserve their file contents. Automatic color stays off on MoonX until the runtime can identify terminal stdout. Redirected automatic output matches GNU diff.
+
+GNU `ls` and `diff` both preserve the literal question mark after the DEL byte in a `^?` palette escape. The `\?` escape produces the DEL byte alone.
+
 GNU diff accepts `-L LABEL`, `-LLABEL` and `--label=LABEL` for the old and new file labels. Labels replace the filename and timestamp in context or unified headers. A third label reports an error.
 
 GNU diff and the workspace use `--speed-large-files` to select long runs of matching lines during expensive comparisons. The default search also limits the cost of finding a split. `--minimal` disables both shortcuts, including when combined with `--speed-large-files`.

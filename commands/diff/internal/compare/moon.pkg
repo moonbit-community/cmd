@@ -7,5 +7,6 @@ import {
   "moonbitlang/core/encoding/utf8",
   "cli/core/bytere",
   "cli/core/textwidth",
+  "cli/core/terminal",
   "moonbitlang/core/buffer",
 }

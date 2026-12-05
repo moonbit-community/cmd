@@ -47,6 +47,7 @@ priv struct DiffSettings {
   context : Int32
   function_pattern : @compare.LinePattern?
   merge : @compare.MergeFormats?
+  mut colors : ColorRequest
   width : Int64
   common : @compare.CommonLines
   labels : Array[String]
@@ -84,6 +85,7 @@ fn option_takes_next(arg : String) -> Bool {
     return merge_option(arg[2:]) ||
       arg
       is ("--label"
+      | "--palette"
       | "--tabsize"
       | "--width"
       | "--ignore-matching-lines"
@@ -271,6 +273,13 @@ async fn compare_files(
     )
     return 1
   }
+  let colors = if settings.merge is Some(_) &&
+    left.is_empty() &&
+    right.is_empty() {
+    None
+  } else {
+    settings.output_colors()
+  }
   if task.parent is Some(_) {
     @stdio.stdout.text.write(
       settings.command +
@@ -299,6 +308,7 @@ async fn compare_files(
         @bytere.argument(right_header),
         function_lines?=settings.function_pattern.map(pattern => (left, pattern)),
         context_format~,
+        colors?,
         options=settings.comparison,
         offset=script.prefix,
       ),
@@ -317,6 +327,7 @@ async fn compare_files(
         right,
         script,
         width=settings.width,
+        colors?,
         common=settings.common,
         options=settings.comparison,
       ),
@@ -337,6 +348,7 @@ async fn compare_files(
     @stdio.stdout.write(
       @compare.normal(
         changes,
+        colors?,
         options=settings.comparison,
         offset=script.prefix,
       ),
@@ -572,6 +584,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       raise usage_error("option '--\{option}' requires an argument")
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
       is ("label"
+      | "palette"
       | "exclude"
       | "exclude-from"
       | "starting-file"
@@ -607,6 +620,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let function_values = parsed.values("show-function-line").iter()
   let label_values = parsed.values("label").iter()
   let labels : Array[String] = []
+  let colors = parsed.occurrences.get("color").unwrap_or([]).iter()
+  let mut use_color = false
   let ignored = LinePatterns::new(profile)
   let functions = LinePatterns::new(profile)
   let formats : Map[String, String] = Map([])
@@ -623,6 +638,18 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut style : Style? = None
   for mode in parsed.order {
     let next : Style = match mode {
+      "color" => {
+        let when = colors.next().unwrap().unwrap_or("auto")
+        use_color = match when {
+          "always" => true
+          "never" => false
+          "auto" =>
+            @env.get_env_var("TERM") != Some("dumb") &&
+            @platform.terminal_output_enabled(IfTerminal, Stdout)
+          _ => raise usage_error("invalid color " + @quoting.locale_word(when))
+        }
+        continue
+      }
       "label" => {
         if labels.length() == 2 {
           raise DiffError("too many file label options")
@@ -818,6 +845,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       None
     },
     labels,
+    colors: if use_color {
+      Requested(parsed.last_value("palette").unwrap_or(""))
+    } else {
+      Off
+    },
     recursive: parsed.contains("recursive"),
     exclusions,
     name_case,

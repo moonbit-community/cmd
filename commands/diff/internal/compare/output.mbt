@@ -2,6 +2,7 @@
 // Strategy: diff-byte-pipeline
 priv struct PatchOutput {
   bytes : @buffer.Buffer
+  colors : PatchColors?
 }
 
 ///|
@@ -16,8 +17,24 @@ fn Line::output_value(self : Line, options : CompareOptions) -> BytesView {
 }
 
 ///|
-fn PatchOutput::new() -> PatchOutput {
-  { bytes: @buffer.Buffer(), }
+fn PatchOutput::new(colors? : PatchColors) -> PatchOutput {
+  { bytes: @buffer.Buffer(), colors, }
+}
+
+///|
+fn PatchOutput::paint(self : PatchOutput, ink : Ink) -> Unit {
+  put_color(self.bytes, self.colors, ink)
+}
+
+///|
+fn PatchOutput::colored_text(
+  self : PatchOutput,
+  ink : Ink,
+  text : String,
+) -> Unit {
+  self.paint(ink)
+  self.write_string(text)
+  self.paint(Reset)
 }
 
 ///|

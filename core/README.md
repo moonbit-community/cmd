@@ -55,6 +55,8 @@ from the supplied reader or writer.
 
 ## Packages
 
+The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`.
+
 | Package | Purpose |
 | --- | --- |
 | cli | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |

@@ -22,6 +22,8 @@ pub async fn lookup(String?) -> @terminfo.Entry
 
 pub fn option_diagnostic(@cli.ErrorKind, String) -> String
 
+pub fn palette_component(Bytes, Int32, stop_at_equals? : Bool) -> (Bytes, Int32)?
+
 pub fn regular_stdin_mtime() -> Int64? raise
 
 pub fn regular_stdin_size() -> Int64? raise

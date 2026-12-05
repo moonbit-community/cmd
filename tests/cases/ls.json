@@ -1643,7 +1643,7 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
       "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -Z, --context       Print the security context before each name.\n  -h, --human-readable  Select base-1024 units for size columns.\n      --block-size=SIZE  Select the unit used by size columns.\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n  -D, --dired         Request a Dired long listing.\n      --time-style=STYLE  Select the timestamp style for long listings.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color[=WHEN]  Use always, never or automatic color.\n      --hyperlink[=WHEN]  Link filenames to canonical file URLs.\n      --classify[=WHEN]  Append file-type indicators when enabled.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
       "expected_stderr_text": "",
       "aliases": [
@@ -1667,8 +1667,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
-      "expected_stdout_text": "ls 0.2.13\n",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
+      "expected_stdout_text": "ls 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -15368,7 +15368,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
       "args": [
         "-Z",
         "--he",
@@ -15391,7 +15391,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
       "args": [
         "--hel",
         "-l",
@@ -15414,7 +15414,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
       "args": [
         "--time-style=bad",
         "--vers",
@@ -15424,7 +15424,7 @@
         "time-style"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "ls 0.2.13\n",
+      "expected_stdout_text": "ls 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -16811,7 +16811,7 @@
       "coverage": [
         "block-size"
       ],
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
       "expected_status": 0,
       "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -Z, --context       Print the security context before each name.\n  -h, --human-readable  Select base-1024 units for size columns.\n      --block-size=SIZE  Select the unit used by size columns.\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n  -D, --dired         Request a Dired long listing.\n      --time-style=STYLE  Select the timestamp style for long listings.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color[=WHEN]  Use always, never or automatic color.\n      --hyperlink[=WHEN]  Link filenames to canonical file URLs.\n      --classify[=WHEN]  Append file-type indicators when enabled.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
       "expected_stderr_text": ""
@@ -18990,7 +18990,7 @@
         "help",
         "--hyperlink"
       ],
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
       "expected_stdout_text": "Usage: ls [-aAdF1RCxmrtucSbqNQ] [-w WIDTH] [-T TABSIZE] [-H|-L|-P] [FILE...]\n  -Q, --quote-name     enclose names in double quotes\n  -B, --ignore-backups  Omit names ending in ~.\n  -I PATTERN, --ignore=PATTERN  Exclude matching directory entries.\n      --hide=PATTERN  Hide matches in an ordinary listing.\n  -U                  Keep directory order.\n  -f                  Apply -a and -U.\n  -X                  Sort by extension.\n  -v                  Sort by version.\n      --sort=WORD     Select name, none, size, time, version, extension or width.\n  -p                  Append / to directories.\n      --file-type     Mark directories, links, pipes and sockets.\n      --indicator-style=WORD  Select none, slash, file-type or classify.\n      --dereference-command-line-symlink-to-dir  Follow directory operands through links.\n  -Z, --context       Print the security context before each name.\n  -h, --human-readable  Select base-1024 units for size columns.\n      --block-size=SIZE  Select the unit used by size columns.\n      --si            Select base-1000 units for size columns.\n  -k, --kibibytes     Select 1024-byte allocated blocks.\n  -D, --dired         Request a Dired long listing.\n      --time-style=STYLE  Select the timestamp style for long listings.\n  -l  Request a long listing (requires additional filesystem metadata).\n  -g  Request long format without owners.\n  -o  Request long format without groups.\n  -n, --numeric-uid-gid  Request numeric ownership in a long listing.\n      --full-time     Request full timestamps in a long listing.\n  -G, --no-group      Omit the group column in long format.\n      --author        Request author details in long format.\n  -i, --inode         Request numeric inode numbers.\n  -s, --size          Request allocated blocks for each entry.\n      --format=WORD   Choose long, verbose, commas, horizontal, across, vertical or single-column.\n      --zero          End output lines with NUL.\n      --group-directories-first  Sort directories ahead of other entries.\n      --help      display this help and exit\n      --version   display version and exit\n  -C lists down columns; -x across rows; -m uses commas; -1 uses lines.\n  -w, --width=COLS sets line width (0 unlimited); -T, --tabsize=COLS sets tabs.\n  -b escapes names; -N is literal; -Q uses C quotes; -q replaces control bytes.\n      --quoting-style=STYLE selects GNU C-locale quoting.\n      --show-control-chars displays remaining control bytes.\n      --color[=WHEN]  Use always, never or automatic color.\n      --hyperlink[=WHEN]  Link filenames to canonical file URLs.\n      --classify[=WHEN]  Append file-type indicators when enabled.\n  Active su/sg/ex/ca/mh or tw/ow/st colors require unavailable metadata.\n  -H follows command-line links; -L follows all links; -P follows none (extension).\n  -u, -c and --time select and imply time sorting unless -S or -t selects a sort.\n  -S requires regular files; metadata-rich long listing is not supported.\nProject aliases: --one = -1; --columns = -C; --across = -x; --commas = -m.\n--sort-time = -t; --access-time = -u; --change-time = -c; --sort-size = -S.\n-P/--no-dereference is a project no-follow extension.\n-Q/--quote-name select C quotes; --quote is the accepted abbreviated spelling.\nProject aliases accept their exact spelling. GNU long options accept unambiguous abbreviations.\n",
       "expected_stderr_text": "",
       "oracle": false
@@ -19012,10 +19012,280 @@
         "version",
         "--hyperlink"
       ],
-      "source_version": "workspace cli/ls@0.2.13 metadata contract",
-      "expected_stdout_text": "ls 0.2.13\n",
+      "source_version": "workspace cli/ls@0.2.14 metadata contract",
+      "expected_stdout_text": "ls 0.2.14\n",
       "expected_stderr_text": "",
       "oracle": false
+    },
+    {
+      "id": "upstream-ls-palette-del-right",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=34:lc=<:rc=^?:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c307f3f3c33347f3f613c307f3f0a3c7f3f",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-left",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=34:lc=^?:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7f3f303e7f3f33343e617f3f303e0a7f3f3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-file",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=^?:lc=<:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c303e3c7f3f3e613c303e0a3c3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-reset",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=32:lc=<:rc=>:rs=^?:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c7f3f3e3c33323e613c7f3f3e0a3c3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-mixed",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=^?!:lc=<:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c303e3c7f3f213e613c303e0a3c3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-double",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=^?^?:lc=<:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c303e3c7f3f7f3f3e613c303e0a3c3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-backslash",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "fi=\\?:lc=<:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c303e3c7f3e613c303e0a3c3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-end",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "ec=^?:fi=32:lc=<:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7f3f3c33323e617f3f0a3c3e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-ls-palette-del-suffix",
+      "command": "ls",
+      "args": [
+        "--color=always",
+        "-d",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LS_COLORS": "*a=^?:lc=<:rc=>:rs=0:su=0:sg=0:ex=0:ca=0:mh=0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "color"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3c303e3c7f3f3e613c303e0a3c3e",
+      "expected_stderr_text": ""
     }
   ]
 }

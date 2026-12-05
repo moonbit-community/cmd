@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "tree command for MoonX."
 
 import {
-  "cli/core@0.11.51",
+  "cli/core@0.11.52",
   "moonbitlang/async@0.22.11",
 }

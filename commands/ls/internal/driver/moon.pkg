@@ -6,6 +6,7 @@ import {
   "cli/core/filevercmp",
   "cli/core/quoting",
   "cli/core/platform",
+  "cli/core/terminal",
   "cli/core/pathresolve",
   "cli/core/procfs",
   "moonbitlang/async",

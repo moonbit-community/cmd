@@ -1,6 +1,6 @@
 name = "cli/diff"
 
-version = "0.2.20"
+version = "0.2.21"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "diff command for MoonX."
 
 import {
-  "cli/core@0.11.51",
+  "cli/core@0.11.52",
   "moonbitlang/x@0.5.9",
 }

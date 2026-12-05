@@ -459,6 +459,7 @@ fn record(
   out : PatchOutput,
   prefix : String,
   line : Line,
+  ink? : Ink,
   options~ : CompareOptions = compare_options(),
 ) -> Unit {
   let value = line.output_value(options)
@@ -484,11 +485,17 @@ fn record(
   } else {
     prefix
   }
+  if ink is Some(tone) {
+    out.paint(tone)
+  }
   out.write_string(mark)
   if options.expand_tabs {
     out.expanded(value, if prefix.length() == 2 { mark } else { "" }, options)
   } else {
     out.bytes.write_bytesview(value)
+  }
+  if ink is Some(_) {
+    out.paint(Reset)
   }
   out.bytes.write_byte(b'\n')
   if !line.terminated {
@@ -523,10 +530,11 @@ pub fn meaningful(edit : Edit, options : CompareOptions) -> Bool {
 ///|
 pub fn normal(
   changes : Array[Edit],
+  colors? : PatchColors,
   options~ : CompareOptions = compare_options(),
   offset~ : Int32 = 0,
 ) -> Bytes {
-  let output = PatchOutput::new()
+  let output = PatchOutput::new(colors?)
   let mut i = 0
   let mut old_line = offset
   let mut new_line = offset
@@ -561,20 +569,21 @@ pub fn normal(
     } else {
       "c"
     }
-    output.write_string(
+    output.colored_text(
+      LineNumber,
       range(old_line, removed.length(), false) +
       operation +
-      range(new_line, added.length(), false) +
-      "\n",
+      range(new_line, added.length(), false),
     )
+    output.bytes.write_byte(b'\n')
     for line in removed {
-      record(output, "< ", line, options~)
+      record(output, "< ", line, ink=Deleted, options~)
     }
     if !removed.is_empty() && !added.is_empty() {
       output.write_string("---\n")
     }
     for line in added {
-      record(output, "> ", line, options~)
+      record(output, "> ", line, ink=Added, options~)
     }
     old_line += removed.length()
     new_line += added.length()
@@ -590,17 +599,20 @@ pub fn unified(
   label_b : String,
   context_format~ : Bool = false,
   function_lines? : (Array[Line], LinePattern),
+  colors? : PatchColors,
   options~ : CompareOptions = compare_options(),
   offset~ : Int32 = 0,
 ) -> Bytes {
-  let output = PatchOutput::new()
-  output.write_string(
-    if context_format {
-      "*** " + label_a + "\n--- " + label_b + "\n"
-    } else {
-      "--- " + label_a + "\n+++ " + label_b + "\n"
-    },
-  )
+  let output = PatchOutput::new(colors?)
+  let (old_mark, new_mark) = if context_format {
+    ("*** ", "--- ")
+  } else {
+    ("--- ", "+++ ")
+  }
+  output.colored_text(Header, old_mark + label_a)
+  output.bytes.write_byte(b'\n')
+  output.colored_text(Header, new_mark + label_b)
+  output.bytes.write_byte(b'\n')
   let old_positions = [offset]
   let new_positions = [offset]
   for edit in changes {
@@ -655,7 +667,8 @@ pub fn unified(
     if context_format {
       output.write_string("***************")
     } else {
-      output.write_string(
+      output.colored_text(
+        LineNumber,
         "@@ -" +
         range(old_start, old_positions[end] - old_start, true) +
         " +" +
@@ -678,24 +691,28 @@ pub fn unified(
     }
     output.bytes.write_byte(b'\n')
     if context_format {
-      output.write_string(
+      output.colored_text(
+        LineNumber,
         "*** " +
         range(old_start, old_positions[end] - old_start, false) +
-        " ****\n",
+        " ****",
       )
+      output.bytes.write_byte(b'\n')
       context_side(output, changes[start:end], true, options)
-      output.write_string(
+      output.colored_text(
+        LineNumber,
         "--- " +
         range(new_start, new_positions[end] - new_start, false) +
-        " ----\n",
+        " ----",
       )
+      output.bytes.write_byte(b'\n')
       context_side(output, changes[start:end], false, options)
     } else {
       for j in start..<end {
         match changes[j] {
           Equal(line) => record(output, " ", line, options~)
-          Remove(line) => record(output, "-", line, options~)
-          Add(line) => record(output, "+", line, options~)
+          Remove(line) => record(output, "-", line, ink=Deleted, options~)
+          Add(line) => record(output, "+", line, ink=Added, options~)
         }
       }
     }
@@ -719,7 +736,13 @@ fn context_side(
   while i < changes.length() {
     match changes[i] {
       Equal(line) => {
-        record(output, "  ", line, options~)
+        record(
+          output,
+          "  ",
+          line,
+          ink=if old { Deleted } else { Added },
+          options~,
+        )
         i += 1
       }
       _ => {
@@ -743,8 +766,14 @@ fn context_side(
         }
         for j in start..<i {
           match changes[j] {
-            Remove(line) => if old { record(output, prefix, line, options~) }
-            Add(line) => if !old { record(output, prefix, line, options~) }
+            Remove(line) =>
+              if old {
+                record(output, prefix, line, ink=Deleted, options~)
+              }
+            Add(line) =>
+              if !old {
+                record(output, prefix, line, ink=Added, options~)
+              }
             _ => ()
           }
         }

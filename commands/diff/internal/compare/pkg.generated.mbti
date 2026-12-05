@@ -16,13 +16,13 @@ pub fn lines(Bytes) -> Array[Line]
 
 pub fn meaningful(Edit, CompareOptions) -> Bool
 
-pub fn normal(Array[Edit], options? : CompareOptions, offset? : Int32) -> Bytes
+pub fn normal(Array[Edit], colors? : PatchColors, options? : CompareOptions, offset? : Int32) -> Bytes
 
 pub fn script_output(Array[Edit], ScriptFormat, options? : CompareOptions, offset? : Int32) -> Bytes
 
-pub fn side_by_side(Array[Line], Array[Line], EditScript, width~ : Int64, common~ : CommonLines, options~ : CompareOptions) -> Bytes
+pub fn side_by_side(Array[Line], Array[Line], EditScript, colors? : PatchColors, width~ : Int64, common~ : CommonLines, options~ : CompareOptions) -> Bytes
 
-pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, function_lines? : (Array[Line], LinePattern), options? : CompareOptions, offset? : Int32) -> Bytes
+pub fn unified(Array[Edit], Int32, String, String, context_format? : Bool, function_lines? : (Array[Line], LinePattern), colors? : PatchColors, options? : CompareOptions, offset? : Int32) -> Bytes
 
 // Errors
 
@@ -85,6 +85,11 @@ pub struct MergeFormats {
 }
 pub fn MergeFormats::new(Map[String, String]) -> Self
 pub fn MergeFormats::render(Self, Array[Line], Array[Line], EditScript, options~ : CompareOptions) -> Bytes
+
+pub struct PatchColors {
+  // private fields
+}
+pub fn PatchColors::parse(String) -> (Self, Bytes)
 
 #derive(Eq)
 pub(all) enum ScriptFormat {

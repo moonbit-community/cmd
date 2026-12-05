@@ -46,6 +46,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+GNU `LS_COLORS` accepts caret and backslash escapes in indicator values and filename suffixes. `^?` produces a DEL byte followed by a literal question mark. `\?` produces a single DEL byte.
+
 `-I PATTERN` filters directory entries, including during recursion. `--hide=PATTERN` is overridden by `-a` or `-A`. An explicit operand is always listed. `-B` removes backup names ending in `~`.
 
 The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Column, comma and NUL-terminated layouts include the context field. `-h`, `-k`, `--si` and `--block-size=SIZE` select units for size columns. `--block-size` validates its argument in command-line order, including when the layout has no size column. Name-only layouts retain their normal output.

@@ -1132,6 +1132,7 @@
         "--help",
         "--text",
         "--brief",
+        "--color",
         "--ifdef",
         "--label",
         "--width",
@@ -1139,6 +1140,7 @@
         "--context",
         "--exclude",
         "--minimal",
+        "--palette",
         "--tabsize",
         "--to-file",
         "--unified",
@@ -1181,8 +1183,6 @@
       ],
       "unmapped": [
         "-l",
-        "--color",
-        "--palette",
         "--paginate",
         "--no-dereference"
       ]

@@ -9,6 +9,7 @@ pub(all) enum CommonLines {
 ///|
 priv struct Columns {
   out : @buffer.Buffer
+  colors : PatchColors?
   half : Int64
   right : Int64
   options : CompareOptions
@@ -122,6 +123,11 @@ fn Columns::row(
   mark : Byte,
   right : Line?,
 ) -> Unit {
+  match mark {
+    b'<' => put_color(self.out, self.colors, Deleted)
+    b'>' => put_color(self.out, self.colors, Added)
+    _ => ()
+  }
   let mut col = match left {
     Some(line) => self.field(line, 0)
     None => 0L
@@ -139,6 +145,9 @@ fn Columns::row(
   if left is Some({ terminated: true, .. }) ||
     right is Some({ terminated: true, .. }) {
     self.out.write_byte(b'\n')
+  }
+  if mark is (b'<' | b'>') {
+    put_color(self.out, self.colors, Reset)
   }
 }
 
@@ -185,6 +194,7 @@ pub fn side_by_side(
   left : Array[Line],
   right : Array[Line],
   script : EditScript,
+  colors? : PatchColors,
   width~ : Int64,
   common~ : CommonLines,
   options~ : CompareOptions,
@@ -198,6 +208,7 @@ pub fn side_by_side(
   let half = (start - 3).min(width - start).max(0)
   let columns : Columns = {
     out: @buffer.Buffer(),
+    colors,
     half,
     right: if half == 0 {
       width

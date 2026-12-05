@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.20 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.21 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n      --color[=WHEN]     Use always, never or auto. A bare option selects auto.\n      --palette=PALETTE  Set colon-separated color capabilities.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.20 metadata contract",
-      "expected_stdout_text": "diff 0.2.20\n",
+      "source_version": "workspace cli/diff@0.2.21 metadata contract",
+      "expected_stdout_text": "diff 0.2.21\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.20 metadata contract",
+      "source_version": "workspace cli/diff@0.2.21 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.20\n",
+      "expected_stdout_text": "diff 0.2.21\n",
       "expected_stderr_text": ""
     },
     {
@@ -55188,6 +55188,6700 @@
       "expected_status": 1,
       "expected_stderr_text": "",
       "expected_stdout_text": "diff -r -Lone -Ltwo -u one two\n--- one\n+++ two\n@@ -1 +1 @@\n-A\n+B\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-bare",
+      "command": "diff",
+      "args": [
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-auto",
+      "command": "diff",
+      "args": [
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-never",
+      "command": "diff",
+      "args": [
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-always",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[36m2c2\u001b[0m\n\u001b[31m< old\u001b[0m\n---\n\u001b[32m> new\u001b[0m\n\u001b[36m4d3\u001b[0m\n\u001b[31m< removed\u001b[0m\n\u001b[36m5a5\u001b[0m\n\u001b[32m> added\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-custom",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<num>2c2<reset>\n<del>< old<reset>\n---\n<add>> new<reset>\n<num>4d3<reset>\n<del>< removed<reset>\n<num>5a5<reset>\n<add>> added<reset>\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-invalid",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-normal-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-bare",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-auto",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-never",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-always",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[31m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[31m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-custom",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<header>--- old<reset>\n<header>+++ new<reset>\n<num>@@ -1,7 +1,7 @@<reset>\n start\n<del>-old<reset>\n<add>+new<reset>\n keep\n<del>-removed<reset>\n gap\n<add>+added<reset>\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-invalid",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-unified-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-bare",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n***************\n*** 1,7 ****\n  start\n! old\n  keep\n- removed\n  gap\n  same\n  last\n--- 1,7 ----\n  start\n! new\n  keep\n  gap\n+ added\n  same\n  last\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-auto",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n***************\n*** 1,7 ****\n  start\n! old\n  keep\n- removed\n  gap\n  same\n  last\n--- 1,7 ----\n  start\n! new\n  keep\n  gap\n+ added\n  same\n  last\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-never",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n***************\n*** 1,7 ****\n  start\n! old\n  keep\n- removed\n  gap\n  same\n  last\n--- 1,7 ----\n  start\n! new\n  keep\n  gap\n+ added\n  same\n  last\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-always",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m*** old\u001b[0m\n\u001b[1m--- new\u001b[0m\n***************\n\u001b[36m*** 1,7 ****\u001b[0m\n\u001b[31m  start\u001b[0m\n\u001b[31m! old\u001b[0m\n\u001b[31m  keep\u001b[0m\n\u001b[31m- removed\u001b[0m\n\u001b[31m  gap\u001b[0m\n\u001b[31m  same\u001b[0m\n\u001b[31m  last\u001b[0m\n\u001b[36m--- 1,7 ----\u001b[0m\n\u001b[32m  start\u001b[0m\n\u001b[32m! new\u001b[0m\n\u001b[32m  keep\u001b[0m\n\u001b[32m  gap\u001b[0m\n\u001b[32m+ added\u001b[0m\n\u001b[32m  same\u001b[0m\n\u001b[32m  last\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-custom",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<header>*** old<reset>\n<header>--- new<reset>\n***************\n<num>*** 1,7 ****<reset>\n<del>  start<reset>\n<del>! old<reset>\n<del>  keep<reset>\n<del>- removed<reset>\n<del>  gap<reset>\n<del>  same<reset>\n<del>  last<reset>\n<num>--- 1,7 ----<reset>\n<add>  start<reset>\n<add>! new<reset>\n<add>  keep<reset>\n<add>  gap<reset>\n<add>+ added<reset>\n<add>  same<reset>\n<add>  last<reset>\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-invalid",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "*** old\n--- new\n***************\n*** 1,7 ****\n  start\n! old\n  keep\n- removed\n  gap\n  same\n  last\n--- 1,7 ----\n  start\n! new\n  keep\n  gap\n+ added\n  same\n  last\n"
+    },
+    {
+      "id": "upstream-diff-colors-context-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old\n--- new\n***************\n*** 1,7 ****\n  start\n! old\n  keep\n- removed\n  gap\n  same\n  last\n--- 1,7 ----\n  start\n! new\n  keep\n  gap\n+ added\n  same\n  last\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-bare",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\nremoved\t      <\ngap\t\tgap\n\t      >\tadded\nsame\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-auto",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\nremoved\t      <\ngap\t\tgap\n\t      >\tadded\nsame\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-never",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\nremoved\t      <\ngap\t\tgap\n\t      >\tadded\nsame\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-always",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\n\u001b[31mremoved\t      <\n\u001b[0mgap\t\tgap\n\u001b[32m\t      >\tadded\n\u001b[0msame\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-custom",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\n<del>removed\t      <\n<reset>gap\t\tgap\n<add>\t      >\tadded\n<reset>same\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-invalid",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\nremoved\t      <\ngap\t\tgap\n\t      >\tadded\nsame\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-columns-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-yW30",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\t\tstart\nold\t      |\tnew\nkeep\t\tkeep\nremoved\t      <\ngap\t\tgap\n\t      >\tadded\nsame\t\tsame\nlast\t\tlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-bare",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-auto",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-never",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-always",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-custom",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-invalid",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-ed-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-e",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "5a\nadded\n.\n4d\n2c\nnew\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-bare",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-auto",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-never",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-always",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-custom",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-invalid",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-rcs-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-n",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d2 1\na2 1\nnew\nd4 1\na5 1\nadded\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-bare",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-auto",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-never",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-always",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-custom",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-invalid",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-merge-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-DX",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "start\n#ifndef X\nold\n#else /* X */\nnew\n#endif /* X */\nkeep\n#ifndef X\nremoved\n#endif /* ! X */\ngap\n#ifdef X\nadded\n#endif /* X */\nsame\nlast\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-bare",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-auto",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-never",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color=never",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-always",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-custom",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color=always",
+        "--palette=lc=<:rc=>:rs=reset:hd=header:ad=add:de=del:ln=num",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-invalid",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color=always",
+        "--palette=de=X:zz=X",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-brief-invalid-disabled",
+      "command": "diff",
+      "args": [
+        "-q",
+        "--color=never",
+        "--palette=foo",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-none",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[31m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[31m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-only-separators",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=::::",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[31m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[31m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-empty-code",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=hd=:de=:rs=",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[m--- old\u001b[m\n\u001b[m+++ new\u001b[m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[m\n start\n\u001b[m-old\u001b[m\n\u001b[32m+new\u001b[m\n keep\n\u001b[m-removed\u001b[m\n gap\n\u001b[32m+added\u001b[m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-no-delimiters",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=:rc=:",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1--- old0\n1+++ new0\n36@@ -1,7 +1,7 @@0\n start\n31-old0\n32+new0\n keep\n31-removed0\n gap\n32+added0\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-end-code",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=ec=End",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[31m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[31m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-repeat",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=1:de=2:de=3:ec=end",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[3m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[3m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-suffix",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=*.foo=bar:de=36",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[36m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[36m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-suffix-escaped",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=*a\\=b\\:c=v\\:a:lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1,7 +1,7 @@<0>\n start\n<31>-old<0>\n<32>+new<0>\n keep\n<31>-removed<0>\n gap\n<32>+added<0>\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-hex",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=\\x1b[:rc=\\x6d:de=\\x1",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[\u0001m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[\u0001m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-octal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=\\033[:rc=\\155:ad=\\77777",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "1b5b316d2d2d2d206f6c641b5b306d0a1b5b316d2b2b2b206e65771b5b306d0a1b5b33366d4040202d312c37202b312c372040401b5b306d0a2073746172740a1b5b33316d2d6f6c641b5b306d0a1b5bff6d2b6e65771b5b306d0a206b6565700a1b5b33316d2d72656d6f7665641b5b306d0a206761700a1b5bff6d2b61646465641b5b306d0a2073616d650a206c6173740a"
+    },
+    {
+      "id": "upstream-diff-colors-palette-caret",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=^[[:rc=^?",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1?--- old\u001b[0?\n\u001b[1?+++ new\u001b[0?\n\u001b[36?@@ -1,7 +1,7 @@\u001b[0?\n start\n\u001b[31?-old\u001b[0?\n\u001b[32?+new\u001b[0?\n keep\n\u001b[31?-removed\u001b[0?\n gap\n\u001b[32?+added\u001b[0?\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-other-escapes",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=ln=\\_\\?\\a\\b\\e\\f\\n\\r\\t\\v\\@",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[ \u0007\b\u001b\f\n\r\t\u000b@m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[31m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[31m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-embedded-zero",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=rs=\\0:ln=\\x:de=\\0012",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[\u0000m\n\u001b[1m+++ new\u001b[\u0000m\n\u001b[\u0000m@@ -1,7 +1,7 @@\u001b[\u0000m\n start\n\u001b[\nm-old\u001b[\u0000m\n\u001b[32m+new\u001b[\u0000m\n keep\n\u001b[\nm-removed\u001b[\u0000m\n gap\n\u001b[32m+added\u001b[\u0000m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-member-equals",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=A=B",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- old\u001b[0m\n\u001b[1m+++ new\u001b[0m\n\u001b[36m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[A=Bm-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[A=Bm-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-unicode",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=hd=名:ln=数",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[名m--- old\u001b[0m\n\u001b[名m+++ new\u001b[0m\n\u001b[数m@@ -1,7 +1,7 @@\u001b[0m\n start\n\u001b[31m-old\u001b[0m\n\u001b[32m+new\u001b[0m\n keep\n\u001b[31m-removed\u001b[0m\n gap\n\u001b[32m+added\u001b[0m\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-unknown",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=xy=1",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: xy\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-bad-short",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=x",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-bad-separator",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=abc=1",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-bad-value",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=^",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: de\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-bad-backslash",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=ln=\\",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: ln\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-bad-suffix",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=*a",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-unknown-after",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=ad=7:no=8",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: no\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-bad-caret",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=ad=^!",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: ad\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-palette-unknown-nonascii",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=猫=1",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unparsable value for --palette\n",
+      "expected_stdout_text": "--- old\n+++ new\n@@ -1,7 +1,7 @@\n start\n-old\n+new\n keep\n-removed\n gap\n+added\n same\n last\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "same\t\tsame\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "same\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-equal-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "same\n"
+        },
+        {
+          "path": "b",
+          "content_text": "same\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-empty-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>1c1<0>\n<31>< x<0>\n\\ No newline at end of file\n---\n<32>> y<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1 +1 @@<0>\n<31>-x<0>\n\\ No newline at end of file\n<32>+y<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1 ****<0>\n<31>! x<0>\n\\ No newline at end of file\n<36>--- 1 ----<0>\n<32>! y<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "x\t      \\\ty\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: a: No newline at end of file\n\n",
+      "expected_stdout_text": "1c\ny\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d1 1\na1 1\ny\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "#ifndef X\nx\n#else /* X */\ny\n#endif /* X */\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-old-unterminated-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>1c1<0>\n<31>< x<0>\n---\n<32>> y<0>\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1 +1 @@<0>\n<31>-x<0>\n<32>+y<0>\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1 ****<0>\n<31>! x<0>\n<36>--- 1 ----<0>\n<32>! y<0>\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "x\t      /\ty\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: b: No newline at end of file\n\n",
+      "expected_stdout_text": "1c\ny\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d1 1\na1 1\ny"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "#ifndef X\nx\n#else /* X */\ny\n#endif /* X */\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-new-unterminated-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>1c1<0>\n<31>< x<0>\n\\ No newline at end of file\n---\n<32>> y<0>\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1 +1 @@<0>\n<31>-x<0>\n\\ No newline at end of file\n<32>+y<0>\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1 ****<0>\n<31>! x<0>\n\\ No newline at end of file\n<36>--- 1 ----<0>\n<32>! y<0>\n\\ No newline at end of file\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "x\t      |\ty"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: a: No newline at end of file\n\ndiff: b: No newline at end of file\n\n",
+      "expected_stdout_text": "1c\ny\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d1 1\na1 1\ny"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "#ifndef X\nx\n#else /* X */\ny\n#endif /* X */\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-both-unterminated-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files old and new differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-binary-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000z"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>0a1<0>\n<32>> x<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -0,0 +1 @@<0>\n<32>+x<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 0 ****<0>\n<36>--- 1 ----<0>\n<32>+ x<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<32>\t      >\tx\n<0>"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0a\nx\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "a0 1\nx\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "#ifdef X\nx\n#endif /* X */\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-insert-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        },
+        {
+          "path": "b",
+          "content_text": "x\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>1d0<0>\n<31>< x<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1 +0,0 @@<0>\n<31>-x<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1 ****<0>\n<31>- x<0>\n<36>--- 0 ----<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<31>x\t      <\n<0>"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1d\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "d1 1\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "#ifndef X\nx\n#endif /* ! X */\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-delete-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\n"
+        },
+        {
+          "path": "b",
+          "content_text": ""
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>1a2<0>\n<32>> Y<0>\n<36>3d3<0>\n<31>< X<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-unified",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-u",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1,4 +1,4 @@<0>\n head\n<32>+Y<0>\n \n<31>-X<0>\n end\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1,4 ****<0>\n<31>  head<0>\n<31>  <0>\n<31>- X<0>\n<31>  end<0>\n<36>--- 1,4 ----<0>\n<32>  head<0>\n<32>+ Y<0>\n<32>  <0>\n<32>  end<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW30",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "head\t\thead\n<32>\t      >\tY\n<0>\n<31>X\t      <\n<0>end\t\tend\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-ed",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-e",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "3d\n1a\nY\n.\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-rcs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-n",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "a1 1\nY\nd3 1\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-DX",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "head\n#ifdef X\nY\n#endif /* X */\n\n#ifndef X\nX\n#endif /* ! X */\nend\n"
+    },
+    {
+      "id": "upstream-diff-colors-data-blank-brief",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "head\n\nX\nend\n"
+        },
+        {
+          "path": "b",
+          "content_text": "head\nY\n\nend\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a and b differ\n"
+    },
+    {
+      "id": "upstream-diff-colors-options-mode-empty",
+      "command": "diff",
+      "args": [
+        "--color=",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color ''\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-mode-short",
+      "command": "diff",
+      "args": [
+        "--color=a",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'a'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-mode-no",
+      "command": "diff",
+      "args": [
+        "--color=no",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'no'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-mode-upper",
+      "command": "diff",
+      "args": [
+        "--color=Always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'Always'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-mode-space",
+      "command": "diff",
+      "args": [
+        "--color=bad value",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'bad value'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-good-then-bad",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--color=oops",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'oops'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-bad-then-good",
+      "command": "diff",
+      "args": [
+        "--color=al",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'al'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-disabled-last",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--color=auto",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-options-enabled-last",
+      "command": "diff",
+      "args": [
+        "--color=never",
+        "--color=always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[36m2c2\u001b[0m\n\u001b[31m< old\u001b[0m\n---\n\u001b[32m> new\u001b[0m\n\u001b[36m4d3\u001b[0m\n\u001b[31m< removed\u001b[0m\n\u001b[36m5a5\u001b[0m\n\u001b[32m> added\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-colors-options-last-palette",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=ty=bad",
+        "--palette=lc=<:rc=>",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>2c2<0>\n<31>< old<0>\n---\n<32>> new<0>\n<36>4d3<0>\n<31>< removed<0>\n<36>5a5<0>\n<32>> added<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-options-palette-separate",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette",
+        "::ln=1",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m2c2\u001b[0m\n\u001b[31m< old\u001b[0m\n---\n\u001b[32m> new\u001b[0m\n\u001b[1m4d3\u001b[0m\n\u001b[31m< removed\u001b[0m\n\u001b[1m5a5\u001b[0m\n\u001b[32m> added\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-colors-options-palette-bare-before",
+      "command": "diff",
+      "args": [
+        "--palette=ad=34",
+        "--color",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n4d3\n< removed\n5a5\n> added\n"
+    },
+    {
+      "id": "upstream-diff-colors-options-separate-mode",
+      "command": "diff",
+      "args": [
+        "--color",
+        "always",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: extra operand 'b'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-options-bad-precedes-help",
+      "command": "diff",
+      "args": [
+        "--color=bad",
+        "--help",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "start\nold\nkeep\nremoved\ngap\nsame\nlast\n"
+        },
+        {
+          "path": "b",
+          "content_text": "start\nnew\nkeep\ngap\nadded\nsame\nlast\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: invalid color 'bad'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-hunks-ctx-function",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-C0",
+        "-p",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "function()\n same\n# old\n\n\told\n"
+        },
+        {
+          "path": "b",
+          "content_text": "function()\n same\n# new\n \n\tnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n*************** function()\n<36>*** 3,5 ****<0>\n<31>! # old<0>\n<31>! <0>\n<31>! \told<0>\n<36>--- 3,5 ----<0>\n<32>! # new<0>\n<32>!  <0>\n<32>! \tnew<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-hunks-uni-function",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-U0",
+        "-p",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "function()\n same\n# old\n\n\told\n"
+        },
+        {
+          "path": "b",
+          "content_text": "function()\n same\n# new\n \n\tnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -3,3 +3,3 @@<0> function()\n<31>-# old<0>\n<31>-<0>\n<31>-\told<0>\n<32>+# new<0>\n<32>+ <0>\n<32>+\tnew<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-hunks-ctx-tabs",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-cTt",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "function()\n same\n# old\n\n\told\n"
+        },
+        {
+          "path": "b",
+          "content_text": "function()\n same\n# new\n \n\tnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>*** old<0>\n<1>--- new<0>\n***************\n<36>*** 1,5 ****<0>\n<31> \tfunction()<0>\n<31> \t same<0>\n<31>!\t# old<0>\n<31>!\t<0>\n<31>!\t        old<0>\n<36>--- 1,5 ----<0>\n<32> \tfunction()<0>\n<32> \t same<0>\n<32>!\t# new<0>\n<32>!\t <0>\n<32>!\t        new<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-hunks-uni-blanks",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-ut",
+        "--suppress-blank-empty",
+        "-Lold",
+        "-Lnew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "function()\n same\n# old\n\n\told\n"
+        },
+        {
+          "path": "b",
+          "content_text": "function()\n same\n# new\n \n\tnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<1>--- old<0>\n<1>+++ new<0>\n<36>@@ -1,5 +1,5 @@<0>\n function()\n  same\n<31>-# old<0>\n<31>-<0>\n<31>-        old<0>\n<32>+# new<0>\n<32>+ <0>\n<32>+        new<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-hunks-columns-hide",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-yW20",
+        "--suppress-common-lines",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "function()\n same\n# old\n\n\told\n"
+        },
+        {
+          "path": "b",
+          "content_text": "function()\n same\n# new\n \n\tnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "# old |\t# new\n      |\t \n      |\t\n"
+    },
+    {
+      "id": "upstream-diff-colors-hunks-ignore-pattern",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=lc=<:rc=>",
+        "-I^#",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "function()\n same\n# old\n\n\told\n"
+        },
+        {
+          "path": "b",
+          "content_text": "function()\n same\n# new\n \n\tnew\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "<36>3,5c3,5<0>\n<31>< # old<0>\n<31>< <0>\n<31>< \told<0>\n---\n<32>> # new<0>\n<32>>  <0>\n<32>> \tnew<0>\n"
+    },
+    {
+      "id": "upstream-diff-colors-dir-normal",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=B:xy=C",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/a",
+          "content_text": "L\n"
+        },
+        {
+          "path": "e/a",
+          "content_text": "R\n"
+        },
+        {
+          "path": "d/b",
+          "content_text": "X\n"
+        },
+        {
+          "path": "e/b",
+          "content_text": "Y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: xy\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "diff '--color=always' '--palette=de=B:xy=C' d/a e/a\n1c1\n< L\n---\n> R\ndiff '--color=always' '--palette=de=B:xy=C' d/b e/b\n\u001b[36m1c1\u001b[0m\n\u001b[Bm< X\u001b[0m\n---\n\u001b[32m> Y\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-colors-dir-context",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=B:xy=C",
+        "-c",
+        "-Lold",
+        "-Lnew",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/a",
+          "content_text": "L\n"
+        },
+        {
+          "path": "e/a",
+          "content_text": "R\n"
+        },
+        {
+          "path": "d/b",
+          "content_text": "X\n"
+        },
+        {
+          "path": "e/b",
+          "content_text": "Y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: xy\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "diff '--color=always' '--palette=de=B:xy=C' -c -Lold -Lnew old new\n*** old\n--- new\n***************\n*** 1 ****\n! L\n--- 1 ----\n! R\ndiff '--color=always' '--palette=de=B:xy=C' -c -Lold -Lnew old new\n\u001b[1m*** old\u001b[0m\n\u001b[1m--- new\u001b[0m\n***************\n\u001b[36m*** 1 ****\u001b[0m\n\u001b[Bm! X\u001b[0m\n\u001b[36m--- 1 ----\u001b[0m\n\u001b[32m! Y\u001b[0m\n"
+    },
+    {
+      "id": "upstream-diff-colors-dir-columns",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=B:xy=C",
+        "-yW18",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/a",
+          "content_text": "L\n"
+        },
+        {
+          "path": "e/a",
+          "content_text": "R\n"
+        },
+        {
+          "path": "d/b",
+          "content_text": "X\n"
+        },
+        {
+          "path": "e/b",
+          "content_text": "Y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "diff: unrecognized prefix: xy\ndiff: unparsable value for --palette\n",
+      "expected_stdout_text": "diff '--color=always' '--palette=de=B:xy=C' -yW18 d/a e/a\nL     |\tR\ndiff '--color=always' '--palette=de=B:xy=C' -yW18 d/b e/b\nX     |\tY\n"
+    },
+    {
+      "id": "upstream-diff-colors-dir-merge",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "--palette=de=B:xy=C",
+        "-DX",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/a",
+          "content_text": "L\n"
+        },
+        {
+          "path": "e/a",
+          "content_text": "R\n"
+        },
+        {
+          "path": "d/b",
+          "content_text": "X\n"
+        },
+        {
+          "path": "e/b",
+          "content_text": "Y\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: -D option not supported with directories\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-missing-palette",
+      "command": "diff",
+      "args": [
+        "--palette"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option '--palette' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-colors-stdin",
+      "command": "diff",
+      "args": [
+        "--color=always",
+        "-Lone",
+        "-Ltwo",
+        "-u",
+        "-",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "b",
+          "content_text": "y\n"
+        }
+      ],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "color",
+        "palette"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "\u001b[1m--- one\u001b[0m\n\u001b[1m+++ two\u001b[0m\n\u001b[36m@@ -1 +1 @@\u001b[0m\n\u001b[31m-x\u001b[0m\n\u001b[32m+y\u001b[0m\n"
     }
   ]
 }

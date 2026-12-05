@@ -59,71 +59,6 @@ fn defaults() -> Palette {
 }
 
 ///|
-fn color_part(bytes : Bytes, start : Int32, equals : Bool) -> (Bytes, Int32)? {
-  let out : Array[Byte] = []
-  let mut index = start
-  while index < bytes.length() &&
-        bytes[index] != b':' &&
-        !(equals && bytes[index] == b'=') {
-    let byte = bytes[index]
-    index += 1
-    if byte == b'\\' {
-      guard index < bytes.length() else { return None }
-      let code = bytes[index]
-      index += 1
-      if code is (b'0'..<=b'7' | b'x' | b'X') {
-        let base = if code is (b'x' | b'X') { 16 } else { 8 }
-        let mut value = if base == 16 { 0 } else { code.to_int() - 48 }
-        while index < bytes.length() {
-          let digit = match bytes[index] {
-            b'0'..<=b'9' as b => b.to_int() - 48
-            b'a'..<=b'f' as b => b.to_int() - 87
-            b'A'..<=b'F' as b => b.to_int() - 55
-            _ => -1
-          }
-          if digit < 0 || digit >= base {
-            break
-          }
-          value = (value * base + digit) % 256
-          index += 1
-        }
-        out.push(value.to_byte())
-      } else {
-        out.push(
-          match code {
-            b'a' => 7
-            b'b' => 8
-            b'e' => 27
-            b'f' => 12
-            b'n' => 10
-            b'r' => 13
-            b't' => 9
-            b'v' => 11
-            b'?' => 127
-            b'_' => b' '
-            _ => code
-          },
-        )
-      }
-    } else if byte == b'^' {
-      guard index < bytes.length() else { return None }
-      let code = bytes[index]
-      index += 1
-      if code == b'?' {
-        out.push(127)
-      } else if code >= b'@' && code <= b'~' {
-        out.push((code.to_int() & 31).to_byte())
-      } else {
-        return None
-      }
-    } else {
-      out.push(byte)
-    }
-  }
-  Some((Bytes::from_array(out), index))
-}
-
-///|
 fn ascii_lower(value : Bytes) -> Bytes {
   Bytes::makei(value.length(), i => {
     if value[i] >= b'A' && value[i] <= b'Z' {
@@ -146,10 +81,11 @@ fn parse_colors(value : String) -> (Palette?, String) {
       continue
     }
     if bytes[index] == b'*' {
-      guard color_part(bytes, index + 1, true) is Some((suffix, end)) &&
+      guard @terminal.palette_component(bytes, index + 1, stop_at_equals=true)
+        is Some((suffix, end)) &&
         end < bytes.length() &&
         bytes[end] == b'=' &&
-        color_part(bytes, end + 1, false) is Some((sequence, next)) else {
+        @terminal.palette_component(bytes, end + 1) is Some((sequence, next)) else {
         reason = "invalid"
         break
       }
@@ -170,7 +106,8 @@ fn parse_colors(value : String) -> (Palette?, String) {
           "\n"
         break
       }
-      guard color_part(bytes, index + 3, false) is Some((sequence, next)) else {
+      guard @terminal.palette_component(bytes, index + 3)
+        is Some((sequence, next)) else {
         reason = "invalid"
         break
       }
