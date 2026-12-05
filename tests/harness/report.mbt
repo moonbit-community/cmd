@@ -223,7 +223,8 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         file.different_identity_as is Some(_) ||
         file.mode_mask is Some(_) ||
         file.size_bytes is Some(_) ||
-        file.archive_members is Some(_)
+        file.archive_members is Some(_) ||
+        file.tar_records is Some(_)
       ) {
       errors.push(
         "absent file expectation cannot assert ignored metadata or content",
@@ -520,6 +521,13 @@ pub async fn check_expected_files(
         read_archive_members(root, file.path) != members {
         errors.push(file.path + ": archive members differ")
       }
+    }
+    if file.tar_records is Some(records) &&
+      (
+        actual.kind != "file" ||
+        tar_records(@fs.read_file(root + "/" + file.path).binary()) != records
+      ) {
+      errors.push(file.path + ": tar records differ")
     }
     if file.size_bytes is Some(size) &&
       actual.metadata.get("size") != Some(size.to_string()) {

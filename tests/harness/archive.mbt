@@ -6,6 +6,70 @@ pub(all) struct ArchiveMember {
 }
 
 ///|
+#derive(FromJson, ToJson, Debug, Eq)
+pub(all) struct TarRecord {
+  path : String
+  typeflag : String
+  size : Int32
+  link : String
+  content_hex : String
+}
+
+///|
+fn tar_field(field : BytesView) -> String raise {
+  let end = field.find(b"\x00").unwrap_or(field.length())
+  @utf8.decode(field[:end], ignore_bom=false)
+}
+
+///|
+/// Observe an uncompressed archive through the last block actually written.
+/// A fatal create can leave a header whose declared data was never flushed.
+fn tar_records(bytes : Bytes) -> Array[TarRecord] raise {
+  guard bytes.length() % 512 == 0 else { fail("incomplete tar block") }
+  let rows = []
+  for offset = 0; offset < bytes.length(); {
+    let header = bytes[offset:offset + 512]
+    if header.iter().all(b => b == 0) {
+      guard bytes[offset:].iter().all(b => b == 0) else {
+        fail("nonzero data after tar end marker")
+      }
+      break
+    }
+    let checksum = @string.parse_int(tar_field(header[148:156]).trim(), radix=8)
+    let mut total = 0
+    for i, byte in header {
+      total += if i >= 148 && i < 156 { 32 } else { byte.to_int() }
+    }
+    guard total == checksum && header[257:262] == b"ustar" else {
+      fail("invalid tar header")
+    }
+    let leaf = tar_field(header[:100])
+    let prefix = if header[262] == 0 { tar_field(header[345:500]) } else { "" }
+    let size = @string.parse_int(tar_field(header[124:136]).trim(), radix=8)
+    guard size >= 0 else { fail("negative tar member size") }
+    let start = offset + 512
+    let end = start + size.min(bytes.length() - start)
+    let padding = ((512 - size % 512) % 512).min(bytes.length() - end)
+    guard bytes[end:end + padding].iter().all(b => b == 0) else {
+      fail("nonzero tar member padding")
+    }
+    rows.push({
+      path: if prefix.is_empty() {
+        leaf
+      } else {
+        prefix + "/" + leaf
+      },
+      typeflag: tar_field(header[156:157]),
+      size,
+      link: tar_field(header[157:257]),
+      content_hex: @hex.encode(bytes[start:end]),
+    })
+    continue end + padding
+  }
+  rows
+}
+
+///|
 fn tar_listing_name(row : StringView) -> String raise {
   guard row.contains("\\") else { return row.to_owned() }
   // GNU tar and bsdtar print high bytes as octal escapes in the C locale.

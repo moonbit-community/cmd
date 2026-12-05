@@ -151,7 +151,7 @@ pub fn sha256_bytes(Bytes) -> String
 
 pub fn sha256_text(String) -> String
 
-pub async fn snapshot(String, observe? : ArrayView[String], content? : Bool, baseline? : Bool, preserve_identity? : Bool, stat_path? : String, readlink_path? : String, unreadable_inputs? : ArrayView[String], archive_outputs? : ArrayView[String]) -> Array[SnapshotEntry]
+pub async fn snapshot(String, observe? : ArrayView[String], content? : Bool, baseline? : Bool, preserve_identity? : Bool, stat_path? : String, readlink_path? : String, unreadable_inputs? : ArrayView[String], archive_outputs? : ArrayView[String], tar_record_outputs? : ArrayView[String]) -> Array[SnapshotEntry]
 
 pub fn snapshot_fingerprint(ArrayView[SnapshotEntry]) -> String
 
@@ -276,6 +276,7 @@ pub(all) struct ExpectedFile {
   same_mode_as : String?
   mode_mask : Int32?
   archive_members : Array[ArchiveMember]?
+  tar_records : Array[TarRecord]?
 }
 pub fn ExpectedFile::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn ExpectedFile::to_json(Self) -> @json.Json
@@ -369,6 +370,15 @@ pub(all) struct SnapshotEntry {
   metadata : Map[String, String]
 }
 pub fn SnapshotEntry::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct TarRecord {
+  path : String
+  typeflag : String
+  size : Int32
+  link : String
+  content_hex : String
+}
 
 pub(all) struct TimedRun {
   output : RunResult

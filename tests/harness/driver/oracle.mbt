@@ -307,17 +307,23 @@ async fn run_case(
     .unwrap_or([])
     .filter(file => file.archive_members is Some(_))
     .map(file => file.path)
+  let tar_record_outputs = fixture.expected_files
+    .unwrap_or([])
+    .filter(file => file.tar_records is Some(_))
+    .map(file => file.path)
   let candidate_files = snapshot(
     candidate_root,
     observe=dimensions,
     unreadable_inputs~,
     archive_outputs~,
+    tar_record_outputs~,
   )
   let oracle_files = snapshot(
     oracle_root,
     observe=dimensions,
     unreadable_inputs~,
     archive_outputs~,
+    tar_record_outputs~,
   )
   if !snapshots_equal(candidate_files, oracle_files) {
     failures.push(

@@ -41,6 +41,7 @@ pub(all) struct ExpectedFile {
   same_mode_as : String?
   mode_mask : Int32?
   archive_members : Array[ArchiveMember]?
+  tar_records : Array[TarRecord]?
 }
 
 ///|

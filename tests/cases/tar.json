@@ -28411,7 +28411,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "two words\nit's\n",
-      "expected_stderr_text": "tar: missing:name: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: missing:name: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-literal-invalid-number",
@@ -29077,7 +29092,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "'two words'\n\"it's\"\n",
-      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-shell-invalid-number",
@@ -29743,7 +29773,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "'two words'\n\"it's\"\n",
-      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-shell-always-invalid-number",
@@ -30409,7 +30454,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "'two words'\n\"it's\"\n",
-      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-shell-escape-invalid-number",
@@ -31075,7 +31135,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "'two words'\n\"it's\"\n",
-      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: 'missing:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-shell-escape-always-invalid-number",
@@ -31741,7 +31816,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "\"two words\"\n\"it's\"\n",
-      "expected_stderr_text": "tar: \"missing\\:name\": Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: \"missing\\:name\": Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-c-invalid-number",
@@ -32407,7 +32497,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "two words\nit's\n",
-      "expected_stderr_text": "tar: \"missing:name\": Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: \"missing:name\": Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-c-maybe-invalid-number",
@@ -33073,7 +33178,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "two words\nit's\n",
-      "expected_stderr_text": "tar: missing\\:name: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: missing\\:name: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-escape-invalid-number",
@@ -33739,7 +33859,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "'two words'\n'it\\'s'\n",
-      "expected_stderr_text": "tar: 'missing\\:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: 'missing\\:name': Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-locale-invalid-number",
@@ -34405,7 +34540,22 @@
       ],
       "expected_status": 2,
       "expected_stdout_text": "\"two words\"\n\"it's\"\n",
-      "expected_stderr_text": "tar: \"missing\\:name\": Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: \"missing\\:name\": Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "archive_members": [
+            {
+              "path": "two words",
+              "content_hex": "70"
+            },
+            {
+              "path": "it's",
+              "content_hex": "70"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-quoting-clocale-invalid-number",
@@ -42204,7 +42354,16 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "512"
+          "size_bytes": "512",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": ""
+            }
+          ]
         }
       ]
     },
@@ -42325,7 +42484,23 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "1536"
+          "size_bytes": "1536",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "6f6e65"
+            },
+            {
+              "path": "two",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": ""
+            }
+          ]
         }
       ]
     },
@@ -42386,7 +42561,16 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "1024"
+          "size_bytes": "1024",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "6f6e65"
+            }
+          ]
         }
       ]
     },
@@ -42447,7 +42631,23 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "1536"
+          "size_bytes": "1536",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "6f6e65"
+            },
+            {
+              "path": "two",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": ""
+            }
+          ]
         }
       ]
     },
@@ -57368,7 +57568,16 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "512"
+          "size_bytes": "512",
+          "tar_records": [
+            {
+              "path": "first",
+              "typeflag": "0",
+              "size": 5,
+              "link": "",
+              "content_hex": ""
+            }
+          ]
         },
         {
           "path": "one/out.tar",
@@ -58269,7 +58478,23 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "10240"
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "common",
+              "typeflag": "0",
+              "size": 9,
+              "link": "",
+              "content_hex": "6f6e652076616c7565"
+            },
+            {
+              "path": "common",
+              "typeflag": "0",
+              "size": 9,
+              "link": "",
+              "content_hex": "74776f2076616c7565"
+            }
+          ]
         },
         {
           "path": "one/out.tar",
@@ -58354,7 +58579,30 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "10240"
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "common",
+              "typeflag": "0",
+              "size": 10,
+              "link": "",
+              "content_hex": "726f6f742076616c7565"
+            },
+            {
+              "path": "common",
+              "typeflag": "0",
+              "size": 9,
+              "link": "",
+              "content_hex": "6f6e652076616c7565"
+            },
+            {
+              "path": "common",
+              "typeflag": "0",
+              "size": 9,
+              "link": "",
+              "content_hex": "74776f2076616c7565"
+            }
+          ]
         },
         {
           "path": "one/out.tar",
@@ -58440,7 +58688,30 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "size_bytes": "10240"
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "common",
+              "typeflag": "0",
+              "size": 9,
+              "link": "",
+              "content_hex": "6f6e652076616c7565"
+            },
+            {
+              "path": "second",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "74776f"
+            },
+            {
+              "path": "common",
+              "typeflag": "1",
+              "size": 0,
+              "link": "common",
+              "content_hex": ""
+            }
+          ]
         },
         {
           "path": "one/out.tar",

@@ -448,6 +448,7 @@ pub async fn snapshot(
   readlink_path~ : String = "readlink",
   unreadable_inputs~ : ArrayView[String] = [],
   archive_outputs~ : ArrayView[String] = [],
+  tar_record_outputs~ : ArrayView[String] = [],
 ) -> Array[SnapshotEntry] {
   let entries : Array[SnapshotEntry] = []
   snapshot_into(root, "", entries, observe, stat_path, readlink_path)
@@ -479,7 +480,12 @@ pub async fn snapshot(
         }
         error => raise error
       }
-      entries[index] = { ..entry, content, }
+      let observed = if tar_record_outputs.contains(entry.path) {
+        @utf8.encode(Json((content.length(), tar_records(content))).stringify())
+      } else {
+        content
+      }
+      entries[index] = { ..entry, content: observed, }
     }
   }
   // Only the baseline includes accesses caused by preparing its content
