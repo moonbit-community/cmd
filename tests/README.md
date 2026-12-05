@@ -45,6 +45,8 @@ do not qualify complete development or published acceptance.
 
 ## Ownership and assertions
 
+Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
+
 Package tests own parser tables, numeric boundaries and private state. Keep
 large original corpora in the owning package's `fixtures/`, preserve their independent expected
 values, and fail on missing files. Command scenarios own argument mapping,

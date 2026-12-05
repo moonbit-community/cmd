@@ -9,6 +9,8 @@ async fn chmod_root_guard(
   @fs.write_file(policy, "{\"fs\":{\"read\":[\"*\"],\"write\":[]}}\n")
   @fs.write_file(work + "/sentinel", "retained")
   @fs.symlink(target="/", work + "/root-link")
+  // Retained reports can be uploaded recursively, including after failures.
+  defer @fs.remove(work + "/root-link", allow_missing=true)
   let program = @harness.command_program()
   let control = @harness.run_with_deadline(
     program,
@@ -50,9 +52,9 @@ async fn chmod_root_guard(
         "--cap-drop",
         "ALL",
         "--user",
-        @harness.docker_user(),
-        "-v",
-        work + ":/work:ro",
+        "65534:65534",
+        "--tmpfs",
+        "/work:rw,mode=1777",
         "-w",
         "/work",
         "-e",
@@ -60,6 +62,9 @@ async fn chmod_root_guard(
         "-e",
         "LC_ALL=C",
         image,
+        "/bin/sh",
+        "-c",
+        "/bin/ln -s / root-link && exec /oracle/bin/chmod \"$@\"",
         "chmod",
         ..fixture.args,
       ],

@@ -457,6 +457,7 @@ test "owned oracle Docker options cannot override invocation ownership" {
       ["run", "--rm", "--label=" + oracle_owner_label + "=other", "image"],
       ["run", "image", "--rm"],
       ["run", "--rm", "--hostname"],
+      ["run", "--rm", "--cap-drop"],
     ] {
     try validate_oracle_run_args(args) catch {
       _ => ()
@@ -470,6 +471,11 @@ test "owned oracle Docker options cannot override invocation ownership" {
   validate_oracle_run_args([
     "run", "--rm", "--hostname", "ls-oracle", "--label", "unrelated=value", "image",
   ])
+  let isolated = [
+    "run", "--rm", "--read-only", "--cap-drop", "ALL", "image", "chmod",
+  ]
+  validate_oracle_run_args(isolated)
+  assert_true(oracle_exec_plan(isolated, "/reports", "image") is None)
 }
 
 ///|
