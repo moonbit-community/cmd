@@ -66,11 +66,14 @@ Use `-y -W 80` to compare files side by side in 80 columns. Other output formats
 | `--color[=VALUE]` | Color output always, never or automatically on a verified terminal. |
 | `--palette VALUE` | Set the color escape sequences used for headers, ranges and lines. |
 | `-l`, `--paginate` | Print each file comparison in pages with a timestamp, title and page number. |
+| `--no-dereference` | Inspect symbolic links without following their final path component. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--no-dereference` compares the kind of a symbolic link with the kind of the other operand. It handles dangling links and recognizes two spellings of the same directory entry. Comparing the stored target text of two distinct links reports exit status 2 because the public MoonX filesystem API cannot read that text.
 
 `diff -l old new` prints dated, numbered pages. Each page fits 56 lines of comparison output. When comparing directories, each changed file starts on page one and file-status messages follow the paginated output.
 

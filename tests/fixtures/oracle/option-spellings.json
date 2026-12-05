@@ -1159,6 +1159,7 @@
         "--side-by-side",
         "--horizon-lines",
         "--starting-file",
+        "--no-dereference",
         "--new-line-format",
         "--old-line-format",
         "--show-c-function",
@@ -1183,9 +1184,7 @@
         "--unidirectional-new-file",
         "--no-ignore-file-name-case"
       ],
-      "unmapped": [
-        "--no-dereference"
-      ]
+      "unmapped": []
     },
     "dirname": {
       "reference": "GNU Coreutils 9.11",

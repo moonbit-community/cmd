@@ -5,6 +5,7 @@ import {
 import {
   "cli/core/cli",
   "cli/core/platform",
+  "cli/core/terminal",
   "cli/core/fswalk",
   "cli/core/bytere",
   "cli/core/time_zone",

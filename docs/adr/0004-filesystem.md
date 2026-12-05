@@ -6,6 +6,8 @@ Updated: 2026-12-04
 
 ## Decision
 
+GNU diff’s `--no-dereference` uses the public no-follow kind query for both command-line and nested entries. Resolving a parent directory can establish that two paths name the same entry. Different links can store distinct spellings that resolve to the same target. Comparing those spellings requires a public readlink operation.
+
 Implement each operation's correct subset through released public MoonBit APIs.
 Do not infer inode identity from paths, timestamps or content, use rename as
 inode-preserving overwrite, or rewrite content to simulate touch. Public async

@@ -89,14 +89,14 @@ fn InputStatus::problem(self : InputStatus, allow_missing : Bool) -> String? {
 }
 
 ///|
-async fn file_status(path : String) -> InputStatus {
+async fn file_status(path : String, follow_links : Bool) -> InputStatus {
   if path == "-" {
     return Found(Regular)
   }
   if path.is_empty() {
     return Absent("No such file or directory")
   }
-  try @fs.kind(path) catch {
+  try @fs.kind(path, follow_symlink=follow_links) catch {
     @os_error.OsError(NotFound, ..) => {
       // Windows can report PATH_NOT_FOUND for a regular file used as a
       // directory. Inspect the failing path's parents to distinguish ENOTDIR.
@@ -132,11 +132,12 @@ async fn file_status(path : String) -> InputStatus {
 async fn LookupDirectory::status(
   self : LookupDirectory,
   input : InputPath,
+  follow_links : Bool,
 ) -> InputStatus {
   if self is ClosedDirectory && input.name != "-" && !input.name.is_empty() {
     Unavailable("Bad file descriptor")
   } else {
-    file_status(input.path)
+    file_status(input.path, follow_links)
   }
 }
 
@@ -161,7 +162,7 @@ async fn OperandBatch::compare(
     // GNU reports a failed stat and, if neither input reopened fd 0, a
     // separate error from closing it at the end of this comparison.
     @stdio.stderr.text.write("diff: -: Bad file descriptor\n")
-    let right_info = self.right_dir.status(right)
+    let right_info = self.right_dir.status(right, settings.follow_links)
     if right_info.problem(settings.new_file) is Some(reason) {
       report_input_error(right_name, reason)
     }
@@ -170,7 +171,7 @@ async fn OperandBatch::compare(
     }
     return 2
   }
-  let mut left_info = self.left_dir.status(left)
+  let mut left_info = self.left_dir.status(left, settings.follow_links)
   if left_name == right_name {
     match left_info {
       Absent(_) if settings.new_file || settings.unidirectional => {
@@ -203,7 +204,7 @@ async fn OperandBatch::compare(
     (closed && right_name == "-") {
     left_info
   } else {
-    self.right_dir.status(right)
+    self.right_dir.status(right, settings.follow_links)
   }
   // With a missing first operand GNU skips the second stat. Reading an
   // existing directory as the second file then fails, even with -rN.
@@ -225,7 +226,7 @@ async fn OperandBatch::compare(
     )
     self.left_dir = directory
     left = child
-    left_info = file_status(left.path)
+    left_info = file_status(left.path, settings.follow_links)
   } else if right_info is Found(Directory) &&
     left_info is Found(kind) &&
     kind != Directory {
@@ -238,7 +239,7 @@ async fn OperandBatch::compare(
     )
     self.right_dir = directory
     right = child
-    right_info = file_status(right.path)
+    right_info = file_status(right.path, settings.follow_links)
   }
   let pending : Array[Comparison] = [
     {
@@ -257,12 +258,12 @@ async fn OperandBatch::compare(
       let (l, r) = if task.parent is Some(_) {
         (
           if task.left_present {
-            file_status(task.left.path)
+            file_status(task.left.path, settings.follow_links)
           } else {
             Absent("No such file or directory")
           },
           if task.right_present {
-            file_status(task.right.path)
+            file_status(task.right.path, settings.follow_links)
           } else {
             Absent("No such file or directory")
           },

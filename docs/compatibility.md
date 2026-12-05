@@ -211,6 +211,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+With `diff --no-dereference`, a symbolic link and a regular file produce a type difference even when the link points to that file. Dangling links participate in directory comparisons. Comparing two distinct links requires their stored target text and reports an explicit capability error with status 2 on MoonX. An alias of the same directory entry can be reported identical.
+
 GNU diff pagination uses 66-line pages with a date, comparison title and page number. Each file pair starts a new sequence and honors embedded form feeds. Directory, binary and identical-file messages appear after paginated patches. MoonX renders the pages directly.
 
 GNU diff’s `--color=always` and `--palette` select byte sequences for normal, context, unified and side-by-side output. Scripts and merged text preserve their file contents. Automatic color stays off on MoonX until the runtime can identify terminal stdout. Redirected automatic output matches GNU diff.

@@ -53,6 +53,7 @@ priv struct DiffSettings {
   common : @compare.CommonLines
   labels : Array[String]
   recursive : Bool
+  follow_links : Bool
   exclusions : @fswalk.Exclusions
   name_case : @textwidth.Profile?
   starting_file : Bytes?
@@ -177,32 +178,41 @@ fn kind_name(kind : @fs.FileKind) -> String {
 }
 
 ///|
+fn DiffSettings::display_name(
+  self : DiffSettings,
+  side : Int32,
+  input : InputPath,
+) -> String {
+  self.labels.get(side).unwrap_or_else(() => @quoting.shell_name(input.name))
+}
+
+///|
+async fn DiffSettings::identical(
+  self : DiffSettings,
+  left : String,
+  right : String,
+) -> Int32 {
+  if self.report_identical {
+    self.output.message("Files \{left} and \{right} are identical\n")
+  }
+  0
+}
+
+///|
 async fn compare_files(
   task : Comparison,
   settings : DiffSettings,
   missing_left : Bool,
   missing_right : Bool,
 ) -> Int32 {
-  let display_left = settings.labels
-    .get(0)
-    .unwrap_or_else(() => @quoting.shell_name(task.left.name))
-  let display_right = settings.labels
-    .get(1)
-    .unwrap_or_else(() => @quoting.shell_name(task.right.name))
-  async fn identical_status() -> Int32 {
-    if settings.report_identical {
-      settings.output.message(
-        "Files \{display_left} and \{display_right} are identical\n",
-      )
-    }
-    0
-  }
+  let display_left = settings.display_name(0, task.left)
+  let display_right = settings.display_name(1, task.right)
   let same_path = task.left.path == task.right.path &&
     !missing_left &&
     !missing_right
   let show_common = settings.shows_common() && !settings.brief
   if same_path && !show_common {
-    return identical_status()
+    return settings.identical(display_left, display_right)
   }
   let a = if missing_left { b"" } else { source(task.left.path) }
   let b = if missing_right {
@@ -265,7 +275,7 @@ async fn compare_files(
     if incomplete {
       return newline_errors()
     }
-    return identical_status()
+    return settings.identical(display_left, display_right)
   }
   if settings.brief || binary {
     let word = if settings.brief { "Files" } else { "Binary files" }
@@ -331,7 +341,7 @@ async fn compare_files(
   }
   settings.write_patch(task, patch)
   if !differs {
-    return identical_status()
+    return settings.identical(display_left, display_right)
   }
   if incomplete {
     newline_errors()
@@ -347,14 +357,12 @@ async fn report_types(
   left : @fs.FileKind,
   right : @fs.FileKind,
 ) -> Int32 {
-  let display_left = settings.labels
-    .get(0)
-    .unwrap_or_else(() => @quoting.shell_name(task.left.name))
-  let display_right = settings.labels
-    .get(1)
-    .unwrap_or_else(() => @quoting.shell_name(task.right.name))
+  let display_left = settings.display_name(0, task.left)
+  let display_right = settings.display_name(1, task.right)
+  let left_type = file_type_name(task.left, left)
+  let right_type = file_type_name(task.right, right)
   settings.output.message(
-    "File \{display_left} is \{kind_name(left)} while file \{display_right} is \{kind_name(right)}\n",
+    "File \{display_left} is \{left_type} while file \{display_right} is \{right_type}\n",
   )
   1
 }
@@ -403,6 +411,24 @@ async fn compare_path(
   }
   let left = left_info.kind()
   let right = right_info.kind()
+  match (left, right) {
+    (None, Some(SymLink)) => {
+      if task.parent is None {
+        report_input_error(task.right.name, "Too many levels of symbolic links")
+      } else {
+        report_input_error(task.left.name, "No such file or directory")
+      }
+      return 2
+    }
+    (Some(SymLink), None) => {
+      report_input_error(task.right.name, "No such file or directory")
+      return 2
+    }
+    (Some(SymLink), Some(SymLink)) => return compare_links(task, settings)
+    (Some(SymLink), Some(b)) => return report_types(task, settings, SymLink, b)
+    (Some(a), Some(SymLink)) => return report_types(task, settings, a, SymLink)
+    _ => ()
+  }
   let left_kind = left.unwrap_or(
     if right == Some(Directory) {
       Directory
@@ -835,6 +861,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       Off
     },
     recursive: parsed.contains("recursive"),
+    follow_links: !parsed.contains("no-dereference"),
     exclusions,
     name_case,
     starting_file: starting_file.map(s => name_key(s, name_case)),

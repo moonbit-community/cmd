@@ -90,6 +90,7 @@ fn command_options(name : String) -> Array[String] {
         "show-function-line", "ifdef", "line-format", "old-line-format", "new-line-format",
         "unchanged-line-format", "old-group-format", "new-group-format", "changed-group-format",
         "unchanged-group-format", "speed-large-files", "color", "palette", "paginate",
+        "no-dereference",
       ]
     "dirname" => ["zero"]
     "du" =>

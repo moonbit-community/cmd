@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.22 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n  -l, --paginate       Paginate each comparison using GNU pr page layout.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n      --color[=WHEN]     Use always, never or auto. A bare option selects auto.\n      --palette=PALETTE  Set colon-separated color capabilities.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.23 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n      --no-dereference  Compare symbolic links as directory entries.\n  -l, --paginate       Paginate each comparison using GNU pr page layout.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n      --color[=WHEN]     Use always, never or auto. A bare option selects auto.\n      --palette=PALETTE  Set colon-separated color capabilities.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.22 metadata contract",
-      "expected_stdout_text": "diff 0.2.22\n",
+      "source_version": "workspace cli/diff@0.2.23 metadata contract",
+      "expected_stdout_text": "diff 0.2.23\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.22 metadata contract",
+      "source_version": "workspace cli/diff@0.2.23 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.22\n",
+      "expected_stdout_text": "diff 0.2.23\n",
       "expected_stderr_text": ""
     },
     {
@@ -67559,6 +67559,6145 @@
       "expected_status": 2,
       "expected_stderr_text": "diff: missing operand after '-l'\ndiff: Try 'diff --help' for more information.\n",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-link-file-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File left is a symbolic link while file right is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-file-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File good is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File left is a regular file while file right is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-file-link-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "regular",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File regular is a regular file while file good is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File left is a regular empty file while file right is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-empty-link-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "empty",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File empty is a regular empty file while file broken is a symbolic link\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File left is a symbolic link while file right is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-link-empty-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File left is a symbolic link while file right is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-dangling-file-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "broken",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File broken is a symbolic link while file regular is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File left is a symbolic link while file right is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-to-dir-empty-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "to-dir",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File to-dir is a symbolic link while file empty is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-self-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files good and good are identical\n"
+    },
+    {
+      "id": "upstream-diff-links-self-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "good",
+        "good"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files broken and broken are identical\n"
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-self-dangling-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "broken",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files broken and ./broken are identical\n"
+    },
+    {
+      "id": "upstream-diff-links-aliased-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-aliased-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "broken",
+        "./broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: broken: Too many levels of symbolic links\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: broken: Too many levels of symbolic links\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-before-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "missing",
+        "broken"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-plain",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-identical",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-unidirectional",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-columns",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-y",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-missing-after-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "good",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-tree-one-level",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Common subdirectories: d/child and e/child\ndiff --no-dereference d/data e/data\n1c1\n< a\n---\n> b\nOnly in d: dirlink\nOnly in d: one\nOnly in e: two\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File d/child/x is a symbolic link while file e/child/x is a regular file\ndiff --no-dereference -r d/data e/data\n1c1\n< a\n---\n> b\nOnly in d: dirlink\nOnly in d: one\nOnly in e: two\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-new",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-N",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: e/dirlink: No such file or directory\ndiff: e/one: No such file or directory\ndiff: d/two: No such file or directory\n",
+      "expected_stdout_text": "Common subdirectories: d/child and e/child\ndiff --no-dereference -N d/data e/data\n1c1\n< a\n---\n> b\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-new-recursive",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-rN",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: e/dirlink: No such file or directory\ndiff: e/one: No such file or directory\ndiff: d/two: No such file or directory\n",
+      "expected_stdout_text": "File d/child/x is a symbolic link while file e/child/x is a regular file\ndiff --no-dereference -rN d/data e/data\n1c1\n< a\n---\n> b\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-one-way",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "--unidirectional-new-file",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: d/two: No such file or directory\n",
+      "expected_stdout_text": "Common subdirectories: d/child and e/child\ndiff --no-dereference --unidirectional-new-file d/data e/data\n1c1\n< a\n---\n> b\nOnly in d: dirlink\nOnly in d: one\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-brief",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Common subdirectories: d/child and e/child\nFiles d/data and e/data differ\nOnly in d: dirlink\nOnly in d: one\nOnly in e: two\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-report",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-rs",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File d/child/x is a symbolic link while file e/child/x is a regular file\ndiff --no-dereference -rs d/data e/data\n1c1\n< a\n---\n> b\nOnly in d: dirlink\nOnly in d: one\nOnly in e: two\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-exclude",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "-x",
+        "one",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File d/child/x is a symbolic link while file e/child/x is a regular file\ndiff --no-dereference -r -x one d/data e/data\n1c1\n< a\n---\n> b\nOnly in d: dirlink\nOnly in e: two\nFile d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-start",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "-Stype",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File d/type is a symbolic link while file e/type is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-tree-labelled",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lleft",
+        "-Lright",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/child",
+          "kind": "directory"
+        },
+        {
+          "path": "e/child",
+          "kind": "directory"
+        },
+        {
+          "path": "d/data",
+          "content_text": "a\n"
+        },
+        {
+          "path": "e/data",
+          "content_text": "b\n"
+        },
+        {
+          "path": "d/one",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "e/two",
+          "kind": "symlink",
+          "target": "data"
+        },
+        {
+          "path": "d/type",
+          "kind": "symlink",
+          "target": "absent"
+        },
+        {
+          "path": "e/type",
+          "content_text": ""
+        },
+        {
+          "path": "d/child/x",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "e/child/x",
+          "content_text": "nonempty"
+        },
+        {
+          "path": "top",
+          "kind": "symlink",
+          "target": "d"
+        },
+        {
+          "path": "d/dirlink",
+          "kind": "symlink",
+          "target": "child"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Common subdirectories: d/child and e/child\ndiff --no-dereference -Lleft -Lright left right\n1c1\n< a\n---\n> b\nOnly in d: dirlink\nOnly in d: one\nOnly in e: two\nFile left is a symbolic link while file right is a regular empty file\n"
+    },
+    {
+      "id": "upstream-diff-links-regular",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "old\n"
+        },
+        {
+          "path": "b",
+          "content_text": "new\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1c1\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-links-follow-final-default",
+      "command": "diff",
+      "args": [
+        "good",
+        "regular"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-follow-dangling-default",
+      "command": "diff",
+      "args": [
+        "broken",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "regular",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "good",
+          "kind": "symlink",
+          "target": "regular"
+        },
+        {
+          "path": "broken",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "to-dir",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: broken: No such file or directory\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-loop-against-file",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "loop",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "File loop is a symbolic link while file a is a regular file\n"
+    },
+    {
+      "id": "upstream-diff-links-only-operand",
+      "command": "diff",
+      "args": [
+        "--no-dereference"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: missing operand after '--no-dereference'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-links-argument",
+      "command": "diff",
+      "args": [
+        "--no-dereference=yes",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "b",
+          "content_text": "y"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option '--no-dereference' doesn't allow an argument\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "diff-stored-link-same-target",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "content_text": "data"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "symlink",
+          "target": "target"
+        },
+        {
+          "path": "right",
+          "kind": "symlink",
+          "target": "target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: unsupported capability: stored symbolic-link targets for left and right\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "Workspace cli/diff stored-link boundary, ADR-0004",
+      "coverage": [
+        "no-dereference"
+      ]
+    },
+    {
+      "id": "diff-stored-link-lexical-target",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-q",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "content_text": "data"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "symlink",
+          "target": "target"
+        },
+        {
+          "path": "right",
+          "kind": "symlink",
+          "target": "./target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: unsupported capability: stored symbolic-link targets for left and right\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "Workspace cli/diff stored-link boundary, ADR-0004",
+      "coverage": [
+        "no-dereference"
+      ]
+    },
+    {
+      "id": "diff-stored-link-distinct-target",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-s",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "content_text": "data"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "right",
+          "kind": "symlink",
+          "target": "second"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: unsupported capability: stored symbolic-link targets for left and right\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "Workspace cli/diff stored-link boundary, ADR-0004",
+      "coverage": [
+        "no-dereference"
+      ]
+    },
+    {
+      "id": "diff-stored-link-directory-target",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-r",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "content_text": "data"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "symlink",
+          "target": "dir"
+        },
+        {
+          "path": "right",
+          "kind": "symlink",
+          "target": "./dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: unsupported capability: stored symbolic-link targets for left and right\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "Workspace cli/diff stored-link boundary, ADR-0004",
+      "coverage": [
+        "no-dereference"
+      ]
+    },
+    {
+      "id": "diff-stored-link-labels",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-Lold",
+        "-Lnew",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "content_text": "data"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "symlink",
+          "target": "one"
+        },
+        {
+          "path": "right",
+          "kind": "symlink",
+          "target": "two"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: unsupported capability: stored symbolic-link targets for left and right\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "Workspace cli/diff stored-link boundary, ADR-0004",
+      "coverage": [
+        "no-dereference"
+      ]
+    },
+    {
+      "id": "diff-stored-link-paginated",
+      "command": "diff",
+      "args": [
+        "--no-dereference",
+        "-l",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "content_text": "data"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "left",
+          "kind": "symlink",
+          "target": "A"
+        },
+        {
+          "path": "right",
+          "kind": "symlink",
+          "target": "B"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "diff: unsupported capability: stored symbolic-link targets for left and right\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "Workspace cli/diff stored-link boundary, ADR-0004",
+      "coverage": [
+        "no-dereference"
+      ]
     }
   ]
 }
