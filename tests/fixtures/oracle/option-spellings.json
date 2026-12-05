@@ -1647,14 +1647,13 @@
         "--verbose",
         "--version",
         "--recursive",
+        "--rsyncable",
         "--to-stdout",
         "--decompress",
         "--uncompress",
         "--synchronous"
       ],
-      "unmapped": [
-        "--rsyncable"
-      ]
+      "unmapped": []
     },
     "gzip": {
       "reference": "GNU gzip 1.14",
@@ -1704,14 +1703,13 @@
         "--verbose",
         "--version",
         "--recursive",
+        "--rsyncable",
         "--to-stdout",
         "--decompress",
         "--uncompress",
         "--synchronous"
       ],
-      "unmapped": [
-        "--rsyncable"
-      ]
+      "unmapped": []
     },
     "head": {
       "reference": "GNU Coreutils 9.11",
@@ -4353,14 +4351,13 @@
         "--verbose",
         "--version",
         "--recursive",
+        "--rsyncable",
         "--to-stdout",
         "--decompress",
         "--uncompress",
         "--synchronous"
       ],
-      "unmapped": [
-        "--rsyncable"
-      ]
+      "unmapped": []
     },
     "zip": {
       "reference": "Info-ZIP Zip 3.0",

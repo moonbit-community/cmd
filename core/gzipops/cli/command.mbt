@@ -93,6 +93,7 @@ pub async fn run(
     return 1
   }
   let level = gzip_level(parsed)
+  let rsyncable = parsed.contains("rsyncable")
   let kept = parsed.contains("keep")
   let force = parsed.occurrences.get("force").unwrap_or([]).length()
   let listing = if parsed.contains("list") {
@@ -280,6 +281,7 @@ pub async fn run(
         },
         @stdio.stdout,
         level~,
+        rsyncable~,
         original_name?,
         mtime~,
         os_code=if windows { b'\x0b' } else { b'\x03' },

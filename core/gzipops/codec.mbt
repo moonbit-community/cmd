@@ -325,11 +325,13 @@ pub async fn decode_report(
 ///|
 /// Write one gzip member. The optional original name is stored as raw bytes.
 /// The timestamp is in Unix seconds, with zero indicating an omitted time.
+/// Rsyncable encoding makes byte-aligned blocks at content-dependent positions.
 /// The size callback runs after the complete trailer has been written.
 pub async fn encode(
   input : &@io.BinaryReader,
   output : &@io.BinaryWriter,
   level~ : Int32 = 6,
+  rsyncable~ : Bool = false,
   original_name? : Bytes,
   mtime~ : UInt32 = 0U,
   os_code~ : Byte = b'\xff',
@@ -371,12 +373,8 @@ pub async fn encode(
   let overhead = 18L +
     original_name.map(name => name.length().to_int64() + 1L).unwrap_or(0L)
   let mut compressed = overhead
-  for ;; {
-    let n = input.read_into(input_buf.mut_view())
-    let bytes = input_buf.unsafe_reinterpret_as_bytes()[:n]
-    crc = @crc32.update(crc, bytes)
-    size += n.to_int64()
-    let action : @flate.DeflateAction = if n == 0 { Finish } else { Continue }
+  let window = if rsyncable { Some(RsyncWindow::new()) } else { None }
+  async fn write_block(bytes : BytesView, action : @flate.DeflateAction) {
     for offset = 0 {
       let step = encoder.step(bytes[offset:], output_buf.mut_view(), action~)
       if step.produced > 0 {
@@ -388,8 +386,25 @@ pub async fn encode(
         NeedMoreInput | Done => break
       }
     }
+  }
+  for ;; {
+    let n = input.read_into(input_buf.mut_view())
+    let bytes = input_buf.unsafe_reinterpret_as_bytes()[:n]
     if n == 0 {
+      write_block(bytes, Finish)
       break
+    }
+    crc = @crc32.update(crc, bytes)
+    size += n.to_int64()
+    let mut start = 0
+    if window is Some(window) {
+      while window.boundary(bytes[start:]) is Some(length) {
+        write_block(bytes[start:start + length], SyncFlush)
+        start += length
+      }
+    }
+    if start < n {
+      write_block(bytes[start:], Continue)
     }
   }
   output_buf.unsafe_write_uint32_le(0, crc)

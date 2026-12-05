@@ -21,29 +21,32 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 
 | Option | Description |
 | --- | --- |
-| `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
-| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
-| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
-| `-d`, `--decompress`, `--uncompress` | Decompress (default for gunzip and zcat). |
-| `-t`, `--test` | Validate compressed input without output. |
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
+| `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
+| `-d`, `--decompress`, `--uncompress` | Decompress (default for gunzip and zcat). |
+| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
+| `--help`, `-h`, `-H` | Show help. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
 | `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
-| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `-n`, `--no-name` | Omit name/time metadata when compressing. |
+| `-N`, `--name` | Save the original name and modification time. |
+| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
+| `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
+| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
+| `-t`, `--test` | Validate compressed input without output. |
+| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
+| `--version`, `-V` | Show the version. |
 | `-1`, `--fast` | Same as -1. |
 | `-9`, `--best` | Same as -9. |
-| `--help`, `-h`, `-H` | Show help. |
-| `--version`, `-V` | Show the version. |
-| `-N`, `--name` | Save the original name and modification time. |
-| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
-| `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
+| `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`gzip -cn --rsyncable FILE` creates a gzip stream whose compressed blocks can be reused by rsync after localized edits. Any gzip reader can decompress it.
 
 `--synchronous` flushes a redirected regular output file on Linux and macOS after processing. Pipes need no file synchronization. On Windows, the command reports the unavailable inherited-output operation before writing any data.
 

@@ -3,26 +3,30 @@
 ///|
 fn compression_options() -> Array[@args.OptionSpec] {
   [
+    @args.flag("ascii", short='a'),
     @args.flag("stdout", short='c').with_spellings([
       "-c", "--stdout", "--to-stdout",
     ]),
-    @args.flag("synchronous"),
-    @args.flag("force", short='f'),
     @args.flag("decompress", short='d').with_spellings([
       "-d", "--decompress", "--uncompress",
     ]),
-    @args.flag("test", short='t'),
-    @args.flag("ascii", short='a'),
+    @args.flag("force", short='f'),
+    @args.flag("help").with_spellings(["--help", "-h", "-H"]),
     @args.flag("keep", short='k'),
     @args.flag("list", short='l'),
     @args.flag("license", short='L'),
-    @args.flag("verbose", short='v'),
     @args.flag("no-name", short='n'),
+    @args.flag("name", short='N'),
     @args.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
+    @args.flag("synchronous"),
+    @args.flag("recursive", short='r'),
+    @args.option("suffix", short='S'),
+    @args.flag("test", short='t'),
+    @args.flag("verbose", short='v'),
+    @args.flag("version").with_spellings(["--version", "-V"]),
     @args.flag("fast", short='1'),
     @args.flag("best", short='9'),
-    @args.flag("help").with_spellings(["--help", "-h", "-H"]),
-    @args.flag("version").with_spellings(["--version", "-V"]),
+    @args.flag("rsyncable"),
     @args.flag("2", short='2').with_spellings(["-2"]),
     @args.flag("3", short='3').with_spellings(["-3"]),
     @args.flag("4", short='4').with_spellings(["-4"]),
@@ -30,15 +34,12 @@ fn compression_options() -> Array[@args.OptionSpec] {
     @args.flag("6", short='6').with_spellings(["-6"]),
     @args.flag("7", short='7').with_spellings(["-7"]),
     @args.flag("8", short='8').with_spellings(["-8"]),
-    @args.flag("name", short='N'),
-    @args.option("suffix", short='S'),
-    @args.flag("recursive", short='r'),
   ]
 }
 
 ///|
 fn help(command : String) -> String {
-  "Usage: {{command}} [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n      --synchronous  Synchronize regular-file standard output on POSIX.\n  -f, --force        Pass uncompressed input through during stream decompression.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -L, --license      Print the GNU gzip license notice.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n".replace(
+  "Usage: {{command}} [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n  -c, --stdout, --to-stdout  Write to stdout and keep input files.\n      --rsyncable  Make rsync-friendly compressed output.\n      --synchronous  Synchronize regular-file standard output on POSIX.\n  -f, --force        Pass uncompressed input through during stream decompression.\n  -a, --ascii        Translate text line endings on Windows.\n  -k, --keep         Keep input files. Named output needs filesystem metadata.\n  -d, --decompress, --uncompress  Decompress (default for gunzip and zcat).\n  -t, --test         Validate compressed input without output.\n  -l, --list         List the sizes, compression ratio and uncompressed name.\n  -L, --license      Print the GNU gzip license notice.\n  -v, --verbose      Show details about each file.\n  -n, --no-name      Omit name/time metadata when compressing.\n  -N, --name         Save the original name and modification time.\n  -q, --quiet, --silent  Suppress warnings.\n  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input.\n  -r, --recursive    Process files in directory trees.\n  -1 .. -9           Compression level (default: -6; last option wins).\n      --fast         Same as -1.\n      --best         Same as -9.\n  -h, -H, --help     display this help and exit\n  -V, --version      display version and exit\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n".replace(
     old="{{command}}",
     new=command,
   )

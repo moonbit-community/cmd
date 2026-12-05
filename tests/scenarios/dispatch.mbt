@@ -245,6 +245,13 @@ pub async fn execute_scenario(
         "yes-stream-lifecycle" =>
           yes_stream_lifecycle_scenario(root, work, oracle_image?)
         "compression-selectors" => compression_selectors_scenario(root, work)
+        "gzip-synchronous-append" => gzip_synchronous_append(root, work)
+        "upstream-gzip-rsync-repeated-1"
+        | "upstream-gzip-rsync-repeated-6"
+        | "upstream-gzip-rsync-repeated-9" =>
+          gzip_rsyncable_short_member(fixture, root, work, oracle_image?)
+        "gzip-rsyncable-edits" =>
+          gzip_rsyncable_edits(root, work, oracle_image?)
         "metadata-relations" =>
           metadata_scenario(
             root,

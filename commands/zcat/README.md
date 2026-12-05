@@ -21,23 +21,26 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 
 | Option | Description |
 | --- | --- |
-| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
-| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
-| `-t`, `--test` | Validate compressed input without output. |
 | `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
+| `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
+| `--help`, `-h`, `-H` | Show help. |
 | `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
 | `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
-| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
-| `--help`, `-h`, `-H` | Show help. |
-| `--version`, `-V` | Show the version. |
-| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
+| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
 | `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
+| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
+| `-t`, `--test` | Validate compressed input without output. |
+| `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
+| `--version`, `-V` | Show the version. |
+| `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`zcat` accepts `--rsyncable` and writes the ordinary decompressed contents of rsyncable gzip streams.
 
 `--synchronous` flushes a redirected regular output file on Linux and macOS after processing. Pipes need no file synchronization. On Windows, the command reports the unavailable inherited-output operation before writing any data.
 

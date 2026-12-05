@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "command": "gunzip",
-  "help": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:synchronous:0}}\n{{help:force:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:license:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
+  "help": "Usage: gunzip [OPTION]... [FILE]...\nProcess gzip streams; no FILE or - reads stdin.\nInput and output use bounded buffers.\n\n{{help:stdout:0}}\n{{help:rsyncable:0}}\n{{help:synchronous:0}}\n{{help:force:0}}\n{{help:ascii:0}}\n{{help:keep:0}}\n{{help:decompress:0}}\n{{help:test:0}}\n{{help:list:0}}\n{{help:license:0}}\n{{help:verbose:0}}\n{{help:no-name:0}}\n{{help:name:0}}\n{{help:quiet:0}}\n{{help:suffix:0}}\n{{help:recursive:0}}\n{{help:fast:0}}\n{{help:fast:1}}\n{{help:best:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -c for named-file compression. -n omits stored names and timestamps.\nNamed-file gzip/gunzip decompression requires -c unless testing with -t or listing with -l.\nzcat writes named inputs to stdout by default.\nCompression levels are ignored when decompressing or testing.\nNamed-file replacement requires filesystem metadata operations. On Windows, use -n with stdin to omit the file timestamp.\n",
   "catalog_options": [
     "stdout",
+    "rsyncable",
     "synchronous",
     "force",
     "decompress",
@@ -30,6 +31,7 @@
   ],
   "readme_options": [
     "stdout",
+    "rsyncable",
     "synchronous",
     "force",
     "test",
@@ -46,6 +48,21 @@
   ],
   "options": [
     {
+      "name": "ascii",
+      "aliases": [
+        "-a",
+        "--ascii"
+      ],
+      "value": "none",
+      "description": "Translate native Windows text line endings. POSIX issues a warning unless quiet.",
+      "short": "a",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -a, --ascii        Translate text line endings on Windows."
+      ]
+    },
+    {
       "name": "stdout",
       "aliases": [
         "-c",
@@ -61,34 +78,6 @@
         "  -c, --stdout, --to-stdout  Write to stdout and keep input files."
       ],
       "parser_spellings": true
-    },
-    {
-      "name": "synchronous",
-      "aliases": [
-        "--synchronous"
-      ],
-      "value": "none",
-      "description": "Synchronize regular-file standard output after processing on Linux and macOS.",
-      "repeatable": true,
-      "allow_attached": false,
-      "help_lines": [
-        "      --synchronous  Synchronize regular-file standard output on POSIX."
-      ]
-    },
-    {
-      "name": "force",
-      "aliases": [
-        "-f",
-        "--force"
-      ],
-      "value": "none",
-      "short": "f",
-      "description": "Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors.",
-      "repeatable": true,
-      "allow_attached": false,
-      "help_lines": [
-        "  -f, --force        Pass uncompressed input through during stream decompression."
-      ]
     },
     {
       "name": "decompress",
@@ -108,34 +97,35 @@
       "parser_spellings": true
     },
     {
-      "name": "test",
+      "name": "force",
       "aliases": [
-        "-t",
-        "--test"
+        "-f",
+        "--force"
       ],
       "value": "none",
-      "description": "Validate compressed input without output.",
-      "short": "t",
+      "short": "f",
+      "description": "Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -t, --test         Validate compressed input without output."
+        "  -f, --force        Pass uncompressed input through during stream decompression."
       ]
     },
     {
-      "name": "ascii",
+      "name": "help",
       "aliases": [
-        "-a",
-        "--ascii"
+        "--help",
+        "-h",
+        "-H"
       ],
       "value": "none",
-      "description": "Translate native Windows text line endings. POSIX issues a warning unless quiet.",
-      "short": "a",
+      "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -a, --ascii        Translate text line endings on Windows."
-      ]
+        "  -h, -H, --help     display this help and exit"
+      ],
+      "parser_spellings": true
     },
     {
       "name": "keep",
@@ -183,21 +173,6 @@
       ]
     },
     {
-      "name": "verbose",
-      "aliases": [
-        "-v",
-        "--verbose"
-      ],
-      "value": "none",
-      "description": "Report compression or test results and show the checksum and time in listings.",
-      "short": "v",
-      "repeatable": true,
-      "allow_attached": false,
-      "help_lines": [
-        "  -v, --verbose      Show details about each file."
-      ]
-    },
-    {
       "name": "no-name",
       "aliases": [
         "-n",
@@ -210,6 +185,21 @@
       "allow_attached": false,
       "help_lines": [
         "  -n, --no-name      Omit name/time metadata when compressing."
+      ]
+    },
+    {
+      "name": "name",
+      "aliases": [
+        "-N",
+        "--name"
+      ],
+      "value": "none",
+      "description": "Save the original name and modification time.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "N",
+      "help_lines": [
+        "  -N, --name         Save the original name and modification time."
       ]
     },
     {
@@ -226,6 +216,94 @@
       "allow_attached": false,
       "help_lines": [
         "  -q, --quiet, --silent  Suppress warnings."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "synchronous",
+      "aliases": [
+        "--synchronous"
+      ],
+      "value": "none",
+      "description": "Synchronize regular-file standard output after processing on Linux and macOS.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --synchronous  Synchronize regular-file standard output on POSIX."
+      ]
+    },
+    {
+      "name": "recursive",
+      "aliases": [
+        "-r",
+        "--recursive"
+      ],
+      "short": "r",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "description": "Process directory entries recursively, including hidden files.",
+      "help_lines": [
+        "  -r, --recursive    Process files in directory trees."
+      ]
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "-S",
+        "--suffix"
+      ],
+      "value": "required",
+      "description": "Try this suffix first when looking for compressed input.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input."
+      ]
+    },
+    {
+      "name": "test",
+      "aliases": [
+        "-t",
+        "--test"
+      ],
+      "value": "none",
+      "description": "Validate compressed input without output.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -t, --test         Validate compressed input without output."
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v",
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Report compression or test results and show the checksum and time in listings.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --verbose      Show details about each file."
+      ]
+    },
+    {
+      "name": "version",
+      "aliases": [
+        "--version",
+        "-V"
+      ],
+      "value": "none",
+      "description": "Show help / package version.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -V, --version      display version and exit"
       ],
       "parser_spellings": true
     },
@@ -261,35 +339,17 @@
       ]
     },
     {
-      "name": "help",
+      "name": "rsyncable",
       "aliases": [
-        "--help",
-        "-h",
-        "-H"
+        "--rsyncable"
       ],
       "value": "none",
-      "description": "Show help / package version.",
+      "description": "Use content-dependent compression blocks for efficient rsync transfers.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -h, -H, --help     display this help and exit"
-      ],
-      "parser_spellings": true
-    },
-    {
-      "name": "version",
-      "aliases": [
-        "--version",
-        "-V"
-      ],
-      "value": "none",
-      "description": "Show help / package version.",
-      "repeatable": true,
-      "allow_attached": false,
-      "help_lines": [
-        "  -V, --version      display version and exit"
-      ],
-      "parser_spellings": true
+        "      --rsyncable  Make rsync-friendly compressed output."
+      ]
     },
     {
       "name": "2",
@@ -374,51 +434,6 @@
       "repeatable": true,
       "allow_attached": false,
       "parser_spellings": true
-    },
-    {
-      "name": "name",
-      "aliases": [
-        "-N",
-        "--name"
-      ],
-      "value": "none",
-      "description": "Save the original name and modification time.",
-      "repeatable": true,
-      "allow_attached": false,
-      "short": "N",
-      "help_lines": [
-        "  -N, --name         Save the original name and modification time."
-      ]
-    },
-    {
-      "name": "suffix",
-      "aliases": [
-        "-S",
-        "--suffix"
-      ],
-      "value": "required",
-      "description": "Try this suffix first when looking for compressed input.",
-      "short": "S",
-      "repeatable": true,
-      "allow_attached": true,
-      "help_lines": [
-        "  -S SUF, --suffix=SUF  Try SUF first when looking for compressed input."
-      ]
-    },
-    {
-      "name": "recursive",
-      "aliases": [
-        "-r",
-        "--recursive"
-      ],
-      "short": "r",
-      "value": "none",
-      "repeatable": true,
-      "allow_attached": false,
-      "description": "Process directory entries recursively, including hidden files.",
-      "help_lines": [
-        "  -r, --recursive    Process files in directory trees."
-      ]
     }
   ],
   "tables": []

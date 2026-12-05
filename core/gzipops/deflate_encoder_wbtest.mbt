@@ -87,3 +87,32 @@ async test "gzip encoding levels preserve envelope checksum and empty payloads" 
     assert_true(output.bytes.is_empty())
   }
 }
+
+///|
+async test "rsyncable compression preserves bytes and counts across fragmented reads" {
+  let data = deflate_noise(88000) + Bytes::make(12000, b'\x00')
+  async fn compressed(chunk : Int32) -> Bytes {
+    let input = byte_feed(data, chunk)
+    defer input.close()
+    let encoded = Collected::new()
+    encode(input, encoded, rsyncable=true, on_sizes=sizes => {
+      assert_eq(sizes.uncompressed, data.length().to_int64())
+      assert_eq(sizes.compressed, encoded.bytes.length().to_int64())
+      assert_eq(sizes.overhead, 18L)
+    })
+    Bytes::from_array(encoded.bytes)
+  }
+  let whole = compressed(65536)
+  assert_true(compressed(113) == whole)
+  assert_true(@flate.inflate_exact(whole[10:whole.length() - 8]) == data)
+}
+
+///|
+test "rsyncable windows fill before the first hit and bound runs of equal bytes" {
+  let window = RsyncWindow::new()
+  let zeros = Bytes::make(4096, b'\x00')
+  assert_eq(window.boundary(zeros[:]), None)
+  assert_eq(window.boundary(b"\x00"[:]), Some(1))
+  assert_eq(window.boundary(zeros[:257]), None)
+  assert_eq(window.boundary(zeros[:1]), Some(1))
+}

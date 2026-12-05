@@ -106670,6 +106670,1041 @@
         "windows"
       ],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-stdin",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-repeat",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-repeat",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-abbreviated",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-abbreviated",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-abbreviated-long",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-abbreviated-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-ambiguous",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-ambiguous-before-license",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-ambiguous-before-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-ignored-after-license",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-ignored-after-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-value",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-empty-value",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-empty-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-invalid-before",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-invalid-before",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-forced-plain",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-forced-plain",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-forced-tail",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-forced-tail",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-joined",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-joined",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-test",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-bad-test",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-bad-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-bad-crc",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-bad-crc",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-list",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-test-verbose",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-test-verbose",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-license",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-named",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-named",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-multi",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-multi",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-missing",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-suffix",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-invalid-suffix",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-invalid-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-empty-1",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-empty-1",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-empty-6",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-empty-6",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-empty-9",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-empty-9",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-literal-1",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-literal-1",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-literal-6",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-literal-6",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-literal-9",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-literal-9",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-binary-1",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-binary-1",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-binary-6",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-binary-6",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-binary-9",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-binary-9",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-repeated-1",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-repeated-1",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-repeated-6",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-repeated-6",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gzip-rsync-repeated-9",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "upstream-gzip-rsync-repeated-9",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-stdin",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-repeat",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-repeat",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-abbreviated",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-abbreviated",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-abbreviated-long",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-abbreviated-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-ambiguous",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-ambiguous-before-license",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-ambiguous-before-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-ignored-after-license",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-ignored-after-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-value",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-empty-value",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-empty-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-invalid-before",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-invalid-before",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-forced-plain",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-forced-plain",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-forced-tail",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-forced-tail",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-joined",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-joined",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-test",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-bad-test",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-bad-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-bad-crc",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-bad-crc",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-list",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-test-verbose",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-test-verbose",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-license",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-named",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-named",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-multi",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-multi",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-missing",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-suffix",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-gunzip-rsync-invalid-suffix",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "upstream-gunzip-rsync-invalid-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-stdin",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-repeat",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-repeat",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-abbreviated",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-abbreviated",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-abbreviated-long",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-abbreviated-long",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-ambiguous",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-ambiguous-before-license",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-ambiguous-before-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-ignored-after-license",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-ignored-after-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-value",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-empty-value",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-empty-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-invalid-before",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-invalid-before",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-forced-plain",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-forced-plain",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-forced-tail",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-forced-tail",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-joined",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-joined",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-test",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-bad-test",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-bad-test",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-bad-crc",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-bad-crc",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-list",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-test-verbose",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-test-verbose",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-license",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-license",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-named",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-named",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-multi",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-multi",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-missing",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-suffix",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-zcat-rsync-invalid-suffix",
+      "command": "zcat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zcat.json",
+      "case_id": "upstream-zcat-rsync-invalid-suffix",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:gzip-synchronous-append",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gunzip.json",
+      "case_id": "gzip-synchronous-append",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:gzip-synchronous-append",
+      "command": "gunzip",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::gzip-synchronous-append",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:gzip-rsyncable-edits",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/gzip.json",
+      "case_id": "gzip-rsyncable-edits",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:gzip-rsyncable-edits",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::gzip-rsyncable-edits",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-gzip-rsync-repeated-1",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-gzip-rsync-repeated-1",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-gzip-rsync-repeated-6",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-gzip-rsync-repeated-6",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "scenario:upstream-gzip-rsync-repeated-9",
+      "command": "gzip",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::upstream-gzip-rsync-repeated-9",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }
