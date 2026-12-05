@@ -121,3 +121,15 @@ test "idle timeout rejects non-positive and invalid values" {
   assert_rejected("2147483.648")
   assert_rejected("1e100")
 }
+
+///|
+test "operand positions count option occurrences and preserve literal arguments" {
+  let positions = []
+  let args = parse(
+    ["first", "-vv", "-o", "--value", "middle", "--", "-v"],
+    [flag("verbose", short='v'), option("output", short='o')],
+    on_operand=(arg, count) => positions.push((arg, count)),
+  )
+  assert_eq(positions, [("first", 0), ("middle", 3), ("-v", 3)])
+  assert_eq(args.order, ["verbose", "verbose", "output"])
+}

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Use UTC in verbose listings.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
+  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Use UTC in verbose listings.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
 }
 
 ///|
@@ -35,5 +35,10 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("ignore-zeros", short='i'),
     @cli.option("blocking-factor", short='b'),
     @cli.option("record-size"),
+    @cli.option("starting-file", short='K'),
+    @cli.flag("same-order", short='s').with_spellings([
+      "-s", "--same-order", "--preserve-order",
+    ]),
+    @cli.optional("occurrence"),
   ]
 }

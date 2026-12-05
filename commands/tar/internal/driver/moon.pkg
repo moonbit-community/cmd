@@ -8,6 +8,7 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
   "cli/core/cli",
+  "cli/core/textwidth",
   "cli/core/archivefs",
   "cli/core/time_zone",
   "cli/tar/internal/ustar",

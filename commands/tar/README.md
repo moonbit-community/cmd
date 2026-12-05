@@ -41,9 +41,14 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `-i`, `--ignore-zeros` | Read past zero blocks to process concatenated archives. |
 | `-b VALUE`, `--blocking-factor VALUE` | Set the archive record size in 512-byte blocks. The default is 20 blocks. |
 | `--record-size VALUE` | Set the archive record size in bytes, a multiple of 512. |
+| `-K VALUE`, `--starting-file VALUE` | Begin matching at this member's first appearance. |
+| `-s`, `--same-order`, `--preserve-order` | Process requested names in their archive order. |
+| `--occurrence[=VALUE]` | Select the numbered occurrence of each requested member, starting at one. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Use `tar -xOf archive.tar --occurrence=2 name` to read the second copy of a named member. A bare `--occurrence` selects the first. `-K MEMBER` starts matching at that member, and `-s` processes the requested names in archive order. A missing name or requested occurrence exits with status 2 after reporting the matches already found.
 
 `tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
 

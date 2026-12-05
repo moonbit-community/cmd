@@ -91,6 +91,8 @@ In the workspace, `expand` and `unexpand` share tab-stop parsing and overflow di
 
 Wget takes the decimal prefix of the first `Content-Length` field. `--ignore-length` reads to the final chunk or connection close. `--content-on-error` saves HTTP error bodies and retains exit 8. Exhausting explicitly requested HTTP status retries returns 4. Authentication failures discard the body and exit 6. HTTP 204 skips opening a destination, and a conditional 304 preserves the local file.
 
+GNU tar member selection supports numbered occurrences, starting members and names supplied in archive order. Each name follows the recursion setting in effect at its position. Listing and stdout extraction can finish at the requested occurrence. `-xO` writes regular file payloads. Filesystem extraction validates the archive before writing.
+
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
 necessarily mean its requested operation is available. The limits below

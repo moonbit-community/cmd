@@ -1,6 +1,7 @@
 ///|
 priv suberror TarUsage {
   TarUsage(String)
+  TarSyntax(String)
 }
 
 ///|
@@ -41,14 +42,29 @@ fn record_bytes(value : String) -> UInt64? {
 }
 
 ///|
-fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32) raise {
+fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32, UInt64) raise {
   let factors = parsed.values("blocking-factor").iter()
   let sizes = parsed.values("record-size").iter()
   let counts = parsed.values("strip-components").iter()
+  let occurrences = parsed.occurrences.get("occurrence").unwrap_or([]).iter()
   let mut record_size = 10240UL
   let mut strip = 0
+  let mut occurrence = 0UL
   for option in parsed.order {
     match option {
+      "occurrence" =>
+        match occurrences.next().unwrap() {
+          None => occurrence = 1UL
+          Some(arg) => {
+            guard number(arg[:]) is Some(n) else {
+              raise @archivefs.ArchiveError(
+                diagnostic_name(@utf8.encode(arg)) +
+                ": Invalid number\ntar: Error is not recoverable: exiting now",
+              )
+            }
+            occurrence = n
+          }
+        }
       "strip-components" => {
         let arg = counts.next().unwrap()
         guard number(arg[:]) is Some(n) else {
@@ -86,5 +102,5 @@ fn record_options(parsed : @cli.ParsedArgs) -> (Int32, Int32) raise {
       "record size exceeds the 64 MiB archive limit",
     )
   }
-  (record_size.to_int(), strip)
+  (record_size.to_int(), strip, occurrence)
 }

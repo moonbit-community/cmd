@@ -1,30 +1,53 @@
 ///|
-fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise {
+fn parse_args(
+  args : ArrayView[String],
+) -> (@cli.ParsedArgs, Array[Int32]) raise {
   let specs = option_specs()
-  guard args is [first, ..] && !first.is_empty() && !first.has_prefix("-") else {
-    return @cli.parse(args, specs)
-  }
-  let expanded : Array[String] = []
-  let mut next = 1
-  for letter in first {
-    expanded.push("-" + letter.to_string())
-    if specs.any(spec => spec.short == Some(letter) && spec.takes_value) {
-      guard args.get(next) is Some(arg) else {
-        raise TarUsage(
-          "Old option '" + letter.to_string() + "' requires an argument.",
-        )
+  let tokens = if args is [first, ..] &&
+    !first.is_empty() &&
+    !first.has_prefix("-") {
+    let expanded : Array[String] = []
+    let mut next = 1
+    for letter in first {
+      expanded.push("-" + letter.to_string())
+      if specs.any(spec => spec.short == Some(letter) && spec.takes_value) {
+        guard args.get(next) is Some(arg) else {
+          raise TarUsage(
+            "Old option '" + letter.to_string() + "' requires an argument.",
+          )
+        }
+        expanded.push(arg)
+        next += 1
       }
-      expanded.push(arg)
-      next += 1
     }
+    expanded.append(args[next:])
+    expanded[:]
+  } else {
+    args
   }
-  expanded.append(args[next:])
-  @cli.parse(expanded, specs)
+  let positions = []
+  let parsed = @cli.parse(tokens, specs, on_operand=(_, preceding) => {
+    positions.push(preceding)
+  }) catch {
+    @cli.CliError(kind=MissingOptionValue, option="starting-file", ..) =>
+      raise TarSyntax(
+        if tokens.last() == Some("--starting-file") {
+          "option '--starting-file' requires an argument"
+        } else {
+          "option requires an argument -- 'K'"
+        },
+      )
+    @cli.CliError(kind=UnexpectedOptionValue, option~, ..) if option
+      is ("same-order" | "preserve-order") =>
+      raise TarSyntax("option '--" + option + "' doesn't allow an argument")
+    error => raise error
+  }
+  (parsed, positions)
 }
 
 ///|
 async fn tar(args : ArrayView[String]) -> Unit {
-  let parsed = parse_args(args)
+  let (parsed, positions) = parse_args(args)
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -62,7 +85,26 @@ async fn tar(args : ArrayView[String]) -> Unit {
       "--skip-old-files and --keep-old-files cannot be used together",
     )
   }
-  let (record_size, strip) = record_options(parsed)
+  let (record_size, strip, occurrence) = record_options(parsed)
+  let start = parsed.last_value("starting-file")
+  let same_order = parsed.contains("same-order")
+  if occurrence != 0UL && parsed.operands.is_empty() {
+    raise TarUsage("--occurrence is meaningless without a file list")
+  }
+  if mode == "create" {
+    let conflict = if occurrence != 0UL {
+      Some("--occurrence")
+    } else if start is Some(_) {
+      Some("--starting-file")
+    } else if same_order {
+      Some("--same-order")
+    } else {
+      None
+    }
+    if conflict is Some(option) {
+      raise TarUsage("'" + option + "' cannot be used with '-c'")
+    }
+  }
   let index = match parsed.last_value("index-file") {
     Some(path) =>
       Some(
@@ -137,27 +179,33 @@ async fn tar(args : ArrayView[String]) -> Unit {
   } else {
     input
   }
-  let entries = @ustar.read(bytes, ignore_zeros=parsed.contains("ignore-zeros"))
-  let wanted = parsed.operands
-  let seen : Set[String] = Set([])
-  let selected = entries.filter(entry => {
-    if wanted.is_empty() {
-      return true
-    }
-    let mut match_entry = false
-    for name in wanted {
-      if entry.name == name ||
-        (
-          recursive &&
-          entry.name.has_prefix(name.trim_end(chars="/").to_owned() + "/")
-        ) ||
-        entry.name == name + "/" {
-        seen.insert(name)
-        match_entry = true
+  let names : Array[@ustar.Operand] = []
+  let mut recursive_name = true
+  let mut option_index = 0
+  for i, name in parsed.operands {
+    while option_index < positions[i] {
+      match parsed.order[option_index] {
+        "recursion" => recursive_name = true
+        "no-recursion" => recursive_name = false
+        _ => ()
       }
+      option_index += 1
     }
-    match_entry
-  })
+    names.push({ name, recursive: recursive_name, })
+  }
+  let selection = @ustar.Selection::new(
+    names,
+    occurrence~,
+    recursive~,
+    same_order~,
+    start?,
+  )
+  let selected = @ustar.read(
+    bytes,
+    ignore_zeros=parsed.contains("ignore-zeros"),
+    selection~,
+    validate_tail=mode == "extract" && !parsed.contains("to-stdout"),
+  )
   let show_transformed = parsed.contains("show-transformed-names")
   let extraction : Array[@archivefs.Member] = []
   for entry in selected {
@@ -184,11 +232,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       if parsed.contains("to-stdout") {
         match entry.content {
           Regular(payload) => @stdio.stdout.write(payload)
-          Directory => ()
-          Special =>
-            raise @archivefs.ArchiveError(
-              "unsupported archive member: " + entry.name,
-            )
+          Directory | Special => ()
         }
       } else {
         extraction.push({ name: stripped, content: entry.content, })
@@ -203,14 +247,21 @@ async fn tar(args : ArrayView[String]) -> Unit {
       skip_existing=parsed.contains("skip-old-files"),
     )
   }
-  let mut missing = false
-  for name in wanted {
-    if !seen.contains(name) {
-      @stdio.stderr.text.write("tar: " + name + ": Not found in archive\n")
-      missing = true
+  let missing = selection.missing()
+  for item in missing {
+    let (name, reason) = match item {
+      NotFound(name) => (name, ": Not found in archive\n")
+      MissingOccurrence(name) =>
+        (name, ": Required occurrence not found in archive\n")
     }
+    if looks_like_pattern(name) {
+      @stdio.stderr.text.write(
+        "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
+      )
+    }
+    @stdio.stderr.text.write("tar: " + diagnostic_name(name) + reason)
   }
-  if missing {
+  if !missing.is_empty() {
     raise @archivefs.ArchiveError(
       "Exiting with failure status due to previous errors",
     )
@@ -222,6 +273,15 @@ pub async fn run_main() -> Unit {
   let err = try tar(@env.args()[1:]) catch {
     TarUsage(msg) =>
       msg + "\nTry 'tar --help' or 'tar --usage' for more information."
+    TarSyntax(msg) => {
+      @stdio.stderr.text.write(
+        "tar: " +
+        msg +
+        "\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      )
+      @env.exit(64)
+      return
+    }
     @archivefs.ArchiveError(msg) => msg
     @cli.CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()

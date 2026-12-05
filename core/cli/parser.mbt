@@ -72,10 +72,13 @@ fn missing_value(spec : OptionSpec) -> CliError {
 ///|
 /// For the selected required long options, an empty attached value is a missing
 /// argument. The diagnostic preserves the trailing equals sign.
+/// For positional options, on_operand reports each operand and the number of
+/// preceding entries in the result's option order.
 pub fn parse(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
   nonempty_attached~ : ArrayView[String] = [],
+  on_operand? : (String, Int32) -> Unit,
 ) -> ParsedArgs raise CliError {
   let occurrences : Map[String, Array[String?]] = Map([])
   let operands : Array[String] = []
@@ -91,6 +94,9 @@ pub fn parse(
     }
     if !options || arg == "-" || !arg.has_prefix("-") {
       operands.push(arg)
+      if on_operand is Some(observe) {
+        observe(arg, order.length())
+      }
       index += 1
       continue
     }

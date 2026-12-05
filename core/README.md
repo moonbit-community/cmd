@@ -28,6 +28,7 @@ assert_eq(args.operands, ["input.txt"])
 ```
 
 Commands that distinguish `--option=` from `--option ''` can pass the relevant option names in `nonempty_attached` to `cli.parse`. Separate empty arguments stay available to the command.
+The optional `on_operand` callback receives each operand and the count of preceding option occurrences. GNU tar uses that position to apply recursion settings to each requested member.
 
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.

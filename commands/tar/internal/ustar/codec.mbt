@@ -51,9 +51,12 @@ pub struct Entry {
 pub fn read(
   bytes : BytesView,
   ignore_zeros~ : Bool = false,
+  selection? : Selection,
+  validate_tail~ : Bool = true,
 ) -> Array[Entry] raise {
   let entries = []
   let mut offset = 0
+  let mut count = 0
   while bytes.length() - offset >= BLOCK {
     let header = bytes[offset:offset + BLOCK]
     offset += BLOCK
@@ -91,10 +94,22 @@ pub fn read(
       b'1' | b'2' | b'3' | b'4' | b'6' if length == 0 => Special
       _ => raise @archivefs.ArchiveError("unsupported ustar header: " + name)
     }
-    guard entries.length() < @archivefs.MAX_ENTRIES else {
+    guard count < @archivefs.MAX_ENTRIES else {
       raise @archivefs.ArchiveError("too many archive members")
     }
-    entries.push({ name, content, header, })
+    count += 1
+    let entry = { name, content, header, }
+    match selection {
+      Some(selected) => {
+        if selected.select(entry) {
+          entries.push(entry)
+        }
+        if selected.complete && !validate_tail {
+          return entries
+        }
+      }
+      None => entries.push(entry)
+    }
     offset += length + padding
   }
   if ignore_zeros && offset > 0 && offset == bytes.length() {

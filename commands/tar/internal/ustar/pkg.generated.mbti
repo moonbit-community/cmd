@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn read(BytesView, ignore_zeros? : Bool) -> Array[Entry] raise
+pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
 pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Bytes raise
 
@@ -21,6 +21,22 @@ pub struct Entry {
 }
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name? : String) -> String raise
 pub fn Entry::strip_name(Self, Int32) -> String
+
+pub(all) enum MissingMember {
+  NotFound(Bytes)
+  MissingOccurrence(Bytes)
+}
+
+pub(all) struct Operand {
+  name : String
+  recursive : Bool
+}
+
+pub struct Selection {
+  // private fields
+}
+pub fn Selection::missing(Self) -> Array[MissingMember]
+pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, recursive~ : Bool, same_order~ : Bool, start? : String) -> Self
 
 // Type aliases
 

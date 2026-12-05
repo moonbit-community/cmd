@@ -15,7 +15,7 @@ pub fn option(String, short? : Char, repeatable? : Bool, allow_attached? : Bool)
 
 pub fn optional(String, short? : Char, repeatable? : Bool) -> OptionSpec
 
-pub fn parse(ArrayView[String], ArrayView[OptionSpec], nonempty_attached? : ArrayView[String]) -> ParsedArgs raise CliError
+pub fn parse(ArrayView[String], ArrayView[OptionSpec], nonempty_attached? : ArrayView[String], on_operand? : (String, Int32) -> Unit) -> ParsedArgs raise CliError
 
 pub fn parse_gnu_flags(ArrayView[String], ArrayView[OptionSpec], posix~ : Bool, stop~ : ArrayView[String]) -> (@set.Set[String], Array[String]) raise Failure
 

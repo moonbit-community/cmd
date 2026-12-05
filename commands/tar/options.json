@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
   "catalog_options": [
     "create",
     "list",
@@ -25,7 +25,10 @@
     "index-file",
     "ignore-zeros",
     "blocking-factor",
-    "record-size"
+    "record-size",
+    "starting-file",
+    "same-order",
+    "occurrence"
   ],
   "options": [
     {
@@ -357,6 +360,51 @@
       "help_lines": [
         "      --record-size=BYTES      set the archive record size"
       ]
+    },
+    {
+      "name": "starting-file",
+      "aliases": [
+        "-K",
+        "--starting-file"
+      ],
+      "value": "required",
+      "description": "Begin matching at this member's first appearance.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -K, --starting-file=MEMBER   start at the first matching member"
+      ],
+      "short": "K"
+    },
+    {
+      "name": "same-order",
+      "aliases": [
+        "-s",
+        "--same-order",
+        "--preserve-order"
+      ],
+      "value": "none",
+      "description": "Process requested names in their archive order.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --same-order, --preserve-order  process names in archive order"
+      ],
+      "short": "s",
+      "parser_spellings": true
+    },
+    {
+      "name": "occurrence",
+      "aliases": [
+        "--occurrence"
+      ],
+      "value": "optional",
+      "description": "Select the numbered occurrence of each requested member, starting at one.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --occurrence[=NUMBER]   select a numbered occurrence of each named member"
+      ]
     }
   ],
   "tables": [
@@ -386,7 +434,10 @@
         "index-file",
         "ignore-zeros",
         "blocking-factor",
-        "record-size"
+        "record-size",
+        "starting-file",
+        "same-order",
+        "occurrence"
       ]
     }
   ]
