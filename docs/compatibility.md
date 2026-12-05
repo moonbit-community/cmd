@@ -124,7 +124,7 @@ identify the principal refusals and platform differences.
 | [basename](../commands/basename/README.md) | Lexical basename and literal suffix removal; multiple and NUL-separated output. | No filesystem lookup. |
 | [cat](../commands/cat/README.md) | Streaming concatenation, line numbering and visible byte formatting. | Byte-oriented display; -u has no effect. |
 | [chmod](../commands/chmod/README.md) | POSIX numeric modes and symbolic expressions with a known final regular-file mode. | Omitted classes, results depending on the old mode, reference modes and Windows remain unsupported. |
-| [cksum](../commands/cksum/README.md) | POSIX CRC and selected digest families; modern digest manifests. | No legacy-algorithm manifest checks; raw output is single-input. |
+| [cksum](../commands/cksum/README.md) | POSIX CRC, IEEE CRC-32, digest manifests and GNU option ordering. | `--debug` names the Wasm CRC implementation. Raw output requires a single input. |
 | [cmp](../commands/cmp/README.md) | Byte comparison with skip/limit, quiet and list modes. | C-byte diagnostics. |
 | [column](../commands/column/README.md) | Grid and table layout, UTF-8 cell widths, ANSI-aware table fields and temporary spooling. | Automatic terminal width and extended util-linux table options have limits. |
 | [comm](../commands/comm/README.md) | Three-column sorted comparison, order checks, custom delimiters and totals. | C and C.UTF-8 byte ordering. |
@@ -224,7 +224,11 @@ Curl variables use case-sensitive ASCII names of 1 through 127 bytes. Byte range
 On Linux, a missing `/etc/localtime` with unset `TZ` selects UTC. Named zone files take precedence. For an inline daylight timezone without dates, a host with no `posixrules` file uses the GNU fallback transitions in March and November. An installed custom `posixrules` table used without a matching named zone still requires explicit transition dates.
 
 `cksum -a crc32b` computes the IEEE CRC-32 of the input bytes. The default
-`cksum` uses the POSIX CRC and folds in the byte count. Gzip checks the optional
+`cksum` uses the POSIX CRC and folds in the byte count. With `--debug`, the
+default CRC reports its lookup table once after the first input opens. IEEE
+CRC-32 reports its slicing-by-8 implementation for each opened input.
+Checking a manifest or computing another digest emits no backend message.
+Gzip checks the optional
 header CRC and each member's IEEE CRC-32 and uncompressed size, including in
 `-t` mode. A trailer error can follow bytes already written to stdout. In output mode gzip stops after a corrupt trailer. In test mode it reports bad trailers in later operands. Gzip
 format diagnostics give the command, operand and cause, such as

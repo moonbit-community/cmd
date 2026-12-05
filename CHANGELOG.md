@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `cksum` reports its CRC implementation with `--debug` and follows GNU option abbreviations, argument ordering and digest length diagnostics.
 - Development `wc` reports its line counter with `--debug` and follows GNU option abbreviations, error ordering and file-list diagnostics.
 
 - Development `gzip`, `gunzip` and `zcat` handle the GNU license action, option abbreviations and ordered argument errors.

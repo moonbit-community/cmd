@@ -181,6 +181,7 @@
         "--warn",
         "--zero",
         "--check",
+        "--debug",
         "--quiet",
         "--base64",
         "--length",
@@ -191,9 +192,7 @@
         "--algorithm",
         "--ignore-missing"
       ],
-      "unmapped": [
-        "--debug"
-      ]
+      "unmapped": []
     },
     "clear": {
       "reference": "ncurses 6.4 / Ubuntu 24.04",

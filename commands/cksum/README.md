@@ -22,12 +22,13 @@ Default output contains the POSIX CRC checksum, byte count and optional filename
 
 | Option | Description |
 | --- | --- |
-| `-a VALUE`, `--algorithm VALUE` | Select the checksum algorithm listed above. |
 | `-l VALUE`, `--length VALUE` | SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8 |
-| `--untagged` | omit algorithm tags (modern digests default to tags) |
 | `-c`, `--check` | read checksum records and verify files |
 | `--quiet` | suppress successful verification output |
 | `--status` | suppress verification results and summaries |
+| `-a VALUE`, `--algorithm VALUE` | Select the checksum algorithm listed above. |
+| `--debug` | Report the CRC implementation on standard error. |
+| `--untagged` | omit algorithm tags (modern digests default to tags) |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
@@ -37,6 +38,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
+
+`--debug` reports the POSIX CRC lookup table once per invocation or the IEEE CRC-32 implementation for each opened input. Other algorithms run silently. Long options accept unique abbreviations. With `POSIXLY_CORRECT` set, option parsing ends at the first file.
 
 - Supported algorithms include bsd, sysv, crc, crc32b, md5, sha1, sha224, sha256, sha384, sha512, sha2, sha3, blake2b and sm3.
 - Legacy checksum algorithms do not support manifest checking. Raw output requires one input. Binary/text flags select manifest markers without translating file bytes.

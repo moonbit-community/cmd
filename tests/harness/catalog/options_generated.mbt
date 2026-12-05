@@ -15,8 +15,8 @@ fn command_options(name : String) -> Array[String] {
     "chmod" => ["recursive", "reference", "verbose", "symbolic-assignment"]
     "cksum" =>
       [
-        "algorithm", "length", "base64", "raw", "untagged", "tag", "binary", "text",
-        "zero", "check", "ignore-missing", "quiet", "status", "strict", "warn",
+        "algorithm", "length", "debug", "base64", "raw", "untagged", "tag", "binary",
+        "text", "zero", "check", "ignore-missing", "quiet", "status", "strict", "warn",
       ]
     "clear" => ["terminal", "keep-scrollback", "curses-version"]
     "cmp" => ["bytes", "ignore-initial", "silent", "verbose", "print-bytes"]

@@ -1,5 +1,5 @@
 ///|
-async fn wc_debug_backend(
+async fn acceleration_backend(
   fixture : @harness.Case,
   root : String,
   work : String,
@@ -15,7 +15,7 @@ async fn wc_debug_backend(
   let result = scenario_run(
     work,
     root,
-    "wc",
+    fixture.command,
     fixture.args,
     stdin=input,
     cwd=work,
@@ -41,7 +41,7 @@ async fn wc_debug_backend(
     for name, value in fixture.environment {
       args.append(["-e", name + "=" + value])
     }
-    args.append([image, "wc", ..fixture.args])
+    args.append([image, fixture.command, ..fixture.args])
     let original = @harness.run_oracle_with_deadline(
       "docker",
       args,
@@ -53,20 +53,37 @@ async fn wc_debug_backend(
     assert_eq(original.cleanup_error, None)
     assert_eq(original.output.status, result.status)
     assert_eq(original.output.stdout, expected)
+    let ieee = messages.contains("using slicing-by-8 CRC32B software support")
+    let (targets, backend) = match fixture.command {
+      "wc" =>
+        (
+          ["avx512", "avx2", "neon"],
+          "wc: using WebAssembly SIMD128 for line counting",
+        )
+      _ if ieee =>
+        (["pclmul"], "cksum: using slicing-by-8 CRC32B software support")
+      _ =>
+        (
+          ["avx512", "avx2", "pclmul", "vmull"],
+          "cksum: using software CRC lookup table",
+        )
+    }
     let lines = @utf8.decode(original.output.stderr).split("\n")
     let normalized = []
     let probed : Set[String] = Set([])
     for line in lines {
-      let target = ["avx512", "avx2", "neon"]
+      let target = targets
         .iter()
         .find_first(name => {
-          line == ("wc: " + name + " support not detected")[:] ||
-          line == ("wc: using " + name + " hardware support")[:]
+          line == (fixture.command + ": " + name + " support not detected")[:] ||
+          line == (fixture.command + ": using " + name + " hardware support")[:]
         })
       if target is Some(name) {
-        assert_false(probed.contains(name))
-        if probed.is_empty() {
-          normalized.push("wc: using WebAssembly SIMD128 for line counting")
+        if !ieee {
+          assert_false(probed.contains(name))
+        }
+        if ieee || probed.is_empty() {
+          normalized.push(backend)
         }
         probed.insert(name)
       } else {
