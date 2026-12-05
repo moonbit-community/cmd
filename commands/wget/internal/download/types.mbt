@@ -11,7 +11,6 @@ using @netops {
   with_failure_context,
   response_body_failure,
   has_basic_challenge,
-  uses_basic_authentication,
   invalid_url,
 }
 
@@ -56,6 +55,8 @@ pub(all) struct Options {
   connect_timeout_ms : Int32
   idle_timeout_ms : Int32
   fail_on_http_error : Bool
+  content_on_error : Bool
+  ignore_length : Bool
   http_error_statuses : Array[Int32]
   resume_from : Int64?
   keep_output_on_not_modified : Bool
@@ -78,6 +79,8 @@ pub fn options(
   connect_timeout_ms~ : Int32 = 30_000,
   idle_timeout_ms~ : Int32 = 30_000,
   fail_on_http_error~ : Bool = false,
+  content_on_error~ : Bool = false,
+  ignore_length~ : Bool = false,
   http_error_statuses~ : Array[Int32] = [],
   resume_from? : Int64,
   keep_output_on_not_modified~ : Bool = false,
@@ -98,6 +101,8 @@ pub fn options(
     connect_timeout_ms,
     idle_timeout_ms,
     fail_on_http_error,
+    content_on_error,
+    ignore_length,
     http_error_statuses,
     resume_from,
     keep_output_on_not_modified,

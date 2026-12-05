@@ -169,3 +169,14 @@ async test "an ignored length preserves the original response fields and reads u
     })
   })
 }
+
+///|
+test "status-specific body handling preserves HEAD and successful CONNECT framing" {
+  assert_false(response_has_body(304, Get))
+  assert_true(response_has_body(304, Get, status_has_body=code => code == 304))
+  for (request_method, code) in [(Head, 304), (Get, 103), (Connect, 200)] {
+    assert_false(
+      response_has_body(code, request_method, status_has_body=_ => true),
+    )
+  }
+}

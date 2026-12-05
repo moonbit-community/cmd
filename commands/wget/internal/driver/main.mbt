@@ -185,14 +185,11 @@ fn can_retry(
   status : Int32?,
   message : String,
 ) -> Bool {
-  let retry_http = match status {
-    Some(value) => options.retry_http_statuses.contains(value)
-    None => false
-  }
-  if retry_http {
-    return true
-  }
-  if !@download.retryable_failure(kind, status) {
+  if !@download.retryable_failure(
+      kind,
+      status,
+      retry_on_status=options.retry_http_statuses,
+    ) {
     return false
   }
   kind != @netops.ConnectionFailure ||
@@ -403,11 +400,15 @@ async fn download_one(
   if !headers.any(header => header.name.to_lower() == "accept") {
     headers.push(@netops.http_header("Accept", "*/*"))
   }
-  if !options.spider && options.timestamping && options.output_document is None {
-    match timestamp_header(label) {
-      Some(header) => headers.push(header)
-      None => ()
-    }
+  let conditional = if !options.spider &&
+    options.timestamping &&
+    options.output_document is None {
+    timestamp_header(label)
+  } else {
+    None
+  }
+  if conditional is Some(header) {
+    headers.push(header)
   }
   let interactive = !options.quiet &&
     options.log_file is None &&
@@ -447,13 +448,15 @@ async fn download_one(
         connect_timeout_ms=options.connect_timeout_ms,
         idle_timeout_ms=options.read_timeout_ms,
         fail_on_http_error=true,
-        http_error_statuses=if options.timestamping { [] } else { [304] },
+        content_on_error=options.content_on_error,
+        ignore_length=options.ignore_length,
+        http_error_statuses=if conditional is Some(_) { [] } else { [304] },
         resume_from?=if progress.downloaded > 0L {
           Some(progress.downloaded)
         } else {
           None
         },
-        keep_output_on_not_modified=options.timestamping,
+        keep_output_on_not_modified=conditional is Some(_),
         cookie_jar?=jar,
         basic_user?=options.user,
         basic_password?=options.password,
@@ -538,6 +541,9 @@ async fn download_one(
           continue
         }
         log.write("wget: \{message}\n")
+        if retryable && kind == @netops.HttpStatusFailure {
+          return 4
+        }
         return exit_code(kind)
       }
       err => {
@@ -649,6 +655,13 @@ pub async fn run_main() -> Unit {
     return
   }
   let options = parse_options(configured_arguments(@env.args()[1:])) catch {
+    ShowUsage => {
+      @stdio.stderr.write(
+        "Usage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n",
+      )
+      @env.exit(2)
+      return
+    }
     UsageError(message) => {
       @stdio.stderr.write("wget: \{message}\n")
       @env.exit(2)

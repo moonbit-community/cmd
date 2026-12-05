@@ -18,6 +18,8 @@ priv struct Options {
   mut retry_delay_ms : Int32
   mut max_redirects : Int32
   mut content_disposition : Bool
+  mut content_on_error : Bool
+  mut ignore_length : Bool
   headers : Array[@netops.HttpHeader]
   mut request_method : @netops.HttpMethod
   mut method_explicit : Bool
@@ -63,6 +65,8 @@ fn default_options() -> Options {
     retry_delay_ms: DEFAULT_RETRY_DELAY_MS,
     max_redirects: DEFAULT_MAX_REDIRECTS,
     content_disposition: DEFAULT_CONTENT_DISPOSITION,
+    content_on_error: false,
+    ignore_length: false,
     headers: [],
     request_method: @netops.Get,
     method_explicit: false,
@@ -164,9 +168,26 @@ fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
 }
 
 ///|
+fn boolean_value(name : String, value : String) -> Bool raise UsageError {
+  match value.to_lower() {
+    "on" | "yes" | "1" => true
+    "off" | "no" | "0" => false
+    _ =>
+      raise UsageError(
+        name + ": Invalid boolean '" + value + "'; use `on' or `off'.",
+      )
+  }
+}
+
+///|
+fn attached_boolean(name : String) -> Bool {
+  name is ("--ignore-length" | "--content-on-error" | "--auth-no-challenge")
+}
+
+///|
 fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   let specs = option_specs()
-  let parsed = @cli.parse(auth_arguments(args, specs), specs) catch {
+  let parsed = @cli.parse(args, specs) catch {
     @cli.CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
@@ -185,6 +206,27 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   options.timestamping = enabled(parsed, "timestamping")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.content_disposition = enabled(parsed, "content-disposition")
+  let positive_index : Map[String, Int32] = Map([])
+  for name in parsed.order {
+    match name {
+      "no-content-on-error" => options.content_on_error = false
+      "no-ignore-length" => options.ignore_length = false
+      "content-on-error" | "ignore-length" | "auth-no-challenge" => {
+        let index = positive_index.get(name).unwrap_or(0)
+        positive_index[name] = index + 1
+        let value = match parsed.occurrences[name][index] {
+          Some(text) => boolean_value("--" + name, text)
+          None => true
+        }
+        match name {
+          "content-on-error" => options.content_on_error = value
+          "ignore-length" => options.ignore_length = value
+          _ => options.auth_no_challenge = value
+        }
+      }
+      _ => ()
+    }
+  }
   options.no_check_certificate = parsed.last_occurrence([
       "check-certificate", "no-check-certificate",
     ]) ==
@@ -208,18 +250,6 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   options.password = match parsed.last_value("http-password") {
     Some(value) => Some(value)
     None => parsed.last_value("password")
-  }
-  if parsed.last_value("auth-no-challenge") is Some(value) {
-    options.auth_no_challenge = match value.to_lower() {
-      "on" | "yes" | "1" => true
-      "off" | "no" | "0" => false
-      _ =>
-        raise UsageError(
-          "--auth-no-challenge: Invalid boolean '" +
-          value +
-          "'; use `on' or `off'.",
-        )
-    }
   }
   options.cookies = parsed.last_occurrence(["cookies", "no-cookies"]) !=
     Some("no-cookies")

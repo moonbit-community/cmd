@@ -89,8 +89,24 @@ pub async fn transfer(
       per_request.push(@netops.http_header_bytes("Cookie", cookie_bytes(value)))
     }
     let transport = transport_for(options)
-    let header_truncated = Ref(false)
-    let pending_header : Ref[Bytes?] = Ref(None)
+    if !@netops.has_header(persistent, "Connection") &&
+      !@netops.has_header(per_request, "Connection") {
+      per_request.push(
+        @netops.http_header(
+          "Connection",
+          if options.ignore_length {
+            "Close"
+          } else {
+            "Keep-Alive"
+          },
+        ),
+      )
+    }
+    let block : HeaderBlock = {
+      pending: None,
+      truncated: false,
+      length: Missing,
+    }
     let result = @netops.with_response(
       {
         target: parsed,
@@ -101,9 +117,15 @@ pub async fn transfer(
         chunked: length is None && !(body is EmptyBody),
       },
       transport,
-      receive_header=event => {
-        receive_header(event, pending_header, header_truncated)
+      response_length=() => block.length.value(),
+      status_has_body=code => {
+        code != 204 &&
+        (
+          code != 304 ||
+          (options.content_on_error && !options.keep_output_on_not_modified)
+        )
       },
+      receive_header=event => block.receive(event, options.ignore_length),
       client => {
         let head = client.head()
         if !head.complete && head.code != 200 {
@@ -123,7 +145,7 @@ pub async fn transfer(
           }
           jar.receive(parsed, cookies, @fsops.current_timestamp().seconds)
         }
-        let total = client.content_length()
+        let total = block.length.value()
         emit(
           observer,
           ResponseStarted(
@@ -221,7 +243,8 @@ pub async fn transfer(
         }
         let rejected = (options.fail_on_http_error && head.code >= 400) ||
           options.http_error_statuses.contains(head.code)
-        if (head.code == 416 && !(output is HeadersOnly)) ||
+        if head.code == 204 ||
+          (head.code == 416 && !(output is HeadersOnly)) ||
           (output is HeadersOnly && !rejected) {
           client.close()
           emit(observer, Completed(received=0L, content_length=total))
@@ -236,24 +259,28 @@ pub async fn transfer(
             redirects: redirect_count,
           })
         }
-        if rejected {
-          client.close()
-          raise transfer_error(
-            if head.code == 401 ||
-              (
-                basic_challenge &&
-                per_request.any(header => {
-                  header.name.to_lower() == "authorization" &&
-                  uses_basic_authentication(header.value)
-                })
-              ) {
-              AuthenticationFailure
-            } else {
-              HttpStatusFailure
-            },
-            "server returned HTTP status \{head.code} \{head.reason}",
-            status=head.code,
+        let status_error = if rejected {
+          Some(
+            transfer_error(
+              if head.code == 401 {
+                AuthenticationFailure
+              } else {
+                HttpStatusFailure
+              },
+              "server returned HTTP status \{head.code} \{head.reason}",
+              status=head.code,
+            ),
           )
+        } else {
+          None
+        }
+        if status_error is Some(error) &&
+          (
+            !options.content_on_error ||
+            head.code == 401 ||
+            output is HeadersOnly
+          ) {
+          raise error
         }
         let (response_offset, response_span) = client.resumed_range(
           options.resume_from,
@@ -280,7 +307,8 @@ pub async fn transfer(
             _ => ()
           }
         }
-        let skip_existing = if head.code == 200 && !(head.framing is Bodyless) {
+        let skip_existing = if (head.code == 200 || rejected) &&
+          !(head.framing is Bodyless) {
           options.resume_from.unwrap_or(0L)
         } else {
           0L
@@ -315,11 +343,21 @@ pub async fn transfer(
             sink.start(observer, response_offset)
             let mut skip_remaining = skip_existing
             for ;; {
-              let chunk = match client.read(max_len=65536) {
+              let next = client.read(max_len=65536) catch {
+                @netops.TransferError(kind=ReceiveFailure | TimeoutFailure, ..) as error => {
+                  if status_error is Some(_) {
+                    break
+                  }
+                  raise error
+                }
+                error => raise error
+              }
+              let chunk = match next {
                 Data(bytes) => bytes
                 End => break
                 Incomplete(boundary) => {
-                  if boundary is (ChunkPayload | TrailerFields) {
+                  if status_error is Some(_) ||
+                    boundary is (ChunkPayload | TrailerFields) {
                     break
                   }
                   raise client.incomplete_error()
@@ -346,7 +384,8 @@ pub async fn transfer(
               Some(_) => response_span
               None => total
             }
-            if !(head.framing is Bodyless) &&
+            if status_error is None &&
+              !(head.framing is Bodyless) &&
               expected_body_length is Some(expected) &&
               count != expected {
               raise transfer_error(
@@ -356,7 +395,9 @@ pub async fn transfer(
             }
             let completed_shorter_response = head.code == 200 &&
               total == Some(count)
-            if skip_remaining > 0L && !completed_shorter_response {
+            if skip_remaining > 0L &&
+              status_error is None &&
+              !completed_shorter_response {
               raise transfer_error(
                 PartialBodyFailure,
                 "response ended before the already written prefix",
@@ -402,6 +443,9 @@ pub async fn transfer(
         sink.close()
         client.close()
         emit(observer, Completed(received~, content_length=total))
+        if status_error is Some(error) {
+          raise error
+        }
         return Some({
           requested_url,
           effective_url: parsed.to_url(),

@@ -39,6 +39,8 @@ Save downloads to named files by default. Supports URL lists, redirects, Basic a
 | `--referer VALUE` | Send the specified HTTP Referer on requests and redirects. |
 | `--spider` | Check whether a remote resource exists. |
 | `--no-spider` | Resume normal downloads after --spider. |
+| `--ignore-length[=VALUE]` | Read the HTTP body through the terminating chunk or connection close. |
+| `--content-on-error[=VALUE]` | Save HTTP error bodies and keep the HTTP failure exit status. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -46,6 +48,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 Wget sends HTTP/1.1 requests for HTTP and HTTPS downloads. Internationalized hostname conversion uses the shared Unicode 15 IDNA tables.
+
+Wget reads the decimal prefix of the first `Content-Length` field. With `--ignore-length`, it reads through the final chunk or connection close. With `--content-on-error`, a 404 response can write its body and still exit 8. Exhausting retries for a status selected by `--retry-on-http-error` returns 4. HTTP 401 exits 6 and discards the body.
 
 Source builds from 0.2.11 request POSIX mode `0666` for new downloads, including numbered names such as `file.1`. The 0.2.10 release requests `0644`. The process umask applies in both cases.
 

@@ -222,6 +222,7 @@ async fn exchange_request(
   http_version : HttpVersion,
   framing_method~ : HttpMethod,
   response_length? : () -> Int64?,
+  status_has_body? : (Int32) -> Bool,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   try {
@@ -252,6 +253,7 @@ async fn exchange_request(
       framing_method,
       capture_header_eof=true,
       response_length?,
+      status_has_body?,
       receive_header?,
     )
   }) catch {

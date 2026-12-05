@@ -196,6 +196,14 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         connection..write(response).end_response()
       }
+      "/wget-request-connection" => {
+        let value = request.headers.get("Connection").unwrap_or("<absent>")
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": value.length().to_string(),
+        })
+        connection..write(value).end_response()
+        connection.close()
+      }
       "/wget-request-headers" => {
         let agent = request.headers.get("User-Agent").unwrap_or("<absent>")
         let referer = request.headers.get("Referer").unwrap_or("<absent>")

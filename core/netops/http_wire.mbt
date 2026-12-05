@@ -189,6 +189,7 @@ async fn HttpWire::response(
   request_method : HttpMethod,
   capture_header_eof~ : Bool = false,
   response_length? : () -> Int64?,
+  status_has_body? : (Int32) -> Bool,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   for interim = 0; ; interim = interim + 1 {
@@ -290,7 +291,7 @@ async fn HttpWire::response(
     if complete && code >= 100 && code < 200 && code != 101 {
       continue
     }
-    let bodyless = !response_has_body(code, request_method)
+    let bodyless = !response_has_body(code, request_method, status_has_body?)
     let encoding = headers.get("Transfer-Encoding")
     self.content_length = if encoding is Some(value) &&
       (!bodyless || (response_length is None && value.to_lower() == "chunked")) {
@@ -447,13 +448,18 @@ async fn HttpWire::read_some(
 }
 
 ///|
-fn response_has_body(code : Int32, request_method : HttpMethod) -> Bool {
+fn response_has_body(
+  code : Int32,
+  request_method : HttpMethod,
+  status_has_body? : (Int32) -> Bool,
+) -> Bool {
   if request_method == Head ||
-    (code >= 100 && code < 200) ||
-    code == 204 ||
-    code == 205 ||
-    code == 304 {
+    code < 200 ||
+    (request_method == Connect && code < 300) {
     return false
   }
-  !(request_method == Connect && code >= 200 && code < 300)
+  match status_has_body {
+    Some(selected) => selected(code)
+    None => !(code is (204 | 205 | 304))
+  }
 }

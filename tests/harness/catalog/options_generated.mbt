@@ -393,7 +393,8 @@ fn command_options(name : String) -> Array[String] {
         "tries", "waitretry", "idle-timeout", "user", "password", "http-user", "http-password",
         "auth-no-challenge", "load-cookies", "save-cookies", "keep-session-cookies",
         "no-cookies", "local-encoding", "config", "no-config", "execute", "user-agent",
-        "referer", "spider", "no-spider",
+        "referer", "spider", "no-spider", "ignore-length", "no-ignore-length", "content-on-error",
+        "no-content-on-error",
       ]
     "which" => ["all", "silent", "version"]
     "whoami" => []

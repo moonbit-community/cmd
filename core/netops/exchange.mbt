@@ -190,6 +190,8 @@ async fn ResponseScope::read_body(
 ///|
 /// A header reader may supply the length it admitted for each response block.
 /// Returning None selects close-delimited input unless another framing applies.
+/// A client may also select which final status codes carry a body. HEAD and
+/// successful CONNECT requests always keep their method-specific framing.
 pub async fn[T] with_response(
   request : Request,
   transport : Transport,
@@ -197,6 +199,7 @@ pub async fn[T] with_response(
   http_version~ : HttpVersion = Http11,
   head_response? : Bool,
   response_length? : () -> Int64?,
+  status_has_body? : (Int32) -> Bool,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> T {
   guard transport.connect_timeout_ms > 0 && transport.idle_timeout_ms > 0 else {
@@ -221,6 +224,7 @@ pub async fn[T] with_response(
     },
     receive_header?,
     response_length?,
+    status_has_body?,
   )
   let scope = {
     wire,

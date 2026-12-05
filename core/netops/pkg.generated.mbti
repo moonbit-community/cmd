@@ -56,7 +56,7 @@ pub fn validate_headers(ArrayView[HttpHeader]) -> Unit raise TransferError
 
 pub fn with_failure_context(TransferError, TransferFailureContext) -> TransferError
 
-pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, head_response? : Bool, response_length? : () -> Int64?, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
+pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, head_response? : Bool, response_length? : () -> Int64?, status_has_body? : (Int32) -> Bool, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
 
 // Errors
 pub(all) suberror HostNameError {

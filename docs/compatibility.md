@@ -89,6 +89,8 @@ The November 28 release and the workspace differ on these operations.
 
 In the workspace, `expand` and `unexpand` share tab-stop parsing and overflow diagnostics. HTTP response framing and range validation are shared by `curl` and `wget`. Each command still decides how to handle an incomplete transfer and when to commit file output.
 
+Wget takes the decimal prefix of the first `Content-Length` field. `--ignore-length` reads to the final chunk or connection close. `--content-on-error` saves HTTP error bodies and retains exit 8. Exhausting explicitly requested HTTP status retries returns 4. Authentication failures discard the body and exit 6. HTTP 204 skips opening a destination, and a conditional 304 preserves the local file.
+
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
 necessarily mean its requested operation is available. The limits below

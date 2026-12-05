@@ -1,6 +1,7 @@
 ///|
 priv suberror ConfigError {
   ConfigError(Int32, String)
+  ShowUsage
 }
 
 ///|
@@ -71,8 +72,9 @@ fn config_setting(raw : String) -> Array[String] raise UsageError {
       _ => raise UsageError("invalid config boolean: " + value)
     }
     args.push("--" + (if enabled { canonical } else { "no-" + canonical }))
-  } else if canonical == "auth-no-challenge" {
-    args.push("--auth-no-challenge=" + value)
+  } else if attached_boolean("--" + canonical) {
+    let enabled = boolean_value(key.trim().to_owned(), value)
+    args.push("--" + canonical + (if enabled { "=on" } else { "=off" }))
   } else {
     args.append(["--" + canonical, value])
   }
@@ -195,9 +197,7 @@ fn config_tokens(
           spec.short.map(char => "-" + char.to_string()) == Some(name)
         )
       })
-      let value = if takes_value &&
-        attached is None &&
-        name != "--auth-no-challenge" {
+      let value = if takes_value && attached is None && !attached_boolean(name) {
         guard args.get(index) is Some(value) else {
           raise UsageError(name + " requires an argument")
         }
@@ -300,6 +300,11 @@ async fn configured_arguments(args : ArrayView[String]) -> Array[String] {
     }
     if !literal && name == "--config" {
       continue
+    }
+    if !literal &&
+      value is Some(_) &&
+      name is ("--no-content-on-error" | "--no-ignore-length") {
+      raise ShowUsage
     }
     if !literal && (name == "--execute" || name == "-e") {
       output.append(execute_arguments(value.unwrap()))

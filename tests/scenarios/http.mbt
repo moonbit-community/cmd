@@ -858,7 +858,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       curl_retry_limited.status == 22 &&
       curl_retry_limited_attempts == 1 &&
       curl_refused.status == 7 &&
-      wget_retry_limited.status == 8 &&
+      wget_retry_limited.status == 4 &&
       wget_retry_limited_attempts == 2 &&
       wget_refused.status == 4,
       "curl/wget retry classification, limits, or final status mismatch",

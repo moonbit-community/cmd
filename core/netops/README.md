@@ -33,6 +33,8 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - A header reader can supply its admitted body length through `response_length`.
   Returning `None` permits reading until close. Chunked and bodyless framing
   keep their HTTP precedence. The original fields remain available in the scope.
+- A command can select which final status codes have a body through `status_has_body`.
+  HEAD, interim responses and successful CONNECT exchanges always finish at the headers.
 - Upload chunk sizes use lowercase hexadecimal byte counts. Public-suffix
   lookup follows the generated table's lexical order. IDNA lookup includes
   both endpoints of each Unicode range.

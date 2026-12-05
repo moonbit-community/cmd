@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- Development `wget` supports ignoring HTTP response lengths and saving HTTP error bodies, including their configuration settings and negative switches.
+
 - Development `diff` supports case-insensitive filename matching in directory comparisons and exclusions, including exact-spelling matches and fixed-operand batches.
 
 - Development `curl` supports download size limits, streaming partial output on exit 63, and ignoring HTTP Content-Length.

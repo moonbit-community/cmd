@@ -122,6 +122,60 @@ fn transfer_fixture_response(
       Some(
         "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: /transfer-fixed-complete\r\nContent-Length: 12\r\n\r\nintermediate",
       )
+    "/transfer-length-prefix" =>
+      Some(fixed + "Content-Length: 3tail\r\n\r\nhello")
+    "/transfer-length-negative" =>
+      Some(fixed + "Content-Length: -3\r\n\r\nhello")
+    "/transfer-length-signed" => Some(fixed + "Content-Length: +3\r\n\r\nhello")
+    "/transfer-length-empty-field" =>
+      Some(fixed + "Content-Length:\r\n\r\nhello")
+    "/transfer-length-last-buffer-digit" =>
+      Some(
+        fixed + "Content-Length: " + String::make(510, '0') + "3\r\n\r\nhello",
+      )
+    "/transfer-length-past-buffer" =>
+      Some(
+        fixed + "Content-Length: " + String::make(511, '0') + "3\r\n\r\nhello",
+      )
+    "/transfer-no-content-payload" =>
+      Some(
+        "HTTP/1.1 204 No Content\r\nConnection: close\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-reset-content" =>
+      Some(
+        "HTTP/1.1 205 Reset Content\r\nConnection: close\r\nContent-Length: 5\r\n\r\nhello",
+      )
+    "/transfer-length-first-short" =>
+      Some(fixed + "Content-Length: 2\r\nContent-Length: 5\r\n\r\nhello")
+    "/transfer-length-short-chunked" =>
+      Some(
+        fixed +
+        "Transfer-Encoding: chunked\r\nContent-Length: 2\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+      )
+    "/transfer-error-short" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 12\r\n\r\nerror",
+      )
+    "/transfer-error-chunked" =>
+      Some(
+        "HTTP/1.1 403 Forbidden\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nerror\r\n0\r\n\r\n",
+      )
+    "/transfer-error-bad-chunk-size" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nab\r\nnot-hex\r\n",
+      )
+    "/transfer-error-chunk-eof" =>
+      Some(
+        "HTTP/1.1 404 Not Found\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nab",
+      )
+    "/transfer-error-auth" =>
+      Some(
+        "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nWWW-Authenticate: Basic realm=\"fixture\"\r\nContent-Length: 5\r\n\r\nerror",
+      )
+    "/transfer-error-no-challenge" =>
+      Some(
+        "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 5\r\n\r\nerror",
+      )
     "/transfer-empty-complete" => Some(fixed + "Content-Length: 0\r\n\r\n")
     "/transfer-chunk-complete" => Some(chunked + "5\r\nhello\r\n0\r\n\r\n")
     "/transfer-trailer-complete" =>
