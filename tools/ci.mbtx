@@ -136,12 +136,19 @@ fn inputs_ready(artifacts : Json, name : String) -> Bool raise {
 }
 
 ///|
-fn producer_completed(jobs : Json) -> Bool? raise {
+fn producer_completed(jobs : Json, attempt_start : String) -> Bool? raise {
   guard jobs is { "jobs": Array(items), .. } else {
     fail("invalid Actions jobs response")
   }
   for job in items {
     if job is { "name": "linux-correctness", "status": String(status), .. } {
+      // The attempt endpoint includes successful jobs copied from earlier
+      // attempts, with new job IDs but their original execution timestamps.
+      if status == "completed" &&
+        job is { "completed_at": String(ended), .. } &&
+        ended < attempt_start {
+        return None
+      }
       return Some(status == "completed")
     }
   }
@@ -166,6 +173,14 @@ async fn wait_for_inputs() -> Unit {
   let attempt : Int32 = @json.from_json(
     @json.parse(required("GITHUB_RUN_ATTEMPT")),
   )
+  let attempt_starts : Map[Int32, String] = { 1: "" }
+  for number in 2..<=attempt {
+    let info = actions_json(run + "/attempts/" + number.to_string())
+    guard info is { "run_started_at": String(start), .. } else {
+      fail("missing Actions attempt start time")
+    }
+    attempt_starts[number] = start
+  }
   let started = @async.now()
   while @async.now() - started < 600000 {
     // A consumer-only retry reuses this run's latest producer; a full retry
@@ -174,7 +189,7 @@ async fn wait_for_inputs() -> Unit {
       let jobs = actions_json(
         run + "/attempts/" + producer.to_string() + "/jobs?per_page=100",
       )
-      if producer_completed(jobs) is Some(completed) {
+      if producer_completed(jobs, attempt_starts[producer]) is Some(completed) {
         let name = "cmd-linux-build-" + producer.to_string()
         if inputs_ready(actions_json(run + "/artifacts?per_page=100"), name) {
           @fs.write_file(
@@ -183,6 +198,17 @@ async fn wait_for_inputs() -> Unit {
             append=true,
           )
           println("Prepared Linux inputs available: " + name)
+          return
+        }
+        if completed && producer < attempt {
+          @fs.write_file(
+            required("GITHUB_OUTPUT"),
+            "rebuild=true\n",
+            append=true,
+          )
+          println(
+            "The prior producer artifact is unavailable; preparing this revision locally",
+          )
           return
         }
         guard !completed else {
@@ -253,18 +279,44 @@ async fn self_test() -> Unit {
       "cmd-linux-build-2",
     ),
   )
-  assert_eq(producer_completed({ "jobs": [] }), None)
+  let start = "2026-12-05T08:57:00Z"
+  assert_eq(producer_completed({ "jobs": [] }, start), None)
   assert_eq(
-    producer_completed({
-      "jobs": [{ "name": "linux-correctness", "status": "in_progress" }],
-    }),
+    producer_completed(
+      { "jobs": [{ "name": "linux-correctness", "status": "in_progress" }] },
+      start,
+    ),
     Some(false),
   )
   assert_eq(
-    producer_completed({
-      "jobs": [{ "name": "linux-correctness", "status": "completed" }],
-    }),
+    producer_completed(
+      {
+        "jobs": [
+          {
+            "name": "linux-correctness",
+            "status": "completed",
+            "completed_at": "2026-12-05T08:57:40Z",
+          },
+        ],
+      },
+      start,
+    ),
     Some(true),
+  )
+  assert_eq(
+    producer_completed(
+      {
+        "jobs": [
+          {
+            "name": "linux-correctness",
+            "status": "completed",
+            "completed_at": "2026-12-05T08:47:51Z",
+          },
+        ],
+      },
+      start,
+    ),
+    None,
   )
   let digest = @crypto.bytes_to_hex_string(@crypto.sha256(b"artifact"))
   let manifest : Json = {
