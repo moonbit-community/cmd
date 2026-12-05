@@ -276,7 +276,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.5\n",
+      "expected_stdout_text": "du 0.1.6\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -6398,8 +6398,242 @@
       ],
       "source_version": "workspace cli/du@0.1.5 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.5\n",
+      "expected_stdout_text": "du 0.1.6\n",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-parent-diagnostic-exclude-file",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "plain/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: plain/child: Not a directory\nTry 'du --help' for more information.\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU coreutils 9.11"
+    },
+    {
+      "id": "upstream-du-parent-diagnostic-exclude-deep-file",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "plain/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: plain/missing/child: Not a directory\nTry 'du --help' for more information.\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU coreutils 9.11"
+    },
+    {
+      "id": "upstream-du-parent-diagnostic-exclude-nested-file",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "sub/leaf/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: sub/leaf/missing/child: Not a directory\nTry 'du --help' for more information.\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU coreutils 9.11"
+    },
+    {
+      "id": "upstream-du-parent-diagnostic-exclude-missing",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "absent/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: absent/child: No such file or directory\nTry 'du --help' for more information.\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU coreutils 9.11"
+    },
+    {
+      "id": "upstream-du-parent-diagnostic-exclude-deep-missing",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "sub/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: sub/missing/child: No such file or directory\nTry 'du --help' for more information.\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU coreutils 9.11"
+    },
+    {
+      "id": "upstream-du-parent-diagnostic-exclude-trailing-file",
+      "command": "du",
+      "args": [
+        "-bl",
+        "-X",
+        "plain/",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "du: plain/: Not a directory\nTry 'du --help' for more information.\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU coreutils 9.11"
     }
   ]
 }

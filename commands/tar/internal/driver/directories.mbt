@@ -142,7 +142,8 @@ async fn Directories::open(
         Some("Not a directory")
       }
     } catch {
-      @os_error.OsError(NotFound, ..) => Some("No such file or directory")
+      @os_error.OsError(NotFound, ..) =>
+        Some(@pathresolve.missing_reason(source))
       @os_error.OsError(NotDirectory, ..) => Some("Not a directory")
       @os_error.OsError(AccessDenied, ..) => Some("Permission denied")
       error => Some(error.to_string())

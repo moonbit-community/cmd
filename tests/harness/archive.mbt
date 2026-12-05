@@ -24,7 +24,10 @@ fn tar_field(field : BytesView) -> String raise {
 ///|
 /// Observe an uncompressed archive through the last block actually written.
 /// A fatal create can leave a header whose declared data was never flushed.
-fn tar_records(bytes : Bytes) -> Array[TarRecord] raise {
+fn tar_records(
+  bytes : Bytes,
+  complete~ : Bool = false,
+) -> Array[TarRecord] raise {
   guard bytes.length() % 512 == 0 else { fail("incomplete tar block") }
   let rows = []
   for offset = 0; offset < bytes.length(); {
@@ -33,7 +36,10 @@ fn tar_records(bytes : Bytes) -> Array[TarRecord] raise {
       guard bytes[offset:].iter().all(b => b == 0) else {
         fail("nonzero data after tar end marker")
       }
-      break
+      guard !complete || bytes.length() - offset >= 1024 else {
+        fail("missing second tar end block")
+      }
+      return rows
     }
     let checksum = @string.parse_int(tar_field(header[148:156]).trim(), radix=8)
     let mut total = 0
@@ -66,6 +72,7 @@ fn tar_records(bytes : Bytes) -> Array[TarRecord] raise {
     })
     continue end + padding
   }
+  guard !complete else { fail("missing tar end blocks") }
   rows
 }
 
@@ -118,35 +125,24 @@ async fn read_archive_members(
   guard list.status == 0 else {
     fail("cannot list " + path + ": " + @utf8.decode_lossy(list.stderr))
   }
-  let output = @utf8.decode(list.stdout).replace_all(old="\r\n", new="\n")
   let members : Array[ArchiveMember] = []
   let names : Set[String] = Set([])
+  if !zip && @async.platform is Windows {
+    // Windows tar renders names in its active code page, which can lose
+    // Unicode characters. Its exit status above still checks readability.
+    let data = @fs.read_file(root + "/" + path).binary()
+    if data.length() >= 512 &&
+      (data[257:262] == b"ustar" || data[:512].iter().all(byte => byte == 0)) {
+      return stored_tar_members(data)
+    }
+  }
+  let output = @utf8.decode(list.stdout).replace_all(old="\r\n", new="\n")
   for row in output.split("\n") {
     if row.is_empty() {
       continue
     }
     let name = if infozip { row.to_owned() } else { tar_listing_name(row) }
-    guard !names.contains(name) else {
-      fail("duplicate archive member: " + name)
-    }
-    names.insert(name)
-    let plain = name.strip_suffix("/").unwrap_or(name[:]).to_owned()
-    let lookup = if zip {
-      plain
-    } else {
-      plain.split("/").filter(part => part != "" && part != ".").join("/")
-    }
-    guard !plain.has_prefix("/") &&
-      (
-        safe_relative_path(lookup) ||
-        (!zip && row.has_suffix("/") && lookup.is_empty())
-      ) &&
-      (!zip || !plain.has_prefix("-")) &&
-      !plain.iter().any(c => c is ('*' | '?' | '[' | '\\')) else {
-      fail(
-        "archive observation requires a literal portable member name: " + name,
-      )
-    }
+    validate_observed_name(name, names, zip~)
     let bytes = if row.has_suffix("/") {
       b""
     } else {
@@ -167,4 +163,38 @@ async fn read_archive_members(
     members.push({ path: name, content_hex: @hex.encode(bytes[:]), })
   }
   members
+}
+
+///|
+fn stored_tar_members(data : Bytes) -> Array[ArchiveMember] raise {
+  let names : Set[String] = Set([])
+  tar_records(data, complete=true).map(record => {
+    validate_observed_name(record.path, names, zip=false)
+    { path: record.path, content_hex: record.content_hex, }
+  })
+}
+
+///|
+fn validate_observed_name(
+  name : String,
+  names : Set[String],
+  zip~ : Bool,
+) -> Unit raise {
+  guard !names.contains(name) else { fail("duplicate archive member: " + name) }
+  names.insert(name)
+  let plain = name.strip_suffix("/").unwrap_or(name[:]).to_owned()
+  let lookup = if zip {
+    plain
+  } else {
+    plain.split("/").filter(part => part != "" && part != ".").join("/")
+  }
+  guard !plain.has_prefix("/") &&
+    (
+      safe_relative_path(lookup) ||
+      (!zip && name.has_suffix("/") && lookup.is_empty())
+    ) &&
+    (!zip || !plain.has_prefix("-")) &&
+    !plain.iter().any(c => c is ('*' | '?' | '[' | '\\')) else {
+    fail("archive observation requires a literal portable member name: " + name)
+  }
 }

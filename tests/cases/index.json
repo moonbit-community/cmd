@@ -145019,6 +145019,204 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-directory-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-directory-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-exclude-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-exclude-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-directory-deep-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-directory-deep-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-exclude-deep-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-exclude-deep-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-directory-nested-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-directory-nested-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-exclude-nested-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-exclude-nested-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-directory-missing",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-directory-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-exclude-missing",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-exclude-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-directory-deep-missing",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-directory-deep-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-exclude-deep-missing",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-exclude-deep-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-directory-trailing-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-directory-trailing-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-parent-diagnostic-exclude-trailing-file",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-parent-diagnostic-exclude-trailing-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-parent-diagnostic-exclude-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-parent-diagnostic-exclude-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-parent-diagnostic-exclude-deep-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-parent-diagnostic-exclude-deep-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-parent-diagnostic-exclude-nested-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-parent-diagnostic-exclude-nested-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-parent-diagnostic-exclude-missing",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-parent-diagnostic-exclude-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-parent-diagnostic-exclude-deep-missing",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-parent-diagnostic-exclude-deep-missing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-parent-diagnostic-exclude-trailing-file",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-parent-diagnostic-exclude-trailing-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

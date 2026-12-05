@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.12\n",
+      "expected_stdout_text": "tar 0.1.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -71197,6 +71197,534 @@
       "comparison": "contract",
       "normalizations": [],
       "oracle": false
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-directory-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "plain/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: plain/child: Cannot open: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "directory"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-exclude-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-X",
+        "plain/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: plain/child: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-directory-deep-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "plain/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: plain/missing/child: Cannot open: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "directory"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-exclude-deep-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-X",
+        "plain/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: plain/missing/child: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-directory-nested-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "sub/leaf/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: sub/leaf/missing/child: Cannot open: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "directory"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-exclude-nested-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-X",
+        "sub/leaf/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: sub/leaf/missing/child: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-directory-missing",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "absent/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: absent/child: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "directory"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-exclude-missing",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-X",
+        "absent/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: absent/child: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-directory-deep-missing",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "sub/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: sub/missing/child: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "directory"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-exclude-deep-missing",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-X",
+        "sub/missing/child",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: sub/missing/child: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-directory-trailing-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-C",
+        "plain/",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: plain: Cannot open: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "directory"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
+    },
+    {
+      "id": "upstream-tar-parent-diagnostic-exclude-trailing-file",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "members.tgz",
+        "-X",
+        "plain/",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "v"
+        },
+        {
+          "path": "plain",
+          "content_text": "rules"
+        },
+        {
+          "path": "sub/leaf",
+          "content_text": "x"
+        },
+        {
+          "path": "members.tgz",
+          "content_hex": "1f8b0800000000000003edd7410e8320100550d63d456fd00141ce8395a40b531b44cf5f6557171a9b0ca6e5bf0d89980c09f913c6097e34abb54eeb6cbd2ebb822c5595d2b24edfadd5b5b85286b38971882ecc2543dfc7adfff6f67f94eb5e0f7739fb14709618bcbf31d758126e8dd9c83f7de65f9259f26f98cf95149eff74ff236f8dfdfeafd6f76f9541ffcf6144ef2f5acaffc45be3abfce3fd97c584fc17adc950633fff06f3df491a1f31fe15ec1ebc8bbe651d018fcf7f5249cc7f59f867cb5ee370ff97a46c85fe9f43e78688fe0f00000000000000f0bfde07bcb7b900280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "stdin_text": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: plain/: Not a directory\ntar: Error is not recoverable: exiting now\n",
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "coverage": [
+        "exclude-from"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4"
     }
   ]
 }

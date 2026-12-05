@@ -53,6 +53,8 @@ To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`
 
 ## Notes
 
+When an exclusion-file path passes through a regular file, `du` reports `Not a directory`. A missing parent produces `No such file or directory`.
+
 The depth example runs the development version from the repository root. Published `cli/du@0.1.0` lacks `-d`. Each starting path has depth zero. `-d 2` prints through the second level and includes deeper entries in their ancestors' totals. Use `-b` for logical bytes or `--inodes` for entry counts. Directory entries contribute zero logical bytes. The MoonX filesystem does not expose allocated block counts, which GNU `du` uses by default.
 
 `-t SIZE` filters displayed totals. `--exclude` and `-X` omit matching subtrees from the counts. `--files0-from` reads NUL-separated roots, including names with spaces or newlines. `--time` reports the latest selected timestamp among entries contributing to each total.

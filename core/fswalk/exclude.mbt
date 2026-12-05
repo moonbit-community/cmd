@@ -158,7 +158,7 @@ pub async fn Exclusions::read_file(
     err => {
       let cause = @stream.transport_cause(err)
       let reason = match cause {
-        @os_error.OsError(NotFound, ..) => "No such file or directory"
+        @os_error.OsError(NotFound, ..) => @pathresolve.missing_reason(path)
         @os_error.OsError(NotDirectory, ..) => "Not a directory"
         _ if path != "-" &&
           (try (@binary_fs.kind(path, follow_symlink=true) is Directory) catch {

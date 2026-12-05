@@ -2,6 +2,7 @@ import {
   "moonbitlang/async/fs",
   "cli/core/bytere",
   "cli/core/stream",
+  "cli/core/pathresolve",
   "moonbitlang/core/async/fs" @binary_fs,
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",

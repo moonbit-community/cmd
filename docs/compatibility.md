@@ -101,6 +101,8 @@ During listing and extraction, tar opens the directory associated with a matchin
 
 Reading a directory operand accepts GNU backslash escapes. A decoded non-UTF-8 directory name requires a byte-path filesystem API when tar opens it.
 
+On Windows, tar directory changes and the tar and du exclusion-file readers distinguish missing paths from regular-file parents. They check the parent after a failed lookup to select the corresponding GNU diagnostic.
+
 GNU tar applies all ten file name quoting styles to listings, verbose link targets, index files and member diagnostics. Character additions and removals take effect in argument order. In UTF-8 locales the two locale styles use typographic quotation marks. Literal output preserves the original bytes of missing member operands.
 
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.

@@ -77,6 +77,8 @@ During creation, tar visits each directory's children in filesystem order by def
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
 
+A regular file used as a parent component of a directory or exclusion-file path produces the diagnostic `Not a directory`, including on Windows.
+
 Tar detects gzip compression in a named input archive. Use `tar -tzf -` to list a gzip archive from standard input and `tar -tf -` for an uncompressed stream.
 
 `--quoting-style` selects how tar prints member names and link targets. The styles are `literal`, `shell`, `shell-always`, `shell-escape`, `shell-escape-always`, `c`, `c-maybe`, `escape`, `locale` and `clocale`. The default is `escape`. Use `--quote-chars` and `--no-quote-chars` to adjust the characters escaped or enclosed by the selected style.

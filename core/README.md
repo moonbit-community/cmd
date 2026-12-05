@@ -61,6 +61,8 @@ from the supplied reader or writer.
 
 `fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.
 
+`pathresolve.missing_reason` distinguishes a missing path from a regular-file ancestor when Windows reports a failed path lookup.
+
 The `quoting` package renders GNU file name styles from byte views. Callers can select the locale profile and additional bytes to quote. Literal and shell output can preserve non-UTF-8 bytes.
 
 The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`.
