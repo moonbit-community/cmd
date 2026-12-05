@@ -2,12 +2,13 @@
 package "cli/diff/internal/compare"
 
 import {
+  "cli/core/bytere",
   "cli/core/textwidth",
   "moonbitlang/core/debug",
 }
 
 // Values
-pub fn compare_options(ignore_case? : Bool, complete_records? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool, ignore_tab_expansion? : Bool, expand_tabs? : Bool, initial_tab? : Bool, suppress_blank_empty? : Bool, tabsize? : Int64) -> CompareOptions
+pub fn compare_options(ignore_case? : Bool, complete_records? : Bool, ignore_all_space? : Bool, ignore_space_change? : Bool, ignore_trailing_space? : Bool, strip_trailing_cr? : Bool, ignore_blank_lines? : Bool, ignore_lines? : LinePattern, ignore_tab_expansion? : Bool, expand_tabs? : Bool, initial_tab? : Bool, suppress_blank_empty? : Bool, tabsize? : Int64) -> CompareOptions
 
 pub fn edit_script(Array[Line], Array[Line], options? : CompareOptions, context? : Int32, minimal? : Bool) -> EditScript
 
@@ -41,6 +42,7 @@ pub struct CompareOptions {
   strip_trailing_cr : Bool
   complete_records : Bool
   ignore_blank_lines : Bool
+  ignore_lines : LinePattern?
   ignore_tab_expansion : Bool
   expand_tabs : Bool
   initial_tab : Bool
@@ -70,6 +72,12 @@ pub fn Line::hash(Self) -> Int32
 pub fn Line::hash_combine(Self, Hasher) -> Unit
 pub fn Line::not_equal(Self, Self) -> Bool
 pub fn Line::to_repr(Self) -> @debug.Repr
+
+pub enum LinePattern {
+  BytePattern(@bytere.RecordMatcher)
+  UnicodePattern(@bytere.Utf8Pattern)
+}
+pub fn LinePattern::compile(String, @textwidth.Profile) -> Self raise
 
 #derive(Eq)
 pub(all) enum ScriptFormat {

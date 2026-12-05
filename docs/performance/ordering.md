@@ -54,6 +54,8 @@ With `-E`, each horizontal run contributes one tab per crossed stop and the rema
 
 Side-by-side output walks the edit script and indexes the original records on each side. This retains both spellings when comparison ignores case or whitespace. Each field tracks the input cursor and the last printed column, so a backspace can bring clipped text back into view. Rendering takes time proportional to the records inspected and bytes emitted. The output buffer grows with the result. [Column rendering](../../commands/diff/internal/compare/side_by_side.mbt) · [Process tests](../../tests/cases/diff.json)
 
+For `-I`, diff compiles the supplied expressions before reading operands. It tests changed records until it finds a visible line in each group. Context output records each group's position and visibility, then joins groups according to their distance. An ignored group joins a preceding hunk when it falls inside its trailing context. Group storage is linear in the number of contiguous changes. [Line patterns](../../commands/diff/internal/compare/line_pattern.mbt) · [Hunk construction](../../commands/diff/internal/compare/compare.mbt)
+
 Bidirectional frontiers and an explicit subdivision stack bound auxiliary
 reconstruction storage to O(N+M) records. Inputs, keys and result objects remain
 additional allocations, and difficult edit structure still affects work.

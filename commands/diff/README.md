@@ -50,11 +50,14 @@ Use `-y -W 80` to compare files side by side in 80 columns. Other output formats
 | `-W VALUE`, `--width VALUE` | Set the side-by-side output width in columns. The default is 130. |
 | `--left-column` | Display only the left side of common lines. |
 | `--suppress-common-lines` | Omit common lines in side-by-side output. |
+| `-I VALUE`, `--ignore-matching-lines VALUE` | Ignore changes in which every affected line matches a supplied basic regular expression. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-I PATTERN` ignores a change when every inserted or deleted line in that change matches a supplied basic regular expression. Repeat `-I` for alternatives. One line that fails to match keeps the whole change visible. `-B` also permits blank lines. The expressions match the original line text with case preserved, including when `-i` controls line comparison.
 
 `-y` displays both original lines when they compare equal, including lines matched by `-i` or `-w`. Use `--left-column` to show the left copy of common lines or `--suppress-common-lines` to show only changes. `-W NUM` sets the total width, including the gutter. Fields are clipped at display-column boundaries. `-t` uses spaces for alignment.
 

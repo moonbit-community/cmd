@@ -45,6 +45,7 @@ pub struct CompareOptions {
   strip_trailing_cr : Bool
   complete_records : Bool
   ignore_blank_lines : Bool
+  ignore_lines : LinePattern?
   ignore_tab_expansion : Bool
   expand_tabs : Bool
   initial_tab : Bool
@@ -62,6 +63,7 @@ pub fn compare_options(
   ignore_trailing_space~ : Bool = false,
   strip_trailing_cr~ : Bool = false,
   ignore_blank_lines~ : Bool = false,
+  ignore_lines? : LinePattern,
   ignore_tab_expansion~ : Bool = false,
   expand_tabs~ : Bool = false,
   initial_tab~ : Bool = false,
@@ -75,6 +77,7 @@ pub fn compare_options(
     ignore_trailing_space,
     strip_trailing_cr,
     ignore_blank_lines,
+    ignore_lines,
     complete_records,
     ignore_tab_expansion,
     expand_tabs,
@@ -582,7 +585,9 @@ pub fn meaningful(edit : Edit, options : CompareOptions) -> Bool {
   match edit {
     Equal(_) => false
     Remove(line) | Add(line) =>
-      !options.ignore_blank_lines || !blank_line(line, options)
+      !(options.ignore_blank_lines && blank_line(line, options)) &&
+      !(options.ignore_lines is Some(pattern) &&
+      pattern.matches(line.output_value(options)))
   }
 }
 
@@ -605,6 +610,7 @@ pub fn normal(
     }
     let removed : Array[Line] = []
     let added : Array[Line] = []
+    let start = i
     while i < changes.length() {
       match changes[i] {
         Equal(_) => break
@@ -613,9 +619,8 @@ pub fn normal(
       }
       i += 1
     }
-    if options.ignore_blank_lines &&
-      !removed.iter().any(line => !blank_line(line, options)) &&
-      !added.iter().any(line => !blank_line(line, options)) {
+    if (options.ignore_blank_lines || options.ignore_lines is Some(_)) &&
+      !changes[start:i].iter().any(edit => meaningful(edit, options)) {
       old_line += removed.length()
       new_line += added.length()
       continue
@@ -676,30 +681,43 @@ pub fn unified(
       new_positions.last().unwrap() + (if edit is Remove(_) { 0 } else { 1 }),
     )
   }
-  let mut position = 0
-  while position < changes.length() {
-    while position < changes.length() && changes[position] is Equal(_) {
-      position += 1
-    }
-    if position == changes.length() {
-      break
-    }
-    let start = if position > context { position - context } else { 0 }
-    let mut last_change = position
-    let mut scan = position
-    while scan < changes.length() {
-      if !(changes[scan] is Equal(_)) {
-        last_change = scan
-      } else if scan - last_change > context * 2 {
-        break
-      }
-      scan += 1
-    }
-    let end = Int32::min(changes.length(), last_change + context + 1)
-    if !changes[start:end].iter().any(edit => meaningful(edit, options)) {
-      position = end
+  let groups : Array[(Int32, Int32, Bool)] = []
+  let mut i = 0
+  while i < changes.length() {
+    if changes[i] is Equal(_) {
+      i += 1
       continue
     }
+    let first = i
+    let mut visible = false
+    while i < changes.length() && !(changes[i] is Equal(_)) {
+      visible = visible || meaningful(changes[i], options)
+      i += 1
+    }
+    groups.push((first, i, visible))
+  }
+  let mut group = 0
+  while group < groups.length() {
+    let (first, last, significant) = groups[group]
+    let mut last = last
+    let mut visible = significant
+    group += 1
+    while group < groups.length() {
+      let (next, after, significant) = groups[group]
+      // An ignored change joins the preceding hunk only if its first line
+      // falls inside that hunk's trailing context.
+      if next - last >= (if significant { 2 * context + 1 } else { context }) {
+        break
+      }
+      last = after
+      visible = visible || significant
+      group += 1
+    }
+    if !visible {
+      continue
+    }
+    let start = (first - context).max(0)
+    let end = last + context.min(changes.length() - last)
     let old_start = old_positions[start]
     let new_start = new_positions[start]
     if context_format {
@@ -731,7 +749,6 @@ pub fn unified(
         }
       }
     }
-    position = end
   }
   output.bytes.to_bytes()
 }

@@ -73,6 +73,7 @@ fn option_takes_next(arg : String) -> Bool {
       is ("--label"
       | "--tabsize"
       | "--width"
+      | "--ignore-matching-lines"
       | "--horizon-lines"
       | "--exclude"
       | "--exclude-from"
@@ -82,7 +83,7 @@ fn option_takes_next(arg : String) -> Bool {
   }
   if arg.has_prefix("-") {
     for i in 1..<arg.length() {
-      if arg[i] is ('U' | 'C' | 'W' | 'x' | 'X' | 'S') {
+      if arg[i] is ('U' | 'C' | 'I' | 'W' | 'x' | 'X' | 'S') {
         return i + 1 == arg.length()
       }
     }
@@ -548,7 +549,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
       is ("tabsize" | "horizon-lines" | "from-file" | "to-file") =>
       raise usage_error("option '--\{option}' requires an argument")
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
-      is ("exclude" | "exclude-from" | "starting-file" | "width") => {
+      is ("exclude"
+      | "exclude-from"
+      | "starting-file"
+      | "width"
+      | "ignore-matching-lines") => {
       let arg = normalized.last().unwrap()
       if arg.has_prefix("--") {
         raise usage_error("option '\{arg}' requires an argument")
@@ -573,6 +578,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut starting_file : String? = None
   let tab_values = parsed.values("tabsize").iter()
   let widths = parsed.values("width").iter()
+  let ignore_sources = parsed.values("ignore-matching-lines")
+  let patterns = ignore_sources.iter()
+  let mut ignored : @compare.LinePattern? = None
   let horizon_values = parsed.values("horizon-lines").iter()
   let mut tabsize : Int64? = None
   let mut width : Int64? = None
@@ -580,6 +588,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut style : Style? = None
   for mode in parsed.order {
     let next : Style = match mode {
+      "ignore-matching-lines" => {
+        ignored = Some(line_pattern(patterns.next().unwrap(), profile))
+        continue
+      }
       "help" => {
         @stdio.stdout.text.write(metadata_help())
         return 0
@@ -686,6 +698,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
     style = Some(next)
   }
   let names = parsed.operands
+  if ignore_sources.length() > 1 {
+    ignored = Some(line_pattern(ignore_sources.join("\\|"), profile))
+  }
   let style = style.unwrap_or(Normal)
   let labels = parsed.values("label")
   if labels.length() > 2 {
@@ -714,6 +729,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       ignore_trailing_space=parsed.contains("ignore-trailing-space"),
       strip_trailing_cr=parsed.contains("strip-trailing-cr"),
       ignore_blank_lines=parsed.contains("ignore-blank-lines"),
+      ignore_lines?=ignored,
       ignore_tab_expansion=parsed.contains("ignore-tab-expansion"),
       expand_tabs=parsed.contains("expand-tabs"),
       initial_tab=parsed.contains("initial-tab"),

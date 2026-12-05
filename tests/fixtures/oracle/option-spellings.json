@@ -1100,6 +1100,7 @@
         "-B",
         "-C",
         "-E",
+        "-I",
         "-N",
         "-S",
         "-T",
@@ -1156,6 +1157,7 @@
         "--ignore-tab-expansion",
         "--suppress-blank-empty",
         "--ignore-file-name-case",
+        "--ignore-matching-lines",
         "--ignore-trailing-space",
         "--suppress-common-lines",
         "--report-identical-files",
@@ -1165,7 +1167,6 @@
       "unmapped": [
         "-D",
         "-F",
-        "-I",
         "-l",
         "-p",
         "--color",
@@ -1182,7 +1183,6 @@
         "--speed-large-files",
         "--show-function-line",
         "--changed-group-format",
-        "--ignore-matching-lines",
         "--unchanged-line-format",
         "--unchanged-group-format"
       ]

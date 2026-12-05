@@ -40,7 +40,7 @@ pub fn script_output(
     }
     let group = { old, removed, added: changes[middle:i], }
     old += removed
-    if options.ignore_blank_lines &&
+    if (options.ignore_blank_lines || options.ignore_lines is Some(_)) &&
       !changes[start:i].iter().any(e => meaningful(e, options)) {
       continue
     }
