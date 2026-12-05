@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-06
+
+- Development `tar` uses positional `-C` directories for listing and extraction, including separate output directories for selected members.
+
 ## 2026-12-05
 
 - Development `tar` applies repeated `-C` options in order during creation and retains member names across changes of source directory.

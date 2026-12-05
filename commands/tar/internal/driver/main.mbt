@@ -77,9 +77,6 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if parsed.contains("to-stdout") && mode != "extract" {
     raise @archivefs.ArchiveError("-O requires -x")
   }
-  if parsed.contains("directory") && mode == "list" {
-    raise @archivefs.ArchiveError("-C requires creation or extraction")
-  }
   let utc = parsed.contains("utc")
   let verbosity = if utc {
     2
@@ -183,7 +180,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
       paths,
       recursive=members.options.recursive,
       preserve_names=true,
-      directory_for_operand=i => members.names[i].directory,
+      directory_for_operand=i => {
+        members.directories.0[members.names[i].directory].resolved.unwrap()
+      },
       order_children=children => settings.order.apply(children),
       missing=(position, name, kind) => {
         let before = if name.is_empty() {
@@ -307,6 +306,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     rules=members.rules,
     same_order~,
     start?,
+    last_directory=members.directories.0.length() - 1,
   )
   let records : Array[@ustar.Record] = []
   @ustar.scan(
@@ -319,10 +319,40 @@ async fn tar(args : ArrayView[String]) -> Unit {
     record => records.push(record),
   )
   let show_transformed = parsed.contains("show-transformed-names")
-  let extraction : Array[@archivefs.Member] = []
+  let targets = []
+  let disk = mode == "extract" && !parsed.contains("to-stdout")
+  if disk {
+    let plan = @archivefs.ExtractionPlan::new(
+      skip_existing=parsed.contains("skip-old-files"),
+    )
+    let mut directory = 0
+    for record in records {
+      match record {
+        ChangeDirectory(index) => directory = index
+        Selected(entry) => {
+          let name = entry.strip_name(strip)
+          if !name.is_empty() {
+            let prefix = members.directories.0[directory].destination
+            let target = plan.add(
+              { name, content: entry.content, },
+              directory=prefix,
+            )
+            targets.push(target.unwrap())
+          }
+        }
+        _ => ()
+      }
+    }
+  }
+  let output = targets.iter()
+  let mut root = "."
   for record in records {
     let entry = match record {
       Selected(entry) => entry
+      ChangeDirectory(index) => {
+        root = members.directories.open(index, quoting)
+        continue
+      }
       ZeroBlock(block) => {
         listing.write(@utf8.encode("block \{block}: ** Block of NULs **\n"))
         continue
@@ -378,25 +408,23 @@ async fn tar(args : ArrayView[String]) -> Unit {
           Directory | HardLink(_) | Special => ()
         }
       } else {
-        extraction.push({ name: stripped, content: entry.content, })
+        output.next().unwrap().write(root)
       }
     }
   }
-  if mode == "extract" && !parsed.contains("to-stdout") {
-    @archivefs.extract(
-      extraction,
-      parsed.last_value("directory").unwrap_or("."),
-      create_root=false,
-      skip_existing=parsed.contains("skip-old-files"),
-    )
-  }
   let missing = selection.missing()
+  let mut missing_names = false
   for item in missing {
     let (name, warn, reason) = match item {
+      ChangeDirectory(index) => {
+        ignore(members.directories.open(index, quoting, pending=true))
+        continue
+      }
       NotFound(name, warn~) => (name, warn, ": Not found in archive\n")
       MissingOccurrence(name, warn~) =>
         (name, warn, ": Required occurrence not found in archive\n")
     }
+    missing_names = true
     if warn && looks_like_pattern(name) {
       @stdio.stderr.text.write(
         "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
@@ -409,7 +437,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if members.fatal is Some(message) {
     raise TarBytes(message)
   }
-  if !missing.is_empty() {
+  if missing_names {
     raise @archivefs.ArchiveError(
       "Exiting with failure status due to previous errors",
     )

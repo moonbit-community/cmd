@@ -55,6 +55,7 @@ pub struct Entry {
 
 ///|
 pub(all) enum Record {
+  ChangeDirectory(Int32)
   Selected(Entry)
   OmittedDirectory(String)
   ZeroBlock(Int32)
@@ -139,7 +140,12 @@ pub fn scan(
     match selection {
       Some(selected) if selected.complete => ()
       Some(selected) => {
-        if selected.select(entry) {
+        let previous_directory = selected.directory
+        let matched = selected.select(entry)
+        if selected.directory != previous_directory {
+          emit(ChangeDirectory(selected.directory))
+        }
+        if matched {
           emit(Selected(entry))
         } else if omitted_dirs && content is Directory {
           emit(OmittedDirectory(name))

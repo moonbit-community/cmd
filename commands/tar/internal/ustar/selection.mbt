@@ -1,6 +1,7 @@
 ///|
 priv struct Wanted {
   name : Bytes
+  directory : Int32
   options : MatchOptions
   pattern : PathPattern?
   exclusions : Int32
@@ -10,7 +11,7 @@ priv struct Wanted {
 ///|
 pub(all) struct Operand {
   name : Bytes
-  directory : String
+  directory : Int32
   options : MatchOptions
   exclusions : Int32
 }
@@ -20,7 +21,7 @@ priv enum Search {
   All(pending~ : Int32)
   Listed
   Starting
-  Ordered(Int32)
+  Ordered(Int32, drained~ : Bool)
 }
 
 ///|
@@ -33,10 +34,13 @@ pub struct Selection {
   priv mut warn_implicit : Bool
   priv mut search : Search
   priv mut complete : Bool
+  priv mut directory : Int32
+  priv last_directory : Int32
 }
 
 ///|
 pub(all) enum MissingMember {
+  ChangeDirectory(Int32)
   NotFound(Bytes, warn~ : Bool)
   MissingOccurrence(Bytes, warn~ : Bool)
 }
@@ -47,8 +51,13 @@ pub fn Operand::new(
   options : MatchOptions,
   exclusions : Int32,
   unquote~ : Bool,
-  directory~ : String = "",
+  directory~ : Int32 = 0,
 ) -> Operand {
+  { name: command_name(raw, unquote~), directory, options, exclusions, }
+}
+
+///|
+pub fn command_name(raw : String, unquote~ : Bool) -> Bytes {
   let trimmed = raw.trim_end(chars="/")
   let bytes = @utf8.encode(
     if trimmed.is_empty() && !raw.is_empty() {
@@ -57,12 +66,11 @@ pub fn Operand::new(
       trimmed
     },
   )
-  let name = if unquote && bytes.find(b"\\") is Some(_) {
+  if unquote && bytes.find(b"\\") is Some(_) {
     unquote_name(bytes)
   } else {
     bytes
   }
-  { name, directory, options, exclusions, }
 }
 
 ///|
@@ -116,12 +124,14 @@ pub fn Selection::new(
   same_order~ : Bool,
   rules~ : Array[PathPattern],
   start? : String,
+  last_directory~ : Int32 = 0,
 ) -> Selection {
   let wanted : Array[Wanted] = []
   if start is Some(name) && (!same_order || names.is_empty()) {
     // The starting member is registered before positional options are read.
     wanted.push({
       name: @utf8.encode(name),
+      directory: 0,
       options: default_options,
       pattern: None,
       exclusions: rules.length(),
@@ -132,22 +142,33 @@ pub fn Selection::new(
     let name = operand.name
     wanted.push({
       name,
+      directory: operand.directory,
       options: operand.options,
       pattern: PathPattern::for_operand(name, operand.options),
       exclusions: operand.exclusions,
       found: 0UL,
     })
   }
+  if wanted.is_empty() && last_directory != 0 {
+    wanted.push({
+      name: b"",
+      directory: last_directory,
+      options,
+      pattern: None,
+      exclusions: rules.length(),
+      found: 0UL,
+    })
+  }
   let search = if wanted.is_empty() {
     All(pending=0)
   } else if same_order {
-    Ordered(0)
+    Ordered(0, drained=false)
   } else if start is Some(_) {
     Starting
   } else {
     Listed
   }
-  let (active_rules, wildcards) = if search is Ordered(index) &&
+  let (active_rules, wildcards) = if search is Ordered(index, ..) &&
     !names.is_empty() {
     (wanted[index].exclusions, wanted[index].options.wildcards)
   } else {
@@ -162,6 +183,8 @@ pub fn Selection::new(
     warn_implicit: wildcards == Default,
     search,
     complete: false,
+    directory: 0,
+    last_directory,
   }
 }
 
@@ -183,15 +206,16 @@ fn Wanted::matches(self : Wanted, name : Bytes, path : StringView) -> Bool {
 fn Selection::accept(self : Selection, name : Bytes, path : StringView) -> Bool {
   let chosen = match self.search {
     All(..) => return true
-    Ordered(index) => {
+    Ordered(index, ..) => {
       let old = self.wanted[index]
       let (next, current) = if old.found > 0UL && !old.matches(name, path) {
         guard self.wanted.get(index + 1) is Some(next) else {
+          self.search = Ordered(index, drained=true)
           self.active_rules = self.rules.length()
           self.warn_implicit = self.options.wildcards == Default
           return false
         }
-        self.search = Ordered(index + 1)
+        self.search = Ordered(index + 1, drained=false)
         self.active_rules = next.exclusions
         self.warn_implicit = next.options.wildcards == Default
         (index + 1, next)
@@ -199,6 +223,7 @@ fn Selection::accept(self : Selection, name : Bytes, path : StringView) -> Bool 
         (index, old)
       }
       if current.name.is_empty() {
+        self.directory = current.directory
         self.search = All(pending=next + 1)
         return true
       }
@@ -207,6 +232,7 @@ fn Selection::accept(self : Selection, name : Bytes, path : StringView) -> Bool 
     }
     Starting | Listed => {
       if self.wanted[0].name.is_empty() {
+        self.directory = self.wanted[0].directory
         self.search = All(pending=self.wanted.length())
         return true
       }
@@ -226,7 +252,8 @@ fn Selection::accept(self : Selection, name : Bytes, path : StringView) -> Bool 
       }
     }
   }
-  let recursive = if self.search is Ordered(_) {
+  self.directory = chosen.directory
+  let recursive = if self.search is Ordered(_, ..) {
     chosen.options.recursive
   } else {
     self.options.recursive
@@ -264,7 +291,7 @@ fn Selection::select(self : Selection, entry : Entry) -> Bool {
     }
     self.complete = match self.search {
       All(..) => true
-      Ordered(index) => done(self.wanted[index])
+      Ordered(index, ..) => done(self.wanted[index])
       Listed | Starting => self.wanted.all(done)
     }
   }
@@ -274,16 +301,28 @@ fn Selection::select(self : Selection, entry : Entry) -> Bool {
 ///|
 pub fn Selection::missing(self : Selection) -> Array[MissingMember] {
   let pending = match self.search {
-    Ordered(index) => index
+    Ordered(index, ..) => index
     All(pending~) => pending
     Listed | Starting => 0
   }
-  let result = []
+  let result : Array[MissingMember] = []
+  let mut directory = if self.search is Ordered(index, ..) {
+    self.wanted[index].directory
+  } else {
+    0
+  }
   for offset, item in self.wanted[pending:] {
-    if item.name.is_empty() {
+    let unread = self.search is Ordered(_, ..) && offset > 0
+    if unread {
+      while directory < item.directory {
+        directory += 1
+        result.push(ChangeDirectory(directory))
+      }
+    }
+    if item.name.is_empty() && !unread {
       continue
     }
-    let warn = if self.search is Ordered(_) && offset > 0 {
+    let warn = if unread {
       item.options.wildcards == Default
     } else {
       self.warn_implicit
@@ -292,6 +331,12 @@ pub fn Selection::missing(self : Selection) -> Array[MissingMember] {
       result.push(NotFound(item.name, warn~))
     } else if item.found < self.occurrence {
       result.push(MissingOccurrence(item.name, warn~))
+    }
+  }
+  if self.search is Ordered(_, drained=false) {
+    while directory < self.last_directory {
+      directory += 1
+      result.push(ChangeDirectory(directory))
     }
   }
   result

@@ -182,12 +182,12 @@
         "--directory"
       ],
       "value": "required",
-      "description": "Change the source directory for following creation operands or select the extraction directory.",
+      "description": "Change directory for the member names that follow.",
       "short": "C",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -C DIRECTORY  Change the directory for creation or extraction."
+        "  -C DIRECTORY  Change directory for following member names."
       ]
     },
     {

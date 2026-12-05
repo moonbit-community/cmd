@@ -42,6 +42,17 @@ pub(all) enum Content {
   Special
 }
 
+pub struct ExtractionPlan {
+  // private fields
+}
+pub fn ExtractionPlan::add(Self, Member, directory? : String) -> ExtractionTarget? raise ArchiveError
+pub fn ExtractionPlan::new(skip_existing? : Bool, junk_paths? : Bool) -> Self
+
+pub struct ExtractionTarget {
+  // private fields
+}
+pub async fn ExtractionTarget::write(Self, String, on_create? : async (String) -> Unit) -> Unit
+
 pub(all) struct Member {
   name : String
   content : Content

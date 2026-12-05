@@ -5,6 +5,7 @@ priv struct MemberOptions {
   options : @ustar.MatchOptions
   trailing : Array[String]
   fatal : Bytes?
+  directories : Directories
 }
 
 ///|
@@ -20,12 +21,17 @@ async fn member_options(
   let patterns = parsed.values("exclude").iter()
   let pattern_files = parsed.values("exclude-from").iter()
   let added = parsed.values("add-file").iter()
-  let directories = parsed.values("directory").iter()
-  let mut directory = if create && parsed.contains("directory") {
-    @fs.realpath(".")
-  } else {
-    ""
-  }
+  let changes = parsed.values("directory").iter()
+  let directories = Directories::new(
+    if parsed.contains("directory") {
+      @fs.realpath(".")
+    } else if !create {
+      "."
+    } else {
+      ""
+    },
+  )
+  let mut directory = 0
   let mut options = @ustar.default_options
   let mut unquote = true
   let mut index = 0
@@ -53,36 +59,22 @@ async fn member_options(
           unquote = option == "unquote"
           None
         }
-        "directory" if create => {
-          let arg = directories.next().unwrap()
-          let source = if arg.is_empty() || @path.Path(arg).is_absolute() {
-            arg
-          } else {
-            directory + "/" + arg
-          }
-          let failure = try {
-            if arg.is_empty() {
-              Some("No such file or directory")
-            } else if @fs.kind(source, follow_symlink=true) is Directory {
-              directory = @fs.realpath(source)
-              None
-            } else {
-              Some("Not a directory")
+        "directory" => {
+          let arg = changes.next().unwrap()
+          directory = directories.add(arg, create~, unquote~)
+          if create {
+            ignore(directories.open(directory, quoting)) catch {
+              TarBytes(fatal) =>
+                return {
+                  names,
+                  rules,
+                  options,
+                  trailing: [],
+                  fatal: Some(fatal),
+                  directories,
+                }
+              error => raise error
             }
-          } catch {
-            @os_error.OsError(NotFound, ..) => Some("No such file or directory")
-            @os_error.OsError(NotDirectory, ..) => Some("Not a directory")
-            @os_error.OsError(AccessDenied, ..) => Some("Permission denied")
-            error => Some(error.to_string())
-          }
-          if failure is Some(reason) {
-            let fatal = quoting.name(@utf8.encode(arg), colon=true) +
-              @utf8.encode(
-                ": Cannot open: " +
-                reason +
-                "\ntar: Error is not recoverable: exiting now",
-              )
-            return { names, rules, options, trailing: [], fatal: Some(fatal), }
           }
           Some(arg)
         }
@@ -149,6 +141,7 @@ async fn member_options(
                 options,
                 trailing: [],
                 fatal: Some(fatal),
+                directories,
               }
             }
           }
@@ -180,5 +173,5 @@ async fn member_options(
       )
     }
   }
-  { names, rules, options, trailing, fatal: None, }
+  { names, rules, options, trailing, fatal: None, directories, }
 }

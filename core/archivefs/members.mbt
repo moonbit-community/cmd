@@ -390,6 +390,145 @@ priv enum Target {
 }
 
 ///|
+pub struct ExtractionPlan {
+  priv destinations : Map[String, Target]
+  priv roots : Map[String, Map[String, Target]]
+  priv kept_names : Set[String]
+  priv skip_existing : Bool
+  priv junk_paths : Bool
+}
+
+///|
+pub struct ExtractionTarget {
+  priv entry : Member
+  priv parts : ArrayView[String]
+  priv skip_existing : Bool
+}
+
+///|
+pub fn ExtractionPlan::new(
+  skip_existing~ : Bool = false,
+  junk_paths~ : Bool = false,
+) -> ExtractionPlan {
+  {
+    destinations: Map([]),
+    roots: Map([]),
+    kept_names: Set([]),
+    skip_existing,
+    junk_paths,
+  }
+}
+
+///|
+fn target_folder(
+  parent : Map[String, Target],
+  component : StringView,
+  name : String,
+) -> Map[String, Target] raise ArchiveError {
+  let key = component.to_lower().to_owned()
+  match parent.get(key) {
+    Some(Folder(children)) => children
+    Some(File) => raise ArchiveError("conflicting member: " + name)
+    None => {
+      let children = Map([])
+      parent[key] = Folder(children)
+      children
+    }
+  }
+}
+
+///|
+/// Register a member before writing any output. A caller that selects multiple
+/// roots supplies their normalized, slash-separated destination prefixes.
+pub fn ExtractionPlan::add(
+  self : ExtractionPlan,
+  entry : Member,
+  directory~ : String = "",
+) -> ExtractionTarget? raise ArchiveError {
+  let full = components(entry.name)
+  match entry.content {
+    HardLink(_) | Special =>
+      raise ArchiveError("unsupported archive member type: " + entry.name)
+    Regular(_) if full.is_empty() => raise ArchiveError("empty file name")
+    _ => ()
+  }
+  let parts = if self.junk_paths {
+    if entry.content is Directory {
+      return None
+    }
+    let name = full.last().unwrap()
+    if self.skip_existing {
+      let key = if directory.is_empty() { name } else { directory + "/" + name }
+      if self.kept_names.contains(key) {
+        return None
+      }
+      self.kept_names.insert(key)
+    }
+    full[full.length() - 1:]
+  } else {
+    full[:]
+  }
+  let mut parent = self.destinations
+  if self.roots.get(directory) is Some(root) {
+    parent = root
+  } else if !directory.is_empty() && directory != "." {
+    for part in directory.split("/") {
+      if part != "" && part != "." {
+        parent = target_folder(parent, part, entry.name)
+      }
+    }
+    self.roots[directory] = parent
+  }
+  for i, part in parts {
+    if i + 1 == parts.length() && entry.content is Regular(_) {
+      let key = part.to_lower()
+      guard !parent.contains(key) else {
+        raise ArchiveError("conflicting member: " + entry.name)
+      }
+      parent[key] = File
+    } else {
+      parent = target_folder(parent, part, entry.name)
+    }
+  }
+  Some({ entry, parts, skip_existing: self.skip_existing, })
+}
+
+///|
+pub async fn ExtractionTarget::write(
+  self : ExtractionTarget,
+  root : String,
+  on_create~ : async (String) -> Unit = _ => (),
+) -> Unit {
+  let { entry, parts, skip_existing, } = self
+  let mut path = root
+  for
+    i, component in parts[:if entry.content is Directory {
+      parts.length()
+    } else {
+      parts.length() - 1
+    }] {
+    path = path + "/" + component
+    if ensure_directory(path) &&
+      entry.content is Directory &&
+      i + 1 == parts.length() {
+      on_create(path + "/")
+    }
+  }
+  if entry.content is Regular(data) {
+    path = path + "/" + parts.last().unwrap()
+    let file = @fs.open(path, mode=WriteOnly, create_mode=CreateNew) catch {
+      @os_error.OsError(AlreadyExists, ..) if skip_existing => return
+      @os_error.OsError(AlreadyExists, ..) =>
+        raise ArchiveError("destination already exists: " + path)
+      error => raise error
+    }
+    defer file.close()
+    file.write(data)
+    on_create(path)
+  }
+}
+
+///|
 /// Extract regular files and directories in a caller-controlled tree. Directory
 /// checks and subsequent opens use separate path operations. The caller must
 /// prevent other processes from replacing paths during extraction. An I/O
@@ -402,49 +541,12 @@ pub async fn extract(
   junk_paths~ : Bool = false,
   on_create~ : async (Int32, String) -> Unit = (_, _) => (),
 ) -> Unit {
-  // Validate the complete selected namespace before creating any output.
+  let plan = ExtractionPlan::new(skip_existing~, junk_paths~)
   let targets = []
-  let destinations : Map[String, Target] = Map([])
-  let kept_names : Set[String] = Set([])
   for index, entry in members {
-    let full = components(entry.name)
-    match entry.content {
-      HardLink(_) | Special =>
-        raise ArchiveError("unsupported archive member type: " + entry.name)
-      Regular(_) if full.is_empty() => raise ArchiveError("empty file name")
-      _ => ()
+    if plan.add(entry) is Some(target) {
+      targets.push((index, target))
     }
-    let parts = if junk_paths {
-      if entry.content is Directory {
-        continue
-      }
-      let name = full.last().unwrap()
-      if skip_existing {
-        if kept_names.contains(name) {
-          continue
-        }
-        kept_names.insert(name)
-      }
-      full[full.length() - 1:]
-    } else {
-      full[:]
-    }
-    let mut parent = destinations
-    for i, part in parts {
-      let key = part.to_lower()
-      let file = i + 1 == parts.length() && entry.content is Regular(_)
-      match parent.get(key) {
-        Some(Folder(children)) if !file => parent = children
-        Some(_) => raise ArchiveError("conflicting member: " + entry.name)
-        None if file => parent[key] = File
-        None => {
-          let children = Map([])
-          parent[key] = Folder(children)
-          parent = children
-        }
-      }
-    }
-    targets.push((index, parts))
   }
   if create_root {
     ignore(ensure_directory(root))
@@ -453,33 +555,7 @@ pub async fn extract(
       raise ArchiveError("not a directory: " + root)
     }
   }
-  for (index, parts) in targets {
-    let entry = members[index]
-    let mut path = root
-    for
-      i, component in parts[:if entry.content is Directory {
-        parts.length()
-      } else {
-        parts.length() - 1
-      }] {
-      path = path + "/" + component
-      if ensure_directory(path) &&
-        entry.content is Directory &&
-        i + 1 == parts.length() {
-        on_create(index, path + "/")
-      }
-    }
-    if entry.content is Regular(data) {
-      path = path + "/" + parts.last().unwrap()
-      let file = @fs.open(path, mode=WriteOnly, create_mode=CreateNew) catch {
-        @os_error.OsError(AlreadyExists, ..) if skip_existing => continue
-        @os_error.OsError(AlreadyExists, ..) =>
-          raise ArchiveError("destination already exists: " + path)
-        error => raise error
-      }
-      defer file.close()
-      file.write(data)
-      on_create(index, path)
-    }
+  for (index, target) in targets {
+    target.write(root, on_create=path => on_create(index, path))
   }
 }

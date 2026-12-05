@@ -97,6 +97,10 @@ GNU tar uses filesystem enumeration order for creation by default. `--sort=name`
 
 During creation, each `-C` changes the source directory for the operands that follow it. Relative directory changes accumulate. Tar preserves each member’s argument spelling, writes the archive in the invocation directory and resolves `-X` and index files there. If a later directory change fails, earlier full archive records and verbose output follow GNU’s buffering rules.
 
+During listing and extraction, tar opens the directory associated with a matching operand before applying occurrence and exclusion filters. It can extract earlier members before opening a later destination, including a directory the archive itself created. An unused directory attached to an unmatched name normally stays unopened. With `--same-order`, tar also processes pending directory arguments when reporting missing names.
+
+Reading a directory operand accepts GNU backslash escapes. A decoded non-UTF-8 directory name requires a byte-path filesystem API when tar opens it.
+
 GNU tar applies all ten file name quoting styles to listings, verbose link targets, index files and member diagnostics. Character additions and removals take effect in argument order. In UTF-8 locales the two locale styles use typographic quotation marks. Literal output preserves the original bytes of missing member operands.
 
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
