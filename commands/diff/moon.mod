@@ -1,6 +1,6 @@
 name = "cli/diff"
 
-version = "0.2.19"
+version = "0.2.20"
 
 readme = "README.md"
 

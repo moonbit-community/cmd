@@ -97,7 +97,7 @@ fn option_takes_next(arg : String) -> Bool {
   }
   if arg.has_prefix("-") {
     for i in 1..<arg.length() {
-      if arg[i] is ('U' | 'C' | 'D' | 'F' | 'I' | 'W' | 'x' | 'X' | 'S') {
+      if arg[i] is ('U' | 'C' | 'D' | 'F' | 'I' | 'L' | 'W' | 'x' | 'X' | 'S') {
         return i + 1 == arg.length()
       }
     }
@@ -571,7 +571,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       is ("tabsize" | "horizon-lines" | "from-file" | "to-file") =>
       raise usage_error("option '--\{option}' requires an argument")
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option
-      is ("exclude"
+      is ("label"
+      | "exclude"
       | "exclude-from"
       | "starting-file"
       | "width"
@@ -604,6 +605,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let widths = parsed.values("width").iter()
   let ignore_values = parsed.values("ignore-matching-lines").iter()
   let function_values = parsed.values("show-function-line").iter()
+  let label_values = parsed.values("label").iter()
+  let labels : Array[String] = []
   let ignored = LinePatterns::new(profile)
   let functions = LinePatterns::new(profile)
   let formats : Map[String, String] = Map([])
@@ -620,6 +623,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut style : Style? = None
   for mode in parsed.order {
     let next : Style = match mode {
+      "label" => {
+        if labels.length() == 2 {
+          raise DiffError("too many file label options")
+        }
+        labels.push(label_values.next().unwrap())
+        continue
+      }
       name if merge_option(name[:]) => {
         set_format(formats, name, format_values[name].next().unwrap())
         Merged
@@ -751,10 +761,6 @@ async fn run(args : ArrayView[String]) -> Int32 {
       Normal
     },
   )
-  let labels = parsed.values("label")
-  if labels.length() > 2 {
-    fail("too many labels")
-  }
   let context = @string.parse_int(
     parsed
     .last_value(

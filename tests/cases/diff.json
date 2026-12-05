@@ -365,8 +365,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/diff@0.2.19 metadata contract",
-      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "source_version": "workspace cli/diff@0.2.20 metadata contract",
+      "expected_stdout_text": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n      --help      display this help and exit\n  -v, --version   display version and exit\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n-q reports differences only; -s reports equality; -a treats binary input as text.\n-i ignores ASCII case; -w ignores whitespace; -b ignores changes in whitespace.\n-Z ignores trailing whitespace; -B ignores blank-only change groups.\n--strip-trailing-cr removes one CR before each LF on input, including displayed lines.\n  -E, --ignore-tab-expansion  Ignore differences in tab expansion.\n  -t, --expand-tabs     Expand tabs in displayed lines.\n  -T, --initial-tab     Align displayed lines with a tab after their markers.\n      --suppress-blank-empty  Omit layout whitespace on empty output lines.\n      --tabsize=N      Set tab stops every N columns (default 8).\n  -L, --label=LABEL    Use LABEL for the old or new file.\n      --normal         Select normal output.\n  -d, --minimal        Search for the smallest set of changes.\n      --horizon-lines=N  Keep N lines of common prefix and suffix in the search.\n      --speed-large-files  Prefer long matching runs in large comparisons.\n  -y, --side-by-side   Display both inputs in parallel columns.\n  -W, --width=NUM      Set the side-by-side width (default 130).\n      --left-column    Display only the left side of common lines.\n      --suppress-common-lines  Omit common lines in side-by-side output.\n  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE.\n  -p, --show-c-function  Show the preceding C function in a hunk header.\n  -F, --show-function-line=RE  Show the most recent preceding line matching RE.\n  -D, --ifdef=NAME     Merge files with C preprocessor directives.\n      --line-format=FMT            Use FMT for all lines.\n      --old-line-format=FMT        Use FMT for old lines.\n      --new-line-format=FMT        Use FMT for new lines.\n      --unchanged-line-format=FMT  Use FMT for common lines.\n      --old-group-format=FMT       Use FMT for deleted groups.\n      --new-group-format=FMT       Use FMT for inserted groups.\n      --changed-group-format=FMT   Use FMT for changed groups.\n      --unchanged-group-format=FMT Use FMT for common groups.\n  -e, --ed             Write an ed script.\n  -n, --rcs            Write an RCS-format diff.\n-r recurses; -N treats missing files as empty; --unidirectional-new-file applies only to the left side.\n  -x, --exclude=PAT    Skip directory entries matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin.\n      --from-file=FILE  Compare this file or directory to each operand.\n      --to-file=FILE  Compare each operand to this file or directory.\n      --ignore-file-name-case  Ignore case when comparing directory entry names.\n      --no-ignore-file-name-case  Compare directory entry names case-sensitively.\n  -S, --starting-file=FILE  Start at FILE in the top-level directory.\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -384,8 +384,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/diff@0.2.19 metadata contract",
-      "expected_stdout_text": "diff 0.2.19\n",
+      "source_version": "workspace cli/diff@0.2.20 metadata contract",
+      "expected_stdout_text": "diff 0.2.20\n",
       "expected_stderr_text": ""
     },
     {
@@ -4073,12 +4073,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/diff@0.2.19 metadata contract",
+      "source_version": "workspace cli/diff@0.2.20 metadata contract",
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.19\n",
+      "expected_stdout_text": "diff 0.2.20\n",
       "expected_stderr_text": ""
     },
     {
@@ -53228,6 +53228,1966 @@
       "expected_status": 2,
       "expected_stderr_text": "diff: missing operand after '--speed-large-files'\ndiff: Try 'diff --help' for more information.\n",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-attached-unified",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-LNew",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- Old\n+++ New\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-attached-context",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-LNew",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** Old\n--- New\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-attached-brief",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-LNew",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files Old and New differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-attached-normal",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-LNew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-separate-unified",
+      "command": "diff",
+      "args": [
+        "-L",
+        "Old",
+        "-L",
+        "New",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- Old\n+++ New\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-separate-context",
+      "command": "diff",
+      "args": [
+        "-L",
+        "Old",
+        "-L",
+        "New",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** Old\n--- New\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-separate-brief",
+      "command": "diff",
+      "args": [
+        "-L",
+        "Old",
+        "-L",
+        "New",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files Old and New differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-separate-normal",
+      "command": "diff",
+      "args": [
+        "-L",
+        "Old",
+        "-L",
+        "New",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-mixed-unified",
+      "command": "diff",
+      "args": [
+        "--label=Old",
+        "-LNew",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- Old\n+++ New\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-mixed-context",
+      "command": "diff",
+      "args": [
+        "--label=Old",
+        "-LNew",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** Old\n--- New\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-mixed-brief",
+      "command": "diff",
+      "args": [
+        "--label=Old",
+        "-LNew",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files Old and New differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-mixed-normal",
+      "command": "diff",
+      "args": [
+        "--label=Old",
+        "-LNew",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-short-long-unified",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "--label",
+        "New",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- Old\n+++ New\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-short-long-context",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "--label",
+        "New",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** Old\n--- New\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-short-long-brief",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "--label",
+        "New",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files Old and New differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-short-long-normal",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "--label",
+        "New",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-leading-dashes-unified",
+      "command": "diff",
+      "args": [
+        "-L",
+        "--unified=2",
+        "-L",
+        "-q",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- --unified=2\n+++ -q\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-leading-dashes-context",
+      "command": "diff",
+      "args": [
+        "-L",
+        "--unified=2",
+        "-L",
+        "-q",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** --unified=2\n--- -q\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-leading-dashes-brief",
+      "command": "diff",
+      "args": [
+        "-L",
+        "--unified=2",
+        "-L",
+        "-q",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files --unified=2 and -q differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-leading-dashes-normal",
+      "command": "diff",
+      "args": [
+        "-L",
+        "--unified=2",
+        "-L",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-empty-unified",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "--label=",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- \n+++ \n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-empty-context",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "--label=",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** \n--- \n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-empty-brief",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "--label=",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files  and  differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-empty-normal",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "--label=",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-spaces-unified",
+      "command": "diff",
+      "args": [
+        "-Lold name",
+        "-Lnew name",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- old name\n+++ new name\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-spaces-context",
+      "command": "diff",
+      "args": [
+        "-Lold name",
+        "-Lnew name",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** old name\n--- new name\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-spaces-brief",
+      "command": "diff",
+      "args": [
+        "-Lold name",
+        "-Lnew name",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files old name and new name differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-spaces-normal",
+      "command": "diff",
+      "args": [
+        "-Lold name",
+        "-Lnew name",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-quotes-unified",
+      "command": "diff",
+      "args": [
+        "-La'b",
+        "-Lb \"q\"",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- a'b\n+++ b \"q\"\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-quotes-context",
+      "command": "diff",
+      "args": [
+        "-La'b",
+        "-Lb \"q\"",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** a'b\n--- b \"q\"\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-quotes-brief",
+      "command": "diff",
+      "args": [
+        "-La'b",
+        "-Lb \"q\"",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files a'b and b \"q\" differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-quotes-normal",
+      "command": "diff",
+      "args": [
+        "-La'b",
+        "-Lb \"q\"",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-unified",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- Old\n+++ b\t2020-01-02 03:04:05.000000000 +0000\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-context",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** Old\n--- b\tThu Jan  2 03:04:05 2020\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-brief",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files Old and b differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-normal",
+      "command": "diff",
+      "args": [
+        "-LOld",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-empty-unified",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "-u",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- \n+++ b\t2020-01-02 03:04:05.000000000 +0000\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-empty-context",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "-c",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "*** \n--- b\tThu Jan  2 03:04:05 2020\n***************\n*** 1,2 ****\n  one\n! old\n--- 1,2 ----\n  one\n! new\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-empty-brief",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "-q",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files  and b differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-single-empty-normal",
+      "command": "diff",
+      "args": [
+        "-L",
+        "",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "2c2\n< old\n---\n> new\n"
+    },
+    {
+      "id": "upstream-diff-labels-cluster",
+      "command": "diff",
+      "args": [
+        "-uLA",
+        "-LB",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- A\n+++ B\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-operands-interspersed",
+      "command": "diff",
+      "args": [
+        "a",
+        "-L",
+        "X",
+        "b",
+        "-uLY"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "--- X\n+++ Y\n@@ -1,2 +1,2 @@\n one\n-old\n+new\n"
+    },
+    {
+      "id": "upstream-diff-labels-third-attached",
+      "command": "diff",
+      "args": [
+        "-L1",
+        "-L2",
+        "-L3",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: too many file label options\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-third-long",
+      "command": "diff",
+      "args": [
+        "--label=A",
+        "--label",
+        "B",
+        "--label=C"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: too many file label options\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-third-before-style",
+      "command": "diff",
+      "args": [
+        "-L1",
+        "-L2",
+        "-L3",
+        "-uy",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: too many file label options\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-third-after-style",
+      "command": "diff",
+      "args": [
+        "-uy",
+        "-L1",
+        "-L2",
+        "-L3",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-third-before-help",
+      "command": "diff",
+      "args": [
+        "-L1",
+        "-L2",
+        "-L3",
+        "--help"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: too many file label options\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-missing-short",
+      "command": "diff",
+      "args": [
+        "-L"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option requires an argument -- 'L'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-missing-cluster",
+      "command": "diff",
+      "args": [
+        "-uL"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option requires an argument -- 'L'\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-missing-long",
+      "command": "diff",
+      "args": [
+        "--label"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 2,
+      "expected_stderr_text": "diff: option '--label' requires an argument\ndiff: Try 'diff --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-diff-labels-binary",
+      "command": "diff",
+      "args": [
+        "-L1",
+        "-L2",
+        "a",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x\u0000y"
+        },
+        {
+          "path": "b",
+          "content_text": "y\u0000z"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Binary files 1 and 2 differ\n"
+    },
+    {
+      "id": "upstream-diff-labels-identical",
+      "command": "diff",
+      "args": [
+        "-s",
+        "-Lred",
+        "-Lblue",
+        "a",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "one\nold\n",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "b",
+          "content_text": "one\nnew\n",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Files red and blue are identical\n"
+    },
+    {
+      "id": "upstream-diff-labels-directory",
+      "command": "diff",
+      "args": [
+        "-r",
+        "-Lone",
+        "-Ltwo",
+        "-u",
+        "d",
+        "e"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        },
+        {
+          "path": "e",
+          "kind": "directory"
+        },
+        {
+          "path": "d/x",
+          "content_text": "A\n"
+        },
+        {
+          "path": "e/x",
+          "content_text": "B\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU diffutils 3.12",
+      "coverage": [
+        "label"
+      ],
+      "expected_status": 1,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "diff -r -Lone -Ltwo -u one two\n--- one\n+++ two\n@@ -1 +1 @@\n-A\n+B\n"
     }
   ]
 }

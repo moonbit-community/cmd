@@ -71,6 +71,8 @@ Use `--help` for the complete option list.
 
 `diff -D FEATURE old new` merges two files with C preprocessor directives. For custom output, each group can emit its old lines (`%<`), new lines (`%>`) or common lines (`%=`). In a line format, `%dn` is the line number, `%l` is the text, and `%L` includes the original line terminator. For example, `diff --unchanged-group-format='' --new-line-format='added %dn: %L' old new` hides common groups and labels inserted lines.
 
+`diff -u -L before -L after old new` uses the two labels as patch headers and omits the file timestamps. The first label applies to the old file and the second to the new file.
+
 `-p` shows the most recent preceding line beginning with a letter, `_` or `$` in each hunk header. It selects context output by default. `diff -U0 -F '^section ' old new` labels each unified hunk with a matching line from the old file. Repeated `-F` expressions can be combined with `-p`. Headers show up to 40 bytes after leading whitespace.
 
 `-I PATTERN` ignores a change when every inserted or deleted line in that change matches a supplied basic regular expression. Repeat `-I` for alternatives. One line that fails to match keeps the whole change visible. `-B` also permits blank lines. The expressions match the original line text with case preserved, including when `-i` controls line comparison.
