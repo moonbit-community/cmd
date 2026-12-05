@@ -142,8 +142,12 @@
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
       "declared": [
+        "-H",
+        "-L",
+        "-P",
         "-R",
         "-f",
+        "-h",
         "-v",
         "--help",
         "--quiet",
@@ -152,18 +156,14 @@
         "--version",
         "--recursive",
         "--reference",
+        "--dereference",
         "--preserve-root",
+        "--no-dereference",
         "--no-preserve-root"
       ],
       "unmapped": [
-        "-H",
-        "-L",
-        "-P",
         "-c",
-        "-h",
-        "--changes",
-        "--dereference",
-        "--no-dereference"
+        "--changes"
       ]
     },
     "cksum": {

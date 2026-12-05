@@ -15,7 +15,8 @@ fn command_options(name : String) -> Array[String] {
     "chmod" =>
       [
         "recursive", "silent", "reference", "verbose", "symbolic-assignment", "preserve-root",
-        "no-preserve-root",
+        "no-preserve-root", "operand-links", "logical", "physical", "dereference",
+        "no-dereference",
       ]
     "cksum" =>
       [

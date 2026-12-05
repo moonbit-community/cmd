@@ -11,6 +11,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
   let mut reference : String? = None
   let mut preserve_root = false
+  let mut traversal : @permissions.Traversal = Operands
+  let mut dereference : @permissions.Dereference = Default
   let operands = @cli.scan_gnu_options(
     args,
     option_specs(),
@@ -21,6 +23,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
         "reference" => reference = value
         "preserve-root" => preserve_root = true
         "no-preserve-root" => preserve_root = false
+        "operand-links" => traversal = Operands
+        "logical" => traversal = Logical
+        "physical" => traversal = Physical
+        "dereference" => dereference = Referent
+        "no-dereference" => dereference = LinkItself
         _ => ()
       }
       name == "help" || name == "version"
@@ -35,6 +42,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
   if flags.contains("version") {
     @stdio.stdout.text.write("chmod \{MODULE_VERSION}\n")
     return 0
+  }
+  let recursive = flags.contains("recursive")
+  if recursive && traversal == Physical && dereference == Referent {
+    @stdio.stderr.text.write(
+      "chmod: -R --dereference requires either -H or -L\n",
+    )
+    return 1
   }
   guard operands is [first, .. paths] else {
     return usage_error("missing operand")
@@ -78,7 +92,6 @@ async fn run(args : ArrayView[String]) -> Int32 {
     )
     return 1
   }
-  let recursive = flags.contains("recursive")
   let guarded_root = if recursive && preserve_root {
     let identity = @xfs.identity("/") catch {
       @xfs.IOError(reason) => {
@@ -98,6 +111,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let options : ChangeOptions = {
     mode,
+    traversal,
+    dereference,
     recursive,
     guarded_root,
     verbose: flags.contains("verbose"),
@@ -105,7 +120,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let mut status = 0
   for path in paths {
-    if !options.change(path, operand=true) {
+    if !options.change(path, operand=true, ancestors=[]) {
       status = 1
     }
   }

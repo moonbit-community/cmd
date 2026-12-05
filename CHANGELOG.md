@@ -16,6 +16,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 - Development `chmod` supports `-f`, `--silent` and `--quiet`, continues after failed file operands, and follows directory symlink operands during numeric recursion.
 - Development `chmod -R --preserve-root` protects the filesystem root and its aliases by directory identity.
+- Development `chmod` follows GNU link traversal, dereference precedence and cycle handling for `-H`, `-L`, `-P`, `-h` and `--dereference`.
 - Development `cksum` reports its CRC implementation with `--debug` and follows GNU option abbreviations, argument ordering and digest length diagnostics.
 - Development `wc` reports its line counter with `--debug` and follows GNU option abbreviations, error ordering and file-list diagnostics.
 

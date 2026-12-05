@@ -385,7 +385,7 @@
         "help"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-32"
@@ -409,7 +409,7 @@
         "version"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "chmod 0.2.12\n",
+      "expected_stdout_text": "chmod 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -6075,12 +6075,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6097,12 +6097,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6118,12 +6118,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.12\n",
+      "expected_stdout_text": "chmod 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -6140,12 +6140,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.12 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.12\n",
+      "expected_stdout_text": "chmod 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -6182,7 +6182,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.12 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.13 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -6224,7 +6224,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.12 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.13 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -6266,7 +6266,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.12 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.13 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -9123,6 +9123,8335 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "chmod: missing operand after '700'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-implicit-file",
+      "command": "chmod",
+      "args": [
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-implicit-leaf",
+      "command": "chmod",
+      "args": [
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-implicit-dir",
+      "command": "chmod",
+      "args": [
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-implicit-dir-link",
+      "command": "chmod",
+      "args": [
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-implicit-dangling",
+      "command": "chmod",
+      "args": [
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-implicit-self",
+      "command": "chmod",
+      "args": [
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-operand-h-file",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-operand-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-operand-h-dir",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-operand-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-operand-h-dangling",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-operand-h-self",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-l-file",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-l-leaf",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-l-dir",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-l-dir-link",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-l-dangling",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-l-self",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-file",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-leaf",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-dir",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-dir-link",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-dangling",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: changing permissions of 'dangling': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-self",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: changing permissions of 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-file",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-leaf",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-dir",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-dangling",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-self",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-file",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-leaf",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-dir",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-dangling",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-self",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-file",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-leaf",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-dir",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-dangling",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-self",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-file",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-leaf",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-dir",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-dir-link",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-dangling",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-self",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-deref-file",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-deref-leaf",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-deref-dir",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-deref-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-deref-dangling",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-deref-self",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-deref-file",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-deref-leaf",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-deref-dir",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-deref-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-deref-dangling",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-deref-self",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-deref-file",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "--deref",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-deref-leaf",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "--deref",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-deref-dir",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "--deref",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-deref-dir-link",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "--deref",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-deref-dangling",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "--deref",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot dereference 'dangling': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-deref-self",
+      "command": "chmod",
+      "args": [
+        "-P",
+        "--deref",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot dereference 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-file",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-dir",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-dangling",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-self",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-file",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-leaf",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-dir",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-dir-link",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-dangling",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-self",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-h-file",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-h-dir",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-h-dangling",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rh-h-self",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-h-file",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-h-dir",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-h-dangling",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rl-h-self",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'loop': Too many levels of symbolic links\n",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-h-file",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-h-dir",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "top"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-h-dangling",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-rp-h-self",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-physical",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-physical",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-default",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-default",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "recursive"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-operands",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-operands",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-logical",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-logical",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'tree/dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-logical-deref",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-logical-deref",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'tree/dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-operands-deref",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-operands-deref",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "--dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot dereference 'tree/dangling': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-auto-deref",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-auto-deref",
+      "command": "chmod",
+      "args": [
+        "-R",
+        "--dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot dereference 'tree/dangling': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-operands-nofollow",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-operands-nofollow",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-logical-nofollow",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--no-dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-logical-nofollow",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--no-dereference",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-physical-nofollow",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-physical-nofollow",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-hlp",
+      "command": "chmod",
+      "args": [
+        "-RHLP",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-hlp",
+      "command": "chmod",
+      "args": [
+        "-RHLP",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-lph",
+      "command": "chmod",
+      "args": [
+        "-RLPH",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-lph",
+      "command": "chmod",
+      "args": [
+        "-RLPH",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-edge-phl",
+      "command": "chmod",
+      "args": [
+        "-RPHL",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "outside/data",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "target",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-chmod-links-inner-dangling-phl",
+      "command": "chmod",
+      "args": [
+        "-RPHL",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'tree/dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-cycle-logical",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-cycle-operands",
+      "command": "chmod",
+      "args": [
+        "-RH",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-cycle-physical",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-cycle-logical-protected",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--preserve-root",
+        "711",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "tree/back",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-slash",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "start/"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-h-slash",
+      "command": "chmod",
+      "args": [
+        "-Rh",
+        "711",
+        "start/"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-dir-dot",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "711",
+        "start/."
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-last-follow",
+      "command": "chmod",
+      "args": [
+        "-Rh",
+        "--dereference",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference",
+        "dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-last-nofollow",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "-h",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference",
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-dereference-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "--deref",
+        "-v",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'dangling' could not be accessed\n",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-no-deref-verbose",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "-v",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "neither symbolic link 'link' nor referent has been changed\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-physical-p-recur-verbose",
+      "command": "chmod",
+      "args": [
+        "-RPv",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "neither symbolic link 'link' nor referent has been changed\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-logical-preserve",
+      "command": "chmod",
+      "args": [
+        "-RL",
+        "--preserve-root",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 457
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-quiet-loop",
+      "command": "chmod",
+      "args": [
+        "-fP",
+        "711",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-check-symlink-mode",
+      "command": "chmod",
+      "args": [
+        "-H",
+        "a=rw",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 438,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-ordinary-after",
+      "command": "chmod",
+      "args": [
+        "-L",
+        "711",
+        "dangling",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-chmod-links-args-conflict",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "--dereference",
+        "755",
+        "file"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: -R --dereference requires either -H or -L\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-conflict-empty",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "-RP"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference",
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: -R --dereference requires either -H or -L\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-conflict-before-mode",
+      "command": "chmod",
+      "args": [
+        "-RHP",
+        "--deref",
+        "bad",
+        "file"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: -R --dereference requires either -H or -L\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-conflict-quiet",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "--dereference",
+        "-PR",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference",
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: -R --dereference requires either -H or -L\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-conflict-reference",
+      "command": "chmod",
+      "args": [
+        "--reference=missing",
+        "-RP",
+        "--dereference",
+        "some"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: -R --dereference requires either -H or -L\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-help-after-conflict",
+      "command": "chmod",
+      "args": [
+        "-RP",
+        "--dereference",
+        "--unknown"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "physical",
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--unknown'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-bad-long",
+      "command": "chmod",
+      "args": [
+        "--dereference=1"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--dereference' doesn't allow an argument\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-bad-h",
+      "command": "chmod",
+      "args": [
+        "--no-deref="
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--no-dereference' doesn't allow an argument\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-ambiguous-no",
+      "command": "chmod",
+      "args": [
+        "--no"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--no' is ambiguous; possibilities: '--no-dereference' '--no-preserve-root'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-no-short-help",
+      "command": "chmod",
+      "args": [
+        "-h"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-unexpected",
+      "command": "chmod",
+      "args": [
+        "--physical"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--physical'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-letter-q",
+      "command": "chmod",
+      "args": [
+        "-HLq"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "operand-links",
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid option -- 'q'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-unrecognised-long",
+      "command": "chmod",
+      "args": [
+        "--logical"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--logical'\nTry 'chmod --help' for more information.\n"
+    },
+    {
+      "id": "upstream-chmod-links-args-dangling-force-mode",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "-P",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "dereference",
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "chmod-link-mode-macos-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'link'\n",
+      "host_platforms": [
+        "macos"
+      ],
+      "expected_rejection": "cannot change symbolic link permissions"
+    },
+    {
+      "id": "chmod-link-mode-macos-no-deref-dir-link",
+      "command": "chmod",
+      "args": [
+        "--no-deref",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'start'\n",
+      "host_platforms": [
+        "macos"
+      ],
+      "expected_rejection": "cannot change symbolic link permissions"
+    },
+    {
+      "id": "chmod-link-mode-macos-h-dangling",
+      "command": "chmod",
+      "args": [
+        "-h",
+        "711",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'dangling'\n",
+      "host_platforms": [
+        "macos"
+      ],
+      "expected_rejection": "cannot change symbolic link permissions"
+    },
+    {
+      "id": "chmod-link-mode-macos-rh-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RHh",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "operand-links",
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'start'\n",
+      "host_platforms": [
+        "macos"
+      ]
+    },
+    {
+      "id": "chmod-link-mode-macos-rl-h-dir-link",
+      "command": "chmod",
+      "args": [
+        "-RLh",
+        "711",
+        "start"
+      ],
+      "files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "top",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "top/child",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "x"
+        },
+        {
+          "path": "start",
+          "kind": "symlink",
+          "target": "top"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "logical",
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'start'\n",
+      "host_platforms": [
+        "macos"
+      ]
+    },
+    {
+      "id": "chmod-link-mode-macos-rp-h-leaf",
+      "command": "chmod",
+      "args": [
+        "-RPh",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "physical",
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'link'\n",
+      "host_platforms": [
+        "macos"
+      ],
+      "expected_rejection": "cannot change symbolic link permissions"
+    },
+    {
+      "id": "chmod-link-mode-macos-last-nofollow",
+      "command": "chmod",
+      "args": [
+        "--dereference",
+        "-h",
+        "711",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "f"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "coverage": [
+        "dereference",
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot change symbolic link permissions on this host: 'link'\n",
+      "host_platforms": [
+        "macos"
+      ],
+      "expected_rejection": "cannot change symbolic link permissions"
     }
   ]
 }

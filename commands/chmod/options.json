@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "chmod",
-  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:operand-links:0}}\n{{help:logical:0}}\n{{help:physical:0}}\n{{help:dereference:0}}\n{{help:no-dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n",
   "catalog_options": [
     "recursive",
     "silent",
@@ -9,7 +9,12 @@
     "verbose",
     "symbolic-assignment",
     "preserve-root",
-    "no-preserve-root"
+    "no-preserve-root",
+    "operand-links",
+    "logical",
+    "physical",
+    "dereference",
+    "no-dereference"
   ],
   "readme_options": [
     "recursive",
@@ -17,7 +22,9 @@
     "preserve-root",
     "verbose",
     "help",
-    "version"
+    "version",
+    "logical",
+    "no-dereference"
   ],
   "options": [
     {
@@ -122,6 +129,81 @@
       "help_lines": [
         "      --no-preserve-root allow normal handling of the filesystem root (default)"
       ]
+    },
+    {
+      "name": "operand-links",
+      "aliases": [
+        "-H"
+      ],
+      "value": "none",
+      "description": "Traverse directory symlinks given as file operands (default).",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -H                    traverse directory symlinks given as operands"
+      ],
+      "short": "H"
+    },
+    {
+      "name": "logical",
+      "aliases": [
+        "-L"
+      ],
+      "value": "none",
+      "description": "Traverse directory symlinks throughout a recursive walk.",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -L                    traverse all directory symlinks"
+      ],
+      "short": "L"
+    },
+    {
+      "name": "physical",
+      "aliases": [
+        "-P"
+      ],
+      "value": "none",
+      "description": "Walk directories without descending through symlinks.",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -P                    never traverse directory symlinks"
+      ],
+      "short": "P"
+    },
+    {
+      "name": "dereference",
+      "aliases": [
+        "--dereference"
+      ],
+      "value": "none",
+      "description": "Change the referent of each symlink.",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --dereference     change the target of each symbolic link"
+      ]
+    },
+    {
+      "name": "no-dereference",
+      "aliases": [
+        "-h",
+        "--no-dereference"
+      ],
+      "value": "none",
+      "description": "Select the symlink itself. Setting symlink modes is unavailable on macOS.",
+      "parser_spellings": true,
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, --no-dereference  operate on the symbolic link itself"
+      ],
+      "short": "h"
     }
   ],
   "tables": [
@@ -129,7 +211,12 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
+        "operand-links",
+        "logical",
+        "physical",
+        "dereference",
         "recursive",
+        "no-dereference",
         "no-preserve-root",
         "preserve-root",
         "silent",

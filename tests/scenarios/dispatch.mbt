@@ -412,6 +412,8 @@ pub async fn execute_scenario(
         "rm-root-guard" => removal_guard_scenario(root, work)
         id if id.has_prefix("upstream-chmod-protect-root-") =>
           chmod_root_guard(fixture, root, work, oracle_image?)
+        id if id.has_prefix("upstream-chmod-links-edge-") =>
+          chmod_link_traversal(fixture, root, work, oracle_image?)
         "upstream-xargs-terminal-stdin" => xargs_tty_scenario(root, work)
         "xargs-verbose-argv" => xargs_verbose_scenario(root, work)
         "timeout-child-lifecycle" => timeout_command_scenario(root, work)

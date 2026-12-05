@@ -1,6 +1,8 @@
 ///|
 priv struct ChangeOptions {
   mode : @mode.Selection
+  traversal : @permissions.Traversal
+  dereference : @permissions.Dereference
   recursive : Bool
   guarded_root : @xfs.FileIdentity?
   verbose : Bool
@@ -14,6 +16,10 @@ fn error_message(error : Error) -> String {
     @os_error.OsError(NotDirectory, ..) => "Not a directory"
     @os_error.OsError(AccessDenied, raw_code=1, ..) => "Operation not permitted"
     @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @os_error.OsError(_, raw_code=40, ..) if @async.platform is Linux =>
+      "Too many levels of symbolic links"
+    @os_error.OsError(_, raw_code=62, ..) if @async.platform is MacOS =>
+      "Too many levels of symbolic links"
     _ => error.to_string()
   }
 }
@@ -21,82 +27,25 @@ fn error_message(error : Error) -> String {
 ///|
 async fn ChangeOptions::inaccessible(
   self : ChangeOptions,
-  path : String,
+  quoted : String,
   message : String,
 ) -> Bool {
   if !self.silent {
     @stdio.stderr.text.write("chmod: " + message + "\n")
   }
   if self.verbose {
-    @stdio.stdout.text.write(
-      @quoting.shell_name(path, force=true) + " could not be accessed\n",
-    )
+    @stdio.stdout.text.write(quoted + " could not be accessed\n")
   }
   false
 }
 
 ///|
-async fn ChangeOptions::change(
+async fn ChangeOptions::apply_mode(
   self : ChangeOptions,
   path : String,
-  operand~ : Bool,
+  quoted : String,
+  kind : @fs.FileKind,
 ) -> Bool {
-  let quoted = @quoting.shell_name(path, force=true)
-  let kind = @fs.kind(path, follow_symlink=operand) catch {
-    @os_error.OsError(NotFound, ..) if operand => {
-      let entry = @fs.kind(path, follow_symlink=false) catch {
-        @os_error.OsError(NotFound, ..) => Unknown
-        error =>
-          return self.inaccessible(
-            path,
-            "cannot access " + quoted + ": " + error_message(error),
-          )
-      }
-      return self.inaccessible(
-        path,
-        if entry == SymLink {
-          "cannot operate on dangling symlink " + quoted
-        } else {
-          "cannot access " + quoted + ": No such file or directory"
-        },
-      )
-    }
-    error =>
-      return self.inaccessible(
-        path,
-        "cannot access " + quoted + ": " + error_message(error),
-      )
-  }
-  if kind == SymLink {
-    if self.verbose {
-      @stdio.stdout.text.write(
-        "neither symbolic link " + quoted + " nor referent has been changed\n",
-      )
-    }
-    return true
-  }
-  if kind == Directory && self.guarded_root is Some(root) {
-    let identity = @xfs.identity(path) catch {
-      @xfs.IOError(reason) =>
-        return self.inaccessible(
-          path,
-          "cannot identify " + quoted + ": " + reason,
-        )
-    }
-    guard identity is Some(identity) else {
-      return self.inaccessible(
-        path,
-        "directory identity unavailable for " + quoted,
-      )
-    }
-    if identity == root {
-      let same_root = if path == "/" { "" } else { " (same as '/')" }
-      @stdio.stderr.text.write(
-        "chmod: it is dangerous to operate recursively on \{quoted}\{same_root}\nchmod: use --no-preserve-root to override this failsafe\n",
-      )
-      return false
-    }
-  }
   let bits = match self.mode {
     Symbolic(_) if kind != Regular => {
       @stdio.stderr.text.write(
@@ -124,18 +73,119 @@ async fn ChangeOptions::change(
   }
   if self.verbose {
     let octal = bits.to_string(radix=8)
-    let padding = if octal.length() < 4 {
-      "0000"[:4 - octal.length()]
-    } else {
-      ""[:]
-    }
+    let padding = "0000"[:4 - octal.length()]
     @stdio.stdout.text.write(
       "mode of \{quoted} changed to \{padding}\{octal}\n",
     )
   }
-  if !self.recursive || kind != Directory {
-    return true
+  true
+}
+
+///|
+async fn ChangeOptions::change(
+  self : ChangeOptions,
+  path : String,
+  operand~ : Bool,
+  ancestors~ : Array[@xfs.FileIdentity],
+) -> Bool {
+  let quoted = @quoting.shell_name(path, force=true)
+  let entry = @permissions.resolve(
+    path,
+    self.traversal,
+    self.dereference,
+    operand~,
+    recursive=self.recursive,
+  ) catch {
+    @permissions.Access(err) =>
+      return self.inaccessible(
+        quoted,
+        "cannot access " + quoted + ": " + error_message(err),
+      )
+    @permissions.Dangling =>
+      return self.inaccessible(
+        quoted,
+        "cannot operate on dangling symlink " + quoted,
+      )
+    @permissions.CannotDereference(err) =>
+      return self.inaccessible(
+        quoted,
+        "cannot dereference " + quoted + ": " + error_message(err),
+      )
+    @permissions.CannotChange(err) => {
+      if !self.silent {
+        @stdio.stderr.text.write(
+          "chmod: changing permissions of " +
+          quoted +
+          ": " +
+          error_message(err) +
+          "\n",
+        )
+      }
+      return false
+    }
   }
+  let descend = self.recursive &&
+    entry is (Directory(traverse=true) | Link(traverse=true))
+  let need_id = (
+      self.guarded_root is Some(_) &&
+      entry is (Directory(_) | Link(traverse=true))
+    ) ||
+    (descend && self.traversal == Logical)
+  let id = if need_id {
+    let id = @xfs.identity(path) catch {
+      @xfs.IOError(reason) =>
+        return self.inaccessible(
+          quoted,
+          "cannot identify " + quoted + ": " + reason,
+        )
+    }
+    guard id is Some(id) else {
+      return self.inaccessible(
+        quoted,
+        "directory identity unavailable for " + quoted,
+      )
+    }
+    if self.guarded_root == Some(id) {
+      let same_root = if path == "/" { "" } else { " (same as '/')" }
+      @stdio.stderr.text.write(
+        "chmod: it is dangerous to operate recursively on \{quoted}\{same_root}\nchmod: use --no-preserve-root to override this failsafe\n",
+      )
+      return false
+    }
+    Some(id)
+  } else {
+    None
+  }
+  let mut ok = match entry {
+    File(kind) => self.apply_mode(path, quoted, kind)
+    Directory(_) => self.apply_mode(path, quoted, Directory)
+    Link(_) if self.dereference == LinkItself && @async.platform is MacOS => {
+      @stdio.stderr.text.write(
+        "chmod: cannot change symbolic link permissions on this host: " +
+        quoted +
+        "\n",
+      )
+      false
+    }
+    Link(_) => {
+      if self.verbose {
+        @stdio.stdout.text.write(
+          "neither symbolic link " + quoted + " nor referent has been changed\n",
+        )
+      }
+      true
+    }
+  }
+  if !descend || (!ok && entry is Directory(_)) {
+    return ok
+  }
+  if id is Some(id) {
+    if ancestors.contains(id) {
+      return ok
+    }
+    ancestors.push(id)
+  }
+  defer (if id is Some(_) { ignore(ancestors.pop()) })
   let entries = @fs.readdir(
     path,
     include_hidden=true,
@@ -155,11 +205,11 @@ async fn ChangeOptions::change(
       return false
     }
   }
-  let mut ok = true
   for entry in entries {
     if !self.change(
         @path.Path(path).join(Path(entry)).to_string(),
         operand=false,
+        ancestors~,
       ) {
       ok = false
     }

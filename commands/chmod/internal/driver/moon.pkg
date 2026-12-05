@@ -1,8 +1,10 @@
 import {
   "cli/chmod/internal/mode",
+  "cli/chmod/internal/permissions",
   "cli/core/cli",
   "cli/core/platform",
   "cli/core/quoting",
+  "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",

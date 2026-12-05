@@ -10,7 +10,7 @@ moonx cli/chmod 644 report.txt
 moonx cli/chmod u=rw,g=r,o= report.txt
 ```
 
-Use octal modes or complete symbolic assignments for regular files. Numeric recursion follows a directory symlink given as an operand and skips symlinks encountered inside the tree.
+Use octal modes or complete symbolic assignments for regular files. With numeric recursion, `-H` follows directory symlink operands, `-L` follows directory symlinks throughout the tree and `-P` skips them. The default is `-H`. The last traversal flag takes effect.
 
 ## Common options
 
@@ -25,6 +25,8 @@ Use octal modes or complete symbolic assignments for regular files. Numeric recu
 | `--version` | Show the version. |
 | `-f`, `--silent`, `--quiet` | Suppress file diagnostics while retaining the failure status. |
 | `--preserve-root` | Refuse recursive changes to the filesystem root or an alias. |
+| `-L` | Traverse directory symlinks throughout a recursive walk. |
+| `-h`, `--no-dereference` | Select the symlink itself. Setting symlink modes is unavailable on macOS. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -33,6 +35,7 @@ Use `--help` for the complete option list.
 
 - `-f`, `--silent` and `--quiet` suppress file access and permission errors. A failed operand still gives exit status 1. Later operands are processed. Argument errors and a missing reference file still produce diagnostics.
 - With `-R --preserve-root`, chmod compares directory identities and refuses the filesystem root, including a symlink operand that resolves to it. The last of `--preserve-root` and `--no-preserve-root` takes effect. Protection is off by default.
+- `--dereference` changes symlink targets. For example, `-RH --dereference` changes a nested directory link's target and leaves its children alone. GNU rejects `-RP --dereference`. On Linux, `-h` leaves symlinks and their targets unchanged. On macOS, an explicit `-h` on a symlink reports the unavailable symlink permission setter. Recursive traversal still visits children selected by `-H` or `-L`.
 - The portable filesystem API cannot read permission bits. A successful `-v` report gives the requested mode. Comparing old modes for `--changes` or copying a reference mode requires a permission reader. Windows permission changes are unavailable.
 - Regular files accept symbolic expressions whose result is independent of their initial mode. For example, `a=rw,u+x` sets 0766 and `u=rw,g=u,o=` sets 0660. Explicit classes, permission copies, conditional execute and special bits are supported. A bare `u+x` still needs the existing bits.
 - Symbolic expressions require regular-file operands. Numeric modes can change directories.

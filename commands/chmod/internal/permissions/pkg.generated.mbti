@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/chmod/internal/permissions"
+
+import {
+  "moonbitlang/core/async/fs",
+}
+
+// Values
+pub async fn resolve(String, Traversal, Dereference, operand~ : Bool, recursive~ : Bool) -> Entry raise LookupError
+
+// Errors
+pub(all) suberror LookupError {
+  Access(Error)
+  Dangling
+  CannotDereference(Error)
+  CannotChange(Error)
+}
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Dereference {
+  Default
+  Referent
+  LinkItself
+}
+
+pub(all) enum Entry {
+  File(@fs.FileKind)
+  Directory(traverse~ : Bool)
+  Link(traverse~ : Bool)
+}
+
+#derive(Eq)
+pub(all) enum Traversal {
+  Operands
+  Logical
+  Physical
+}
+
+// Type aliases
+
+// Traits

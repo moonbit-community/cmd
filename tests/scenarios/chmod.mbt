@@ -73,3 +73,69 @@ async fn chmod_root_guard(
     assert_eq(original.output.stderr, result.output.stderr)
   }
 }
+
+///|
+async fn chmod_link_traversal(
+  fixture : @harness.Case,
+  root : String,
+  work : String,
+  oracle_image? : String,
+) -> Unit {
+  async fn prepare_tree(directory : String) {
+    @fs.mkdir(directory)
+    @harness.prepare_fixture(directory, fixture)
+    @fs.symlink(target="../outside", directory + "/tree/edge")
+    @fs.symlink(target="../target", directory + "/tree/leaf")
+  }
+  async fn check_tree(directory : String, result : @harness.RunResult) {
+    assert_eq(result.status, fixture.expected_status)
+    assert_eq(result.stdout, b"")
+    assert_eq(
+      @utf8.decode(result.stderr),
+      fixture.expected_stderr_text.unwrap(),
+    )
+    assert_eq(@harness.check_expected_files(fixture, directory), [])
+    for path in ["tree/edge", "tree/leaf"] {
+      assert_true(
+        @fs.kind(directory + "/" + path, follow_symlink=false) is SymLink,
+      )
+    }
+  }
+  let candidate = work + "/candidate"
+  prepare_tree(candidate)
+  check_tree(
+    candidate,
+    scenario_run(work, root, "chmod", fixture.args, cwd=candidate),
+  )
+  if oracle_image is Some(image) {
+    let reference = work + "/reference"
+    prepare_tree(reference)
+    let original = @harness.run_oracle_with_deadline(
+      "docker",
+      [
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        @harness.docker_user(),
+        "-v",
+        reference + ":/work",
+        "-w",
+        "/work",
+        "-e",
+        "PATH=/oracle/bin",
+        "-e",
+        "LC_ALL=C",
+        image,
+        "chmod",
+        ..fixture.args,
+      ],
+      30000,
+      evidence_dir=work + "/../oracle",
+    )
+    assert_false(original.timed_out)
+    assert_eq(original.cleanup_error, None)
+    check_tree(reference, original.output)
+  }
+}
