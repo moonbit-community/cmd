@@ -46,6 +46,8 @@ test "update modes and backup controls are explicit" {
     SkipDestination,
   )
   assert_eq(@fsops.parse_backup_control("numbered"), NumberedBackup)
+  assert_eq(@fsops.backup_control(Some("nu")), NumberedBackup)
+  assert_eq(@fsops.backup_control(Some("nil")), ExistingBackup)
   assert_eq(@fsops.parse_update_mode("none-fail"), UpdateNoneFail)
 }
 

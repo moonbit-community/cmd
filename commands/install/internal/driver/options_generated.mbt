@@ -2,12 +2,15 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n"
+  "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
+    @cli.flag("backup", short='b').with_spellings(["-b"]),
+    @cli.optional("backup-control").with_spellings(["--backup"]),
+    @cli.option("suffix", short='S'),
     @cli.flag("copy", short='c').with_spellings(["-c"]),
     @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
     @cli.optional("context").with_spellings(["--context"]),

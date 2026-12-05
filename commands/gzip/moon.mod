@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "gzip command for MoonX."
 
 import {
-  "cli/core@0.11.35",
+  "cli/core@0.11.36",
 }

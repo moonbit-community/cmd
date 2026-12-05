@@ -1833,8 +1833,10 @@
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
       "declared": [
         "-D",
+        "-S",
         "-T",
         "-Z",
+        "-b",
         "-c",
         "-d",
         "-m",
@@ -1842,18 +1844,18 @@
         "-v",
         "--help",
         "--mode",
+        "--backup",
+        "--suffix",
         "--context",
         "--verbose",
         "--version",
         "--directory",
+        "--preserve-context",
         "--target-directory",
-        "--no-target-directory",
-        "--preserve-context"
+        "--no-target-directory"
       ],
       "unmapped": [
         "-C",
-        "-S",
-        "-b",
         "-g",
         "-o",
         "-p",
@@ -1862,8 +1864,6 @@
         "--group",
         "--owner",
         "--strip",
-        "--backup",
-        "--suffix",
         "--compare",
         "--strip-program",
         "--preserve-timestamps"

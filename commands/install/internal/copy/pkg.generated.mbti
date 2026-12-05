@@ -2,6 +2,7 @@
 package "cli/install/internal/copy"
 
 import {
+  "cli/core/fsops",
   "moonbitlang/x/fs",
 }
 
@@ -10,7 +11,7 @@ pub async fn directory(String, Int32, set_existing? : Bool, verbose~ : Bool) -> 
 
 pub fn error_text(Error) -> String
 
-pub async fn file(String, String, Int32, verbose~ : Bool, installed? : Map[String, @fs.FileIdentity]) -> Unit
+pub async fn file(String, String, Int32, verbose~ : Bool, backup~ : @fsops.BackupControl, suffix~ : String, installed? : Map[String, @fs.FileIdentity]) -> Unit
 
 pub fn mode(String) -> Int32 raise
 

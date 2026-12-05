@@ -7,6 +7,7 @@ Copy regular files and create directories with a requested POSIX mode.
 ```sh
 moonx cli/install -m 755 tool bin/tool
 moonx cli/install -Dv -t build/bin tool helper
+moonx cli/install --backup=numbered -v tool bin/tool
 moonx cli/install -d -m 700 private
 ```
 
@@ -17,6 +18,9 @@ moonx cli/install -d -m 700 private
 
 | Option | Description |
 | --- | --- |
+| `-b` | Back up existing destination entries. |
+| `--backup[=VALUE]` | Select simple, numbered, existing or disabled backups. A bare backup option uses VERSION_CONTROL. |
+| `-S VALUE`, `--suffix VALUE` | Enable backups and set the simple backup suffix. |
 | `-c` | Accept the traditional copy flag. Installation is already the default. |
 | `-d`, `--directory` | Create directories. |
 | `-D` | Create missing destination parents, including an explicit target directory. |
@@ -35,7 +39,9 @@ moonx cli/install -d -m 700 private
 
 `-Z` and bare `--context` keep default labeling. The pinned GNU build emits a warning for each explicit `--context=CTX` and `--preserve-context` request and then installs the files.
 
-`-t DIR` installs each source under its basename. Add `-D` to create DIR and its parents. An empty directory name cannot be used as a target. Directory operands may contain links followed by `..`. If two sources have the same basename, the first installed file is kept and the command reports the conflict.
+`-t DIR` installs each source under its basename. Add `-D` to create DIR and its parents. An empty directory name cannot be used as a target. Directory operands may contain links followed by `..`. If two sources have the same basename, the first installed file is kept and the command reports the conflict, except with explicit numbered backups.
+
+`-b` selects the backup policy from `VERSION_CONTROL`, defaulting to `existing`. This policy uses numbered backups when any already exist and simple backups otherwise. `--backup=numbered` keeps successive versions as `file.~1~`, `file.~2~` and so on. `-S SUFFIX` enables backups and overrides `SIMPLE_BACKUP_SUFFIX` for simple backups. Backing up a symbolic link moves the link itself.
 
 `-T` treats the destination as a single file. A trailing slash on a missing destination fails and leaves the source in place. On Linux and macOS, installing over a distinct regular file, hard link or symbolic link replaces that entry. Other names and link targets keep their contents. The command preserves the source entry and requires identifiable files in a caller-controlled destination tree. Windows permission application requires additional APIs.
 

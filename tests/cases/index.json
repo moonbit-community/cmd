@@ -83068,6 +83068,759 @@
         "macos"
       ],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-short",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-short",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-long-bare",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-long-bare",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-new-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-new-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-replace-simple",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-replace-simple",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-suffix-enables",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-suffix-enables",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-last-suffix",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-last-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-env-suffix",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-env-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-suffix-overrides-env",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-suffix-overrides-env",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-empty-suffix",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-empty-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-embedded-slash",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-embedded-slash",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-absolute-suffix",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-absolute-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-suffix-with-space",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-suffix-with-space",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-simple",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-simple",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-simple-abbreviation",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-simple-abbreviation",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-existing",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-existing",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-existing-nil",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-existing-nil",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-existing-abbreviation",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-existing-abbreviation",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered-t",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered-t",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered-abbreviation",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered-abbreviation",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-none",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-none",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-off",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-off",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered-after-gap",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered-after-gap",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered-large",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered-large",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-ignores-malformed-numbers",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-ignores-malformed-numbers",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered-ignores-suffix",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered-ignores-suffix",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-env-numbered",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-env-numbered",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-empty-control-uses-env",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-empty-control-uses-env",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-bare-keeps-control",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-bare-keeps-control",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-explicit-overrides-env",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-explicit-overrides-env",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-env-without-option",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-env-without-option",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-unknown",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-unknown",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-ambiguous",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-ambiguous",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-invalid-env",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-invalid-env",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-last-control-validated",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-last-control-validated",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-invalid-before-operands",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-invalid-before-operands",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-invalid-before-target",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-invalid-before-target",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-directory-target-before-control",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-directory-target-before-control",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-no-suffix-argument",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-no-suffix-argument",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-backup-long-abbreviation",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-backup-long-abbreviation",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-suffix-long-abbreviation",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-suffix-long-abbreviation",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-source-is-backup",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-source-is-backup",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-source-is-custom-backup",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-source-is-custom-backup",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-existing-source-and-numbered-history",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-existing-source-and-numbered-history",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-numbered-can-install-backup-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-numbered-can-install-backup-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-unrelated-backup-basename",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-unrelated-backup-basename",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-hardlinked-backup-source",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-hardlinked-backup-source",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-symlink-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-symlink-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-dangling-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-dangling-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-hardlink-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-hardlink-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-same-file",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-same-file",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-target-is-directory",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-target-is-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-backup-is-directory",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-backup-is-directory",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-duplicate-simple",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-duplicate-simple",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-duplicate-numbered",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-duplicate-numbered",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-keep-going",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-keep-going",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-directory-install",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-directory-install",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-missing-source-preserves-destination",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-missing-source-preserves-destination",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-install-backup-hardlinks-to-same-backup",
+      "command": "install",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/install.json",
+      "case_id": "upstream-install-backup-hardlinks-to-same-backup",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }

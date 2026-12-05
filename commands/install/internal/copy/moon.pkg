@@ -1,7 +1,9 @@
 import {
   "moonbitlang/x/fs" @xfs,
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/async",
   "moonbitlang/core/async/os_error",
+  "moonbitlang/async/os_error" @backup_error,
   "moonbitlang/core/string",
   "moonbitlang/core/async/stdio",
   "cli/core/fsops",

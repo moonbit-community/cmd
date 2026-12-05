@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn backup_control(String?) -> BackupControl raise FsOpError
+
 pub async fn backup_destination(String, BackupControl, suffix? : String) -> String?
 
 pub fn basename(String) -> String

@@ -1,8 +1,11 @@
 {
   "schema": 1,
   "command": "install",
-  "help": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n{{help:copy:0}}\n{{help:directory:0}}\n{{help:leading:0}}\n{{help:mode:0}}\n{{help:target-directory:0}}\n{{help:no-target-directory:0}}\n{{help:verbose:0}}\n{{help:context:0}}\n{{help:preserve-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
+  "help": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n{{help:backup-control:0}}\n{{help:suffix:0}}\n{{help:copy:0}}\n{{help:directory:0}}\n{{help:leading:0}}\n{{help:mode:0}}\n{{help:target-directory:0}}\n{{help:no-target-directory:0}}\n{{help:verbose:0}}\n{{help:context:0}}\n{{help:preserve-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
   "catalog_options": [
+    "backup",
+    "backup-control",
+    "suffix",
     "copy",
     "directory",
     "leading",
@@ -17,6 +20,47 @@
     "version"
   ],
   "options": [
+    {
+      "name": "backup",
+      "aliases": [
+        "-b"
+      ],
+      "value": "none",
+      "description": "Back up existing destination entries.",
+      "short": "b",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "backup-control",
+      "aliases": [
+        "--backup"
+      ],
+      "value": "optional",
+      "description": "Select simple, numbered, existing or disabled backups. A bare backup option uses VERSION_CONTROL.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -b, --backup[=CONTROL]  Back up each existing destination file."
+      ]
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "-S",
+        "--suffix"
+      ],
+      "short": "S",
+      "value": "required",
+      "description": "Enable backups and set the simple backup suffix.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -S, --suffix=SUFFIX  Use SUFFIX for simple backups."
+      ]
+    },
     {
       "name": "copy",
       "aliases": [
@@ -193,6 +237,9 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
+        "backup",
+        "backup-control",
+        "suffix",
         "copy",
         "default-context",
         "context",

@@ -82,6 +82,8 @@ pub async fn file(
   dest : String,
   permission : Int32,
   verbose~ : Bool,
+  backup~ : @fsops.BackupControl,
+  suffix~ : String,
   installed? : Map[String, @xfs.FileIdentity],
 ) -> Unit {
   let from = @quoting.shell_name(source, force=true)
@@ -108,13 +110,19 @@ pub async fn file(
     @os_error.OsError(NotFound, ..) => None
     error => raise Failure("cannot stat " + to + ": " + error_text(error))
   }
-  match existing {
-    None => ()
-    Some(Directory) =>
+  let saved = match existing {
+    None => None
+    Some(Directory) if backup == NoBackup =>
       raise Failure(
         "cannot overwrite directory " + to + " with non-directory " + from,
       )
-    Some(Regular | SymLink) => {
+    Some(Directory) => {
+      if verbose {
+        @stdio.stdout.text.write(from + " -> " + to + "\n")
+      }
+      raise Failure("cannot create regular file " + to + ": Is a directory")
+    }
+    Some(kind) if kind is (Regular | SymLink) || backup != NoBackup => {
       guard @xfs.identity(dest, follow_symlink=false) is Some(dest_id) &&
         input.identity() is Some(source_id) else {
         raise Failure("file identity unavailable for replacement: " + dest)
@@ -134,41 +142,100 @@ pub async fn file(
       if same_file {
         raise Failure(from + " and " + to + " are the same file")
       }
-      if installed is Some(seen) && seen.get(dest) == Some(dest_id) {
+      if backup != NumberedBackup &&
+        installed is Some(seen) &&
+        seen.get(dest) == Some(dest_id) {
         raise Failure("will not overwrite just-created " + to + " with " + from)
       }
-      @xfs.remove_file(dest) catch {
-        error => raise Failure("cannot remove " + to + ": " + error_text(error))
-      }
-      if verbose {
-        @stdio.stdout.text.write("removed " + to + "\n")
+      if backup == NoBackup {
+        @xfs.remove_file(dest) catch {
+          error =>
+            raise Failure("cannot remove " + to + ": " + error_text(error))
+        }
+        if verbose {
+          @stdio.stdout.text.write("removed " + to + "\n")
+        }
+        None
+      } else {
+        if backup != NumberedBackup &&
+          @fsops.basename(source) == @fsops.basename(dest) + suffix &&
+          (@xfs.identity(dest + suffix) catch { @xfs.IOError(_) => None }) ==
+          Some(source_id) {
+          raise Failure(
+            "backing up " +
+            to +
+            " might destroy source;  " +
+            from +
+            " not copied",
+          )
+        }
+        @fsops.backup_destination(dest, backup, suffix~) catch {
+          @backup_error.OSError(_) as error if error.is_ENOENT() => None
+          @backup_error.OSError(code, ..) =>
+            raise @os_error.OsError::from_errno(
+              code,
+              context="cannot backup " + to,
+            )
+          error =>
+            raise Failure("cannot backup " + to + ": " + error_text(error))
+        }
       }
     }
     Some(_) => raise Failure("unsupported existing destination: " + dest)
   }
-  if verbose {
-    @stdio.stdout.text.write(from + " -> " + to + "\n")
-  }
-  let out = @fs.open(
-    dest,
-    mode=WriteOnly,
-    create_mode=CreateNew,
-    permission=0o600,
-  ) catch {
-    error => {
-      let reason = match error {
-        @os_error.OsError(_, raw_code=EISDIR, ..) if dest.has_suffix("/") =>
-          "Not a directory"
-        _ => error_text(error)
+  {
+    errdefer @async.protect_from_cancel(() => {
+      if saved is Some(path) {
+        @fs.rename(path, dest, replace=true) catch {
+          error =>
+            raise Failure(
+              "cannot un-backup " +
+              to +
+              ": " +
+              error_text(error) +
+              " (backup " +
+              @quoting.shell_name(path, force=true) +
+              ")",
+            )
+        }
+        if verbose {
+          @stdio.stdout.text.write(
+            @quoting.shell_name(path, force=true) +
+            " -> " +
+            to +
+            " (unbackup)\n",
+          )
+        }
       }
-      raise Failure("cannot create regular file " + to + ": " + reason)
+    })
+    if verbose {
+      let note = match saved {
+        Some(path) => " (backup: " + @quoting.shell_name(path, force=true) + ")"
+        None => ""
+      }
+      @stdio.stdout.text.write(from + " -> " + to + note + "\n")
     }
-  }
-  defer out.close()
-  let buffer = FixedArray::make(65536, b'\x00')
-  let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read_into(buffer.mut_view()) is count && count > 0 {
-    out.write(bytes[:count])
+    let out = @fs.open(
+      dest,
+      mode=WriteOnly,
+      create_mode=CreateNew,
+      permission=0o600,
+    ) catch {
+      error => {
+        let reason = match error {
+          @os_error.OsError(_, raw_code=EISDIR, ..) if dest.has_suffix("/") =>
+            "Not a directory"
+          _ => error_text(error)
+        }
+        raise Failure("cannot create regular file " + to + ": " + reason)
+      }
+    }
+    defer out.close()
+    let buffer = FixedArray::make(65536, b'\x00')
+    let bytes = buffer.unsafe_reinterpret_as_bytes()
+    while input.read_into(buffer.mut_view()) is count && count > 0 {
+      out.write(bytes[:count])
+    }
   }
   if installed is Some(seen) &&
     @xfs.identity(dest, follow_symlink=false) is Some(id) {

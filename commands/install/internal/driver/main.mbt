@@ -34,9 +34,6 @@ async fn select_destination(
   no_target~ : Bool,
   leading~ : Bool,
 ) -> (ArrayView[String], Destination) {
-  if directory && target is Some(_) {
-    raise Failure("target directory not allowed when installing a directory")
-  }
   match operands {
     [] => raise usage("missing file operand")
     [src] if !directory && target is None =>
@@ -102,6 +99,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut target = None
   let mut no_target = false
   let mut verbose = false
+  let mut backup_requested = false
+  let mut backup_control = None
+  let mut suffix = None
   let mut action = None
   let warnings = []
   let operands = @cli.scan_gnu_options(
@@ -113,6 +113,16 @@ async fn run(args : ArrayView[String]) -> Int32 {
         "help" => action = Some(Help)
         "version" => action = Some(Version)
         "directory" => directory = true
+        "backup" | "backup-control" => {
+          backup_requested = true
+          if value is Some(_) {
+            backup_control = value
+          }
+        }
+        "suffix" => {
+          backup_requested = true
+          suffix = value
+        }
         "leading" => leading = true
         "target-directory" if target is Some(_) =>
           action = Some(
@@ -155,6 +165,28 @@ async fn run(args : ArrayView[String]) -> Int32 {
     Some(Invalid(error)) => raise error
     None => ()
   }
+  if directory && target is Some(_) {
+    raise Failure("target directory not allowed when installing a directory")
+  }
+  let backup = if backup_requested {
+    @fsops.backup_control(backup_control) catch {
+      @fsops.FsOpError(message) => raise usage(message)
+    }
+  } else {
+    @fsops.NoBackup
+  }
+  let suffix = suffix.unwrap_or_else(() => {
+    @env.get_env_var("SIMPLE_BACKUP_SUFFIX").unwrap_or("~")
+  })
+  // GNU accepts a single component with trailing slashes, but rejects an
+  // absolute suffix or one that names another component.
+  let suffix = if suffix.is_empty() ||
+    suffix.has_prefix("/") ||
+    suffix.trim_end(chars="/").contains("/") {
+    "~"
+  } else {
+    suffix
+  }
   let (sources, destination) = select_destination(
     operands,
     target,
@@ -189,7 +221,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
           verbose~,
         )
       }
-      @copy.file(sources[0], dest, permission, verbose~)
+      @copy.file(sources[0], dest, permission, verbose~, backup~, suffix~)
     }
     IntoDirectory(path, create~) => {
       let prefix = path.trim_end(chars="/")
@@ -211,6 +243,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
           @fsops.destination_in(dir, src),
           permission,
           verbose~,
+          backup~,
+          suffix~,
           installed?,
         ) catch {
           error => {

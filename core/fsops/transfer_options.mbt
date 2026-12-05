@@ -73,7 +73,15 @@ pub fn transfer_backup(
     }
     raise FsOpError(message + hint)
   }
-  let (label, control) = match parsed.last_value("backup-control") {
+  backup_control(parsed.last_value("backup-control")) catch {
+    FsOpError(message) => raise FsOpError(message + hint)
+  }
+}
+
+///|
+/// Resolve an explicit GNU backup type or the VERSION_CONTROL default.
+pub fn backup_control(explicit : String?) -> BackupControl raise FsOpError {
+  let (label, control) = match explicit {
     Some(value) if value != "" => ("backup type", value)
     _ => ("$VERSION_CONTROL", @env.get_env_var("VERSION_CONTROL").unwrap_or(""))
   }
@@ -86,7 +94,7 @@ pub fn transfer_backup(
     ["existing", "nil"],
     ["numbered", "t"],
   ]) catch {
-    @cli.CliError(message~, ..) => raise FsOpError(message + hint)
+    @cli.CliError(message~, ..) => raise FsOpError(message)
   }
   parse_backup_control(canonical)
 }
