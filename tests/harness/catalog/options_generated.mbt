@@ -12,7 +12,8 @@ fn command_options(name : String) -> Array[String] {
         "number", "number-nonblank", "show-all", "show-ends", "show-nonprinting",
         "show-tabs", "squeeze-blank", "unbuffered",
       ]
-    "chmod" => ["recursive", "reference", "verbose", "symbolic-assignment"]
+    "chmod" =>
+      ["recursive", "silent", "reference", "verbose", "symbolic-assignment"]
     "cksum" =>
       [
         "algorithm", "length", "debug", "base64", "raw", "untagged", "tag", "binary",

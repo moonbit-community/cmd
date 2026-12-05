@@ -385,7 +385,7 @@
         "help"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: chmod [-R] [-v] MODE FILE...\n      --help      display this help and exit\n      --version   display version and exit\nWindows permission changes and --reference are unsupported. Regular-file symbolic modes require explicit classes and a result independent of the old bits.\n       chmod [-R] [-v] --reference=RFILE FILE...\nMODE may be numeric or symbolic, for example a=rw,u+x or u=rw,g=u,o=.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-32"
@@ -409,7 +409,7 @@
         "version"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "chmod 0.2.10\n",
+      "expected_stdout_text": "chmod 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -518,18 +518,16 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "chmod: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "chmod: unrecognized option '--issue22-unknown'\nTry 'chmod --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "sentinel",
           "content_text": "retained\n",
           "unchanged": true
         }
-      ],
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+      ]
     },
     {
       "id": "chmod-help-rejects-attached-value",
@@ -543,10 +541,10 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_stdout_text": "",
-      "expected_stderr_text": "chmod: flag does not accept a value: 'help'\n",
-      "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+      "expected_stderr_text": "chmod: option '--help' doesn't allow an argument\nTry 'chmod --help' for more information.\n",
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "chmod-unknown-option-retains-newline",
@@ -560,17 +558,17 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_stdout_text": "",
-      "expected_stderr_text": "chmod: unknown option: 'unknown\noption'\n",
-      "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+      "expected_stderr_text": "chmod: unrecognized option '--unknown\noption=value'\nTry 'chmod --help' for more information.\n",
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "chmod-help-does-not-hide-invalid-option",
       "command": "chmod",
       "args": [
-        "--help",
-        "--unknown-option"
+        "--unknown-option",
+        "--help"
       ],
       "stdin_text": "unconsumed\n",
       "files": [],
@@ -578,10 +576,5703 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_stdout_text": "",
-      "expected_stderr_text": "chmod: unknown option: 'unknown-option'\n",
-      "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+      "expected_stderr_text": "chmod: unrecognized option '--unknown-option'\nTry 'chmod --help' for more information.\n",
+      "source_version": "GNU Coreutils 9.11"
+    },
+    {
+      "id": "upstream-chmod-silent-short-missing",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-changes-file",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-missing-first",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "700",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-missing-middle",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "640",
+        "first",
+        "missing",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-missing-after",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "711",
+        "first",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-bad-component",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "600",
+        "first/leaf",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-dangling",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "600",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-link",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "700",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-symbolic",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "a=rw,u+x",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-recursive",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "-R",
+        "755",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "b"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "b"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "-v",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-invalid",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "junky",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: 'junky'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-needs-file",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "600"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after '600'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-empty",
+      "command": "chmod",
+      "args": [
+        "-f"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-missing",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-changes-file",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-missing-first",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "700",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-missing-middle",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "640",
+        "first",
+        "missing",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-missing-after",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "711",
+        "first",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-bad-component",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "600",
+        "first/leaf",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-dangling",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "600",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-link",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "700",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-symbolic",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "a=rw,u+x",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-recursive",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "-R",
+        "755",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "b"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "b"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "-v",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-invalid",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "junky",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: 'junky'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-needs-file",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "600"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after '600'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-empty",
+      "command": "chmod",
+      "args": [
+        "--quiet"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-missing",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-changes-file",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-missing-first",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "700",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-missing-middle",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "640",
+        "first",
+        "missing",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-missing-after",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "711",
+        "first",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-bad-component",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "600",
+        "first/leaf",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-dangling",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "600",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-link",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "700",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-symbolic",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "a=rw,u+x",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-recursive",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "-R",
+        "755",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "b"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "b"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "-v",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-invalid",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "junky",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: 'junky'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-needs-file",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "600"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after '600'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-silent-empty",
+      "command": "chmod",
+      "args": [
+        "--silent"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-missing",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-changes-file",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-missing-first",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "700",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-missing-middle",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "640",
+        "first",
+        "missing",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-missing-after",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "711",
+        "first",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-bad-component",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "600",
+        "first/leaf",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-dangling",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "600",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-link",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "700",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-symbolic",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "a=rw,u+x",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-recursive",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "-R",
+        "755",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "b"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "b"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "-v",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-invalid",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "junky",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: 'junky'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-needs-file",
+      "command": "chmod",
+      "args": [
+        "--q",
+        "600"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after '600'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-q-empty",
+      "command": "chmod",
+      "args": [
+        "--q"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-missing",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-changes-file",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-missing-first",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "700",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-missing-middle",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "640",
+        "first",
+        "missing",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 416,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-missing-after",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "711",
+        "first",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 457,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-bad-component",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "600",
+        "first/leaf",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-dangling",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "600",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-link",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "700",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-symbolic",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "a=rw,u+x",
+        "missing",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 502,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-recursive",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "-R",
+        "755",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "b"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "a"
+        },
+        {
+          "path": "dir/sub",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/sub/b",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "b"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "-v",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-invalid",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "junky",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: 'junky'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-needs-file",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "600"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after '600'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-si-empty",
+      "command": "chmod",
+      "args": [
+        "--si"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-plain-missing",
+      "command": "chmod",
+      "args": [
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-plain-middle",
+      "command": "chmod",
+      "args": [
+        "700",
+        "first",
+        "missing",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-two-errors",
+      "command": "chmod",
+      "args": [
+        "600",
+        "missing",
+        "first/child",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\nchmod: cannot access 'first/child': Not a directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-plain-dangling",
+      "command": "chmod",
+      "args": [
+        "644",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-plain-link",
+      "command": "chmod",
+      "args": [
+        "700",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 448,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quote-space",
+      "command": "chmod",
+      "args": [
+        "600",
+        "two words"
+      ],
+      "files": [],
+      "expected_files": [],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'two words': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quote-apostrophe",
+      "command": "chmod",
+      "args": [
+        "600",
+        "isn't here"
+      ],
+      "files": [],
+      "expected_files": [],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access \"isn't here\": No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-verbose-missing",
+      "command": "chmod",
+      "args": [
+        "-v",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-verbose-dangling",
+      "command": "chmod",
+      "args": [
+        "-v",
+        "644",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'dangling' could not be accessed\n",
+      "expected_stderr_text": "chmod: cannot operate on dangling symlink 'dangling'\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-cluster-fv",
+      "command": "chmod",
+      "args": [
+        "-fv",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-cluster-vf",
+      "command": "chmod",
+      "args": [
+        "-vf",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "'missing' could not be accessed\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-repeated",
+      "command": "chmod",
+      "args": [
+        "-ff",
+        "--quiet",
+        "--silent",
+        "600",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-interleaved",
+      "command": "chmod",
+      "args": [
+        "600",
+        "missing",
+        "--silent",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-terminator",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "--",
+        "600",
+        "--quiet",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-missing-mode",
+      "command": "chmod",
+      "args": [],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-no-file",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "bad"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand after 'bad'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-bad-numeric",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "10000",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '10000'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-bad-prefix",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "0o644",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: '0o644'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-bad-permission",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "u+q",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid mode: 'u+q'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-missing-ref",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "--reference=absent",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: failed to get attributes of 'absent': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-ref-no-file",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "--ref=first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-ref-noarg",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "--ref"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--reference' requires an argument\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-bad-attached",
+      "command": "chmod",
+      "args": [
+        "--quiet=x"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--quiet' doesn't allow an argument\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-bad-attached-short",
+      "command": "chmod",
+      "args": [
+        "--si="
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--silent' doesn't allow an argument\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-unknown",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "--bogus"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--bogus'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-bad-before-help",
+      "command": "chmod",
+      "args": [
+        "--quiet=no",
+        "--help"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--quiet' doesn't allow an argument\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-unknown-before-help",
+      "command": "chmod",
+      "args": [
+        "--unknown",
+        "--help"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--unknown'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-ambiguous-v",
+      "command": "chmod",
+      "args": [
+        "--v"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--v' is ambiguous; possibilities: '--verbose' '--version'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-ambiguous-re",
+      "command": "chmod",
+      "args": [
+        "--re"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: option '--re' is ambiguous; possibilities: '--recursive' '--reference'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-not-force",
+      "command": "chmod",
+      "args": [
+        "--force",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unrecognized option '--force'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-short-unknown",
+      "command": "chmod",
+      "args": [
+        "-fz"
+      ],
+      "files": [],
+      "expected_files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: invalid option -- 'z'\nTry 'chmod --help' for more information.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-two-modes",
+      "command": "chmod",
+      "args": [
+        "700",
+        "644"
+      ],
+      "files": [],
+      "expected_files": [],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access '644': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-ref-after",
+      "command": "chmod",
+      "args": [
+        "first",
+        "--quiet",
+        "--ref=unknown"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: failed to get attributes of 'unknown': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-quiet-dash",
+      "command": "chmod",
+      "args": [
+        "--silent",
+        "600",
+        "-"
+      ],
+      "files": [],
+      "expected_files": [],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-recursive-file",
+      "command": "chmod",
+      "args": [
+        "-Rf",
+        "600",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-recursive-link",
+      "command": "chmod",
+      "args": [
+        "-Rf",
+        "755",
+        "dirlink"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 448
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "a"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir/a",
+          "kind": "file",
+          "mode": 493,
+          "content_text": "a"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-symbolic-link",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "u=rw,g=r,o=r",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-multi-symbolic-link",
+      "command": "chmod",
+      "args": [
+        "a=r",
+        "missing",
+        "link",
+        "other"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 292,
+          "content_text": "first"
+        },
+        {
+          "path": "other",
+          "kind": "file",
+          "mode": 292,
+          "content_text": "other"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "first"
+        },
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-posix-late",
+      "command": "chmod",
+      "args": [
+        "600",
+        "missing",
+        "--quiet",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: cannot access 'missing': No such file or directory\nchmod: cannot access '--quiet': No such file or directory\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-posix-early",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "600",
+        "missing",
+        "--silent",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 420,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "first"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "mode": 384,
+          "content_text": "second"
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "upstream-chmod-silent-posix-before-operand",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "--",
+        "644",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "stdin_text": "",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "silent"
+      ]
+    },
+    {
+      "id": "chmod-silent-help",
+      "command": "chmod",
+      "args": [
+        "--help",
+        "--quiet=x"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "chmod-silent-silent-help",
+      "command": "chmod",
+      "args": [
+        "--si",
+        "--he",
+        "--unknown"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "chmod-silent-version",
+      "command": "chmod",
+      "args": [
+        "--version",
+        "--bad"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "chmod 0.2.11\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "chmod-silent-quiet-version",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "--vers",
+        "--bad"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/chmod@0.2.11 help and version contract",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "chmod 0.2.11\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "chmod-silent-windows-short",
+      "command": "chmod",
+      "args": [
+        "-f",
+        "600",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "keep"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "keep",
+          "unchanged": true
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {},
+      "normalizations": [],
+      "stdin_text": "",
+      "comparison": "contract",
+      "oracle": false,
+      "expected_rejection": "unsupported capability",
+      "source_version": "workspace cli/chmod@0.2.11 Windows permission mutation boundary",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unsupported capability: permission mutation\n"
+    },
+    {
+      "id": "chmod-silent-windows-long",
+      "command": "chmod",
+      "args": [
+        "--quiet",
+        "644",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "keep"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "keep",
+          "unchanged": true
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {},
+      "normalizations": [],
+      "stdin_text": "",
+      "comparison": "contract",
+      "oracle": false,
+      "expected_rejection": "unsupported capability",
+      "source_version": "workspace cli/chmod@0.2.11 Windows permission mutation boundary",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unsupported capability: permission mutation\n"
+    },
+    {
+      "id": "chmod-silent-windows-recursive",
+      "command": "chmod",
+      "args": [
+        "-fR",
+        "755",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "keep"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "a",
+          "content_text": "keep",
+          "unchanged": true
+        },
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "windows"
+      ],
+      "environment": {},
+      "normalizations": [],
+      "stdin_text": "",
+      "comparison": "contract",
+      "oracle": false,
+      "expected_rejection": "unsupported capability",
+      "source_version": "workspace cli/chmod@0.2.11 Windows permission mutation boundary",
+      "coverage": [
+        "silent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "chmod: unsupported capability: permission mutation\n"
     }
   ]
 }

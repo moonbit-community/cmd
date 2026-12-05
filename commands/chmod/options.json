@@ -1,14 +1,21 @@
 {
   "schema": 1,
   "command": "chmod",
-  "help": "Usage: chmod [-R] [-v] MODE FILE...\n{{help:help:0}}\n{{help:version:0}}\nWindows permission changes and --reference are unsupported. Regular-file symbolic modes require explicit classes and a result independent of the old bits.\n       chmod [-R] [-v] --reference=RFILE FILE...\nMODE may be numeric or symbolic, for example a=rw,u+x or u=rw,g=u,o=.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n",
   "catalog_options": [
     "recursive",
+    "silent",
     "reference",
     "verbose",
     "symbolic-assignment"
   ],
-  "readme_options": ["recursive","verbose","help","version"],
+  "readme_options": [
+    "recursive",
+    "silent",
+    "verbose",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "short": "R",
@@ -19,7 +26,7 @@
         "--recursive"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -31,7 +38,7 @@
         "--verbose"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -41,15 +48,13 @@
         "--help"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
       ]
     },
     {
-      "parser_action": "Append",
-      "allow_hyphen_values": true,
       "name": "reference",
       "description": "Use the mode of the reference file.",
       "aliases": [
@@ -71,25 +76,36 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "silent",
+      "parser_spellings": true,
+      "short": "f",
+      "aliases": [
+        "-f",
+        "--silent",
+        "--quiet"
+      ],
+      "value": "none",
+      "description": "Suppress file diagnostics while retaining the failure status.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -f, --silent, --quiet  suppress most error messages"
+      ]
     }
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
-      "import_alias": "argparse",
+      "function_name": "option_specs",
+      "import_alias": "cli",
       "options": [
+        "silent",
         "recursive",
+        "reference",
         "verbose",
-        "help"
-      ]
-    },
-    {
-      "kind": "options",
-      "function_name": "command_options",
-      "import_alias": "argparse",
-      "options": [
-        "reference"
+        "help",
+        "version"
       ]
     }
   ]

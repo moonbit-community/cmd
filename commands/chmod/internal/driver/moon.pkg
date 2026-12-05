@@ -1,8 +1,11 @@
 import {
-  "moonbitlang/core/argparse",
+  "cli/chmod/internal/mode",
+  "cli/core/cli",
   "cli/core/platform",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/stdio",
+  "cli/core/quoting",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/x/path",
 }

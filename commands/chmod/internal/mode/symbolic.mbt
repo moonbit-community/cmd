@@ -12,7 +12,7 @@ priv struct ModeChange {
 }
 
 ///|
-fn symbolic_actions(text : String) -> Array[ModeChange] raise ChmodError {
+fn symbolic_actions(text : String) -> Array[ModeChange] raise ModeError {
   let actions : Array[ModeChange] = []
   for clause in text.split(",") {
     let chars = clause.iter().to_array()
@@ -28,16 +28,10 @@ fn symbolic_actions(text : String) -> Array[ModeChange] raise ChmodError {
       }
       i += 1
     }
-    guard classes != 0 && i < chars.length() else {
-      raise ChmodError(
-        "symbolic clauses require explicit classes and an operator",
-      )
-    }
+    guard i < chars.length() else { raise Invalid }
     while i < chars.length() {
       let operator = chars[i]
-      guard operator is ('=' | '+' | '-') else {
-        raise ChmodError("invalid symbolic operator: '\{operator}'")
-      }
+      guard operator is ('=' | '+' | '-') else { raise Invalid }
       i += 1
       let permissions = if i < chars.length() && chars[i] is ('u' | 'g' | 'o') {
         let shift = match chars[i] {
@@ -59,7 +53,7 @@ fn symbolic_actions(text : String) -> Array[ModeChange] raise ChmodError {
             's' => bits = bits | 0o6000
             't' => bits = bits | 0o1000
             'X' => conditional_execute = true
-            c => raise ChmodError("invalid symbolic permission: '\{c}'")
+            _ => raise Invalid
           }
           i += 1
         }
@@ -67,6 +61,9 @@ fn symbolic_actions(text : String) -> Array[ModeChange] raise ChmodError {
       }
       actions.push({ classes, operator, permissions, })
     }
+  }
+  if actions.any(action => action.classes == 0) {
+    raise OmittedClasses
   }
   actions
 }
@@ -95,13 +92,10 @@ fn apply_symbolic(actions : Array[ModeChange], initial : Int32) -> Int32 {
 }
 
 ///|
-fn parse_symbolic_mode(text : String) -> Int32 raise ChmodError {
+fn parse_symbolic_mode(text : String) -> Int32 raise ModeError {
   let actions = symbolic_actions(text)
   let result = apply_symbolic(actions, 0)
-  let unknown = "result depends on existing permission bits"
-  guard apply_symbolic(actions, 0o7777) == result else {
-    raise ChmodError(unknown)
-  }
+  guard apply_symbolic(actions, 0o7777) == result else { raise ExistingBits }
   // Assignment, union and subtracting literals are monotone on permission
   // bit sets. Subtracting a copied class or X can reverse that ordering.
   if actions.any(action => {
@@ -113,7 +107,7 @@ fn parse_symbolic_mode(text : String) -> Int32 raise ChmodError {
     }) {
     for initial in 1..<0o7777 {
       guard apply_symbolic(actions, initial) == result else {
-        raise ChmodError(unknown)
+        raise ExistingBits
       }
     }
   }
