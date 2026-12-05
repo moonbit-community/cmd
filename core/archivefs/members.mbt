@@ -206,7 +206,7 @@ pub async fn walk(
   walk_inputs(
     paths,
     recursive~,
-    sort_children~,
+    order_children=children => if sort_children { children.sort() },
     for_operand?,
     preserve_names=false,
     missing=on_missing,
@@ -218,7 +218,7 @@ pub async fn walk(
 async fn walk_inputs(
   paths : ArrayView[String],
   recursive~ : Bool,
-  sort_children~ : Bool,
+  order_children~ : (Array[String]) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
   preserve_names~ : Bool,
   missing~ : (async (String, @os_error.Kind) -> Unit)?,
@@ -265,11 +265,8 @@ async fn walk_inputs(
         Directory => {
           visit(source, name, kind)
           if options.recursive {
-            let children = @fs.readdir(
-              source,
-              include_hidden=true,
-              sort=sort_children,
-            )
+            let children = @fs.readdir(source, include_hidden=true)
+            order_children(children)
             for i = children.length() - 1; i >= 0; i = i - 1 {
               let child = children[i]
               let path = if name == "." && !preserve_names {
@@ -311,6 +308,7 @@ pub async fn collect(
   recursive~ : Bool,
   for_operand? : (Int32) -> WalkOptions,
   preserve_names~ : Bool = false,
+  order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
 ) -> Array[Member] {
   let members = []
@@ -324,7 +322,7 @@ pub async fn collect(
   walk_inputs(
     paths,
     recursive~,
-    sort_children=true,
+    order_children~,
     for_operand?,
     preserve_names~,
     missing=report,

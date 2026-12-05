@@ -6,6 +6,29 @@ pub(all) struct ArchiveMember {
 }
 
 ///|
+fn tar_listing_name(row : StringView) -> String raise {
+  guard row.contains("\\") else { return row.to_owned() }
+  // GNU tar and bsdtar print high bytes as octal escapes in the C locale.
+  // Leave ASCII escapes intact for the portable-name check below.
+  let raw = @utf8.encode(row)
+  let result = @buffer.Buffer(capacity=raw.length())
+  for i = 0; i < raw.length(); {
+    if raw[i:] is [b'\\', a, b, c, ..] &&
+      a is (b'2'..<=b'3') &&
+      b is (b'0'..<=b'7') &&
+      c is (b'0'..<=b'7') {
+      result.write_byte(
+        ((a.to_int() - 48) * 64 + (b.to_int() - 48) * 8 + c.to_int() - 48).to_byte(),
+      )
+      continue i + 4
+    }
+    result.write_byte(raw[i])
+    continue i + 1
+  }
+  @utf8.decode(result.to_bytes(), ignore_bom=false)
+}
+
+///|
 /// Read the member order and payloads with an independent system archiver.
 /// The test profile uses portable member names and never extracts to disk.
 async fn read_archive_members(
@@ -38,12 +61,12 @@ async fn read_archive_members(
     if row.is_empty() {
       continue
     }
-    let name = row.to_owned()
+    let name = if infozip { row.to_owned() } else { tar_listing_name(row) }
     guard !names.contains(name) else {
       fail("duplicate archive member: " + name)
     }
     names.insert(name)
-    let plain = row.strip_suffix("/").unwrap_or(row).to_owned()
+    let plain = name.strip_suffix("/").unwrap_or(name[:]).to_owned()
     let lookup = if zip {
       plain
     } else {

@@ -342,7 +342,7 @@ fn command_options(name : String) -> Array[String] {
         "exclude-backups", "wildcards", "no-wildcards", "anchored", "no-anchored",
         "ignore-case", "no-ignore-case", "wildcards-match-slash", "no-wildcards-match-slash",
         "block-number", "show-omitted-dirs", "add-file", "unquote", "no-unquote",
-        "quoting-style", "quote-chars", "no-quote-chars", "exclude-from",
+        "quoting-style", "quote-chars", "no-quote-chars", "exclude-from", "sort",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

@@ -48,6 +48,36 @@ priv struct ArchiveOptions {
   strip : Int32
   occurrence : UInt64
   quoting : NameQuoting
+  order : MemberOrder
+}
+
+///|
+priv enum MemberOrder {
+  Filesystem
+  Name
+  Inode
+}
+
+///|
+fn MemberOrder::apply(
+  self : MemberOrder,
+  children : Array[String],
+) -> Unit raise {
+  guard children.length() > 1 else { return }
+  match self {
+    Filesystem => ()
+    Name => {
+      let keyed = children.map(name => (@utf8.encode(name), name))
+      keyed.sort_by((a, b) => a.0.lexical_compare(b.0))
+      for i, pair in keyed {
+        children[i] = pair.1
+      }
+    }
+    Inode =>
+      raise @archivefs.ArchiveError(
+        "unsupported capability: numeric directory-entry inode ordering",
+      )
+  }
 }
 
 ///|
@@ -57,6 +87,8 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let counts = parsed.values("strip-components").iter()
   let occurrences = parsed.occurrences.get("occurrence").unwrap_or([]).iter()
   let styles = parsed.values("quoting-style").iter()
+  let orders = parsed.values("sort").iter()
+  let mut order = Filesystem
   let add_chars = parsed.values("quote-chars").iter()
   let remove_chars = parsed.values("no-quote-chars").iter()
   let quoting = {
@@ -69,6 +101,20 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let mut occurrence = 0UL
   for option in parsed.order {
     match option {
+      "sort" => {
+        let value = @cli.gnu_choice("--sort", orders.next().unwrap(), [
+          ["none"],
+          ["name"],
+          ["inode"],
+        ]) catch {
+          @cli.CliError(message~, ..) => raise @archivefs.ArchiveError(message)
+        }
+        order = match value {
+          "name" => Name
+          "inode" => Inode
+          _ => Filesystem
+        }
+      }
       "help" | "version" => break
       "quoting-style" => {
         let name = styles.next().unwrap()
@@ -129,7 +175,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
       _ => ()
     }
   }
-  { record_size, strip, occurrence, quoting, }
+  { record_size, strip, occurrence, quoting, order, }
 }
 
 ///|

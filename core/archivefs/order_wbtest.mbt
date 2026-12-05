@@ -25,4 +25,6 @@ async test "walk can follow the directory enumeration order" {
     }
   })
   assert_eq(found, expected.map(name => leaf + "/" + name))
+  let members = collect([leaf], recursive=true, order_children=_ => ())
+  assert_eq(members.map(entry => entry.name), [leaf + "/", ..found])
 }

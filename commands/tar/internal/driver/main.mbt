@@ -183,6 +183,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       paths,
       recursive=members.options.recursive,
       preserve_names=true,
+      order_children=children => settings.order.apply(children),
       missing=(position, name, kind) => {
         let before = if name.is_empty() {
           "tar: Substituting `.' for empty member name\n"

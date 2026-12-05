@@ -368,6 +368,8 @@ Relative symbolic links use the resolved source and the physical parent of the n
 
 ## Archive members
 
+Tar can preserve directory enumeration order or sort names by their encoded bytes. The public directory API exposes entry names and directory status. File identities support equality. Sorting multiple children by inode requires a numeric inode or a directory-entry ordering API.
+
 GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linux.
 Linux, macOS and Windows run the same Wasm command modules. The ustar reader
 checks header sums, sizes, padding and termination. The standard gzip and ZIP

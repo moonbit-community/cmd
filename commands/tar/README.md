@@ -64,9 +64,12 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `--quote-chars VALUE` | Add bytes in STRING to the quoting set. |
 | `--no-quote-chars VALUE` | Remove bytes in STRING from the quoting set. |
 | `-X VALUE`, `--exclude-from VALUE` | Read one exclusion pattern per line from FILE or standard input. |
+| `--sort VALUE` | Select filesystem, name or inode ordering of directory entries during creation. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
 

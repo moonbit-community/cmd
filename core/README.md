@@ -55,6 +55,8 @@ from the supplied reader or writer.
 
 ## Packages
 
+`archivefs.collect` accepts a child-order function for recursive collection. Callers can retain filesystem order or sort each sibling group before descending.
+
 `fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.
 
 The `quoting` package renders GNU file name styles from byte views. Callers can select the locale profile and additional bytes to quote. Literal and shell output can preserve non-UTF-8 bytes.

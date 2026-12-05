@@ -93,6 +93,8 @@ Wget takes the decimal prefix of the first `Content-Length` field. `--ignore-len
 
 GNU tar member selection supports numbered occurrences, starting members and names supplied in archive order. Each name follows the recursion setting in effect at its position. Listing and stdout extraction can finish at the requested occurrence. `-xO` writes regular file payloads. Filesystem extraction validates the archive before writing.
 
+GNU tar uses filesystem enumeration order for creation by default. `--sort=name` orders each sibling group by unsigned UTF-8 bytes, including supplementary characters. Operands and existing archive listings retain their input order. `--sort=inode` requires numeric directory-entry inode values when a directory has multiple children.
+
 GNU tar applies all ten file name quoting styles to listings, verbose link targets, index files and member diagnostics. Character additions and removals take effect in argument order. In UTF-8 locales the two locale styles use typographic quotation marks. Literal output preserves the original bytes of missing member operands.
 
 GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
