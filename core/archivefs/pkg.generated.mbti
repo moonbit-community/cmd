@@ -12,7 +12,7 @@ pub const MAX_BYTES : Int32 = 67108864
 
 pub const MAX_ENTRIES : Int32 = 65535
 
-pub async fn collect(ArrayView[String], recursive~ : Bool) -> Array[Member]
+pub async fn collect(ArrayView[String], recursive~ : Bool, for_operand? : (Int32) -> WalkOptions) -> Array[Member]
 
 pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
 
@@ -22,7 +22,7 @@ pub async fn read_archive(String) -> Bytes
 
 pub async fn read_bounded(&@io.BinaryReader, Int32) -> Bytes
 
-pub async fn walk(ArrayView[String], recursive~ : Bool, sort_children? : Bool, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
+pub async fn walk(ArrayView[String], recursive~ : Bool, sort_children? : Bool, for_operand? : (Int32) -> WalkOptions, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
 
 pub async fn write_archive(String, BytesView) -> Unit
 
@@ -43,6 +43,11 @@ pub(all) enum Content {
 pub(all) struct Member {
   name : String
   content : Content
+}
+
+pub(all) struct WalkOptions {
+  recursive : Bool
+  exclude : ((String) -> Bool)?
 }
 
 // Type aliases

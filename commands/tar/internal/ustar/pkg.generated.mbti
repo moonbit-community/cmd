@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn excluded(ArrayView[Exclusion], String) -> Bool
+
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
 pub fn write(ArrayView[@archivefs.Member], record_size? : Int32) -> Bytes raise
@@ -22,6 +24,13 @@ pub struct Entry {
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, display_name? : String) -> String raise
 pub fn Entry::strip_name(Self, Int32) -> String
 
+pub struct Exclusion {
+  // private fields
+}
+pub fn Exclusion::backups() -> Self
+pub fn Exclusion::new(ArrayView[String], recursive~ : Bool) -> Self
+pub fn Exclusion::vcs() -> Self
+
 pub(all) enum MissingMember {
   NotFound(Bytes)
   MissingOccurrence(Bytes)
@@ -30,13 +39,14 @@ pub(all) enum MissingMember {
 pub(all) struct Operand {
   name : String
   recursive : Bool
+  exclusions : Int32
 }
 
 pub struct Selection {
   // private fields
 }
 pub fn Selection::missing(Self) -> Array[MissingMember]
-pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, recursive~ : Bool, same_order~ : Bool, start? : String) -> Self
+pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, recursive~ : Bool, same_order~ : Bool, rules~ : Array[Exclusion], start? : String) -> Self
 
 // Type aliases
 

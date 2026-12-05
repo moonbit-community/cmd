@@ -327,7 +327,8 @@ fn command_options(name : String) -> Array[String] {
         "directory", "verbose", "recursion", "no-recursion", "full-time", "utc",
         "numeric-owner", "keep-old-files", "skip-old-files", "strip-components",
         "show-transformed-names", "index-file", "ignore-zeros", "blocking-factor",
-        "record-size", "starting-file", "same-order", "occurrence",
+        "record-size", "starting-file", "same-order", "occurrence", "exclude", "exclude-vcs",
+        "exclude-backups",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

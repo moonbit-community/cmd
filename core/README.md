@@ -2,7 +2,7 @@
 
 Shared MoonBit libraries for command parsing, byte streams, filesystem access,
 HTTP transport and command-language execution.
-The `archivefs` package can enumerate portable input paths in sorted or filesystem order without reading their contents. It can extract regular files by basename and report which outputs it created. It validates the original member paths before writing.
+The `archivefs` package can enumerate portable input paths in sorted or filesystem order without reading their contents. Each operand can set recursion and exclude entries before traversal. The package can extract regular files by basename and report which outputs it created. It validates the original member paths before writing.
 The `blocksize` package parses GNU block units and signed byte thresholds. It rounds and formats counts across the unsigned 64-bit range.
 The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
 The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile.

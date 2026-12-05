@@ -2,6 +2,7 @@
 priv struct Wanted {
   name : Bytes
   recursive : Bool
+  exclusions : Int32
   mut found : UInt64
 }
 
@@ -9,6 +10,7 @@ priv struct Wanted {
 pub(all) struct Operand {
   name : String
   recursive : Bool
+  exclusions : Int32
 }
 
 ///|
@@ -24,6 +26,8 @@ pub struct Selection {
   priv wanted : Array[Wanted]
   priv occurrence : UInt64
   priv recursive : Bool
+  priv rules : Array[Exclusion]
+  priv mut active_rules : Int32
   priv mut search : Search
   priv mut complete : Bool
 }
@@ -94,17 +98,24 @@ pub fn Selection::new(
   occurrence~ : UInt64,
   recursive~ : Bool,
   same_order~ : Bool,
+  rules~ : Array[Exclusion],
   start? : String,
 ) -> Selection {
   let wanted : Array[Wanted] = []
   if start is Some(name) && (!same_order || names.is_empty()) {
     // The starting member is registered before positional options are read.
-    wanted.push({ name: @utf8.encode(name), recursive: true, found: 0UL, })
+    wanted.push({
+      name: @utf8.encode(name),
+      recursive: true,
+      exclusions: rules.length(),
+      found: 0UL,
+    })
   }
   for operand in names {
     wanted.push({
       name: operand_bytes(operand.name),
       recursive: operand.recursive,
+      exclusions: operand.exclusions,
       found: 0UL,
     })
   }
@@ -117,7 +128,20 @@ pub fn Selection::new(
   } else {
     Listed
   }
-  { wanted, occurrence, recursive, search, complete: false, }
+  let active_rules = if search is Ordered(index) {
+    wanted[index].exclusions
+  } else {
+    rules.length()
+  }
+  {
+    wanted,
+    occurrence,
+    recursive,
+    rules,
+    active_rules,
+    search,
+    complete: false,
+  }
 }
 
 ///|
@@ -139,15 +163,17 @@ fn Selection::accept(self : Selection, name : Bytes) -> Bool {
     All(..) => return true
     Ordered(index) => {
       let old = self.wanted[index]
-      let next = if old.found > 0UL &&
-        !old.matches(name) &&
-        index + 1 < self.wanted.length() {
-        index + 1
+      let (next, current) = if old.found > 0UL && !old.matches(name) {
+        guard self.wanted.get(index + 1) is Some(next) else {
+          self.active_rules = self.rules.length()
+          return false
+        }
+        self.search = Ordered(index + 1)
+        self.active_rules = next.exclusions
+        (index + 1, next)
       } else {
-        index
+        (index, old)
       }
-      self.search = Ordered(next)
-      let current = self.wanted[next]
       if current.name.is_empty() {
         self.search = All(pending=next + 1)
         return true
@@ -193,7 +219,7 @@ fn Selection::select(self : Selection, entry : Entry) -> Bool {
     return false
   }
   if self.search is All(..) && self.occurrence == 0UL {
-    return true
+    return !excluded(self.rules[:self.active_rules], entry.name)
   }
   let had_slash = entry.name.has_suffix("/")
   let name = @utf8.encode(
@@ -217,7 +243,7 @@ fn Selection::select(self : Selection, entry : Entry) -> Bool {
       Listed | Starting => self.wanted.all(done)
     }
   }
-  matched
+  matched && !excluded(self.rules[:self.active_rules], entry.name)
 }
 
 ///|

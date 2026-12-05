@@ -1,5 +1,6 @@
 import {
   "cli/core/archivefs",
+  "cli/core/fswalk",
   "cli/core/time_zone",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",

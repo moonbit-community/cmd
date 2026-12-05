@@ -93,6 +93,8 @@ Wget takes the decimal prefix of the first `Content-Length` field. `--ignore-len
 
 GNU tar member selection supports numbered occurrences, starting members and names supplied in archive order. Each name follows the recursion setting in effect at its position. Listing and stdout extraction can finish at the requested occurrence. `-xO` writes regular file payloads. Filesystem extraction validates the archive before writing.
 
+GNU tar exclusions match patterns at any path component. `--exclude-vcs` omits version-control files and directories, and `--exclude-backups` uses GNU tar’s three editor backup patterns. During creation, an excluded directory is pruned before opening it. During reading, tar checks each stored member separately.
+
 Each README contains practical examples and common options. Run `--help`
 for the complete declared option surface; recognizing an option does not
 necessarily mean its requested operation is available. The limits below

@@ -150,17 +150,31 @@ async fn input_root(
 }
 
 ///|
+pub(all) struct WalkOptions {
+  recursive : Bool
+  exclude : ((String) -> Bool)?
+}
+
+///|
 /// Children follow directory enumeration order unless sorting is requested.
 pub async fn walk(
   paths : ArrayView[String],
   recursive~ : Bool,
   sort_children~ : Bool = true,
+  for_operand? : (Int32) -> WalkOptions,
   missing? : async (String) -> Unit,
   visit : async (String, @fs.FileKind) -> Unit,
 ) -> Unit {
   let seen : Set[String] = Set([])
   let pending = []
-  for path in paths {
+  for index, path in paths {
+    let options = match for_operand {
+      Some(select) => select(index)
+      None => { recursive, exclude: None, }
+    }
+    if options.exclude is Some(exclude) && exclude(path) {
+      continue
+    }
     guard input_root(path, missing) is Some(root) else { continue }
     let require_directory = path.has_suffix("/") || path.has_suffix("/.")
     pending.push(root)
@@ -185,7 +199,7 @@ pub async fn walk(
         Regular => visit(name, kind)
         Directory => {
           visit(name, kind)
-          if recursive {
+          if options.recursive {
             let children = @fs.readdir(
               name,
               include_hidden=true,
@@ -193,8 +207,12 @@ pub async fn walk(
             )
             for i = children.length() - 1; i >= 0; i = i - 1 {
               let child = children[i]
+              let path = if name == "." { child } else { name + "/" + child }
+              if options.exclude is Some(exclude) && exclude(path) {
+                continue
+              }
               ignore(components(child))
-              pending.push(if name == "." { child } else { name + "/" + child })
+              pending.push(path)
             }
           }
         }
@@ -218,10 +236,11 @@ pub async fn open_regular(name : String) -> @fs.File {
 pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
+  for_operand? : (Int32) -> WalkOptions,
 ) -> Array[Member] {
   let members = []
   let mut remaining = MAX_BYTES
-  walk(paths, recursive~, (name, kind) => {
+  walk(paths, recursive~, for_operand?, (name, kind) => {
     if kind is Directory {
       members.push({ name: name + "/", content: Directory, })
     } else {

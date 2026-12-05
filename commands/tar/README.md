@@ -44,11 +44,16 @@ moonx cli/tar -xf source.tar --strip-components=1 -C output
 | `-K VALUE`, `--starting-file VALUE` | Begin matching at this member's first appearance. |
 | `-s`, `--same-order`, `--preserve-order` | Process requested names in their archive order. |
 | `--occurrence[=VALUE]` | Select the numbered occurrence of each requested member, starting at one. |
+| `--exclude VALUE` | Omit paths that match the given pattern. |
+| `--exclude-vcs` | Omit version-control files and directories. |
+| `--exclude-backups` | Omit editor backup names. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 Use `tar -xOf archive.tar --occurrence=2 name` to read the second copy of a named member. A bare `--occurrence` selects the first. `-K MEMBER` starts matching at that member, and `-s` processes the requested names in archive order. A missing name or requested occurrence exits with status 2 after reporting the matches already found.
+
+Use `tar -cf source.tar --exclude-vcs --exclude='*.o' src` to omit version-control files and object files. Quote wildcard patterns so the shell passes them to tar. During creation, exclusions apply to the file arguments that follow them. Listing and extraction also accept `--exclude-backups` for editor backup names.
 
 `tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
 

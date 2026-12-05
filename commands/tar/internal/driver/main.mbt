@@ -37,8 +37,10 @@ fn parse_args(
           "option requires an argument -- 'K'"
         },
       )
+    @cli.CliError(kind=MissingOptionValue, option="exclude", ..) =>
+      raise TarSyntax("option '--exclude' requires an argument")
     @cli.CliError(kind=UnexpectedOptionValue, option~, ..) if option
-      is ("same-order" | "preserve-order") =>
+      is ("same-order" | "preserve-order" | "exclude-vcs" | "exclude-backups") =>
       raise TarSyntax("option '--" + option + "' doesn't allow an argument")
     error => raise error
   }
@@ -76,8 +78,6 @@ async fn tar(args : ArrayView[String]) -> Unit {
   } else {
     None
   }
-  let recursive = parsed.last_occurrence(["recursion", "no-recursion"]) !=
-    Some("no-recursion")
   let numeric_owner = parsed.contains("numeric-owner")
   let full_time = parsed.contains("full-time")
   if parsed.contains("skip-old-files") && parsed.contains("keep-old-files") {
@@ -104,7 +104,11 @@ async fn tar(args : ArrayView[String]) -> Unit {
     if conflict is Some(option) {
       raise TarUsage("'" + option + "' cannot be used with '-c'")
     }
+    if parsed.operands.is_empty() {
+      raise TarUsage("Cowardly refusing to create an empty archive")
+    }
   }
+  let members = member_options(parsed, positions, create=mode == "create")
   let index = match parsed.last_value("index-file") {
     Some(path) =>
       Some(
@@ -142,10 +146,20 @@ async fn tar(args : ArrayView[String]) -> Unit {
     None => (@stdio.stdout : &@io.BinaryWriter)
   }
   if mode == "create" {
-    guard !parsed.operands.is_empty() else {
-      raise @archivefs.ArchiveError("no files specified")
-    }
-    let collected = @archivefs.collect(parsed.operands, recursive~)
+    let collected = @archivefs.collect(
+      parsed.operands,
+      recursive=members.recursive,
+      for_operand=i => {
+        let operand = members.names[i]
+        let exclude = if operand.exclusions == 0 {
+          None
+        } else {
+          let active = members.rules[:operand.exclusions]
+          Some(path => @ustar.excluded(active, path))
+        }
+        { recursive: operand.recursive, exclude, }
+      },
+    )
     let bytes = @ustar.write(collected, record_size~)
     let archive = if parsed.contains("gzip") {
       @gzip.compress(bytes)
@@ -171,6 +185,17 @@ async fn tar(args : ArrayView[String]) -> Unit {
         }
       }
     }
+    if !members.trailing.is_empty() {
+      @stdio.stderr.text.write(
+        "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\n",
+      )
+      for option in members.trailing {
+        @stdio.stderr.text.write("tar: " + option + " has no effect\n")
+      }
+      raise @archivefs.ArchiveError(
+        "Exiting with failure status due to previous errors",
+      )
+    }
     return
   }
   let input = @archivefs.read_archive(path)
@@ -179,24 +204,11 @@ async fn tar(args : ArrayView[String]) -> Unit {
   } else {
     input
   }
-  let names : Array[@ustar.Operand] = []
-  let mut recursive_name = true
-  let mut option_index = 0
-  for i, name in parsed.operands {
-    while option_index < positions[i] {
-      match parsed.order[option_index] {
-        "recursion" => recursive_name = true
-        "no-recursion" => recursive_name = false
-        _ => ()
-      }
-      option_index += 1
-    }
-    names.push({ name, recursive: recursive_name, })
-  }
   let selection = @ustar.Selection::new(
-    names,
+    members.names,
     occurrence~,
-    recursive~,
+    recursive=members.recursive,
+    rules=members.rules,
     same_order~,
     start?,
   )
