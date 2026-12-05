@@ -116,6 +116,27 @@ test "fixture substitutions preserve binary stdin and enforce every fragment" {
 }
 
 ///|
+test "HTTP fixture selection follows text stdin and environment expansion" {
+  let fixture = sample_case("http-stdin", "curl")
+  let base = "http://127.0.0.1:12345"
+  let input = { ..fixture, stdin_text: Some("${HTTP_BASE}/one"), }
+  assert_true(is_network_case(input))
+  assert_eq(
+    input.input(root="/case", http_base=base),
+    b"http://127.0.0.1:12345/one",
+  )
+  let environment : Map[String, String] = { "URL": "${HTTP_BASE}/two" }
+  assert_true(is_network_case({ ..fixture, environment, }))
+  assert_eq(
+    expand_environment(environment, "/case", http_base=base)["URL"],
+    base + "/two",
+  )
+  let literal = { ..fixture, stdin_hex: Some("247b485454505f424153457d"), }
+  assert_false(is_network_case(literal))
+  assert_eq(literal.input(root="/case", http_base=base), b"${HTTP_BASE}")
+}
+
+///|
 async test "file contracts detect changed content absent paths and wrong types" {
   let root = @fs.tmpdir(prefix="mooncmd-effects-test")
   defer (@fs.rmdir(root, recursive=true) catch { _ => () })

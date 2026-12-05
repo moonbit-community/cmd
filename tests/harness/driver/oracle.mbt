@@ -91,16 +91,6 @@ async fn run_case(
     expand_fixture_args(fixture.args, http_base, https_base),
     candidate_root,
   )
-  let networked = fixture.args.any(arg => {
-      arg.contains("${HTTP_BASE}") || arg.contains("${HTTPS_BASE}")
-    }) ||
-    fixture.files.any(file => {
-      file.content_hex
-      .unwrap_or("")
-      .to_lower()
-      .contains("247b485454505f424153457d") ||
-      file.content_text.unwrap_or("").contains("${HTTP_BASE}")
-    })
   let candidate_before = if fixture.expected_rejection is Some(_) ||
     fixture.expected_files
     .unwrap_or([])
@@ -158,7 +148,7 @@ async fn run_case(
     "--rm",
     "-i",
     "--network",
-    if networked {
+    if @harness.is_network_case(fixture) {
       "host"
     } else {
       "none"

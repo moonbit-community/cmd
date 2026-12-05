@@ -165,6 +165,8 @@ changed bytes and mismatched source/toolchain; it never rebuilds candidate tools
 
 An `expected_files` entry can specify `archive_members` for a newly written TAR or ZIP. Each item gives the member path and hexadecimal payload in archive order. The runner lists and reads the members with a system archiver on both sides. Other outputs retain byte-for-byte comparison. Use a decimal string such as `"size_bytes": "10240"` with the `size` observation to check record padding alongside archive members. Cases that promise specific archive headers can assert the raw `content_hex` separately.
 
+An HTTP fixture address in text stdin or an environment value starts the fixture server and gives the original process access to the same endpoint. Hexadecimal stdin is passed literally.
+
 Within a differential run, at most two reusable containers own compatible mount
 and network configurations. Each invocation has a separate working directory,
 environment and temporary directory. The runner observes remaining processes

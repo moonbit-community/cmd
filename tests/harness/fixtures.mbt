@@ -283,6 +283,8 @@ pub fn is_network_case(fixture : Case) -> Bool {
   fixture.args.any(arg => {
     arg.contains("${HTTP_BASE}") || arg.contains("${HTTPS_BASE}")
   }) ||
+  fixture.stdin_text.unwrap_or("").contains("${HTTP_BASE}") ||
+  fixture.environment.values().any(value => value.contains("${HTTP_BASE}")) ||
   fixture.files.any(file => {
     file.content_text.unwrap_or("").contains("${HTTP_BASE}") ||
     file.content_hex

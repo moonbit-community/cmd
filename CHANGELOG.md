@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-05
 
+- The test runner starts the HTTP fixture for URLs supplied through text stdin or the environment and connects the pinned original to the same server.
+
 - Development `sed` adds GNU sandbox checks for script commands and substitutions, ordered script diagnostics and case-insensitive substitution flags.
 - Development `strings` adds GNU data-section scanning and target selection for ELF, Intel PE/COFF and hexadecimal object records.
 - Development `curl` rejects a directory selected for ETag output before starting the transfer on Windows.

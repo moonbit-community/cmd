@@ -211,6 +211,8 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Shared boundaries
 
+The curl URL-list comparisons send the same fixture URLs through stdin to both processes and compare the resulting downloads, including their filenames and contents.
+
 GNU diff and the workspace support case-insensitive directory entry and basename matching, including recursive comparisons, exclusions and `-S`. The C locale folds ASCII letters. The UTF-8 profile compares Unicode simple lowercase values and retains the spelling from each operand. In a fixed-operand batch, GNU diffutils 3.12 closes a directory lookup descriptor after scanning for a case-insensitive basename. Later operands using that descriptor report a bad file descriptor.
 
 Curl applies `--output-dir` to named downloads, including names selected by `Content-Disposition`. `--create-dirs` creates missing output and header-dump directories with POSIX mode `0750` before umask. The header dump uses its own supplied path. `--skip-existing` follows local symlinks and skips existing files and directories before sending a request. With `-OJ`, the pre-transfer check uses the name derived from the URL.
