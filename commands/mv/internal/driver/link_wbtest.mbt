@@ -44,11 +44,18 @@ fn link_move_options() -> MvOptions {
 }
 
 ///|
+let windows_link_observer : @semaphore.Semaphore = @semaphore.Semaphore(1)
+
+///|
 async fn assert_windows_link_type(
   path : String,
   expected : String,
   target? : String,
 ) -> Unit {
+  // Concurrent cold PowerShell starts can exhaust the CI runner before any
+  // script reaches Get-Item. Queue observations outside the child deadline.
+  windows_link_observer.acquire()
+  defer windows_link_observer.release()
   let trace = @fs.tmpdir(prefix="mv-link-observer-")
   defer @fs.rmdir(trace, recursive=true)
   let script = "$ErrorActionPreference = 'Stop'; " +
@@ -67,7 +74,7 @@ async fn assert_windows_link_type(
     "launch_ms": Json(@env.now()),
   }
   let result : Result[(Int32, String), Error] = Ok(
-    @async.with_timeout(10000, () => {
+    @async.with_timeout(45000, () => {
       @async.with_task_group(group => {
         let child = @process.spawn(
           group,
