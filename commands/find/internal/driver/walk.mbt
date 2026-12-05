@@ -64,7 +64,7 @@ async fn walk_find(
 ) -> Bool {
   let expression = expression.optimize()
   let needs = expression.metadata_needs()
-  let expression : Expression = if parser.action is None {
+  let expression : Expression = if parser.actions.is_empty() {
     And(expression, Action(Print(false)))
   } else {
     expression
@@ -76,12 +76,18 @@ async fn walk_find(
     stack.push((paths[path_index], 0, None))
   }
   let mut failed = false
-  let batch = match parser.action {
-    Some(Exec(command, true)) => Some(FindBatch::new(command))
-    _ => None
+  let batches : Map[Int32, FindBatch] = Map([])
+  for action in parser.actions {
+    if action is Exec(command, Some(id)) {
+      batches[id] = FindBatch::new(command)
+    }
   }
-  let evaluation : FindEvaluation = { times: context, batch, }
+  let evaluation : FindEvaluation = { times: context, batches, }
+  let mut root = ""
   while stack.pop() is Some((path, depth, previous)) {
+    if depth == 0 {
+      root = path
+    }
     let kind = try {
       match previous {
         Some(entry) => Some(entry.kind)
@@ -111,6 +117,8 @@ async fn walk_find(
       None =>
         {
           path,
+          root,
+          depth,
           kind,
           size: Unloaded,
           atime: Unloaded,
@@ -135,7 +143,15 @@ async fn walk_find(
       continue
     }
     let (_, prune) = if in_depth {
-      expression.evaluate(entry, evaluation)
+      expression.evaluate(entry, evaluation) catch {
+        QuitWalk => {
+          if entry.failed {
+            failed = true
+          }
+          break
+        }
+        error => raise error
+      }
     } else {
       (false, false)
     }
@@ -152,8 +168,10 @@ async fn walk_find(
       }
     }
   }
-  if batch is Some(batch) && !batch.flush() {
-    failed = true
+  for _, batch in batches {
+    if !batch.flush() {
+      failed = true
+    }
   }
   failed
 }

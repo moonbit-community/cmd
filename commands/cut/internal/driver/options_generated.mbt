@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [--output-delimiter=STRING] [-z] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [-O STRING] [--output-delimiter=STRING] [-z] [FILE...]\n  -n, --no-partial  With -b, avoid splitting multibyte characters.\n  -F LIST  Select fields using blank runs and a space output delimiter.\n      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks.\n  -w  Separate fields by runs of blanks.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
 }
 
 ///|
@@ -14,8 +14,12 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("bytes", short='b'),
     @cli.option("characters", short='c'),
     @cli.flag("complement"),
-    @cli.option("output-delimiter"),
+    @cli.option("output-delimiter", short='O'),
     @cli.flag("zero-terminated", short='z'),
     @cli.flag("help"),
+    @cli.flag("no-partial", short='n'),
+    @cli.option("blank-fields", short='F').with_spellings(["-F"]),
+    @cli.optional("whitespace-delimited"),
+    @cli.flag("blank-runs", short='w').with_spellings(["-w"]),
   ]
 }

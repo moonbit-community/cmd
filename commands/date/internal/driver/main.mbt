@@ -4,72 +4,17 @@ priv suberror DateError {
 }
 
 ///|
-fn pad(value : Int32, width : Int32) -> String {
-  let text = value.to_string()
-  if text.length() >= width {
-    text
-  } else if value < 0 {
-    "-" + "0".repeat(width - text.length()) + text[1:].to_owned()
-  } else {
-    "0".repeat(width - text.length()) + text
-  }
-}
-
-///|
-fn weekday_short(value : @time.Weekday) -> String {
-  match value {
-    Monday => "Mon"
-    Tuesday => "Tue"
-    Wednesday => "Wed"
-    Thursday => "Thu"
-    Friday => "Fri"
-    Saturday => "Sat"
-    Sunday => "Sun"
-  }
-}
-
-///|
-fn weekday_long(value : @time.Weekday) -> String {
-  match value {
-    Monday => "Monday"
-    Tuesday => "Tuesday"
-    Wednesday => "Wednesday"
-    Thursday => "Thursday"
-    Friday => "Friday"
-    Saturday => "Saturday"
-    Sunday => "Sunday"
-  }
-}
-
-///|
-fn month_short(month : Int32) -> String {
-  [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-    "Dec",
-  ][month - 1]
-}
-
-///|
-fn month_long(month : Int32) -> String {
-  [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September",
-    "October", "November", "December",
-  ][month - 1]
-}
-
-///|
-fn compact_offset(offset : @time.ZoneOffset) -> String {
-  let seconds = offset.seconds()
-  let sign = if seconds < 0 { "-" } else { "+" }
-  let absolute = if seconds < 0 { -seconds } else { seconds }
-  sign + pad(absolute / 3600, 2) + pad(absolute / 60 % 60, 2)
-}
-
-///|
 fn parse_instant(
   value : String,
   zone : @time_zone.Zone,
 ) -> @time.ZonedDateTime raise {
+  let value = value.trim().to_owned()
+  if value.is_empty() {
+    let today = zone
+      .at_unix(@env.now().reinterpret_as_int64() / 1000L)
+      .to_plain_date()
+    return zone.at_local(@time.PlainTime::from_second_of_day(0).at_date(today))
+  }
   if value.has_prefix("@") {
     let text = value[1:].to_owned()
     let parts = text.split(".").map(p => p.to_owned()).collect()
@@ -110,92 +55,6 @@ fn parse_instant(
 }
 
 ///|
-fn format_date(
-  value : @time.ZonedDateTime,
-  format : String,
-  abbreviation? : String,
-) -> String raise DateError {
-  let chars : Array[Char] = format.iter().collect()
-  let output = StringBuilder()
-  let mut index = 0
-  while index < chars.length() {
-    if chars[index] != '%' || index + 1 >= chars.length() {
-      output.write_char(chars[index])
-      index += 1
-      continue
-    }
-    let code = chars[index + 1]
-    let rendered = match code {
-      '%' => "%"
-      'Y' => pad(value.year(), 4)
-      'y' => pad((value.year() % 100).abs(), 2)
-      'm' => pad(value.month(), 2)
-      'd' => pad(value.day(), 2)
-      'e' =>
-        if value.day() < 10 {
-          " \{value.day()}"
-        } else {
-          value.day().to_string()
-        }
-      'H' => pad(value.hour(), 2)
-      'M' => pad(value.minute(), 2)
-      'S' => pad(value.second(), 2)
-      'j' => pad(value.ordinal(), 3)
-      'a' => weekday_short(value.weekday())
-      'A' => weekday_long(value.weekday())
-      'b' | 'h' => month_short(value.month())
-      'B' => month_long(value.month())
-      'F' =>
-        "\{pad(value.year(), 4)}-\{pad(value.month(), 2)}-\{pad(value.day(), 2)}"
-      'T' =>
-        "\{pad(value.hour(), 2)}:\{pad(value.minute(), 2)}:\{pad(value.second(), 2)}"
-      'R' => "\{pad(value.hour(), 2)}:\{pad(value.minute(), 2)}"
-      's' => value.to_unix_second().to_string()
-      'N' => pad(value.nanosecond(), 9)
-      'z' => compact_offset(value.offset())
-      'Z' => abbreviation.unwrap_or(value.offset().abbreviation())
-      'C'
-      | 'D'
-      | 'c'
-      | 'x'
-      | 'X'
-      | 'I'
-      | 'k'
-      | 'l'
-      | 'p'
-      | 'P'
-      | 'r'
-      | 'n'
-      | 't'
-      | 'u'
-      | 'w'
-      | 'U'
-      | 'W'
-      | 'V'
-      | 'g'
-      | 'G'
-      | 'q'
-      | ':'
-      | '-'
-      | '_'
-      | '^'
-      | '#'
-      | '+'
-      | '0'..<='9'
-      | 'E'
-      | 'O' =>
-        raise DateError(
-          "unsupported format directive or modifier: %" + code.to_string(),
-        )
-      _ => "%" + code.to_string()
-    }
-    output.write_string(rendered)
-    index += 2
-  }
-  output.to_string()
-}
-
-///|
 fn normalize_args(raw : ArrayView[String]) -> Array[String] {
   let args : Array[String] = []
   let mut options = true
@@ -209,7 +68,9 @@ fn normalize_args(raw : ArrayView[String]) -> Array[String] {
     if arg == "--" {
       options = false
     }
-    if options && (arg == "--iso-8601" || arg == "--iso") {
+    if options && arg == "--universal" {
+      args.push("--utc")
+    } else if options && (arg == "--iso-8601" || arg == "--iso") {
       args.push("--iso=date")
     } else if options && arg.has_prefix("--iso-8601=") {
       args.push("--iso=" + arg[11:].to_owned())
@@ -221,10 +82,12 @@ fn normalize_args(raw : ArrayView[String]) -> Array[String] {
       args.push(arg)
     }
     if options {
-      value_next = arg == "--date"
+      value_next = ["--date", "--reference", "--rfc-3339", "--file"].contains(
+        arg,
+      )
       if arg.has_prefix("-") && !arg.has_prefix("--") && !arg.has_prefix("-I") {
         for offset in 1..<arg.length() {
-          if arg[offset] == 'd' {
+          if arg[offset] is ('d' | 'r' | 'f') {
             value_next = offset + 1 == arg.length()
             break
           }
@@ -236,18 +99,13 @@ fn normalize_args(raw : ArrayView[String]) -> Array[String] {
 }
 
 ///|
-fn iso_format(
-  value : String,
-  instant : @time.ZonedDateTime,
-) -> String raise DateError {
-  let compact = compact_offset(instant.offset())
-  let offset = compact[:3].to_owned() + ":" + compact[3:].to_owned()
+fn iso_format(value : String) -> String raise DateError {
   match value {
     "date" | "" => "%Y-%m-%d"
-    "hours" => "%Y-%m-%dT%H" + offset
-    "minutes" => "%Y-%m-%dT%H:%M" + offset
-    "seconds" => "%Y-%m-%dT%H:%M:%S" + offset
-    "ns" => "%Y-%m-%dT%H:%M:%S,%N" + offset
+    "hours" => "%Y-%m-%dT%H%:z"
+    "minutes" => "%Y-%m-%dT%H:%M%:z"
+    "seconds" => "%Y-%m-%dT%H:%M:%S%:z"
+    "ns" => "%Y-%m-%dT%H:%M:%S,%N%:z"
     _ => raise DateError("invalid ISO-8601 precision '\{value}'")
   }
 }
@@ -274,7 +132,20 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write("date \{MODULE_VERSION}\n")
     return
   }
-  if parsed.contains("rfc-email") && parsed.contains("iso") {
+  if ["reference", "date", "file"]
+    .filter(name => parsed.contains(name))
+    .length() >
+    1 {
+    @stdio.stderr.text.write(
+      "date: the options to specify dates for printing are mutually exclusive\nTry 'date --help' for more information.\n",
+    )
+    @env.exit(1)
+    return
+  }
+  if ["rfc-email", "rfc-3339", "iso"]
+    .filter(name => parsed.contains(name))
+    .length() >
+    1 {
     @stdio.stderr.text.write("date: conflicting output formats\n")
     @env.exit(1)
     return
@@ -283,7 +154,11 @@ pub async fn run_main() -> Unit {
     parsed.operands.any(arg => !arg.has_prefix("+")) ||
     (
       !parsed.operands.is_empty() &&
-      (parsed.contains("rfc-email") || parsed.contains("iso"))
+      (
+        parsed.contains("rfc-email") ||
+        parsed.contains("iso") ||
+        parsed.contains("rfc-3339")
+      )
     ) {
     @stdio.stderr.text.write(
       "date: extra operand or conflicting output formats\n",
@@ -291,35 +166,23 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  let (instant, abbreviation) = try {
-    let zone = @time_zone.load(utc=parsed.contains("utc"))
-    let value = match parsed.last_value("date") {
-      Some(value) => parse_instant(value, zone)
-      None => {
-        let milliseconds = @env.now().reinterpret_as_int64()
-        zone.at_unix(
-          milliseconds / 1000L,
-          nanosecond=(milliseconds % 1000L).to_int() * 1000000,
-        )
-      }
-    }
-    (value, zone.abbreviation(value.to_unix_second()))
-  } catch {
-    DateError(message) => {
-      @stdio.stderr.text.write("date: \{message}\n")
-      @env.exit(1)
-      return
-    }
-    err => {
-      @stdio.stderr.text.write("date: \{err}\n")
-      @env.exit(1)
-      return
-    }
-  }
   let format = if parsed.contains("rfc-email") {
     "%a, %d %b %Y %H:%M:%S %z"
+  } else if parsed.last_value("rfc-3339") is Some(precision) {
+    match precision {
+      "date" => "%F"
+      "seconds" => "%F %T%:z"
+      "ns" => "%F %T.%N%:z"
+      _ => {
+        @stdio.stderr.text.write(
+          "date: invalid RFC 3339 precision '" + precision + "'\n",
+        )
+        @env.exit(1)
+        return
+      }
+    }
   } else if parsed.contains("iso") {
-    iso_format(parsed.last_value("iso").unwrap_or(DEFAULT_ISO), instant) catch {
+    iso_format(parsed.last_value("iso").unwrap_or(DEFAULT_ISO)) catch {
       DateError(message) => {
         @stdio.stderr.text.write("date: \{message}\n")
         @env.exit(1)
@@ -335,9 +198,69 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  let rendered = format_date(instant, format, abbreviation~) catch {
+  let zone = @time_zone.load(utc=parsed.contains("utc")) catch {
+    err => {
+      @stdio.stderr.text.write("date: \{err}\n")
+      @env.exit(1)
+      return
+    }
+  }
+  if parsed.last_value("file") is Some(path) {
+    let status = render_file(path, zone, format) catch {
+      DateError(message) | @time_zone.FormatError(message) => {
+        @stdio.stderr.text.write("date: \{message}\n")
+        1
+      }
+      err => {
+        @stdio.stderr.text.write("date: \{err}\n")
+        1
+      }
+    }
+    if status != 0 {
+      @env.exit(status)
+    }
+    return
+  }
+  let instant = try {
+    let value = match parsed.last_value("date") {
+      Some(value) => parse_instant(value, zone)
+      None if parsed.last_value("reference") is Some(path) => {
+        let stamp = @fsops.read_file_timestamp(path, ModificationTime)
+        zone.at_unix(stamp.seconds, nanosecond=stamp.nanoseconds)
+      }
+      None => {
+        let milliseconds = @env.now().reinterpret_as_int64()
+        zone.at_unix(
+          milliseconds / 1000L,
+          nanosecond=(milliseconds % 1000L).to_int() * 1000000,
+        )
+      }
+    }
+    value
+  } catch {
     DateError(message) => {
       @stdio.stderr.text.write("date: \{message}\n")
+      @env.exit(1)
+      return
+    }
+    err => {
+      @stdio.stderr.text.write("date: \{err}\n")
+      @env.exit(1)
+      return
+    }
+  }
+  let rendered = @time_zone.format(
+    instant,
+    format,
+    abbreviation=zone.abbreviation(instant.to_unix_second()),
+  ) catch {
+    @time_zone.FormatError(message) => {
+      @stdio.stderr.text.write("date: \{message}\n")
+      @env.exit(1)
+      return
+    }
+    err => {
+      @stdio.stderr.text.write("date: \{err}\n")
       @env.exit(1)
       return
     }

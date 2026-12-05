@@ -74,13 +74,25 @@ pub async fn execute_scenario(
         | "sha512sum-windows-checksum-modes" =>
           windows_checksum_scenario(root, fixture.command, work)
         "tty-linux-pty" => tty_pty(work, root)
+        "tty-linux-full-output" => tty_full_output(work, root)
         "kill-linux-reference"
         | "tput-linux-reference"
         | "clear-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
         "uname-fields-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
-        "id-fields-linux-reference" =>
+        "id-host-named-full"
+        | "id-host-named-group-list"
+        | "id-host-named-two-zero"
+        | "groups-host-named-login"
+        | "groups-host-named-repeated" =>
+          named_account_reference(work, root, fixture.command, fixture.args)
+        "id-fields-linux-reference"
+        | "id-host-compat-all"
+        | "id-host-compat-user"
+        | "id-host-compat-group-name"
+        | "id-host-compat-groups-zero"
+        | "id-host-compat-abbreviated-user" =>
           system_reference(work, root, fixture.command, fixture.args)
         "fs-df-proc-host" =>
           system_reference(work, root, fixture.command, fixture.args)
@@ -96,9 +108,32 @@ pub async fn execute_scenario(
           system_reference(work, root, fixture.command, fixture.args)
         "groups-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
+        "upstream-uptime-boot-utc"
+        | "upstream-uptime-boot-offset"
+        | "upstream-uptime-boot-priority" =>
+          system_reference(
+            work,
+            root,
+            fixture.command,
+            fixture.args,
+            timezone?=fixture.environment.get("TZ"),
+          )
         "uptime-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
-        "free-linux-reference" =>
+        "free-linux-interval-cancellation" =>
+          free_interval_cancellation(work, root, fixture.args)
+        "free-linux-reference"
+        | "free-linux-report-binary-low-commit"
+        | "free-linux-report-human-high-commit"
+        | "free-linux-report-human-decimal"
+        | "free-linux-report-decimal-unit"
+        | "free-linux-report-decimal-default"
+        | "free-linux-report-large-units"
+        | "free-linux-report-line"
+        | "free-linux-report-line-human"
+        | "free-linux-report-table-repeat"
+        | "free-linux-report-line-repeat"
+        | "free-linux-report-wrapped-count" =>
           system_reference(work, root, fixture.command, fixture.args)
         "ps-linux-reference" =>
           system_reference(work, root, fixture.command, fixture.args)
@@ -152,10 +187,71 @@ pub async fn execute_scenario(
         "diff-directory-devices-boundary" =>
           diff_directory_devices_boundary_scenario(root, work)
         "process-lifecycle" => process_lifecycle_scenario(root, work)
-        "jqlog-open-stdin" => jqlog_pipe_scenario(root, work)
+        "jqlog-open-stdin" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "jqlog",
+            [".items[]"],
+            ["noise\n{\"items\":[]}\n{\"items\":[1", ",2]}\r\n"],
+            "1\n2\n",
+            "{\"items\":[3]}",
+            b"3\n",
+          )
+        "upstream-jq-unbuffered-open-stdin" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "jq",
+            ["--unbuffered", "-c", ".[]"],
+            ["[1,2]\n"],
+            "1\n2\n",
+            "[3]",
+            b"3\n",
+          )
+        "upstream-split-unbuffered-open-stdin" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "split",
+            ["-u", "-t:", "-nr/1/2"],
+            ["first"],
+            "first",
+            ":second:third",
+            b":third",
+          )
+        "upstream-grep-flush-matches" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "grep",
+            ["--line-buffered", "-o", "hit"],
+            ["hit-hit\n"],
+            "hit\nhit\n",
+            "hit\n",
+            b"hit\n",
+          )
+        "upstream-grep-flush-context" =>
+          open_stdin_output_scenario(
+            root,
+            work,
+            "grep",
+            ["--line-buffered", "-B1", "hit"],
+            ["miss\nhit\n"],
+            "miss\nhit\n",
+            "no\nhit\n",
+            b"no\nhit\n",
+          )
         "yes-stream-lifecycle" =>
           yes_stream_lifecycle_scenario(root, work, oracle_image?)
         "compression-selectors" => compression_selectors_scenario(root, work)
+        "gzip-synchronous-append" => gzip_synchronous_append(root, work)
+        "upstream-gzip-rsync-repeated-1"
+        | "upstream-gzip-rsync-repeated-6"
+        | "upstream-gzip-rsync-repeated-9" =>
+          gzip_rsyncable_short_member(fixture, root, work, oracle_image?)
+        "gzip-rsyncable-edits" =>
+          gzip_rsyncable_edits(root, work, oracle_image?)
         "metadata-relations" =>
           metadata_scenario(
             root,
@@ -314,6 +410,11 @@ pub async fn execute_scenario(
         "rg-type-listing" => type_listing_scenario(root, work)
         "sort-live-spill" => sort_spill_scenario(root, work)
         "rm-root-guard" => removal_guard_scenario(root, work)
+        id if id.has_prefix("upstream-chmod-protect-root-") =>
+          chmod_root_guard(fixture, root, work, oracle_image?)
+        id if id.has_prefix("upstream-chmod-links-edge-") =>
+          chmod_link_traversal(fixture, root, work, oracle_image?)
+        "upstream-xargs-terminal-stdin" => xargs_tty_scenario(root, work)
         "xargs-verbose-argv" => xargs_verbose_scenario(root, work)
         "timeout-child-lifecycle" => timeout_command_scenario(root, work)
         "csplit-fragment-retention" => csplit_retention_scenario(root, work)
@@ -339,8 +440,14 @@ pub async fn execute_scenario(
         }
         "wc-regular-stdin-count-width" => wc_stdin_width(root, work)
         "head-shared-regular-stdin" => head_shared_stdin(root, work)
+        "upstream-sed-shared-pipe" => sed_shared_pipe(root, work)
         "rg-implicit-regular-and-device" => rg_implicit_inputs(root, work)
         "stream-failure-prefixes" => failure_prefix_scenario(root, work)
+        id if id.has_prefix("upstream-wc-debug-") ||
+          id.has_prefix("upstream-cksum-debug-") =>
+          acceleration_backend(fixture, root, work, oracle_image?)
+        id if id.has_prefix("ls-hyperlink-output-") =>
+          ls_hyperlink_output(fixture, work, root, oracle_image?)
         "ls-link-facets" => link_dereference_scenario(root, work)
         "network-auth-cookie" => network_cli_scenario(root, work, oracle_image?)
         "network-curl-http-cookie" =>

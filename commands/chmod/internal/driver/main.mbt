@@ -1,239 +1,136 @@
 ///|
-let command : @argparse.Command = @argparse.Command(
-  "chmod",
-  flags=command_flags(),
-  options=command_options(),
-  positionals=[
-    @argparse.PositionArg("operands", num_args=@argparse.ValueRange()),
-  ],
-  disable_help_flag=true,
-  disable_version_flag=true,
-  disable_help_subcommand=true,
-)
+async fn usage_error(message : String) -> Int32 {
+  @stdio.stderr.text.write(
+    "chmod: " + message + "\nTry 'chmod --help' for more information.\n",
+  )
+  1
+}
 
 ///|
-fn mode_text(mode : Int32) -> String {
-  let digits = "01234567"
-  let out = StringBuilder()
-  out.write_char('0')
-  let first_shift = if mode > 0o777 { 0 } else { 1 }
-  for shift in first_shift..<=3 {
-    let value = (mode >> ((3 - shift) * 3)) & 0x7
-    out.write_char(digits.get_char(value).unwrap())
+async fn run(args : ArrayView[String]) -> Int32 {
+  let flags : Set[String] = Set([])
+  let mut reference : String? = None
+  let mut preserve_root = false
+  let mut traversal : @permissions.Traversal = Operands
+  let mut dereference : @permissions.Dereference = Default
+  let operands = @cli.scan_gnu_options(
+    args,
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    (name, value) => {
+      flags.insert(name)
+      match name {
+        "reference" => reference = value
+        "preserve-root" => preserve_root = true
+        "no-preserve-root" => preserve_root = false
+        "operand-links" => traversal = Operands
+        "logical" => traversal = Logical
+        "physical" => traversal = Physical
+        "dereference" => dereference = Referent
+        "no-dereference" => dereference = LinkItself
+        _ => ()
+      }
+      name == "help" || name == "version"
+    },
+  ) catch {
+    @cli.CliError(message~, ..) => return usage_error(message)
   }
-  out.to_string()
-}
-
-///|
-priv suberror ChmodError {
-  ChmodError(String)
-}
-
-///|
-async fn chmod_numeric_path(
-  path : String,
-  mode : Int32,
-  recursive : Bool,
-  verbose : Bool,
-  command_line~ : Bool = true,
-) -> Unit {
-  match @fs.kind(path, follow_symlink=false) {
-    SymLink =>
-      if command_line {
-        @fs.chmod(path, mode)
-        if verbose {
-          @stdio.stdout.write(
-            "mode of '\{path}' changed to \{mode_text(mode)}\n",
-          )
-        }
-      }
-    Directory => {
-      @fs.chmod(path, mode)
-      if verbose {
-        @stdio.stdout.write("mode of '\{path}' changed to \{mode_text(mode)}\n")
-      }
-      if recursive {
-        let entries = @fs.readdir(
-          path,
-          include_hidden=true,
-          include_special=false,
-          sort=true,
+  if flags.contains("help") {
+    @stdio.stdout.text.write(metadata_help())
+    return 0
+  }
+  if flags.contains("version") {
+    @stdio.stdout.text.write("chmod \{MODULE_VERSION}\n")
+    return 0
+  }
+  let recursive = flags.contains("recursive")
+  if recursive && traversal == Physical && dereference == Referent {
+    @stdio.stderr.text.write(
+      "chmod: -R --dereference requires either -H or -L\n",
+    )
+    return 1
+  }
+  guard operands is [first, .. paths] else {
+    return usage_error("missing operand")
+  }
+  if reference is Some(file) {
+    (@fs.kind(file) |> ignore) catch {
+      error => {
+        @stdio.stderr.text.write(
+          "chmod: failed to get attributes of \{@quoting.shell_name(file, force=true)}: \{error_message(error)}\n",
         )
-        for entry in entries {
-          chmod_numeric_path(
-            @path.Path(path).join(Path(entry)).to_string(),
-            mode,
-            true,
-            verbose,
-            command_line=false,
-          )
-        }
+        return 1
       }
     }
-    _ => {
-      @fs.chmod(path, mode)
-      if verbose {
-        @stdio.stdout.write("mode of '\{path}' changed to \{mode_text(mode)}\n")
-      }
+    @stdio.stderr.text.write(
+      "chmod: --reference is unavailable: the portable filesystem API cannot read permission bits\n",
+    )
+    return 1
+  }
+  if paths.is_empty() {
+    return usage_error("missing operand after " + @quoting.locale_word(first))
+  }
+  let mode = @mode.parse(first) catch {
+    @mode.Invalid =>
+      return usage_error("invalid mode: " + @quoting.locale_word(first))
+    @mode.ExistingBits => {
+      @stdio.stderr.text.write(
+        "chmod: invalid mode \{@quoting.locale_word(first)}: result depends on existing permission bits\n",
+      )
+      return 1
+    }
+    @mode.OmittedClasses => {
+      @stdio.stderr.text.write(
+        "chmod: invalid mode \{@quoting.locale_word(first)}: symbolic clauses require explicit classes and an operator\n",
+      )
+      return 1
     }
   }
+  if !@platform.permission_mutation_supported() {
+    @stdio.stderr.text.write(
+      "chmod: unsupported capability: permission mutation\n",
+    )
+    return 1
+  }
+  let guarded_root = if recursive && preserve_root {
+    let identity = @xfs.identity("/") catch {
+      @xfs.IOError(reason) => {
+        @stdio.stderr.text.write(
+          "chmod: failed to get attributes of '/': \{reason}\n",
+        )
+        return 1
+      }
+    }
+    guard identity is Some(_) else {
+      @stdio.stderr.text.write("chmod: filesystem root identity unavailable\n")
+      return 1
+    }
+    identity
+  } else {
+    None
+  }
+  let options : ChangeOptions = {
+    mode,
+    traversal,
+    dereference,
+    recursive,
+    guarded_root,
+    verbose: flags.contains("verbose"),
+    silent: flags.contains("silent"),
+  }
+  let mut status = 0
+  for path in paths {
+    if !options.change(path, operand=true, ancestors=[]) {
+      status = 1
+    }
+  }
+  status
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("chmod \{MODULE_VERSION}\n")
-    return
-  }
-  let args = @env.args()[1:]
-  let parsed = command.parse(argv=args, env=Map([])) catch {
-    error => {
-      let text = error.to_string()
-      let line = match text.rev_find("' found") {
-        Some(end) => text[:end + 7]
-        None => text.split("\n").next().unwrap_or(text[:])
-      }
-      let (message, option) = match line {
-        [.. "error: unexpected argument '--", .. rest] => {
-          let spelling = rest.strip_suffix("' found").unwrap_or(rest)
-          let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
-            ["recursive", "verbose", "help"].contains(name) {
-            "flag does not accept a value"
-          } else {
-            "unknown option"
-          }
-          (message, name)
-        }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        [.. "error: a value is required for '", .. rest] => {
-          let spelling = rest
-            .strip_suffix("' but none was supplied")
-            .unwrap_or(rest)
-          let name = spelling.strip_prefix("--").unwrap_or(spelling).to_owned()
-          ("option requires a value", name)
-        }
-        _ => (text, "")
-      }
-      @stdio.stderr.write("chmod: \{message}: '\{option}'\n")
-      @env.exit(1)
-      return
-    }
-  }
-  let operands = parsed.values.get("operands").unwrap_or([])
-  if parsed.flags.contains("help") {
-    @stdio.stdout.write(metadata_help())
-    return
-  }
-  if parsed.values.contains("reference") {
-    if operands.is_empty() {
-      @stdio.stderr.write("chmod: missing operand\n")
-      @env.exit(1)
-      return
-    }
-    @stdio.stderr.write(
-      "chmod: --reference is unavailable: the portable filesystem API cannot read permission bits\n",
-    )
-    @env.exit(1)
-    return
-  }
-  let (selected_mode, symbolic_mode) = match operands.get(0) {
-    Some(value) => {
-      let numeric = try parse_octal_mode(value) catch {
-        _ => None
-      } noraise {
-        mode => Some(mode)
-      }
-      match numeric {
-        Some(mode) => (mode, false)
-        None =>
-          (
-            parse_symbolic_mode(value) catch {
-              ChmodError(message) => {
-                @stdio.stderr.write(
-                  "chmod: invalid mode '\{value}': \{message}\n",
-                )
-                @env.exit(1)
-                return
-              }
-            },
-            true,
-          )
-      }
-    }
-    None => {
-      @stdio.stderr.write("chmod: missing mode\n")
-      @env.exit(1)
-      return
-    }
-  }
-  let operands = operands[1:]
-  if operands.is_empty() {
-    @stdio.stderr.write("chmod: missing operand\n")
-    @env.exit(1)
-    return
-  }
-  if !@platform.permission_mutation_supported() {
-    @stdio.stderr.write("chmod: unsupported capability: permission mutation\n")
-    @env.exit(1)
-    return
-  }
-  let verbose = parsed.flags.contains("verbose")
-  let mut failed = false
-  if symbolic_mode {
-    for path in operands {
-      let kind = @fs.kind(path, follow_symlink=false) catch {
-        err => {
-          @stdio.stderr.write("chmod: cannot inspect '\{path}': \{err}\n")
-          failed = true
-          continue
-        }
-      }
-      if kind != Regular {
-        @stdio.stderr.write(
-          "chmod: symbolic assignments are limited to regular files: '\{path}'\n",
-        )
-        failed = true
-      }
-    }
-    if failed {
-      @env.exit(1)
-      return
-    }
-    for path in operands {
-      @fs.chmod(path, selected_mode) catch {
-        err => {
-          @stdio.stderr.write("chmod: cannot change mode: \{err}\n")
-          failed = true
-        }
-      }
-      if !failed && verbose {
-        @stdio.stdout.write(
-          "mode of '\{path}' changed to \{mode_text(selected_mode)}\n",
-        )
-      }
-    }
-  } else {
-    for path in operands {
-      chmod_numeric_path(
-        path,
-        selected_mode,
-        parsed.flags.contains("recursive"),
-        verbose,
-      ) catch {
-        err => {
-          @stdio.stderr.write("chmod: cannot change mode: \{err}\n")
-          failed = true
-        }
-      }
-    }
-  }
-  if failed {
-    @env.exit(1)
+  let status = run(@env.args()[1:])
+  if status != 0 {
+    @env.exit(status)
   }
 }

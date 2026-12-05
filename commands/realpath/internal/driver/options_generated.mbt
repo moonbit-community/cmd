@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: realpath [OPTION]... NAME...\n  -e, --canonicalize-existing  require every component to exist\n  -E, --canonicalize           allow a missing final component (default)\n  -m, --canonicalize-missing   allow missing or non-directory components\n  -s, --strip, --no-symlinks   do not expand symbolic links\n      --relative-to=DIR        print relative to DIR\n      --relative-base=DIR      use relative output only inside DIR\n  -q, --quiet                 suppress operand errors\n  -z, --zero                  terminate output with NUL\n      --help                  display this help and exit\n      --version               display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: realpath [OPTION]... NAME...\n  -e, --canonicalize-existing  require every component to exist\n  -E, --canonicalize           allow a missing final component (default)\n  -m, --canonicalize-missing   allow missing or non-directory components\n  -L, --logical                resolve .. before symbolic links\n  -P, --physical               resolve symbolic links before .. (default)\n  -s, --strip, --no-symlinks   do not expand symbolic links\n      --relative-to=DIR        print relative to DIR\n      --relative-base=DIR      use relative output only inside DIR\n  -q, --quiet                 suppress operand errors\n  -z, --zero                  terminate output with NUL\n      --help                  display this help and exit\n      --version               display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
 }
 
 ///|
@@ -19,5 +19,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("relative-base"),
     @cli.flag("help"),
     @cli.flag("version"),
+    @cli.flag("logical", short='L'),
+    @cli.flag("physical", short='P'),
   ]
 }

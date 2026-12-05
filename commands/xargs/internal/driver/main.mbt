@@ -1,68 +1,6 @@
 ///|
-fn is_space(value : Char) -> Bool {
-  value == ' ' || value == '\t' || value == '\n' || value == '\r'
-}
-
-///|
 priv suberror XargsError {
   XargsError(String)
-}
-
-///|
-fn push_word(result : Array[String], word : String) -> Unit {
-  result.push(word)
-}
-
-///|
-fn parse_words(text : String) -> Array[String] raise XargsError {
-  let result : Array[String] = []
-  let current = StringBuilder()
-  let mut quote : Char? = None
-  let mut escaped = false
-  let mut word_started = false
-  for char in text {
-    if escaped {
-      current.write_char(char)
-      escaped = false
-      word_started = true
-    } else if char == '\\' && quote != Some('\'') {
-      escaped = true
-      word_started = true
-    } else {
-      match quote {
-        Some(delimiter) =>
-          if char == delimiter {
-            quote = None
-          } else {
-            current.write_char(char)
-          }
-        None =>
-          if char == '\'' || char == '"' {
-            quote = Some(char)
-            word_started = true
-          } else if is_space(char) {
-            if word_started {
-              push_word(result, current.to_string())
-              current.reset()
-              word_started = false
-            }
-          } else {
-            current.write_char(char)
-            word_started = true
-          }
-      }
-    }
-  }
-  if escaped {
-    raise XargsError("input ends with an unmatched backslash")
-  }
-  if quote is Some(delimiter) {
-    raise XargsError("input contains an unmatched '\'\{delimiter}\' quote")
-  }
-  if word_started {
-    push_word(result, current.to_string())
-  }
-  result
 }
 
 ///|
@@ -92,6 +30,9 @@ fn parse_positive(value : String, option : String) -> Int32 raise XargsError {
   let parsed = @string.parse_int(value) catch {
     _ => raise XargsError("invalid value for \{option}: '\{value}'")
   }
+  if parsed == 0 && option == "-P" {
+    return @int.MAX_VALUE
+  }
   if parsed <= 0 {
     raise XargsError("\{option} must be positive")
   }
@@ -119,6 +60,7 @@ fn command_size(prefix : Array[String], values : Array[String]) -> Int64 {
 ///|
 priv enum ChildOutcome {
   Exited(Int32)
+  TerminalUnavailable
   FailedToLaunch(@process.LaunchFailure)
 }
 
@@ -153,6 +95,7 @@ async fn run_child(
 fn combine_status(current : Int32, child : ChildOutcome) -> Int32 {
   let mapped = match child {
     Exited(status) => child_status(status)
+    TerminalUnavailable => 125
     FailedToLaunch(failure) => @process.launch_failure_status(failure)
   }
   if mapped == 125 || current == 125 {
@@ -180,13 +123,15 @@ pub async fn run_main() -> Unit {
   let mut args = @env.args()[1:].to_owned()
   let mut delimiter : Int32? = None
   let mut interactive = false
+  let mut open_tty = false
   let mut run_empty = false
   let mut verbose = false
-  let mut max_args = 0
-  let mut max_lines = 0
+  let mut argument_path = "-"
+  let mut slot_variable : String? = None
+  let mut strict_size = false
+  let mut grouping = Unlimited
   let mut max_bytes = DEFAULT_MAX_CHARS
   let mut max_procs = DEFAULT_P
-  let mut replace : String? = None
   let mut eof_string : String? = None
   let mut show_limits = false
   let command : Array[String] = []
@@ -198,7 +143,7 @@ pub async fn run_main() -> Unit {
       arg.length() > 2 &&
       arg.has_prefix("-") &&
       !arg.has_prefix("--") &&
-      arg[1] is ('0' | 'r' | 't' | 'p') {
+      arg[1] is ('0' | 'r' | 't' | 'p' | 'x' | 'o') {
       args = args[:i].to_owned() +
         ["-" + arg[1:2].to_owned(), "-" + arg[2:].to_owned()] +
         args[i + 1:].to_owned()
@@ -208,6 +153,62 @@ pub async fn run_main() -> Unit {
       options = false
     } else if options && metadata_option_matches("0", arg) {
       delimiter = Some(0)
+    } else if options && metadata_option_matches("exit", arg) {
+      strict_size = true
+    } else if options &&
+      (
+        metadata_option_matches("arg-file", arg) ||
+        arg.has_prefix("-a") ||
+        arg.has_prefix("--arg-file=")
+      ) {
+      if arg.has_prefix("--arg-file=") {
+        argument_path = arg[11:].to_owned()
+      } else if arg.has_prefix("-a") && arg.length() > 2 {
+        argument_path = arg[2:].to_owned()
+      } else {
+        guard args.get(i + 1) is Some(path) else {
+          let detail = if arg == "-a" {
+            "option requires an argument -- 'a'"
+          } else {
+            "option '--arg-file' requires an argument"
+          }
+          @stdio.stderr.text.write(
+            "xargs: \{detail}\nTry 'xargs --help' for more information.\n",
+          )
+          @env.exit(1)
+          return
+        }
+        i += 1
+        argument_path = path
+      }
+    } else if options &&
+      (arg == "--process-slot-var" || arg.has_prefix("--process-slot-var=")) {
+      let name = if arg == "--process-slot-var" {
+        guard args.get(i + 1) is Some(name) else {
+          @stdio.stderr.text.write(
+            "xargs: option '--process-slot-var' requires an argument\nTry 'xargs --help' for more information.\n",
+          )
+          @env.exit(1)
+          return
+        }
+        i += 1
+        name
+      } else {
+        arg[19:].to_owned()
+      }
+      if name.is_empty() || name.contains("=") {
+        let message = if name.is_empty() {
+          "failed to unset environment variable : Invalid argument"
+        } else {
+          "option --process-slot-var may not be set to a value which includes `='"
+        }
+        @stdio.stderr.text.write("xargs: \{message}\n")
+        @env.exit(1)
+        return
+      }
+      slot_variable = Some(name)
+    } else if options && metadata_option_matches("open-tty", arg) {
+      open_tty = true
     } else if options && metadata_option_matches("interactive", arg) {
       interactive = true
     } else if options && metadata_option_matches("delimiter", arg) {
@@ -239,24 +240,36 @@ pub async fn run_main() -> Unit {
       verbose = true
     } else if options && metadata_option_matches("show-limits", arg) {
       show_limits = true
-    } else if options && metadata_option_matches("max-args", arg) {
-      if i + 1 >= args.length() {
-        @stdio.stderr.text.write("xargs: option requires an argument: -n\n")
-        @env.exit(1)
-        return
+    } else if options && grouping_option(arg) is Some((flag, attached)) {
+      let value = match (attached, flag) {
+        (Some(value), _) => value
+        (None, 'i') => "{}"
+        (None, 'l') => "1"
+        _ => {
+          guard args.get(i + 1) is Some(value) else {
+            @stdio.stderr.text.write(
+              "xargs: option requires an argument: -\{flag}\n",
+            )
+            @env.exit(1)
+            return
+          }
+          i += 1
+          value
+        }
       }
-      i += 1
-      guard parse_positive_or_exit(args[i], "-n") is Some(value) else { return }
-      max_args = value
-    } else if options && metadata_option_matches("max-lines", arg) {
-      if i + 1 >= args.length() {
-        @stdio.stderr.text.write("xargs: option requires an argument: -L\n")
-        @env.exit(1)
-        return
+      let next = if flag is ('I' | 'i') {
+        Substitute(value)
+      } else {
+        guard parse_positive_or_exit(value, "-" + flag.to_string()) is Some(n) else {
+          return
+        }
+        if flag == 'n' {
+          Arguments(n)
+        } else {
+          Lines(n)
+        }
       }
-      i += 1
-      guard parse_positive_or_exit(args[i], "-L") is Some(value) else { return }
-      max_lines = value
+      grouping = grouping.change(next, flag)
     } else if options && metadata_option_matches("max-chars", arg) {
       if i + 1 >= args.length() {
         @stdio.stderr.text.write("xargs: option requires an argument: -s\n")
@@ -275,6 +288,12 @@ pub async fn run_main() -> Unit {
       i += 1
       guard parse_positive_or_exit(args[i], "-P") is Some(value) else { return }
       max_procs = value
+    } else if options && (arg == "--eof" || arg.has_prefix("-e")) {
+      eof_string = if arg == "--eof" || arg == "-e" {
+        None
+      } else {
+        Some(arg[2:].to_owned())
+      }
     } else if options && metadata_option_matches("eof", arg) {
       if i + 1 >= args.length() {
         @stdio.stderr.text.write("xargs: option requires an argument: -E\n")
@@ -287,28 +306,6 @@ pub async fn run_main() -> Unit {
       eof_string = Some(arg[2:].to_owned())
     } else if options && arg.has_prefix("--eof=") {
       eof_string = Some(arg[6:].to_owned())
-    } else if options && metadata_option_matches("replace", arg) {
-      if i + 1 >= args.length() {
-        @stdio.stderr.text.write("xargs: option requires an argument: \{arg}\n")
-        @env.exit(1)
-        return
-      }
-      i += 1
-      replace = Some(args[i])
-    } else if options && arg.has_prefix("--replace=") {
-      replace = Some(arg[10:].to_owned())
-    } else if options && arg.has_prefix("-I") && arg.length() > 2 {
-      replace = Some(arg[2:].to_owned())
-    } else if options && arg.has_prefix("--max-args=") {
-      guard parse_positive_or_exit(arg[11:].to_owned(), "-n") is Some(value) else {
-        return
-      }
-      max_args = value
-    } else if options && arg.has_prefix("--max-lines=") {
-      guard parse_positive_or_exit(arg[12:].to_owned(), "-L") is Some(value) else {
-        return
-      }
-      max_lines = value
     } else if options && arg.has_prefix("--max-chars=") {
       guard parse_positive_or_exit(arg[12:].to_owned(), "-s") is Some(value) else {
         return
@@ -323,16 +320,15 @@ pub async fn run_main() -> Unit {
       arg.length() > 2 &&
       arg.has_prefix("-") &&
       !arg.has_prefix("--") &&
-      arg[1] is ('n' | 'L' | 's' | 'P') {
+      arg[1] is ('s' | 'P') {
       let option = arg[:2].to_owned()
       guard parse_positive_or_exit(arg[2:].to_owned(), option) is Some(value) else {
         return
       }
-      match arg[1] {
-        'n' => max_args = value
-        'L' => max_lines = value
-        's' => max_bytes = value
-        _ => max_procs = value
+      if arg[1] == 's' {
+        max_bytes = value
+      } else {
+        max_procs = value
       }
     } else if options && metadata_option_matches("help", arg) {
       @stdio.stdout.text.write(metadata_help())
@@ -358,6 +354,9 @@ pub async fn run_main() -> Unit {
     }
     i += 1
   }
+  if eof_string == Some("") {
+    eof_string = None
+  }
   if delimiter is Some(_) && eof_string is Some(_) {
     @stdio.stderr.text.write(
       "xargs: warning: the -E option has no effect if -0 or -d is used.\n\n",
@@ -377,8 +376,8 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
+  let device = if @async.platform is Windows { "CONIN$" } else { "/dev/tty" }
   let confirmation : @fs.File? = if interactive {
-    let device = if @async.platform is Windows { "CONIN$" } else { "/dev/tty" }
     Some(
       @fs.open(device, mode=ReadOnly) catch {
         _ => {
@@ -398,12 +397,46 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write("max-args-bytes: \{max_bytes}\n")
     return
   }
+  let (max_args, max_lines, replace) = match grouping {
+    Unlimited => (0, 0, None)
+    Arguments(n) => (n, 0, None)
+    Lines(n) => (0, n, None)
+    Substitute(marker) => (0, 0, Some(marker))
+  }
   let mode : InputMode = match delimiter {
     Some(byte) => Delimited(if byte >= 128 { byte - 256 } else { byte })
-    None => if replace is Some(_) || max_lines > 0 { Lines } else { Words }
+    None => if replace is Some(_) { Replacement } else { Words }
+  }
+  let argument_file = if argument_path == "-" {
+    None
+  } else {
+    Some(
+      @fs.open(argument_path, mode=ReadOnly) catch {
+        error => {
+          let reason = match error {
+            @os_error.OsError(NotFound, ..) => "No such file or directory"
+            @os_error.OsError(NotDirectory, ..) => "Not a directory"
+            @os_error.OsError(AccessDenied, ..) => "Permission denied"
+            _ => error.to_string()
+          }
+          let path = @quoting.locale_quote(@utf8.encode(argument_path)[:])
+          @stdio.stderr.text.write(
+            "xargs: Cannot open input file \{path}: \{reason}\n",
+          )
+          @env.exit(1)
+          return
+        }
+      },
+    )
+  }
+  defer (if argument_file is Some(file) { file.close() })
+  let reader : &@io.BinaryReader = match argument_file {
+    Some(file) => file as &@io.BinaryReader
+    None => @stdio.stdin as &@io.BinaryReader
   }
   let batches : BatchReader = {
-    input: ItemReader::new(@stdio.stdin, mode, max_bytes),
+    input: ItemReader::new(reader, mode, max_bytes),
+    strict_size,
     program,
     prefix,
     prefix_bytes: @process.argument_bytes(program) +
@@ -424,15 +457,66 @@ pub async fn run_main() -> Unit {
     defer diagnostic_slot.release()
     @stdio.stderr.text.write(text)
   }
+  let default_stdin : @async_process.ProcessInput = if argument_file is Some(_) ||
+    open_tty {
+    Inherit
+  } else {
+    let (input, writer) = @async_process.write_to_process()
+    writer.close()
+    Shared(input)
+  }
+  defer (if default_stdin is Shared(input) { input.close() })
+  let active_slots : Set[Int32] = Set([])
   let status = run_stream(
     batches,
     max_procs,
     arguments => {
+      let tty = if open_tty {
+        Some(
+          @async_process.redirect_from_file(device) catch {
+            error => {
+              diagnose(
+                "xargs: cannot open controlling terminal '\{device}': \{error}\n",
+              )
+              return TerminalUnavailable
+            }
+          },
+        )
+      } else {
+        None
+      }
+      defer (if tty is Some(handle) { handle.close() })
+      let child_stdin = match tty {
+        Some(handle) => @async_process.ProcessInput::Shared(handle)
+        None => default_stdin
+      }
       run_child(
         program,
         arguments,
         context,
         verbose && confirmation is None,
+        launch=spec => {
+          guard slot_variable is Some(name) else {
+            return @process.run(
+              spec,
+              stdin=child_stdin,
+              no_console_window=!open_tty,
+            )
+          }
+          let mut slot = 0
+          while active_slots.contains(slot) {
+            slot += 1
+          }
+          active_slots.insert(slot)
+          defer active_slots.remove(slot)
+          let env = spec.context.env.copy()
+          env[name] = slot.to_string()
+          @process.run(
+            { ..spec, context: { ..spec.context, env, }, },
+            stdin=child_stdin,
+            no_console_window=!open_tty,
+          )
+        },
         diagnose~,
       )
     },

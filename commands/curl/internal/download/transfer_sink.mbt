@@ -3,6 +3,10 @@
 const CURL_OUTPUT_BLOCK_BYTES = 4096
 
 ///|
+// libcurl delivers at most this many body bytes in one write callback.
+const CURL_MAX_WRITE_SIZE = 16384
+
+///|
 priv struct TransferSink {
   output : TransferOutput
   filename : String?
@@ -20,6 +24,8 @@ async fn TransferSink::new(
   output : TransferOutput,
   status : Int32,
   filename : String?,
+  observer? : async (TransferEvent) -> Unit,
+  opening_bytes? : Int32,
 ) -> TransferSink {
   let output = if status < 200 || status >= 400 {
     match output {
@@ -31,12 +37,12 @@ async fn TransferSink::new(
     output
   }
   let buffered = output is FileOutput(..)
-  let exclusive = output is FileOutput(content_disposition=true, ..) &&
+  let name_selected = output is FileOutput(content_disposition=true, ..) &&
     filename is Some(filename) &&
     filename != "" &&
     @fsops.basename(filename) != "." &&
     @fsops.basename(filename) != ".."
-  let deferred_open = buffered && !exclusive
+  let deferred_open = buffered && !name_selected
   {
     output,
     filename,
@@ -45,7 +51,15 @@ async fn TransferSink::new(
     sink: if deferred_open {
       None
     } else {
-      Some(open_sink(output, filename, exclusive~))
+      Some(
+        open_sink(
+          output,
+          filename,
+          selected_name=name_selected,
+          observer?,
+          opening_bytes?,
+        ),
+      )
     },
     started: false,
     pending: [],
@@ -76,14 +90,29 @@ async fn TransferSink::start(
   self : TransferSink,
   observer : (async (TransferEvent) -> Unit)?,
   response_offset : Int64,
+  opening_bytes? : Int32,
 ) -> Unit {
   if !self.started {
     if self.sink is None {
-      self.sink = Some(open_sink(self.output, self.filename))
+      self.sink = Some(
+        open_sink(self.output, self.filename, observer?, opening_bytes?),
+      )
     }
     self.started = true
     emit(observer, OutputStarted(path=self.path(), response_offset~))
   }
+}
+
+///|
+async fn TransferSink::write_header(
+  self : TransferSink,
+  raw : Bytes,
+  observer : (async (TransferEvent) -> Unit)?,
+) -> Unit {
+  self.start(observer, 0L, opening_bytes=raw.length())
+  self.flush()
+  // Header and trailer bytes do not contribute to response body progress.
+  self.sink.unwrap().write(raw)
 }
 
 ///|
@@ -155,8 +184,11 @@ async fn TransferSink::cleanup_after_error(self : TransferSink) -> Unit {
 ///|
 fn output_path(output : TransferOutput, filename : String?) -> String? {
   match output {
-    FileOutput(path~, content_disposition=true, ..) =>
-      Some(filename.map(@fsops.basename).unwrap_or(path))
+    FileOutput(path~, content_disposition=true, ..) if filename is Some(name) => {
+      // Remote-name selection appends the URL basename to --output-dir with '/'.
+      let prefix = path.rev_find("/").map(i => i + 1).unwrap_or(0)
+      Some(path[:prefix].to_owned() + @fsops.basename(name))
+    }
     FileOutput(path~, ..) => Some(path)
     StandardOutput | DiscardOutput => None
   }
@@ -173,7 +205,9 @@ priv enum OutputSink {
 async fn open_sink(
   output : TransferOutput,
   filename : String?,
-  exclusive~ : Bool = false,
+  selected_name~ : Bool = false,
+  observer? : async (TransferEvent) -> Unit,
+  opening_bytes? : Int32,
 ) -> OutputSink {
   match output {
     StandardOutput => StdoutSink
@@ -181,22 +215,48 @@ async fn open_sink(
     FileOutput(mode~, remove_on_error~, ..) => {
       let path = output_path(output, filename).unwrap()
       let opened = try {
-        if exclusive {
-          (path, @fsops.open_output(path, CreateNew))
-        } else {
-          match mode {
-            Truncate => (path, @fsops.open_output(path, CreateOrTruncate))
-            Append => (path, @fsops.open_output(path, AppendOrCreate))
-          }
+        match mode {
+          Numbered => open_numbered(path)
+          Truncate | Append if selected_name =>
+            Some((path, @fsops.open_output(path, CreateNew)))
+          Truncate | Clobber =>
+            Some((path, @fsops.open_output(path, CreateOrTruncate)))
+          Append => Some((path, @fsops.open_output(path, AppendOrCreate)))
         }
       } catch {
-        err =>
-          raise transfer_error(
-            OutputFailure,
-            "cannot open output '\{path}': \{err}",
+        err => {
+          let reason = match err {
+            @os_error.OSError(_) as e if e.is_EEXIST() => "File exists"
+            @os_error.OSError(_) as e if e.is_ENOENT() =>
+              "No such file or directory"
+            @os_error.OSError(_) as e if e.is_ENOTDIR() => "Not a directory"
+            @os_error.OSError(_) as e if e.is_EACCES() => "Permission denied"
+            // EISDIR on the supported Linux and macOS hosts.
+            @os_error.OSError(21, ..) if !(@async.platform is Windows) =>
+              "Is a directory"
+            @os_error.OSError(code, ..) if (code, @async.platform)
+              is ((36, Linux) | (63, MacOS) | (206, Windows)) =>
+              "File name too long"
+            _ => err.to_string()
+          }
+          emit(
+            observer,
+            OutputWarning("Failed to open the file \{path}: \{reason}"),
           )
+          None
+        }
       }
-      FileSink(opened.0, opened.1, remove_on_error)
+      guard opened is Some((chosen, file)) else {
+        raise transfer_error(
+          OutputFailure,
+          match opening_bytes {
+            Some(n) => "client returned ERROR on write of \{n} bytes"
+            // A post-transfer open failure returns 23 with only its warning.
+            None => ""
+          },
+        )
+      }
+      FileSink(chosen, file, remove_on_error)
     }
   }
 }

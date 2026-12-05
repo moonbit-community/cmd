@@ -59,6 +59,7 @@ async fn HttpWire::start_exchange(
   self : HttpWire,
   request : Request,
   transport : Transport,
+  http_version : HttpVersion,
 ) -> Unit {
   let fields = request.headers
   validate_headers(fields)
@@ -77,6 +78,12 @@ async fn HttpWire::start_exchange(
           raise transfer_error(InputFailure, "invalid request Content-Length")
       }
   }
+  if http_version is Http10 && request.chunked {
+    raise transfer_error(
+      UploadFailure,
+      "Chunky upload is not supported by HTTP 1.0",
+    )
+  }
   self.request_chunked = self.request_remaining is None && request.chunked
   let text = Buffer()
   text.write_bytesview(
@@ -84,7 +91,10 @@ async fn HttpWire::start_exchange(
       request.request_method.wire_name() +
       " " +
       request.target.request_target() +
-      " HTTP/1.1\r\n",
+      (match http_version {
+        Http10 => " HTTP/1.0\r\n"
+        Http11 => " HTTP/1.1\r\n"
+      }),
     ),
   )
   text.write_bytesview(@utf8.encode("Host: " + request.host + "\r\n"))
@@ -209,10 +219,14 @@ async fn exchange_request(
   wire : HttpWire,
   request : Request,
   transport : Transport,
+  http_version : HttpVersion,
+  framing_method~ : HttpMethod,
+  response_length? : () -> Int64?,
+  status_has_body? : (Int32) -> Bool,
   receive_header? : async (ResponseLine) -> HttpHeader?,
 ) -> (ResponseHead, Map[@http.CaseInsensitiveString, String]) {
   try {
-    wire.start_exchange(request, transport)
+    wire.start_exchange(request, transport, http_version)
     wire.write_exchange_body(request.body, transport)
   } catch {
     TransferError(..) as error =>
@@ -236,8 +250,10 @@ async fn exchange_request(
   }
   let result = @async.with_timeout_opt(timeout, () => {
     wire.response(
-      request.request_method,
+      framing_method,
       capture_header_eof=true,
+      response_length?,
+      status_has_body?,
       receive_header?,
     )
   }) catch {

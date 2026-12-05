@@ -10,6 +10,8 @@ moonx cli/make
 moonx cli/make -f Buildfile -j 2 all
 
 moonx cli/make -n all
+
+moonx cli/make -f defaults.mk --makefile=Buildfile all
 ```
 
 Evaluate supported rules and variables, check dependencies and execute recipes through the owned shell. -j schedules ready recipe chains.
@@ -21,23 +23,23 @@ Evaluate supported rules and variables, check dependencies and execute recipes t
 
 | Option | Description |
 | --- | --- |
-| `-f VALUE`, `--file VALUE` | Select a makefile. |
+| `-f VALUE`, `--file VALUE`, `--makefile VALUE` | Select a makefile. |
 | `-C VALUE` | Change working directory. |
-| `-n`, `--just-print` | Print recipes; recursive and `+` recipes still execute. |
+| `-n`, `--just-print`, `--dry-run`, `--recon` | Print recipes; recursive and `+` recipes still execute. |
 | `-B`, `--always-make` | Force rebuilding. |
 | `-j[VALUE]`, `--jobs[=VALUE]` | Run up to N recipe chains; bare -j allows all ready targets. Default: `1`. |
 | `-k`, `--keep-going` | Continue independent targets after failures. |
 | `--help`, `-h` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-v` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
+Repeated `-f` options read makefiles into the same build in argument order. `-f -` reads standard input. `--no-silent` restores recipe echoing after `-s`, and `-S` turns off `-k`.
 
-- The supported GNU make subset includes secondary expansion and selected jobserver behavior, not the complete language or every jobserver transport.
+- Recipes, prerequisites and variable assignments accept GNU text and filename functions such as `$(sort $(SOURCES))`, `$(patsubst %.c,%.o,$(SOURCES))` and `$(wordlist 1,3,$(SOURCES))`. `if`, `and`, `or` and `foreach` expand only the arguments required by the operation.
 - -n can still execute recursive and plus-prefixed recipes. External commands require launcher permission; unsupported submake jobserver inheritance falls back to serial execution.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

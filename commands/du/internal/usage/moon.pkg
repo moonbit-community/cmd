@@ -2,8 +2,11 @@ import {
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/string",
+  "moonbitlang/core/int64",
   "moonbitlang/x/fs" @xfs,
   "cli/core/platform",
+  "cli/core/fswalk",
+  "cli/core/fsops",
 }
 
 supported_targets = "wasm"

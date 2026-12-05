@@ -1,19 +1,27 @@
 ///|
 async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
-  if parsed.contains("help") {
+  let (flags, operands) = @cli.parse_gnu_flags(
+    @env.args()[1:],
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    stop=["help", "version"],
+  )
+  if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if parsed.contains("version") {
+  if flags.contains("version") {
     @stdio.stdout.text.write("tty \{MODULE_VERSION}\n")
     return
   }
-  guard parsed.operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + parsed.operands[0])
+  if operands is [operand, ..] {
+    raise Failure::Failure("extra operand " + @quoting.locale_word(operand))
   }
-  @terminal.require_redirected(0)
-  if !parsed.contains("silent") {
+  @terminal.require_redirected(0) catch {
+    @terminal.TerminalError(_, _) as error => raise error
+    error => raise @terminal.TerminalError(2, error.to_string())
+  }
+  if !flags.contains("silent") {
     @stdio.stdout.text.write("not a tty\n")
   }
   @env.exit(1)
@@ -28,17 +36,20 @@ pub async fn run_main() -> Unit {
       }
       @env.exit(code)
     }
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("tty: \{message}: '\{option}'\n")
-      @env.exit(1)
-    }
     Failure::Failure(message) => {
-      @stdio.stderr.text.write("tty: \{message}\n")
-      @env.exit(1)
+      @stdio.stderr.text.write(
+        "tty: \{message}\nTry 'tty --help' for more information.\n",
+      )
+      @env.exit(2)
     }
-    err => {
-      @stdio.stderr.text.write("tty: \{err}\n")
-      @env.exit(1)
+    error => {
+      let message = match @stream.transport_cause(error) {
+        @os_error.OsError(_, raw_code=28, ..) if @async.platform
+          is (Linux | MacOS) => "No space left on device"
+        cause => cause.to_string()
+      }
+      @stdio.stderr.text.write("tty: write error: \{message}\n")
+      @env.exit(3)
     }
   }
 }

@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/archive/zip",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/buffer",
+  "cli/core/archivefs",
+  "cli/core/time_zone",
+}
+
+supported_targets = "wasm"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/archive/zip" ],
+)

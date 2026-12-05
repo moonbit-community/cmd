@@ -9,6 +9,11 @@ pub(all) suberror SedLabelError {
 }
 
 ///|
+pub(all) suberror ScriptError {
+  ScriptError(offset~ : Int32, message~ : String)
+}
+
+///|
 fn[T] fail(message : String) -> T raise SedError {
   raise SedError(message)
 }
@@ -29,10 +34,14 @@ pub(all) enum Address {
 ///|
 pub(all) enum Action {
   Print
+  List(Int32)
   Delete
-  Quit
+  Quit(Int32, flush_cycle~ : Bool)
   Number
+  Filename
+  Clear
   Substitute(PatternRef, String, Bool, Int32, Bool)
+  Transliterate(Translation)
   HoldCopy
   HoldAppend
   Get
@@ -102,7 +111,11 @@ fn Script::delimited(self : Script, delimiter : UInt16) -> String raise {
 }
 
 ///|
-fn Script::pattern(self : Script, source : String) -> PatternRef raise {
+fn Script::pattern(
+  self : Script,
+  source : String,
+  ignore_case~ : Bool = false,
+) -> PatternRef raise {
   if source == "" {
     return Previous
   }
@@ -122,7 +135,11 @@ fn Script::pattern(self : Script, source : String) -> PatternRef raise {
       index += 1
     }
   }
-  let re = @bytere.compile(normalized.to_string(), extended=self.extended)
+  let re = @bytere.compile(
+    normalized.to_string(),
+    extended=self.extended,
+    ignore_case~,
+  )
   Explicit(PreparedPattern::new(re))
 }
 
@@ -149,7 +166,6 @@ fn Script::address(self : Script) -> Address? raise {
       self.index += 1
     }
     let number = @string.parse_int(self.source[start:self.index])
-    guard number > 0 else { fail("zero address is not supported") }
     return Some(Number(number))
   }
   None
@@ -212,7 +228,13 @@ fn Script::text(self : Script) -> String raise {
 }
 
 ///|
-pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
+pub fn compile(
+  source : String,
+  extended : Bool,
+  list_width~ : Int32 = 70,
+  sandbox_from? : Int32,
+  complete~ : Bool = true,
+) -> Array[Command] raise {
   let parser : Script = { source, extended, index: 0, }
   let commands : Array[Command] = []
   let labels : Map[String, Int32] = Map([])
@@ -244,6 +266,16 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
       None
     }
     parser.blanks()
+    let zero_read = last is None &&
+      parser.index < source.length() &&
+      source[parser.index] == 'r'
+    if (first is Some(Number(0)) && !(last is Some(Search(_))) && !zero_read) ||
+      last is Some(Number(0)) {
+      raise ScriptError(
+        offset=(parser.index + 1).min(source.length()),
+        message="invalid usage of line address 0",
+      )
+    }
     let invert = parser.index < source.length() && source[parser.index] == '!'
     if invert {
       parser.index += 1
@@ -251,16 +283,41 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
     }
     guard parser.index < source.length() else { fail("missing command") }
     let code = source[parser.index]
+    let sandbox = sandbox_from is Some(start) && parser.index >= start
     parser.index += 1
+    if sandbox && code is ('e' | 'r' | 'R' | 'w' | 'W') {
+      raise ScriptError(
+        offset=parser.index,
+        message="e/r/w commands disabled in sandbox mode",
+      )
+    }
     let action = match code {
       'p' => Print
-      'd' => Delete
-      'q' => {
-        if last is Some(_) {
-          fail("q accepts one address")
+      'l' | 'q' | 'Q' => {
+        if code != 'l' && last is Some(_) {
+          raise ScriptError(
+            offset=parser.index,
+            message="command only uses one address",
+          )
         }
-        Quit
+        parser.blanks()
+        let begin = parser.index
+        let mut number = 0
+        while parser.index < source.length() &&
+              source[parser.index] is ('0'..<='9') {
+          number = number * 10 + source[parser.index].to_int() - 48
+          parser.index += 1
+        }
+        let default = begin == parser.index || number == -1
+        if code == 'l' {
+          List(if default { list_width } else { number })
+        } else {
+          Quit(if default { 0 } else { number & 255 }, flush_cycle=code == 'q')
+        }
       }
+      'd' => Delete
+      'F' => Filename
+      'z' => Clear
       '=' => Number
       'h' => HoldCopy
       'H' => HoldAppend
@@ -299,6 +356,19 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
       'a' => Append(parser.text())
       'i' => Insert(parser.text())
       'c' => Change(parser.text())
+      'y' => {
+        guard parser.index < source.length() else {
+          fail("unterminated `y' command")
+        }
+        let delimiter = source[parser.index]
+        guard delimiter != '\n' && delimiter < 128 else {
+          fail("invalid transliteration delimiter")
+        }
+        parser.index += 1
+        let from = parser.delimited(delimiter)
+        let to = parser.delimited(delimiter)
+        Transliterate(Translation::new(from, to, delimiter))
+      }
       's' => {
         guard parser.index < source.length() else {
           fail("missing substitution delimiter")
@@ -308,37 +378,62 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
           fail("invalid substitution delimiter")
         }
         parser.index += 1
-        let re = parser.pattern(parser.delimited(delimiter))
-        let replacement = parser.delimited(delimiter)
-        // Validate captures before any input is consumed.
-        let mut r = 0
-        while r < replacement.length() {
-          if replacement[r] == '\\' && r + 1 < replacement.length() {
-            r += 1
-            if re is Explicit(pattern) &&
-              replacement[r] >= '1' &&
-              replacement[r] <= '9' &&
-              replacement[r].to_int() - 48 > pattern.pattern.group_count() {
-              fail("invalid replacement backreference")
-            }
-          }
-          r += 1
+        let (pattern, replacement) = (
+          parser.delimited(delimiter),
+          parser.delimited(delimiter),
+        ) catch {
+          SedError(_) =>
+            raise ScriptError(
+              offset=parser.index,
+              message="unterminated `s' command",
+            )
+          err => raise err
         }
         let mut global = false
         let mut print = false
         let mut occurrence = 0
+        let mut eval = false
+        let mut ignore_case = false
+        let mut multiline = false
         while parser.index < source.length() &&
-              !(source[parser.index] is (';' | '\n' | '}' | ' ' | '\t' | '\r')) {
+              !(source[parser.index] is (';' | '\n' | '}' | '#' | '\r')) {
           let flag = source[parser.index]
           parser.index += 1
           match flag {
+            ' ' | '\t' => ()
+            'e' if sandbox => eval = true
+            'w' if sandbox =>
+              raise ScriptError(
+                offset=parser.index,
+                message="e/r/w commands disabled in sandbox mode",
+              )
+            'i' | 'I' => ignore_case = true
+            'm' | 'M' => multiline = true
             'g' => {
-              guard !global else { fail("duplicate g flag") }
+              guard !global else {
+                raise ScriptError(
+                  offset=parser.index,
+                  message="multiple `g' options to `s' command",
+                )
+              }
               global = true
             }
-            'p' => print = true
-            '1'..<='9' => {
-              guard occurrence == 0 else { fail("duplicate occurrence flag") }
+            'p' => {
+              guard !print else {
+                raise ScriptError(
+                  offset=parser.index,
+                  message="multiple `p' options to `s' command",
+                )
+              }
+              print = true
+            }
+            '0'..<='9' => {
+              guard occurrence == 0 else {
+                raise ScriptError(
+                  offset=parser.index,
+                  message="multiple number options to `s' command",
+                )
+              }
               let begin = parser.index - 1
               while parser.index < source.length() &&
                     source[parser.index] >= '0' &&
@@ -346,9 +441,62 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
                 parser.index += 1
               }
               occurrence = @string.parse_int(source[begin:parser.index])
+              if occurrence == 0 {
+                raise ScriptError(
+                  offset=parser.index,
+                  message="number option to `s' command may not be zero",
+                )
+              }
             }
-            _ => fail("unsupported substitution flag")
+            _ =>
+              raise ScriptError(
+                offset=parser.index,
+                message="unknown option to `s'",
+              )
           }
+        }
+        let end = if parser.index == source.length() {
+          parser.index
+        } else if source[parser.index] is (';' | '\n') {
+          parser.index + 1
+        } else if source[parser.index] == '\r' &&
+          parser.index + 1 < source.length() &&
+          source[parser.index + 1] == '\n' {
+          parser.index + 2
+        } else {
+          parser.index
+        }
+        if pattern.is_empty() && (ignore_case || multiline) {
+          raise ScriptError(
+            offset=end,
+            message="cannot specify modifiers on empty regexp",
+          )
+        }
+        let re = parser.pattern(pattern, ignore_case~)
+        for r = 0; r + 1 < replacement.length(); {
+          if replacement[r] != '\\' {
+            continue r + 1
+          }
+          let backref = replacement[r + 1]
+          if re is Explicit(prepared) &&
+            backref is ('1'..<='9') &&
+            backref.to_int() - 48 > prepared.pattern.group_count() {
+            let n = backref.to_int() - 48
+            raise ScriptError(
+              offset=end,
+              message="invalid reference \\\{n} on `s' command's RHS",
+            )
+          }
+          continue r + 2
+        }
+        if eval {
+          raise ScriptError(
+            offset=end,
+            message="e/r/w commands disabled in sandbox mode",
+          )
+        }
+        if multiline {
+          fail("unsupported substitution flag")
         }
         Substitute(re, replacement, global, occurrence, print)
       }
@@ -362,10 +510,23 @@ pub fn compile(source : String, extended : Bool) -> Array[Command] raise {
       parser.blanks()
       if parser.index < source.length() &&
         !(source[parser.index] is (';' | '\n' | '#' | '}')) {
-        fail("extra characters after command")
+        raise ScriptError(
+          offset=parser.index + 1,
+          message="extra characters after command",
+        )
       }
     }
-    commands.push({ first, last, invert, action, inside: false, closed: false, })
+    commands.push({
+      first,
+      last,
+      invert,
+      action,
+      inside: first is Some(Number(0)),
+      closed: false,
+    })
+  }
+  if !complete {
+    return commands
   }
   guard groups.is_empty() else { fail("unmatched `{'") }
   for (index, name) in jumps {

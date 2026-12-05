@@ -25,5 +25,6 @@ async fn main {
   }
   generate_catalog(declarations, mode == "check")
   generate_shared(declarations, mode == "check")
+  generate_upstream(declarations, mode == "check")
   println("\{commands.length()} command metadata declarations verified")
 }

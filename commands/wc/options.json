@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "wc",
-  "help": "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n{{help:total:0}}\n{{help:help:0}}\n{{help:version:0}}\nIn C.UTF-8, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n{{help:total:0}}\n{{help:debug:0}}\n{{help:help:0}}\n{{help:version:0}}\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "bytes",
     "chars",
@@ -9,9 +9,20 @@
     "lines",
     "max-line-length",
     "total",
-    "words"
+    "words",
+    "debug"
   ],
-  "readme_options": ["lines","words","bytes","chars","max-line-length","files0-from","help","version"],
+  "readme_options": [
+    "lines",
+    "words",
+    "bytes",
+    "chars",
+    "max-line-length",
+    "files0-from",
+    "help",
+    "version",
+    "debug"
+  ],
   "options": [
     {
       "short": "l",
@@ -22,7 +33,7 @@
         "--lines"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -34,7 +45,7 @@
         "--words"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -46,7 +57,7 @@
         "--bytes"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -58,7 +69,7 @@
         "--chars"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -70,7 +81,7 @@
         "--max-line-length"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -80,7 +91,7 @@
         "--help"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
@@ -125,29 +136,36 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "description": "Report the WebAssembly SIMD128 line-counting implementation on standard error.",
+      "help_lines": [
+        "      --debug     report the selected line-counting implementation"
+      ]
     }
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
-      "import_alias": "argparse",
+      "function_name": "option_specs",
+      "import_alias": "cli",
       "options": [
-        "lines",
-        "words",
         "bytes",
         "chars",
-        "max-line-length",
-        "help"
-      ]
-    },
-    {
-      "kind": "options",
-      "function_name": "command_options",
-      "import_alias": "argparse",
-      "options": [
+        "lines",
+        "words",
+        "debug",
         "files0-from",
-        "total"
+        "max-line-length",
+        "total",
+        "help",
+        "version"
       ]
     }
   ]

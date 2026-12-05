@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "readlink",
-  "help": "Usage: readlink -e|-f|-m [-nzv] FILE...\n{{help:canonicalize:0}}\n{{help:canonicalize-existing:0}}\n{{help:canonicalize-missing:0}}\n{{help:zero:0}}\n{{help:no-newline:0}}\n{{help:verbose:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nPhysical canonicalization can resolve existing links. Reading stored link text, including the spelling of a dangling target, requires a public Wasm binding.\n",
+  "help": "Usage: readlink -e|-f|-m [-nzv] FILE...\n{{help:canonicalize:0}}\n{{help:canonicalize-existing:0}}\n{{help:canonicalize-missing:0}}\n{{help:zero:0}}\n{{help:no-newline:0}}\n{{help:verbose:0}}\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nPhysical canonicalization can resolve existing links. Reading stored link text, including the spelling of a dangling target, requires a public Wasm binding.\n",
   "catalog_options": [
     "canonicalize",
     "canonicalize-existing",
@@ -10,7 +10,8 @@
     "no-newline",
     "verbose",
     "help",
-    "version"
+    "version",
+    "quiet"
   ],
   "options": [
     {
@@ -128,6 +129,24 @@
       "help_lines": [
         "  --version  Show the package version."
       ]
+    },
+    {
+      "name": "quiet",
+      "aliases": [
+        "-q",
+        "--quiet",
+        "-s",
+        "--silent"
+      ],
+      "value": "none",
+      "description": "Suppress lookup diagnostics.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "q",
+      "help_lines": [
+        "  -q, -s, --quiet, --silent  Suppress lookup diagnostics."
+      ],
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -142,7 +161,8 @@
         "no-newline",
         "verbose",
         "help",
-        "version"
+        "version",
+        "quiet"
       ]
     }
   ]

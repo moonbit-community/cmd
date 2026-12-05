@@ -6,8 +6,11 @@ Summarize apparent bytes or inode counts in filesystem trees.
 
 ```sh
 moonx cli/du -b archive.bin
+MOON_HOME="$HOME/.moon-accounts/cli" moon run commands/du -- -b -d 2 .
 moonx cli/du --inodes -s src
 ```
+
+To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`. A unit without a leading number adds a label, as in `-B KiB`. Block sizes accept positive unsigned 64-bit values and GNU base prefixes. Thresholds accept signed 64-bit values.
 
 ## Common options
 
@@ -18,7 +21,8 @@ moonx cli/du --inodes -s src
 | --- | --- |
 | `-b`, `--bytes` | Show apparent sizes in bytes. |
 | `-A`, `--apparent-size` | Measure logical bytes with the specified block size. |
-| `-B VALUE`, `--block-size VALUE` | Round output up to this positive byte unit. |
+| `-B VALUE` | Round output up to this positive byte unit. |
+| `--block-size VALUE` | Round output up to this positive byte unit. |
 | `-k`, `--kilobytes` | Use units of 1024 bytes. |
 | `-a`, `--all` | Show files as well as directories. |
 | `-s`, `--summarize` | Print one total for each operand. |
@@ -29,10 +33,36 @@ moonx cli/du --inodes -s src
 | `-0`, `--null` | Terminate each record with NUL. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-d VALUE`, `--max-depth VALUE` | Print entries at most N levels below each starting path. |
+| `-h`, `--human-readable` | Scale totals by powers of 1024. |
+| `--si` | Scale totals by powers of 1000. |
+| `-m` | Use units of 1048576 bytes. |
+| `-S`, `--separate-dirs` | Exclude nested directory totals from their parent's displayed size. |
+| `-D`, `--dereference-args` | Follow symbolic links supplied as operands. |
+| `-H` | Follow symbolic links supplied as operands. |
+| `-P`, `--no-dereference` | Measure symbolic links themselves. |
+| `-t VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
+| `--threshold VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
+| `--exclude VALUE` | Skip matching entries and their descendants. |
+| `-X VALUE`, `--exclude-from VALUE` | Read one exclude pattern per line, trimming trailing whitespace. Use - for stdin. |
+| `--files0-from VALUE` | Read NUL-delimited UTF-8 paths from FILE or standard input (-). |
+| `--time[=VALUE]` | Print the newest modification, access or status-change time. |
+| `--time-style VALUE` | Choose full-iso, long-iso, iso or a custom +FORMAT. |
+| `-x`, `--one-file-system` | Count operands on one filesystem. Comparing an included child with its parent requires device IDs. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Use -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.
+When an exclusion-file path passes through a regular file, `du` reports `Not a directory`. A missing parent produces `No such file or directory`.
+
+The depth example runs the development version from the repository root. Published `cli/du@0.1.0` lacks `-d`. Each starting path has depth zero. `-d 2` prints through the second level and includes deeper entries in their ancestors' totals. Use `-b` for logical bytes or `--inodes` for entry counts. Directory entries contribute zero logical bytes. The MoonX filesystem does not expose allocated block counts, which GNU `du` uses by default.
+
+`-t SIZE` filters displayed totals. `--exclude` and `-X` omit matching subtrees from the counts. `--files0-from` reads NUL-separated roots, including names with spaces or newlines. `--time` reports the latest selected timestamp among entries contributing to each total.
+
+An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or recursive traversal, and use physical traversal for directory trees.
+
+An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. An empty file-list or exclusion-list filename reports a missing file. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.
+
+With `-x`, a command-line operand supplies its own starting filesystem. Files, physical links, empty directories and directories whose children are all excluded can be measured. If a directory has an included child, MoonX cannot compare their device IDs. It reports that directory, omits its total and continues with other operands.
 
 See the [compatibility guide](../../docs/compatibility.md).

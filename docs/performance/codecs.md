@@ -139,6 +139,18 @@ count modulo 2³² in the trailer. The [level tests](../../core/gzipops/deflate_
 check round trips and headers for levels 1 through 9. Named replacement and
 metadata restoration follow the [filesystem profile](../adr/0004-filesystem.md).
 
+With `--rsyncable`, the encoder keeps a rolling sum of the preceding 4,096
+input bytes. Once the window is full, a sum divisible by 4,096 requests a
+byte-aligned flush. A sync flush retains the match dictionary across blocks.
+The public encoder accepts flushes at byte positions. Dense hits are spaced
+at least 258 bytes apart, the longest DEFLATE match, to bound output growth
+on repeated data. GNU finishes its current token before flushing, so the
+compressed bytes can differ. Scanning takes linear time and one 4 KiB window
+per member. The process test measures the common compressed suffix after an
+insertion and decodes each encoder’s output with the other implementation.
+[Window selection](../../core/gzipops/rsync.mbt) ·
+[Process test](../../tests/scenarios/compression.mbt)
+
 ## Buffered DEFLATE decoding
 
 The [member reader](../../core/gzipops/codec.mbt) checks optional header fields

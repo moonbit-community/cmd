@@ -1,6 +1,6 @@
 name = "cli/head"
 
-version = "0.2.9"
+version = "0.2.10"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "head command for MoonX."
 
 import {
-  "cli/core@0.11.12",
+  "cli/core@0.11.60",
 }

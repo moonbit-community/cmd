@@ -42,7 +42,9 @@ pub fn percent_decode(String) -> String
 
 pub fn remote_name(String) -> String raise TransferError
 
-pub fn resolve_location(ParsedUrl, String) -> ParsedUrl raise TransferError
+pub fn remove_dot_segments(String, encoded_dots? : Bool) -> String
+
+pub fn resolve_location(ParsedUrl, String, encoded_dots? : Bool) -> ParsedUrl raise TransferError
 
 pub fn response_body_failure(TransferError, ResponseFraming, received_bytes~ : Int64, committed_bytes~ : Int64, write_outcome_uncertain? : Bool) -> TransferError
 
@@ -54,7 +56,7 @@ pub fn validate_headers(ArrayView[HttpHeader]) -> Unit raise TransferError
 
 pub fn with_failure_context(TransferError, TransferFailureContext) -> TransferError
 
-pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
+pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, head_response? : Bool, response_length? : () -> Int64?, status_has_body? : (Int32) -> Bool, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
 
 // Errors
 pub(all) suberror HostNameError {
@@ -111,6 +113,11 @@ pub(all) enum HttpMethod {
 pub fn HttpMethod::equal(Self, Self) -> Bool
 pub fn HttpMethod::not_equal(Self, Self) -> Bool
 pub fn HttpMethod::to_repr(Self) -> @debug.Repr
+
+pub(all) enum HttpVersion {
+  Http10
+  Http11
+}
 
 pub(all) struct ParsedUrl {
   scheme : String
@@ -184,7 +191,7 @@ pub fn ResponseScope::content_length(Self) -> Int64?
 pub fn ResponseScope::head(Self) -> ResponseHead
 pub fn ResponseScope::header(Self, String) -> String?
 pub fn ResponseScope::incomplete_error(Self) -> TransferError
-pub async fn ResponseScope::read(Self, max_len? : Int32) -> BodyRead
+pub async fn ResponseScope::read(Self, max_len? : Int32, receive_trailer? : async (Bytes) -> Unit) -> BodyRead
 pub fn ResponseScope::resumed_range(Self, Int64?) -> (Int64, Int64?) raise TransferError
 pub fn ResponseScope::sent_bytes(Self) -> Int64
 
@@ -198,6 +205,7 @@ pub(all) enum TransferErrorKind {
   ReceiveFailure
   MalformedReplyFailure
   PartialBodyFailure
+  FileSizeFailure
   TlsFailure
   ProxyFailure
   TimeoutFailure
@@ -205,6 +213,7 @@ pub(all) enum TransferErrorKind {
   HttpStatusFailure
   AuthenticationFailure
   InputFailure
+  UploadFailure
   RewindFailure
   OutputFailure
   ProtocolFailure

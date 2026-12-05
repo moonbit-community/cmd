@@ -81,6 +81,22 @@ test "RFC 3986 relative references resolve against the current response URL" {
 }
 
 ///|
+test "URL dot removal preserves repeated separators and optionally recognizes encoded dots" {
+  for
+    (path, expected) in [
+      ("/a//b/./../c//", "/a//c//"),
+      ("/.././x/..", "/"),
+      ("a/../b", "/b"),
+      ("../a/./b", "a/b"),
+      ("/a/%2E./b/x.%2e/%2e", "/b/x.%2e/"),
+      ("/a//%2E%2e/b/%2F", "/a/b/%2F"),
+    ] {
+    assert_eq(remove_dot_segments(path, encoded_dots=true), expected)
+  }
+  assert_eq(remove_dot_segments("/a/%2e%2E/b"), "/a/%2e%2E/b")
+}
+
+///|
 test "unsupported protocols and invalid ports fail before network access" {
   for value in ["ftp://example.test/x", "http://example.test:0/x"] {
     try parse_absolute_url(value) catch {

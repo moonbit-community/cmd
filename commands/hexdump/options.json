@@ -18,7 +18,15 @@
     "color",
     "version"
   ],
-  "readme_options": ["canonical","length","skip","format","no-squeezing","help","version"],
+  "readme_options": [
+    "canonical",
+    "length",
+    "skip",
+    "format",
+    "no-squeezing",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "one-byte-octal",
@@ -158,7 +166,8 @@
     {
       "name": "color",
       "aliases": [
-        "--color"
+        "--color",
+        "-L"
       ],
       "value": "required",
       "description": "enable _L colors: always, auto, or never",

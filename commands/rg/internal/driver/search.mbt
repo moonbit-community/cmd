@@ -105,6 +105,18 @@ impl @searcher.Reader for FileReader with fn read(self, buf, start, len) {
 }
 
 ///|
+priv struct GzipInput {
+  decoder : @gzip.StreamDecoder[@binary_fs.File]
+}
+
+///|
+impl @searcher.Reader for GzipInput with fn read(self, buf, start, len) {
+  self.decoder.read_into(buf.mut_view(start~, end=start + len)) catch {
+    err => raise @sys.from_error(@stream.transport_cause(err))
+  }
+}
+
+///|
 /// A reader over stdin.
 priv struct StdinReader {}
 
@@ -141,6 +153,7 @@ priv struct SearchResult {
 /// single haystack, including user-specified preprocessors.
 priv struct SearchWorker {
   preprocessor : String?
+  search_zip : Bool
   preprocessor_globs : @ignore.Override
   binary_implicit : @searcher.BinaryDetection
   binary_explicit : @searcher.BinaryDetection
@@ -160,6 +173,7 @@ fn ExecutionPlan::search_worker(
 ) -> SearchWorker {
   {
     preprocessor: self.input.pre,
+    search_zip: self.input.search_zip,
     preprocessor_globs: self.input.pre_globs,
     binary_implicit: self.search.binary.implicit,
     binary_explicit: self.search.binary.explicit,
@@ -187,6 +201,20 @@ async fn SearchWorker::search(
     self.search_reader(path, StdinReader::{ })
   } else if self.should_preprocess(path) {
     self.search_preprocessor(path)
+  } else if self.search_zip &&
+    (path.has_suffix(".gz") || path.has_suffix(".tgz")) {
+    let file = @binary_fs.open(path, mode=ReadOnly) catch {
+      err => raise @sys.from_error(err)
+    }
+    defer file.close()
+    self.search_reader(path, GzipInput::{
+      decoder: @gzip.StreamDecoder(file, multistream=true),
+    })
+  } else if self.search_zip &&
+    [
+      ".bz2", ".tbz2", ".xz", ".txz", ".lz4", ".lzma", ".br", ".zst", ".zstd", ".Z",
+    ].any(s => path.has_suffix(s)) {
+    raise RgError("no built-in decoder for this compressed file format")
   } else {
     self.search_path(path)
   }

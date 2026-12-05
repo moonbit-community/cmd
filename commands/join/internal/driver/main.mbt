@@ -493,6 +493,34 @@ async fn merge_readers(
 }
 
 ///|
+fn join_fields(parsed : @cli.ParsedArgs) -> (Int32, Int32) raise Failure {
+  let fields : FixedArray[Int32?] = [None, None]
+  let indices : Map[String, Int32] = Map([])
+  for name in parsed.order {
+    if !(name is ("field1" | "field2" | "join-field")) {
+      continue
+    }
+    let index = indices.get(name).unwrap_or(0)
+    indices[name] = index + 1
+    let raw = parsed.occurrences[name][index].unwrap()
+    let field = @string.parse_int(raw, radix=10) catch { _ => 0 }
+    guard raw.iter().all(ch => ch is ('0'..<='9')) && field >= 1 else {
+      raise Failure("invalid field number: '\{raw}'")
+    }
+    for i in 0..<2 {
+      if (i == 0 && name == "field2") || (i == 1 && name == "field1") {
+        continue
+      }
+      if fields[i] is Some(old) && old != field {
+        raise Failure("incompatible join fields \{old - 1}, \{field - 1}")
+      }
+      fields[i] = Some(field)
+    }
+  }
+  (fields[0].unwrap_or(1), fields[1].unwrap_or(1))
+}
+
+///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
   if metadata_args.length() == 1 && metadata_args[0] == "--version" {
@@ -511,41 +539,12 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  let field1 = match parsed.last_value("field1") {
-    Some(value) => {
-      let number = @string.parse_int(value) catch {
-        _ => {
-          @stdio.stderr.text.write("join: invalid field number: '\{value}'\n")
-          @env.exit(1)
-          return
-        }
-      }
-      if number < 1 {
-        @stdio.stderr.text.write("join: invalid field number: '\{value}'\n")
-        @env.exit(1)
-        return
-      }
-      number
+  let (field1, field2) = join_fields(parsed) catch {
+    Failure(msg) => {
+      @stdio.stderr.text.write("join: \{msg}\n")
+      @env.exit(1)
+      return
     }
-    None => 1
-  }
-  let field2 = match parsed.last_value("field2") {
-    Some(value) => {
-      let number = @string.parse_int(value) catch {
-        _ => {
-          @stdio.stderr.text.write("join: invalid field number: '\{value}'\n")
-          @env.exit(1)
-          return
-        }
-      }
-      if number < 1 {
-        @stdio.stderr.text.write("join: invalid field number: '\{value}'\n")
-        @env.exit(1)
-        return
-      }
-      number
-    }
-    None => 1
   }
   let separator = match parsed.last_value("separator") {
     Some(value) => {

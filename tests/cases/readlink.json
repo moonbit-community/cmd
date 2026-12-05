@@ -239,7 +239,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: readlink -e|-f|-m [-nzv] FILE...\n  -f, --canonicalize  Allow a missing final component.\n  -e, --canonicalize-existing  Require every component to exist.\n  -m, --canonicalize-missing  Allow missing components.\n  -z, --zero  Terminate paths with NUL.\n  -n, --no-newline  Omit the newline for a single operand.\n  -v, --verbose  Report lookup errors.\n  --help  Show command help.\n  --version  Show the package version.\n\nPhysical canonicalization can resolve existing links. Reading stored link text, including the spelling of a dangling target, requires a public Wasm binding.\n",
+      "expected_stdout_text": "Usage: readlink -e|-f|-m [-nzv] FILE...\n  -f, --canonicalize  Allow a missing final component.\n  -e, --canonicalize-existing  Require every component to exist.\n  -m, --canonicalize-missing  Allow missing components.\n  -z, --zero  Terminate paths with NUL.\n  -n, --no-newline  Omit the newline for a single operand.\n  -v, --verbose  Report lookup errors.\n  -q, -s, --quiet, --silent  Suppress lookup diagnostics.\n  --help  Show command help.\n  --version  Show the package version.\n\nPhysical canonicalization can resolve existing links. Reading stored link text, including the spelling of a dangling target, requires a public Wasm binding.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -259,11 +259,113 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "readlink 0.1.0\n",
+      "expected_stdout_text": "readlink 0.1.1\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
+      ]
+    },
+    {
+      "id": "upstream-readlink-quiet-s",
+      "command": "readlink",
+      "args": [
+        "-v",
+        "-s",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "quiet"
+      ]
+    },
+    {
+      "id": "upstream-readlink-quiet-long",
+      "command": "readlink",
+      "args": [
+        "-v",
+        "--silent",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "quiet"
+      ]
+    },
+    {
+      "id": "upstream-readlink-quiet-q",
+      "command": "readlink",
+      "args": [
+        "-v",
+        "-q",
+        "missing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "quiet"
+      ]
+    },
+    {
+      "id": "upstream-readlink-verbose-wins",
+      "command": "readlink",
+      "args": [
+        "--silent",
+        "--verbose",
+        "a"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "readlink: a: Invalid argument\n",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "verbose",
+        "quiet"
       ]
     }
   ]

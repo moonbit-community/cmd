@@ -2,10 +2,15 @@
 const BLOCK : Int32 = 512
 
 ///|
-fn text(header : BytesView, start : Int32, width : Int32) -> String raise {
+fn field_bytes(header : BytesView, start : Int32, width : Int32) -> BytesView {
   let field = header[start:start + width]
   let end = field.find(b"\x00").unwrap_or(width)
-  @utf8.decode(field[:end], ignore_bom=false)
+  field[:end]
+}
+
+///|
+fn text(header : BytesView, start : Int32, width : Int32) -> String raise {
+  @utf8.decode(field_bytes(header, start, width), ignore_bom=false)
 }
 
 ///|
@@ -41,18 +46,68 @@ fn checksum(header : BytesView) -> Int32 {
 }
 
 ///|
-pub fn read(bytes : BytesView) -> Array[@archivefs.Member] raise {
+pub struct Entry {
+  name : String
+  content : @archivefs.Content
+  header_block : Int32
+  priv header : BytesView
+}
+
+///|
+pub(all) enum Record {
+  ReadNames(Int32)
+  ChangeDirectory(Int32)
+  Selected(Entry)
+  OmittedDirectory(String)
+  ZeroBlock(Int32)
+  EndOfFile(Int32)
+}
+
+///|
+pub fn read(
+  bytes : BytesView,
+  ignore_zeros~ : Bool = false,
+  selection? : Selection,
+  validate_tail~ : Bool = true,
+) -> Array[Entry] raise {
   let entries = []
+  scan(bytes, ignore_zeros~, selection?, validate_tail~, record => {
+    if record is Selected(entry) {
+      entries.push(entry)
+    }
+  })
+  entries
+}
+
+///|
+pub fn scan(
+  bytes : BytesView,
+  ignore_zeros~ : Bool = false,
+  selection? : Selection,
+  validate_tail~ : Bool = true,
+  block_numbers~ : Bool = false,
+  omitted_dirs~ : Bool = false,
+  stop_before_name? : Int32,
+  emit : (Record) -> Unit,
+) -> Unit raise {
   let mut offset = 0
+  let mut count = 0
   while bytes.length() - offset >= BLOCK {
+    let block = offset / BLOCK
     let header = bytes[offset:offset + BLOCK]
     offset += BLOCK
     if header.iter().all(b => b == 0) {
+      if block_numbers && !(selection is Some(s) && s.complete) {
+        emit(ZeroBlock(block))
+      }
+      if ignore_zeros {
+        continue
+      }
       guard bytes.length() - offset >= BLOCK &&
-        bytes[offset:].iter().all(b => b == 0) else {
+        bytes[offset:offset + BLOCK].iter().all(b => b == 0) else {
         raise @archivefs.ArchiveError("invalid end of ustar archive")
       }
-      return entries
+      return
     }
     guard number(header[148:156]) == checksum(header).to_int64() else {
       raise @archivefs.ArchiveError("ustar header checksum mismatch")
@@ -75,14 +130,48 @@ pub fn read(bytes : BytesView) -> Array[@archivefs.Member] raise {
     let content : @archivefs.Content = match header[156] {
       b'0' | b'\x00' => Regular(bytes[offset:offset + length])
       b'5' if length == 0 => Directory
-      b'1' | b'2' | b'3' | b'4' | b'6' if length == 0 => Special
+      b'1' if length == 0 => HardLink(text(header, 157, 100))
+      b'2' | b'3' | b'4' | b'6' if length == 0 => Special
       _ => raise @archivefs.ArchiveError("unsupported ustar header: " + name)
     }
-    guard entries.length() < @archivefs.MAX_ENTRIES else {
+    guard count < @archivefs.MAX_ENTRIES else {
       raise @archivefs.ArchiveError("too many archive members")
     }
-    entries.push({ name, content, })
+    count += 1
+    let entry = { name, content, header, header_block: block, }
+    match selection {
+      Some(selected) if selected.complete => ()
+      Some(selected) => {
+        let previous_directory = selected.directory
+        let gathered = selected.gathered
+        let matched = selected.select(entry)
+        if selected.gathered != gathered {
+          if stop_before_name == Some(selected.gathered) {
+            return
+          }
+          emit(ReadNames(selected.gathered))
+        }
+        if selected.directory != previous_directory {
+          emit(ChangeDirectory(selected.directory))
+        }
+        if matched {
+          emit(Selected(entry))
+        } else if omitted_dirs && content is Directory {
+          emit(OmittedDirectory(name))
+        }
+        if selected.complete && !validate_tail {
+          return
+        }
+      }
+      None => emit(Selected(entry))
+    }
     offset += length + padding
+  }
+  if ignore_zeros && offset > 0 && offset == bytes.length() {
+    if block_numbers && !(selection is Some(s) && s.complete) {
+      emit(EndOfFile(offset / BLOCK))
+    }
+    return
   }
   raise @archivefs.ArchiveError("missing end of ustar archive")
 }
@@ -127,7 +216,21 @@ fn put_name(header : FixedArray[Byte], name : String) -> Unit raise {
 }
 
 ///|
-pub fn write(entries : ArrayView[@archivefs.Member]) -> Bytes raise {
+pub struct Encoded {
+  bytes : Bytes
+  flushed_length : Int32
+}
+
+///|
+pub fn write(
+  entries : ArrayView[@archivefs.Member],
+  record_size~ : Int32 = 10240,
+) -> Encoded raise {
+  guard record_size > 0 &&
+    record_size % BLOCK == 0 &&
+    record_size <= @archivefs.MAX_BYTES else {
+    raise @archivefs.ArchiveError("invalid ustar record size")
+  }
   let output = @buffer.Buffer()
   let zeros = Bytes::make(BLOCK, 0)
   for entry in entries {
@@ -136,6 +239,16 @@ pub fn write(entries : ArrayView[@archivefs.Member]) -> Bytes raise {
     let payload : BytesView = match entry.content {
       Regular(bytes) => bytes
       Directory => b""
+      HardLink(target) => {
+        let bytes = @utf8.encode(target)
+        guard bytes.length() <= 100 else {
+          raise @archivefs.ArchiveError(
+            "link target exceeds ustar field: " + target,
+          )
+        }
+        put(header, 157, bytes)
+        b""
+      }
       Special =>
         raise @archivefs.ArchiveError(
           "unsupported archive member: " + entry.name,
@@ -160,7 +273,11 @@ pub fn write(entries : ArrayView[@archivefs.Member]) -> Bytes raise {
     octal(header, 116, 7, 0)
     octal(header, 124, 11, payload.length())
     octal(header, 136, 11, 0)
-    header[156] = if entry.content is Directory { b'5' } else { b'0' }
+    header[156] = match entry.content {
+      Directory => b'5'
+      HardLink(_) => b'1'
+      _ => b'0'
+    }
     put(header, 257, b"ustar\x0000")
     octal(header, 148, 6, checksum(Bytes::from_array(header)))
     header[155] = b' '
@@ -168,7 +285,14 @@ pub fn write(entries : ArrayView[@archivefs.Member]) -> Bytes raise {
     output.write_bytesview(payload)
     output.write_bytesview(zeros[:padding])
   }
-  output.write_bytesview(zeros)
-  output.write_bytesview(zeros)
-  output.to_bytes()
+  // GNU flushes a full record when it requests the next block. A fatal
+  // positional option leaves the current record unwritten.
+  let flushed_length = (output.length() - 1).max(0) / record_size * record_size
+  let after_end = output.length() + 2 * BLOCK
+  let padding = (record_size - after_end % record_size) % record_size
+  guard after_end + padding <= @archivefs.MAX_BYTES else {
+    raise @archivefs.ArchiveError("archive size limit exceeded")
+  }
+  output.write_bytesview(Bytes::make(2 * BLOCK + padding, 0))
+  { bytes: output.to_bytes(), flushed_length, }
 }

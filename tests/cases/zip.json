@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "zip 0.1.0\n",
+      "expected_stdout_text": "zip 0.1.3\n",
       "expected_stderr_text": ""
     },
     {
@@ -53,10 +53,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -70,7 +73,7 @@
       "expected_files": [
         {
           "path": "packed.zip",
-          "content_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+          "content_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
         }
       ]
     },
@@ -156,10 +159,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -168,7 +174,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-2",
@@ -181,10 +187,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -193,7 +202,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-3",
@@ -206,10 +215,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -218,7 +230,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-4",
@@ -231,10 +243,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -243,7 +258,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-5",
@@ -256,10 +271,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -268,7 +286,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-6",
@@ -281,10 +299,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -293,7 +314,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-7",
@@ -306,10 +327,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -318,7 +342,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-deflate-8",
@@ -331,10 +355,13 @@
       "files": [
         {
           "path": "sample",
-          "content_hex": "610062ff"
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
         }
       ],
-      "environment": {},
+      "environment": {
+        "TZ": "UTC"
+      },
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
@@ -343,7 +370,7 @@
         "quiet"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "504b030414000008080000000000d2a917d806000000040000000600000073616d706c654b6448fa0f00504b0102140014000008080000000000d2a917d8060000000400000006000000000000000000000000000000000073616d706c65504b05060000000001000100340000002a0000000000"
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000"
     },
     {
       "id": "archive-zip-help",
@@ -359,7 +386,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: zip [-q0-9r] ARCHIVE FILE...\n  -r  Include directory contents recursively.\n  -q  Suppress progress messages.\n  -0  Store entries without compression.\n  -1  Use Deflate compression level 1.\n  -2  Use Deflate compression level 2.\n  -3  Use Deflate compression level 3.\n  -4  Use Deflate compression level 4.\n  -5  Use Deflate compression level 5.\n  -6  Use Deflate compression level 6.\n  -7  Use Deflate compression level 7.\n  -8  Use Deflate compression level 8.\n  -9  Use Deflate compression level 9.\n  -T  Verify an existing or newly created archive.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
+      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
       "expected_stderr_text": ""
     },
     {
@@ -404,6 +431,2555 @@
           "exists": false
         }
       ]
+    },
+    {
+      "id": "upstream-zip-test-command",
+      "command": "zip",
+      "args": [
+        "-qT",
+        "-TT",
+        "true {}",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "696e7075740a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-test-archive-placeholder",
+      "command": "zip",
+      "args": [
+        "-qT",
+        "--unzip-command",
+        "test -s {}",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "696e7075740a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-failed-verifier",
+      "command": "zip",
+      "args": [
+        "-qT",
+        "-TT",
+        "false",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 8,
+      "expected_stdout_text": "test of new.zip FAILED\n\nzip error: Zip file invalid, could not spawn unzip, or wrong unzip (original files unmodified)\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-zip-ignored-verifier-without-test",
+      "command": "zip",
+      "args": [
+        "-q",
+        "-TT",
+        "false",
+        "new.zip",
+        "sample"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "unzip-command"
+      ],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "new.zip",
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "696e7075740a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zip-junk-flattens-explicit-inputs",
+      "command": "zip",
+      "args": [
+        "-j",
+        "packed",
+        "folder/a",
+        "folder/sub/b"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "410a"
+            },
+            {
+              "path": "b",
+              "content_hex": "42420a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: a (stored 0%)\n  adding: b (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-recursive-junk-skips-directories",
+      "command": "zip",
+      "args": [
+        "--junk-paths",
+        "--recurse-paths",
+        "-q",
+        "packed.zip",
+        "folder/part",
+        "folder/sub"
+      ],
+      "files": [
+        {
+          "path": "folder/part/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "a",
+              "content_hex": "410a"
+            },
+            {
+              "path": "b",
+              "content_hex": "42420a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-no-directory-entries-recurses",
+      "command": "zip",
+      "args": [
+        "-qDr",
+        "packed.zip",
+        "folder/part",
+        "folder/sub"
+      ],
+      "files": [
+        {
+          "path": "folder/part/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/part/a",
+              "content_hex": "410a"
+            },
+            {
+              "path": "folder/sub/b",
+              "content_hex": "42420a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-directory-without-files-returns-twelve",
+      "command": "zip",
+      "args": [
+        "--no-dir-entries",
+        "packed",
+        "folder"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 12,
+      "expected_stdout_text": "\nzip error: Nothing to do! (packed.zip)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-junk-basename-conflict",
+      "command": "zip",
+      "args": [
+        "-j",
+        "packed",
+        "folder/a",
+        "second/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 16,
+      "expected_stdout_text": "\tzip warning:   first full name: folder/a\n                      second full name: second/a\n                     name in zip file repeated: a\n                     this may be a result of using -j\n\nzip error: Invalid command arguments (cannot repeat names in zip file)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-quiet-junk-conflict",
+      "command": "zip",
+      "args": [
+        "-qj",
+        "packed",
+        "folder/a",
+        "second/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 16,
+      "expected_stdout_text": "\nzip error: Invalid command arguments (cannot repeat names in zip file)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stdin-names-before-operands",
+      "command": "zip",
+      "args": [
+        "-@",
+        "-q0",
+        "packed",
+        "space name"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/sub/b",
+              "content_hex": "42420a"
+            },
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            },
+            {
+              "path": "space name",
+              "content_hex": "74687265650a"
+            }
+          ]
+        }
+      ],
+      "stdin_text": "folder/sub/b\r\n\nfolder/a",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stdin-filenames-with-spaces",
+      "command": "zip",
+      "args": [
+        "--names-stdin",
+        "--show-files",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "stdin_text": "space name\n",
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  space name\n  folder/a\nTotal 2 entries (8 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stdin-filename-leading-dash",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "packed",
+        "-@"
+      ],
+      "files": [
+        {
+          "path": "-named",
+          "content_text": "yes"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "stdin_text": "-named\n",
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  -named\nTotal 1 entries (3 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stdin-preserves-trailing-space",
+      "command": "zip",
+      "args": [
+        "-@",
+        "-sf",
+        "packed"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "stdin_text": "space name \nfolder/a\n",
+      "expected_status": 0,
+      "expected_stdout_text": "\tzip warning: name not matched: space name \nWould Add/Update:\n  folder/a\nTotal 1 entries (2 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-implicit-archive-conflicts-with-stdin-list",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "-@"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "stdin_text": "folder/a\n",
+      "expected_status": 16,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "\nzip error: Invalid command arguments (can't use - and -@ together)\n"
+    },
+    {
+      "id": "zip-show-planned-files-and-nested-bytes",
+      "command": "zip",
+      "args": [
+        "-rsf",
+        "packed",
+        "folder/sub"
+      ],
+      "files": [
+        {
+          "path": "folder/part/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  folder/sub/\n  folder/sub/b\nTotal 2 entries (3 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-quiet-show-totals",
+      "command": "zip",
+      "args": [
+        "-qrsf",
+        "packed",
+        "folder"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Total 4 entries (5 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-show-archive-on-stdout-uses-stderr",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "-",
+        "space name"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Would Add/Update:\n  space name\nTotal 1 entries (6 bytes)\n"
+    },
+    {
+      "id": "zip-show-filter-exclude-and-include",
+      "command": "zip",
+      "args": [
+        "--show-files",
+        "-r",
+        "packed",
+        "folder",
+        "-i",
+        "folder/*",
+        "-x",
+        "*/sub/*"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  folder/\n  folder/a\nTotal 2 entries (2 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-filters-before-archive-with-list-terminator",
+      "command": "zip",
+      "args": [
+        "-x",
+        "folder/a",
+        "@",
+        "--show-files",
+        "packed",
+        "folder/a",
+        "second/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  second/a\nTotal 1 entries (6 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-attached-filter-uses-one-pattern",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "packed",
+        "--include=folder/a",
+        "second/a",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  folder/a\nTotal 1 entries (2 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-filter-before-flattening",
+      "command": "zip",
+      "args": [
+        "-jrsf",
+        "packed",
+        "folder",
+        "-i",
+        "folder/sub/b"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\nTotal 0 entries (0 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-filter-rejects-basename-only",
+      "command": "zip",
+      "args": [
+        "-jrsf",
+        "packed",
+        "folder",
+        "-i",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\nTotal 0 entries (0 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-only-selected-inputs-written",
+      "command": "zip",
+      "args": [
+        "-qr",
+        "packed",
+        "folder",
+        "--include",
+        "folder/sub/b"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/sub/b",
+              "content_hex": "42420a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-missing-filter-value",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "packed",
+        "folder/a",
+        "-x"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 16,
+      "expected_stdout_text": "\nzip error: Invalid command arguments (option 'x' (exclude files matching patterns) requires a value)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-warning-keeps-valid-inputs",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "packed",
+        "missing",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\tzip warning: name not matched: missing\nWould Add/Update:\n  folder/a\nTotal 1 entries (2 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-must-match-fails-before-writing",
+      "command": "zip",
+      "args": [
+        "-MM",
+        "packed",
+        "missing",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "\tzip warning: name not matched: missing\nzip I/O error: No such file or directory\nzip error: File not found or no read permission (missing)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-quiet-must-match",
+      "command": "zip",
+      "args": [
+        "--must-match",
+        "-q",
+        "packed",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "zip I/O error: No such file or directory\nzip error: File not found or no read permission (missing)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-archive-with-no-matching-input",
+      "command": "zip",
+      "args": [
+        "-q",
+        "packed",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 12,
+      "expected_stdout_text": "\nzip error: Nothing to do! (packed.zip)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-method-spelling",
+      "command": "zip",
+      "args": [
+        "--compression-method=st",
+        "packed",
+        "space name"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "space name",
+              "content_hex": "74687265650a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: space name (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-store-overrides-numeric-level",
+      "command": "zip",
+      "args": [
+        "-Zs",
+        "--compress-9",
+        "packed",
+        "repeat"
+      ],
+      "files": [
+        {
+          "path": "repeat",
+          "content_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "repeat",
+              "content_hex": "6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: repeat (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-deflate-maximum-progress",
+      "command": "zip",
+      "args": [
+        "-ZDEF",
+        "--compress-9",
+        "packed",
+        "repeat"
+      ],
+      "files": [
+        {
+          "path": "repeat",
+          "content_text": "abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "repeat",
+              "content_hex": "6162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465616263646561626364656162636465"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: repeat (deflated 98%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-strip-extended-time",
+      "command": "zip",
+      "args": [
+        "--strip-extra",
+        "--store",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: folder/a (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-unknown-compression-method",
+      "command": "zip",
+      "args": [
+        "-Z",
+        "unrecognized",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 16,
+      "expected_stdout_text": "\tzip warning: valid compression methods are:  store, deflate, bzip2\n\tzip warning: unknown compression method found:  unrecognized\n\nzip error: Invalid command arguments (Option -Z (--compression-method):  unknown method)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-1",
+      "command": "zip",
+      "args": [
+        "--compress-1",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-2",
+      "command": "zip",
+      "args": [
+        "--compress-2",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-3",
+      "command": "zip",
+      "args": [
+        "--compress-3",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-4",
+      "command": "zip",
+      "args": [
+        "--compress-4",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-5",
+      "command": "zip",
+      "args": [
+        "--compress-5",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-6",
+      "command": "zip",
+      "args": [
+        "--compress-6",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-7",
+      "command": "zip",
+      "args": [
+        "--compress-7",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-long-compress-8",
+      "command": "zip",
+      "args": [
+        "--compress-8",
+        "-q",
+        "packed",
+        "folder/a"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "archive_members": [
+            {
+              "path": "folder/a",
+              "content_hex": "410a"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-list-existing-archive-only",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "existing.zip"
+      ],
+      "files": [
+        {
+          "path": "existing.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "existing.zip",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Archive contains:\n  top/save.txt\n  side/save.txt\nTotal 2 entries (210 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-list-existing-with-selection",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "existing.zip",
+        "-x",
+        "side/*"
+      ],
+      "files": [
+        {
+          "path": "existing.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "existing.zip",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 16,
+      "expected_stdout_text": "\nzip error: Invalid command arguments (nothing to select from)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-list-existing-planned-updates-first",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "existing.zip",
+        "space name",
+        "top/save.txt"
+      ],
+      "files": [
+        {
+          "path": "existing.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        },
+        {
+          "path": "space name",
+          "content_text": "new"
+        },
+        {
+          "path": "top/save.txt",
+          "content_text": "data"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "existing.zip",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  top/save.txt\n  space name\nTotal 2 entries (7 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-missing-preview-archive",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "missing.zip"
+      ],
+      "files": [],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "missing.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "zip I/O error: No such file or directory\nzip error: File not found or no read permission (missing.zip)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-show-explicit-stdout-archive-with-stdin-list",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "-@",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "stdin_text": "folder/a\n",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Would Add/Update:\n  folder/a\nTotal 1 entries (2 bytes)\n"
+    },
+    {
+      "id": "zip-junk-filters-use-pattern-basename",
+      "command": "zip",
+      "args": [
+        "-jrsf",
+        "packed",
+        "folder",
+        "-i",
+        "not/a/real/prefix/*b"
+      ],
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        },
+        {
+          "path": "folder/sub/b",
+          "content_text": "BB\n"
+        },
+        {
+          "path": "second/a",
+          "content_text": "other\n"
+        },
+        {
+          "path": "space name",
+          "content_text": "three\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Would Add/Update:\n  b\nTotal 1 entries (3 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-bzip2-creation-unavailable",
+      "command": "zip",
+      "args": [
+        "-q",
+        "-Zbzip2",
+        "packed",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "input"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "zip: BZip2 compression is unavailable\n",
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": false,
+      "expected_rejection": "BZip2 compression is unavailable"
+    },
+    {
+      "id": "zip-explicit-stdout-archive-with-stdin-list",
+      "command": "zip",
+      "args": [
+        "-q@",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_hex": "610062ff",
+          "mtime": "202401010000.00"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "names-stdin",
+        "quiet"
+      ],
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "504b03040a000000000000002158d2a917d804000000040000000600090073616d706c65555405000180009265610062ff504b01021e000a000000000000002158d2a917d8040000000400000006000900000000000000000000000000000073616d706c65555405000180009265504b050600000000010001003d000000310000000000",
+      "stdin_text": "sample\n"
+    },
+    {
+      "id": "zip-stored-suffixes-defaults",
+      "command": "zip",
+      "args": [
+        "packed",
+        "payload.zip",
+        "other.ZIP",
+        "data.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "path": "other.ZIP",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "path": "data.gz",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            },
+            {
+              "path": "other.ZIP",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            },
+            {
+              "path": "data.gz",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: payload.zip (stored 0%)\n  adding: other.ZIP (deflated 99%)\n  adding: data.gz (deflated 99%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-custom",
+      "command": "zip",
+      "args": [
+        "-n",
+        ".gz",
+        "packed",
+        "payload.zip",
+        "data.gz"
+      ],
+      "files": [
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "path": "data.gz",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            },
+            {
+              "path": "data.gz",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: payload.zip (deflated 99%)\n  adding: data.gz (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-semicolon",
+      "command": "zip",
+      "args": [
+        "--suffixes=.gz;.zip",
+        "packed",
+        "data.gz",
+        "payload.zip",
+        "normal.dat"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "path": "normal.dat",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "data.gz",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            },
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            },
+            {
+              "path": "normal.dat",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: data.gz (stored 0%)\n  adding: payload.zip (stored 0%)\n  adding: normal.dat (deflated 99%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-disable",
+      "command": "zip",
+      "args": [
+        "-n:",
+        "packed",
+        "payload.zip"
+      ],
+      "files": [
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: payload.zip (deflated 99%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-maximum",
+      "command": "zip",
+      "args": [
+        "-9",
+        "--suffixes",
+        ".zip",
+        "packed",
+        "payload.zip"
+      ],
+      "files": [
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: payload.zip (deflated 99%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-empty",
+      "command": "zip",
+      "args": [
+        "-n",
+        "",
+        "packed",
+        "normal.dat"
+      ],
+      "files": [
+        {
+          "path": "normal.dat",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "normal.dat",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: normal.dat (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-replace",
+      "command": "zip",
+      "args": [
+        "-n.gz",
+        "-n.zip",
+        "packed",
+        "data.gz",
+        "payload.zip"
+      ],
+      "files": [
+        {
+          "path": "data.gz",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "data.gz",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            },
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: data.gz (deflated 99%)\n  adding: payload.zip (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-literal-tail",
+      "command": "zip",
+      "args": [
+        "-nzip",
+        "packed",
+        "payload.zip"
+      ],
+      "files": [
+        {
+          "path": "payload.zip",
+          "content_text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": true,
+          "archive_members": [
+            {
+              "path": "payload.zip",
+              "content_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+          ]
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  adding: payload.zip (stored 0%)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-missing-short",
+      "command": "zip",
+      "args": [
+        "-n"
+      ],
+      "files": [],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 16,
+      "expected_stdout_text": "\nzip error: Invalid command arguments (option 'n' (suffixes to not compress: .gz:.zip) requires a value)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-stored-suffixes-missing-long",
+      "command": "zip",
+      "args": [
+        "--suffixes"
+      ],
+      "files": [],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 16,
+      "expected_stdout_text": "\nzip error: Invalid command arguments (option 'suffixes' (suffixes to not compress: .gz:.zip) requires a value)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-missing-diagnostics-preserve-order-and-spelling",
+      "args": [
+        "-sf",
+        "packed",
+        "./absent",
+        "nope/leaf",
+        "trailing ",
+        "missing/",
+        "././dir/absent",
+        "folder/a/child",
+        "folder/a/",
+        "folder/a/.",
+        "folder/a"
+      ],
+      "command": "zip",
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\tzip warning: name not matched: ./absent\n\tzip warning: name not matched: nope/leaf\n\tzip warning: name not matched: trailing \n\tzip warning: name not matched: missing/\n\tzip warning: name not matched: ././dir/absent\n\tzip warning: name not matched: folder/a/child\n\tzip warning: name not matched: folder/a/\n\tzip warning: name not matched: folder/a/.\nWould Add/Update:\n  folder/a\nTotal 1 entries (2 bytes)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "zip-must-match-stops-at-first-missing-operand",
+      "args": [
+        "-MMsf",
+        "packed",
+        "./first",
+        "no/parent",
+        "trailing ",
+        "folder/a"
+      ],
+      "command": "zip",
+      "files": [
+        {
+          "path": "folder/a",
+          "content_text": "A\n"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "packed.zip",
+          "exists": false
+        }
+      ],
+      "expected_status": 18,
+      "expected_stdout_text": "\tzip warning: name not matched: ./first\nzip I/O error: No such file or directory\nzip error: File not found or no read permission (./first)\n",
+      "expected_stderr_text": ""
     }
   ]
 }

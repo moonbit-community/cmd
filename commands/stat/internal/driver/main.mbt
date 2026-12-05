@@ -22,16 +22,39 @@ async fn run(args : ArrayView[String]) -> Int32 {
     return 0
   }
   guard !parsed.operands.is_empty() else { raise Failure("missing operand") }
-  guard parsed.last_value("format") is Some(text) else {
+  if parsed.contains("file-system") {
+    raise Failure("filesystem statistics are unavailable")
+  }
+  if parsed.last_value("cached") is Some(policy) && policy != "default" {
+    if policy is ("always" | "never") {
+      raise Failure(
+        "the filesystem API cannot select an attribute-cache policy",
+      )
+    }
+    raise Failure("invalid cache policy '" + policy + "'")
+  }
+  let selected = parsed
+    .last_occurrence(["format", "printf"])
+    .unwrap_or("format")
+  guard parsed.last_value(selected) is Some(text) else {
+    if parsed.contains("terse") {
+      raise Failure(
+        "terse output requires raw mode, inode, ownership and allocated blocks",
+      )
+    }
     raise Failure("choose --format for the supported stat fields")
   }
-  let fields = @format.parse(text)
+  let escapes = selected == "printf"
+  let fields = @format.parse(text, escapes~)
   let mut status = 0
   for path in parsed.operands {
     let line = @format.render(
       fields,
       path,
       follow=parsed.contains("dereference"),
+      warn=message => {
+        @stdio.stderr.text.write("stat: warning: " + message + "\n")
+      },
     ) catch {
       error => {
         report(path, error)
@@ -39,7 +62,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
         continue
       }
     }
-    @stdio.stdout.text.write(line + "\n")
+    @stdio.stdout.write(line)
+    if !escapes {
+      @stdio.stdout.text.write("\n")
+    }
   }
   status
 }

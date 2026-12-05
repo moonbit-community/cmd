@@ -12,6 +12,8 @@ pub fn eval(Expr, @json.Json) -> Iter[@json.Json] raise
 
 pub fn evaluate(Expr, @json.Json, Env) -> Stream
 
+pub fn parse_number(String) -> @json.Json?
+
 // Errors
 pub(all) suberror CompileError {
   Undefined(String, String, Int32, String)
@@ -37,6 +39,19 @@ pub fn InterpreterError::to_string(Self) -> String
 pub impl Show for InterpreterError
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum BinaryMath {
+  Power
+  Atan2
+  Hypot
+  Minimum
+  Maximum
+  Fmod
+  PositiveDifference
+  CopySign
+  Scale
+}
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum BinaryOp {
   Add
@@ -67,6 +82,20 @@ pub struct Closure {
   params : Array[String]
   scope : Env
   checking : @ref.Ref[Bool]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum Conversion {
+  IsFinite
+  IsInfinite
+  IsNormal
+  IsNan
+  ToNumber
+  ToBoolean
+  Utf8Length
+  Trim
+  TrimLeft
+  TrimRight
 }
 
 pub struct Env {
@@ -102,6 +131,10 @@ pub(all) enum Expr {
   Operation(Expr, BinaryOp, Expr)
   Length
   Keys
+  UnsortedKeys
+  SelectInput(InputKind)
+  Convert(Conversion)
+  SearchSorted(Expr)
   Values
   Type
   Empty
@@ -117,6 +150,9 @@ pub(all) enum Expr {
   GroupBy(Expr)
   Combinations
   Transpose
+  Negate(Expr)
+  UnaryMath(UnaryMath)
+  BinaryMath(BinaryMath, Expr, Expr)
   Add
   Floor
   Sqrt
@@ -133,7 +169,7 @@ pub(all) enum Expr {
   EndsWith(String)
   Contains(Expr)
   Inside(Expr)
-  Has(String)
+  Has(Expr)
   In(Expr)
   ToEntries
   FromEntries
@@ -221,6 +257,20 @@ pub fn Expr::to_string(Self) -> String
 pub impl Show for Expr
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum InputKind {
+  Arrays
+  Objects
+  Iterables
+  Booleans
+  Numbers
+  Normals
+  Finites
+  Strings
+  Nulls
+  Scalars
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum Literal {
   Null
   Bool(Bool)
@@ -255,6 +305,30 @@ pub struct Stream {
   empty : Bool
 }
 pub fn Stream::step(Self) -> Step
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum UnaryMath {
+  Absolute
+  Trunc
+  NearestEven
+  Exp2
+  Exp10
+  Expm1
+  Log1p
+  Log2
+  Log10
+  Cbrt
+  Sinh
+  Cosh
+  Tanh
+  Asinh
+  Acosh
+  Atanh
+  Frexp
+  Modf
+  Significand
+  Logb
+}
 
 // Type aliases
 

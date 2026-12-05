@@ -3,10 +3,12 @@ package "cli/find/internal/expression"
 
 import {
   "cli/core/fsops",
-  "moonbitlang/core/string",
+  "cli/core/fswalk",
 }
 
 // Values
+pub fn parse_format(String) -> Array[FormatPart] raise ParseError
+
 pub fn size_units(Int64, UInt64) -> UInt64
 
 // Errors
@@ -17,8 +19,10 @@ pub(all) suberror ParseError {
 // Types and methods
 pub(all) enum Action {
   Print(Bool)
-  Exec(Array[String], Bool)
+  Format(Array[FormatPart])
+  Exec(Array[String], Int32?)
   Delete
+  Quit
 }
 
 pub(all) enum Comparison {
@@ -29,8 +33,8 @@ pub(all) enum Comparison {
 
 pub(all) enum Expression {
   Always(Bool)
-  Name(@string.Regex)
-  Path(@string.Regex)
+  Name(@fswalk.Glob)
+  Path(@fswalk.Glob)
   Kind(Char)
   Empty
   Size(Comparison, UInt64, UInt64)
@@ -50,6 +54,11 @@ pub(all) enum Expression {
 pub fn Expression::contains_prune(Self) -> Bool
 pub fn Expression::optimize(Self) -> Self
 
+pub(all) enum FormatPart {
+  Literal(Bytes)
+  Field(Char, Int32, Int32?, Bool, Bool, String)
+}
+
 pub(all) struct Parser {
   tokens : Array[String]
   now : @fsops.FileTimestamp
@@ -58,7 +67,7 @@ pub(all) struct Parser {
   mut max_depth : Int32
   mut depth_first : Bool
   mut explicit_depth : Bool
-  mut action : Action?
+  actions : Array[Action]
 }
 pub fn Parser::parse_or(Self) -> Expression raise ParseError
 pub fn Parser::peek(Self) -> String?

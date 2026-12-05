@@ -1,11 +1,13 @@
 {
   "schema": 1,
   "command": "mkdir",
-  "help": "Usage: mkdir [-p] [-m MODE] [-v] DIRECTORY...\n{{help:help:0}}\n{{help:version:0}}\nMODE accepts octal or symbolic permissions (rwxXst, copied classes and comma clauses).\nSticky-only +t yields 1755 on Linux and 1777 on macOS; a=rwx,+t yields 1777.\nOmitted-who expressions requiring the process umask are unavailable.\nNew POSIX parents failing public write/search checks cause status 2; created parents remain.\nPassing access checks does not establish GNU parent-mode parity under restrictive umasks or ACLs.\nWindows explicit modes reject before creation; -p existing directories remain no-ops.\nOrdinary option/operand errors exit 1; capability refusals exit 2.\n",
+  "help": "Usage: mkdir [-p] [-m MODE] [-v] [-Z] DIRECTORY...\n{{help:context:0}}\n{{help:help:0}}\n{{help:version:0}}\nMODE accepts octal or symbolic permissions (rwxXst, copied classes and comma clauses).\nSticky-only +t yields 1755 on Linux and 1777 on macOS; a=rwx,+t yields 1777.\nOmitted-who expressions requiring the process umask are unavailable.\nNew POSIX parents failing public write/search checks cause status 2; created parents remain.\nPassing access checks does not establish GNU parent-mode parity under restrictive umasks or ACLs.\nWindows explicit modes reject before creation; -p existing directories remain no-ops.\nOrdinary option/operand errors exit 1; capability refusals exit 2.\n",
   "catalog_options": [
     "mode",
     "parents",
-    "verbose"
+    "verbose",
+    "context",
+    "default-context"
   ],
   "options": [
     {
@@ -45,6 +47,32 @@
       "allow_attached": false
     },
     {
+      "name": "default-context",
+      "aliases": [
+        "-Z"
+      ],
+      "value": "none",
+      "description": "Use the default directory label.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "--context"
+      ],
+      "value": "optional",
+      "description": "Use default directory labeling. An explicit context emits the pinned build’s unavailable-labeling warning.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -Z, --context[=CTX]  Use default labeling or request an explicit context."
+      ]
+    },
+    {
       "name": "help",
       "aliases": [
         "--help"
@@ -76,10 +104,13 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "parents",
+        "default-context",
+        "context",
         "mode",
+        "parents",
         "verbose",
-        "help"
+        "help",
+        "version"
       ]
     }
   ]

@@ -1,5 +1,6 @@
 import {
   "cli/sort/internal/decimal",
+  "cli/core/filevercmp",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/crypto",

@@ -262,11 +262,6 @@ fn pad_left(text : String, width : Int32) -> String {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("cmp \{MODULE_VERSION}\n")
-    return
-  }
   let args = @env.args()[1:]
   let parsed = @cli.parse(args, option_specs()) catch {
     @cli.CliError(option~, message~, ..) => {
@@ -277,6 +272,10 @@ pub async fn run_main() -> Unit {
   }
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
+    return
+  }
+  if parsed.contains("version") {
+    @stdio.stdout.text.write("cmp \{MODULE_VERSION}\n")
     return
   }
   let files = parsed.operands

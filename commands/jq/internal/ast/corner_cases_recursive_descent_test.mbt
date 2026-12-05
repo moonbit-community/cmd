@@ -30,7 +30,7 @@ test "corner: recursive descent with filter" {
   debug_inspect(
     test_query("[.. | numbers]", "{\"a\":1,\"b\":{\"c\":2,\"d\":\"x\"}}"),
     content=(
-      #|"EvalError: EvalError(\"Undefined function: numbers\")"
+      #|"Array([Number(1), Number(2)])"
     ),
   )
 }

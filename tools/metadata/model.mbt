@@ -3,6 +3,7 @@
 priv struct OptionMetadata {
   name : String
   parser_name : String?
+  parser_spellings : Bool?
   parser_long : String?
   parser_action : String?
   aliases : Array[String]
@@ -143,6 +144,13 @@ fn validate(metadata : Metadata) -> Unit raise {
     }) else {
       fail("invalid option alias: " + option.name)
     }
+    if option.parser_spellings == Some(true) &&
+      !option.aliases.all(s => {
+        (s.length() == 2 && s[1] != '-') ||
+        (s.has_prefix("--") && s.length() > 2 && !s.contains("="))
+      }) {
+      fail("invalid parser spelling: " + option.name)
+    }
     if option.short is Some(short) {
       guard short.length() == 1 else { fail("invalid short option") }
     }
@@ -170,6 +178,10 @@ fn validate(metadata : Metadata) -> Unit raise {
   guard names.contains("help") && names.contains("version") else {
     fail("missing metadata options")
   }
+  guard Set(metadata.catalog_options).length() ==
+    metadata.catalog_options.length() else {
+    fail("duplicate catalog option: " + metadata.command)
+  }
   if metadata.readme_options is Some(selected) {
     for name in selected {
       guard names.contains(name) else { fail("missing README option: " + name) }
@@ -190,7 +202,11 @@ fn validate(metadata : Metadata) -> Unit raise {
         .iter()
         .find_first(option => option.name == name)
         .unwrap()
-      guard ["none", "required"].contains(option.value) else {
+      if option.parser_spellings == Some(true) && table.kind is Some(_) {
+        fail("explicit spellings require a core CLI option table")
+      }
+      guard ["none", "required"].contains(option.value) ||
+        (option.value == "optional" && table.kind is None) else {
         fail("special value grammar requires a command adapter")
       }
     }

@@ -79,7 +79,7 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "date 0.1.8\n",
+      "expected_stdout_text": "date 0.1.9\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
@@ -340,14 +340,12 @@
       "environment": {
         "TZ": "UTC"
       },
-      "expected_status": 1,
-      "expected_stdout_text": "",
-      "comparison": "boundary",
+      "expected_status": 0,
+      "expected_stdout_text": "1\n",
+      "comparison": "contract",
       "normalizations": [],
-      "source_version": "2026-10-11 command repair edge contract",
-      "expected_stderr_contains": "unsupported format",
-      "diagnostic_reason": "Explicit limitation, no substituted timestamp or partial formatted output.",
-      "expected_rejection": "unsupported format"
+      "source_version": "GNU coreutils 9.11 calendar quarter",
+      "expected_stderr_text": ""
     },
     {
       "id": "repair-edge-date-dst-gap",
@@ -551,7 +549,7 @@
         "help"
       ],
       "source_version": "workspace cli/date@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n  -u, --utc           use UTC\n  -d, --date=TEXT     ISO date/time or @SECONDS (up to 9 fractional digits)\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n  -R, --rfc-email     RFC email timestamp\n      --help          display this help and exit\n      --version       display version and exit\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %Z %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "expected_stdout_text": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n  -u, --utc, --universal  Use UTC.\n  -d, --date=TEXT     ISO date/time or @SECONDS (up to 9 fractional digits)\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n  -R, --rfc-email     RFC email timestamp\n  -r, --reference=FILE  Use FILE's modification time.\n      --rfc-3339=PRECISION  Use date, seconds or ns precision.\n  -f FILE, --file=FILE  Format each input date on its own line.\n      --help          display this help and exit\n      --version       display version and exit\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -643,6 +641,427 @@
       "normalizations": [],
       "source_version": "Retained Shanghai TZif; Unix timestamp with explicit nanoseconds and TZDIR file resolution.",
       "oracle": true
+    },
+    {
+      "id": "upstream-date-reference",
+      "command": "date",
+      "args": [
+        "--universal",
+        "--reference=stamp",
+        "+%F %T"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "2021-01-01 00:00:00\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "reference"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-date-rfc-3339",
+      "command": "date",
+      "args": [
+        "-u",
+        "-d",
+        "@1.123",
+        "--rfc-3339=ns"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "1970-01-01 00:00:01.123000000+00:00\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "rfc-3339"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-date-iso-weeks",
+      "command": "date",
+      "args": [
+        "-u",
+        "-r",
+        "stamp",
+        "+%G-W%V-%u %g %U %W %q"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "2020-W53-5 20 00 00 1\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "reference"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-date-locale-clock",
+      "command": "date",
+      "args": [
+        "-u",
+        "-d",
+        "@0",
+        "+%c|%x|%X|%I|%l|%k|%p|%P|%r"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "Thu Jan  1 00:00:00 1970|01/01/70|00:00:00|12|12| 0|AM|am|12:00:00 AM\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "date"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-date-offsets",
+      "command": "date",
+      "args": [
+        "-u",
+        "-d",
+        "@0",
+        "+%z %:z %::z %:::z"
+      ],
+      "files": [
+        {
+          "path": "stamp",
+          "content_text": "test",
+          "atime": "202001010000.00",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "+0000 +00:00 +00:00:00 +00\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "date"
+      ],
+      "oracle": true
+    },
+    {
+      "id": "upstream-date-files-stdin",
+      "command": "date",
+      "args": [
+        "-uf",
+        "-",
+        "+%s"
+      ],
+      "files": [],
+      "stdin_text": "@0\n  @1  \n@-0.1",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "0\n1\n-1\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-files-invalid-continues",
+      "command": "date",
+      "args": [
+        "--file=dates",
+        "+%s"
+      ],
+      "files": [
+        {
+          "path": "dates",
+          "content_text": "@0\ninvalid\n@2\n@3"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "0\n2\n3\n",
+      "expected_stderr_text": "date: invalid date 'invalid'\n"
+    },
+    {
+      "id": "upstream-date-files-empty-lines",
+      "command": "date",
+      "args": [
+        "-uf-",
+        "+%T"
+      ],
+      "files": [],
+      "stdin_text": "\n \n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "00:00:00\n00:00:00\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-files-empty",
+      "command": "date",
+      "args": [
+        "--file",
+        "-",
+        "+%s"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-files-last-source",
+      "command": "date",
+      "args": [
+        "-fabsent",
+        "--file=valid",
+        "+%F"
+      ],
+      "files": [
+        {
+          "path": "valid",
+          "content_text": "1970-01-02\n@0"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "1970-01-02\n1970-01-01\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-files-missing",
+      "command": "date",
+      "args": [
+        "-f",
+        "absent",
+        "+%s"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "date: absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-date-files-source-conflict",
+      "command": "date",
+      "args": [
+        "-f",
+        "missing",
+        "-d",
+        "@0",
+        "+%s"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file",
+        "date"
+      ],
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "date: the options to specify dates for printing are mutually exclusive\nTry 'date --help' for more information.\n"
+    },
+    {
+      "id": "upstream-date-files-rfc",
+      "command": "date",
+      "args": [
+        "-uf-",
+        "--rfc-3339=ns"
+      ],
+      "files": [],
+      "stdin_text": "@0.123456789\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file",
+        "rfc-3339"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "1970-01-01 00:00:00.123456789+00:00\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-default-dst-winter",
+      "command": "date",
+      "args": [
+        "-d",
+        "@1577836800",
+        "+%z %Z"
+      ],
+      "files": [
+        {
+          "path": "zones",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "TZ": "EST5EDT",
+        "TZDIR": "${WORK}/zones",
+        "LC_ALL": "C"
+      },
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "-0500 EST\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "date"
+      ]
+    },
+    {
+      "id": "upstream-date-default-dst-summer",
+      "command": "date",
+      "args": [
+        "-d",
+        "@1593561600",
+        "+%z %Z"
+      ],
+      "files": [
+        {
+          "path": "zones",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "TZ": "EST5EDT",
+        "TZDIR": "${WORK}/zones",
+        "LC_ALL": "C"
+      },
+      "host_platforms": [
+        "linux"
+      ],
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "-0400 EDT\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "date"
+      ]
     }
   ]
 }

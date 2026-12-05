@@ -2,11 +2,14 @@
 package "cli/core/fsops"
 
 import {
+  "cli/core/cli",
   "moonbitlang/async/fs",
   "moonbitlang/core/debug",
 }
 
 // Values
+pub fn backup_control(String?) -> BackupControl raise FsOpError
+
 pub async fn backup_destination(String, BackupControl, suffix? : String) -> String?
 
 pub fn basename(String) -> String
@@ -18,6 +21,8 @@ pub fn current_timestamp() -> FileTimestamp
 pub fn destination_in(String, String) -> String
 
 pub fn dirname(String) -> String
+
+pub async fn distinct_entries(String, String) -> Bool
 
 pub async fn ensure_not_nested_destination(String, String) -> Unit
 
@@ -31,6 +36,8 @@ pub fn overwrite_decision(UpdateMode, FileTimestamp, FileTimestamp?) -> Overwrit
 
 pub fn parse_backup_control(String) -> BackupControl raise FsOpError
 
+pub fn parse_transfer_options(String, ArrayView[String], ArrayView[@cli.OptionSpec], observe? : (String, String?) -> Unit raise @cli.CliError) -> (@cli.ParsedArgs, UpdateMode) raise FsOpError
+
 pub fn parse_update_mode(String) -> UpdateMode raise FsOpError
 
 pub fn path_in(String, String) -> String
@@ -40,6 +47,14 @@ pub async fn read_file_timestamp(String, TimestampKind, follow_symlink? : Bool) 
 pub async fn remove_path(String, Bool) -> Unit
 
 pub async fn restore_backup(String, String) -> Unit
+
+pub fn strip_source_slashes(String) -> String
+
+pub fn transfer_backup(String, @cli.ParsedArgs, UpdateMode, no_clobber~ : Bool) -> BackupControl raise FsOpError
+
+pub async fn transfer_destination_kind(String, follow_directory_link~ : Bool) -> @fs.FileKind?
+
+pub async fn transfer_operands(String, Array[String], Array[String], no_target_directory~ : Bool) -> (ArrayView[String], String) raise FsOpError
 
 // Errors
 pub(all) suberror FsOpError {

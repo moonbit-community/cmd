@@ -91,16 +91,6 @@ async fn run_case(
     expand_fixture_args(fixture.args, http_base, https_base),
     candidate_root,
   )
-  let networked = fixture.args.any(arg => {
-      arg.contains("${HTTP_BASE}") || arg.contains("${HTTPS_BASE}")
-    }) ||
-    fixture.files.any(file => {
-      file.content_hex
-      .unwrap_or("")
-      .to_lower()
-      .contains("247b485454505f424153457d") ||
-      file.content_text.unwrap_or("").contains("${HTTP_BASE}")
-    })
   let candidate_before = if fixture.expected_rejection is Some(_) ||
     fixture.expected_files
     .unwrap_or([])
@@ -158,7 +148,7 @@ async fn run_case(
     "--rm",
     "-i",
     "--network",
-    if networked {
+    if @harness.is_network_case(fixture) {
       "host"
     } else {
       "none"
@@ -313,15 +303,27 @@ async fn run_case(
   if !unreadable_inputs.is_empty() && !dimensions.contains("mode") {
     dimensions.push("mode")
   }
+  let archive_outputs = fixture.expected_files
+    .unwrap_or([])
+    .filter(file => file.archive_members is Some(_))
+    .map(file => file.path)
+  let tar_record_outputs = fixture.expected_files
+    .unwrap_or([])
+    .filter(file => file.tar_records is Some(_))
+    .map(file => file.path)
   let candidate_files = snapshot(
     candidate_root,
     observe=dimensions,
     unreadable_inputs~,
+    archive_outputs~,
+    tar_record_outputs~,
   )
   let oracle_files = snapshot(
     oracle_root,
     observe=dimensions,
     unreadable_inputs~,
+    archive_outputs~,
+    tar_record_outputs~,
   )
   if !snapshots_equal(candidate_files, oracle_files) {
     failures.push(

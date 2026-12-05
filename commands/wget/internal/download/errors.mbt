@@ -1,16 +1,16 @@
 ///|
-pub fn retryable_failure(kind : TransferErrorKind, status : Int32?) -> Bool {
+pub fn retryable_failure(
+  kind : TransferErrorKind,
+  status : Int32?,
+  retry_on_status~ : ArrayView[Int32] = [],
+) -> Bool {
   match kind {
     ConnectionFailure
     | EmptyReplyFailure
     | ReceiveFailure
     | PartialBodyFailure
     | TimeoutFailure => true
-    HttpStatusFailure =>
-      match status {
-        Some(408 | 429 | 500 | 502 | 503 | 504) => true
-        _ => false
-      }
+    HttpStatusFailure => status is Some(code) && retry_on_status.contains(code)
     InvalidUrl
     | UnsupportedProtocol
     | InvalidMethod
@@ -18,9 +18,11 @@ pub fn retryable_failure(kind : TransferErrorKind, status : Int32?) -> Bool {
     | ProxyFailure
     | RedirectFailure
     | InputFailure
+    | UploadFailure
     | RewindFailure
     | OutputFailure
     | AuthenticationFailure
+    | FileSizeFailure
     | ProtocolFailure => false
     MalformedReplyFailure => false
   }

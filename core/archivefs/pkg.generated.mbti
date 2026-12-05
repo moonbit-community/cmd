@@ -2,7 +2,10 @@
 package "cli/core/archivefs"
 
 import {
+  "moonbitlang/core/archive/zip",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
 }
 
 // Values
@@ -10,15 +13,21 @@ pub const MAX_BYTES : Int32 = 67108864
 
 pub const MAX_ENTRIES : Int32 = 65535
 
-pub async fn collect(ArrayView[String], recursive~ : Bool) -> Array[Member]
+pub async fn collect(ArrayView[String], recursive~ : Bool, for_operand? : (Int32) -> WalkOptions, directory_for_operand? : (Int32) -> String, on_operand? : (Int32, Int32) -> Unit, inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries, preserve_names? : Bool, order_children? : (Array[String]) -> Unit raise, missing? : async (Int32, String, @os_error.Kind) -> Unit) -> Array[Member]
 
-pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool) -> Unit
+pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
+
+pub async fn open_regular(String) -> @fs.File
 
 pub async fn read_archive(String) -> Bytes
 
 pub async fn read_bounded(&@io.BinaryReader, Int32) -> Bytes
 
+pub async fn walk(ArrayView[String], recursive~ : Bool, sort_children? : Bool, for_operand? : (Int32) -> WalkOptions, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
+
 pub async fn write_archive(String, BytesView) -> Unit
+
+pub async fn zip_directory(Int64, async (@zip.ReadRange) -> BytesView) -> @zip.Directory
 
 // Errors
 pub(all) suberror ArchiveError {
@@ -29,12 +38,36 @@ pub(all) suberror ArchiveError {
 pub(all) enum Content {
   Regular(BytesView)
   Directory
+  HardLink(String)
   Special
 }
+
+pub(all) enum DirectoryEntries {
+  AllChildren
+  OnlyChild(String)
+  DirectoryOnly
+  OmitDirectory
+}
+
+pub struct ExtractionPlan {
+  // private fields
+}
+pub fn ExtractionPlan::add(Self, Member, directory? : String) -> ExtractionTarget? raise ArchiveError
+pub fn ExtractionPlan::new(skip_existing? : Bool, junk_paths? : Bool) -> Self
+
+pub struct ExtractionTarget {
+  // private fields
+}
+pub async fn ExtractionTarget::write(Self, String, on_create? : async (String) -> Unit) -> Unit
 
 pub(all) struct Member {
   name : String
   content : Content
+}
+
+pub(all) struct WalkOptions {
+  recursive : Bool
+  exclude : ((String) -> Bool)?
 }
 
 // Type aliases

@@ -10,99 +10,15 @@ fn has_header(headers : ArrayView[@netops.HttpHeader], name : String) -> Bool {
 }
 
 ///|
-fn without_line_endings(data : Bytes) -> Bytes {
-  let output = @buffer.Buffer(capacity=data.length())
-  for byte in data {
-    if byte != b'\r' && byte != b'\n' && byte != b'\x00' {
-      output.write_byte(byte)
-    }
-  }
-  output.to_bytes()
-}
-
-///|
-fn url_encode(data : Bytes) -> Bytes {
-  let output = @buffer.Buffer(capacity=data.length())
-  let digits = b"0123456789ABCDEF"
-  for byte in data {
-    let value = byte.to_int()
-    if (value >= 0x41 && value <= 0x5A) ||
-      (value >= 0x61 && value <= 0x7A) ||
-      (value >= 0x30 && value <= 0x39) ||
-      byte == b'-' ||
-      byte == b'.' ||
-      byte == b'_' ||
-      byte == b'~' {
-      output.write_byte(byte)
-    } else {
-      output.write_byte(b'%')
-      output.write_byte(digits[value >> 4])
-      output.write_byte(digits[value & 0x0F])
-    }
-  }
-  output.to_bytes()
-}
-
-///|
-async fn read_data(spec : DataSpec) -> Bytes {
-  match spec.kind {
-    RawData => @utf8.encode(spec.value)
-    FormData =>
-      if spec.value.has_prefix("@") {
-        without_line_endings(@fs.read_file(spec.value[1:]).binary())
-      } else {
-        @utf8.encode(spec.value)
-      }
-    BinaryData =>
-      if spec.value.has_prefix("@") {
-        @fs.read_file(spec.value[1:]).binary()
-      } else {
-        @utf8.encode(spec.value)
-      }
-    UrlEncodedData => {
-      let value = spec.value
-      if value.has_prefix("@") {
-        url_encode(@fs.read_file(value[1:]).binary())
-      } else if value.find("@") is Some(index) && index > 0 {
-        let name = value[:index].to_owned()
-        @utf8.encode(name + "=") +
-        url_encode(@fs.read_file(value[index + 1:]).binary())
-      } else if value.find("=") is Some(index) {
-        @utf8.encode(value[:index + 1].to_owned()) +
-        url_encode(@utf8.encode(value[index + 1:].to_owned()))
-      } else {
-        url_encode(@utf8.encode(value))
-      }
-    }
-  }
-}
-
-///|
-async fn request_body(options : Options) -> @netops.RequestBody {
-  if options.data_specs.length() > 0 {
-    let output = @buffer.Buffer()
-    for index, spec in options.data_specs {
-      if index > 0 {
-        output.write_byte(b'&')
-      }
-      output.write_bytesview(read_data(spec))
-    }
-    return @netops.BytesBody(output.to_bytes())
-  }
-  match options.upload_file {
-    Some("-") => @netops.StdinBody
-    Some(path) => @netops.FileBody(path)
-    None => @netops.EmptyBody
-  }
-}
-
-///|
-fn request_method(options : Options) -> @netops.HttpMethod {
+fn request_method(
+  options : Options,
+  body : @netops.RequestBody,
+) -> @netops.HttpMethod {
   match options.request_method {
     Some(request) => request
     None if options.head => @netops.Head
-    None if options.upload_file is Some(_) => @netops.Put
-    None if options.data_specs.length() > 0 => @netops.Post
+    None if body is (@netops.FileBody(_) | @netops.StdinBody) => @netops.Put
+    None if body is @netops.BytesBody(_) => @netops.Post
     None => @netops.Get
   }
 }
@@ -148,53 +64,6 @@ fn proxy_for(options : Options, url : String) -> String? {
 }
 
 ///|
-fn output_for(
-  options : Options,
-  url : String,
-  index : Int32,
-) -> @download.TransferOutput raise @netops.TransferError {
-  if index < options.output_specs.length() {
-    let path = options.output_specs[index]
-    return if path == "-" {
-      @download.StandardOutput
-    } else {
-      @download.FileOutput(
-        path~,
-        mode=@download.Truncate,
-        content_disposition=false,
-        remove_on_error=options.remove_on_error,
-      )
-    }
-  }
-  if options.remote_name {
-    let normalized = match url.find("#") {
-      Some(index) => url[:index].to_owned()
-      None => url
-    }
-    let normalized = match normalized.find("?") {
-      Some(index) => normalized[:index].to_owned()
-      None => normalized
-    }
-    if normalized.has_suffix("/") {
-      raise @netops.TransferError(
-        kind=@netops.OutputFailure,
-        message="Remote filename has no length",
-        status=None,
-        context=None,
-      )
-    }
-    let path = @netops.remote_name(url)
-    return @download.FileOutput(
-      path~,
-      mode=@download.Truncate,
-      content_disposition=options.remote_header_name,
-      remove_on_error=options.remove_on_error,
-    )
-  }
-  @download.StandardOutput
-}
-
-///|
 fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
   match kind {
     @netops.UnsupportedProtocol => 1
@@ -204,8 +73,10 @@ fn exit_code(kind : @netops.TransferErrorKind) -> Int32 {
     @netops.ConnectionFailure => 7
     @netops.MalformedReplyFailure => 8
     @netops.PartialBodyFailure => 18
+    @netops.FileSizeFailure => 63
     @netops.HttpStatusFailure | @netops.AuthenticationFailure => 22
     @netops.OutputFailure => 23
+    @netops.UploadFailure => 25
     @netops.InputFailure => 26
     @netops.RewindFailure => 65
     @netops.TimeoutFailure => 28
@@ -241,14 +112,24 @@ fn progress_text(
 
 ///|
 async fn observe_transfer(
-  show_headers : Bool,
+  dump : HeaderDump?,
   show_progress : Bool,
   interactive : Bool,
   event : @download.TransferEvent,
+  silent~ : Bool,
+  etag? : EntityTagOutput,
 ) -> Unit {
   match event {
-    @download.ResponseHeader(bytes) if show_headers =>
-      @stdio.stdout.write(bytes)
+    @download.OutputWarning(message) if !silent =>
+      config_diagnostic(message, prefix=b"Warning: ")
+    @download.ResponseHeader(bytes, status~) => {
+      if dump is Some(dump) {
+        dump.write(bytes)
+      }
+      if etag is Some(output) && status >= 200 && status < 400 {
+        output.header(bytes)
+      }
+    }
     @download.ResponseStarted(..) =>
       if show_progress {
         @stdio.stderr.write(
@@ -303,7 +184,7 @@ fn reports_retry_error(
   (!options.silent || options.show_error) &&
   (
     ![@netops.HttpStatusFailure, @netops.AuthenticationFailure].contains(kind) ||
-    options.fail
+    !(options.fail is Allow)
   )
 }
 
@@ -313,6 +194,18 @@ fn error_message(
   message : String,
   context : @netops.TransferFailureContext?,
 ) -> String {
+  if kind == @netops.EmptyReplyFailure {
+    return "Empty reply from server"
+  }
+  if kind == @netops.PartialBodyFailure &&
+    context is Some({ framing: Some(Chunked), .. }) {
+    return "transfer closed with outstanding read data remaining"
+  }
+  if kind == @netops.UnsupportedProtocol &&
+    message.strip_prefix("unsupported protocol '") is Some(rest) &&
+    rest.strip_suffix("'") is Some(scheme) {
+    return "Protocol \"\{scheme}\" not supported"
+  }
   if kind == @netops.PartialBodyFailure &&
     context is Some(context) &&
     context.framing is Some(@netops.FixedLength(expected)) &&
@@ -404,19 +297,93 @@ async fn transfer_one(
   url : String,
   index : Int32,
   jar : @download.CookieJar?,
+  dump? : HeaderDump,
+  etag? : EntityTagOutput,
 ) -> Int32 {
-  let body = request_body(options) catch {
-    err => {
-      if !options.silent || options.show_error {
-        @stdio.stderr.write("curl: (26) \{err}\n")
+  guard output_for(options, url, index) is Some(output) else { return 0 }
+  let upload = match options.uploads.get(index) {
+    Some("") => None
+    path => path
+  }
+  if url.length() >= 5 && url[:5].to_lower() == "file:" {
+    try {
+      let transfer = () => {
+        @download.transfer_file(
+          url,
+          output,
+          head=options.head,
+          show_headers=options.show_headers,
+          max_file_size=options.max_file_size,
+          receive_header?=dump.map(dump => bytes => dump.write(bytes)),
+          observer=event => {
+            observe_transfer(None, false, false, event, silent=options.silent)
+          },
+          range?=options.range,
+          path_as_is=options.path_as_is,
+          upload_file=upload,
+        )
       }
-      return 26
+      if options.max_time_ms is Some(limit) {
+        @async.with_timeout(limit, transfer)
+      } else {
+        transfer()
+      }
+    } catch {
+      error => {
+        let (code, message) = match error {
+          @download.FileTransferError(code, message) => (code, message)
+          @netops.TransferError(kind~, message~, ..) =>
+            (exit_code(kind), message)
+          @async.TimeoutError => (28, "Operation timed out")
+          other => (37, other.to_string())
+        }
+        if !message.is_empty() && (!options.silent || options.show_error) {
+          @stdio.stderr.write("curl: (\{code}) \{message}\n")
+        }
+        return code
+      }
     }
+    return 0
+  }
+  let initial_body = match upload {
+    Some("-") => @netops.StdinBody
+    Some(path) => @netops.FileBody(path)
+    None => options.body
+  }
+  let (url, body) = match initial_body {
+    @netops.BytesBody(data) if options.get => {
+      let end = data.find(b"\x00").unwrap_or(data.length())
+      let query = query_text(data[:end]) catch {
+        _ => {
+          if !options.silent || options.show_error {
+            @stdio.stderr.write(
+              "curl: (3) URL rejected: Malformed input to a URL function\n",
+            )
+          }
+          return 3
+        }
+      }
+      (append_query(url, query), @netops.EmptyBody)
+    }
+    body =>
+      (
+        match options.query {
+          Some(query) => append_query(url, query)
+          None => url
+        },
+        body,
+      )
   }
   let headers : Array[@netops.HttpHeader] = []
-  if !has_header(options.headers, "user-agent") &&
+  if options.user_agent != Some("") &&
+    !has_header(options.headers, "user-agent") &&
     !options.suppressed_headers.contains("user-agent") {
-    headers.push(@netops.http_header("User-Agent", "curl/8.22.0"))
+    headers.push(
+      @netops.http_header(
+        "User-Agent",
+        options.user_agent.unwrap_or("curl/8.22.0"),
+      ),
+    )
   }
   headers.append(options.headers)
   let explicit_cookies = options.cookies.filter(value => value.contains("="))
@@ -427,29 +394,21 @@ async fn transfer_one(
   }
   if !has_header(headers, "accept") &&
     !options.suppressed_headers.contains("accept") {
-    headers.push(@netops.http_header("Accept", "*/*"))
-  }
-  if options.data_specs.length() > 0 &&
-    !has_header(headers, "content-type") &&
-    !options.suppressed_headers.contains("content-type") {
     headers.push(
-      @netops.http_header("Content-Type", "application/x-www-form-urlencoded"),
+      @netops.http_header(
+        "Accept",
+        if options.json {
+          "application/json"
+        } else {
+          "*/*"
+        },
+      ),
     )
   }
-  let output = try {
-    if options.head {
-      @download.DiscardOutput
-    } else {
-      output_for(options, url, index)
-    }
-  } catch {
-    @netops.TransferError(kind~, message~, ..) => {
-      let code = exit_code(kind)
-      if !options.silent || options.show_error {
-        @stdio.stderr.write("curl: (\{code}) \{message}\n")
-      }
-      return code
-    }
+  if options.json &&
+    !has_header(headers, "content-type") &&
+    !options.suppressed_headers.contains("content-type") {
+    headers.push(@netops.http_header("Content-Type", "application/json"))
   }
   let transfer_output : TransferOutput = {
     original: output,
@@ -467,7 +426,9 @@ async fn transfer_one(
     @download.StandardOutput => true
     _ => false
   }
-  let show_progress = !options.silent && !(writes_stdout && stdout_terminal)
+  let show_progress = options.progress_meter &&
+    !options.silent &&
+    !(writes_stdout && stdout_terminal)
   let mut attempt = 0
   let retry_started = @async.now()
   let (basic_user, basic_password) = match options.user {
@@ -509,8 +470,13 @@ async fn transfer_one(
         transfer_output.for_attempt(),
         @download.options(
           utf8_hosts=utf8_hosts(),
-          request_method=request_method(options),
+          path_as_is=options.path_as_is,
+          show_headers=options.show_headers,
+          head_response=options.head,
+          request_method=request_method(options, body),
+          http_version=options.http_version,
           headers~,
+          range?=options.range,
           suppressed_headers=options.suppressed_headers,
           body~,
           redirects=if options.location {
@@ -525,12 +491,17 @@ async fn transfer_one(
             @download.NoRedirects
           },
           preserve_method_on_redirect=options.request_method is Some(_),
+          keep_post=options.keep_post,
+          referer?=options.referer,
+          auto_referer=options.auto_referer,
           verify_tls=!options.insecure,
           proxy_url?,
           connect_timeout_ms=options.connect_timeout_ms,
           idle_timeout_ms=options.idle_timeout_ms,
           max_time_ms?=options.max_time_ms,
-          fail_on_http_error=options.fail,
+          max_file_size=options.max_file_size,
+          ignore_content_length=options.ignore_content_length,
+          fail_on_http_error=options.fail is DropBody,
           cookie_jar?=jar,
           cookie_data?,
           basic_user?,
@@ -538,12 +509,26 @@ async fn transfer_one(
         ),
         observer=event => {
           transfer_output.observe(event)
-          observe_transfer(options.head, show_progress, stderr_terminal, event)
+          observe_transfer(
+            dump,
+            show_progress,
+            stderr_terminal,
+            event,
+            silent=options.silent,
+            etag?,
+          )
         },
       )
     catch {
       @netops.TransferError(kind~, message~, status~, context~) => {
-        let diagnostic = error_message(kind, message, context)
+        let diagnostic = match (kind, status) {
+          (
+            @netops.HttpStatusFailure
+            | @netops.AuthenticationFailure,
+            Some(status),
+          ) => "The requested URL returned error: \{status}"
+          _ => error_message(kind, message, context)
+        }
         if attempt < options.retry_count && can_retry(options, kind, status) {
           let next_attempt = attempt + 1
           let retry_delay = retry_delay(options, next_attempt)
@@ -578,7 +563,7 @@ async fn transfer_one(
         }
         transfer_output.cleanup_after_failure()
         let code = exit_code(kind)
-        if !options.silent || options.show_error {
+        if !diagnostic.is_empty() && (!options.silent || options.show_error) {
           @stdio.stderr.write("curl: (\{code}) \{diagnostic}\n")
         }
         return code
@@ -592,6 +577,12 @@ async fn transfer_one(
       }
     } noraise {
       value => value
+    }
+    let failed_with_body = options.fail is KeepBody && result.status >= 400
+    if failed_with_body && (!options.silent || options.show_error) {
+      @stdio.stderr.write(
+        "curl: (22) The requested URL returned error: \{result.status}\n",
+      )
     }
     if attempt < options.retry_count && retryable_http_status(result.status) {
       let next_attempt = attempt + 1
@@ -621,20 +612,56 @@ async fn transfer_one(
         continue
       }
     }
+    if failed_with_body {
+      transfer_output.cleanup_after_failure()
+      return 22
+    }
     return 0
   }
 }
 
 ///|
 async fn run(options : Options) -> Int32 {
+  if options.version {
+    @stdio.stdout.write("curl \{MODULE_VERSION}\n")
+    return 0
+  }
   if options.help {
     @stdio.stdout.write(metadata_help())
     return 0
   }
   if options.urls.is_empty() {
-    @stdio.stderr.write("curl: try 'curl --help' for more information\n")
+    if @env.args().length() > 1 {
+      @stdio.stderr.write("curl: (2) no URL specified\n")
+    }
+    @stdio.stderr.write(
+      "curl: try 'curl --help' or 'curl --manual' for more information\n",
+    )
     return 2
   }
+  if options.etag_compare is Some(path) {
+    if etag_condition(path, options.silent) is Some(header) {
+      options.headers.push(header)
+    }
+  }
+  let etag = match options.etag_save {
+    None => None
+    Some(path) => {
+      guard EntityTagOutput::open(path, options) is Some(output) else {
+        if !options.silent || options.show_error {
+          config_diagnostic("no transfer performed")
+        }
+        return 26
+      }
+      Some(output)
+    }
+  }
+  defer (if etag is Some(output) { output.close() })
+  let dump = match options.dump_header {
+    Some(path) => Some(HeaderDump::open(path, options.create_dirs))
+    None => None
+  }
+  defer (if dump is Some(dump) { dump.close() })
   let jar = if options.cookies.is_empty() && options.cookie_jar is None {
     None
   } else {
@@ -642,13 +669,19 @@ async fn run(options : Options) -> Int32 {
   }
   let mut status = 0
   for index, url in options.urls {
-    status = transfer_one(options, url, index, jar)
+    status = transfer_one(options, url, index, jar, dump?, etag?)
     if options.cookie_jar is Some(path) && jar is Some(jar) {
       jar.save(path) catch {
         // Like curl, cookie-jar persistence does not change transfer status.
         _ => ()
       }
     }
+    if status != 0 && options.fail_early {
+      return status
+    }
+  }
+  if options.outputs.length() > options.urls.length() && !options.silent {
+    @stdio.stderr.write("Warning: Got more output options than URLs\n")
   }
   status
 }
@@ -656,18 +689,22 @@ async fn run(options : Options) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  if metadata_args is ["--version" | "-V"] {
     @stdio.stdout.write("curl \{MODULE_VERSION}\n")
     return
   }
-  if metadata_args == ["--help"] {
+  if metadata_args is ["--help" | "-h"] {
     @stdio.stdout.write(metadata_help())
     return
   }
   let file_headers : Set[Int32] = Set([])
+  let data = RequestData::new()
+  let initial = default_options()
   let options = parse_options(
-    configured_arguments(@env.args()[1:], file_headers~),
+    configured_arguments(@env.args()[1:], file_headers~, data~, options=initial),
     file_headers~,
+    data~,
+    options=initial,
   ) catch {
     ConfigOptionError(option, reason) => {
       @stdio.stderr.write(
@@ -695,6 +732,13 @@ pub async fn run_main() -> Unit {
       @env.exit(2)
       return
     }
+    MethodConflict(requested, earlier, quiet~) => {
+      if !quiet {
+        warn_method_conflict(requested, earlier)
+      }
+      @env.exit(2)
+      return
+    }
     UsageError(message) => {
       @stdio.stderr.write("curl: option error: \{message}\n")
       @env.exit(2)
@@ -706,7 +750,18 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let status = run(options)
+  let status = run(options) catch {
+    OutputSetupError(detail) =>
+      output_setup_failure(
+        options, 23, detail, "Failed writing received data to disk/application",
+      )
+    RemoteNameError(code, reason) =>
+      output_setup_failure(
+        options, code, "Failed to extract a filename from the URL to use for storage",
+        reason,
+      )
+    err => raise err
+  }
   if status != 0 {
     @env.exit(status)
   }

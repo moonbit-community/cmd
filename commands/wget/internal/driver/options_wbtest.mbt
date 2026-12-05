@@ -110,7 +110,7 @@ test "timeout options reject invalid and out-of-range timers" {
       ["--connect-timeout=nan", "https://example.test"],
       ["--read-timeout=inf", "https://example.test"],
       ["--idle-timeout=2147483.648", "https://example.test"],
-      ["--waitretry=0", "https://example.test"],
+      ["--waitretry=25d", "https://example.test"],
     ] {
     try parse_options(args) catch {
       UsageError(_) => ()

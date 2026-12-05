@@ -213,6 +213,7 @@ async test "oracle inventories retain missing executable failures hidden by pipe
   let (_, profile) = lifecycle_oracle_profile(root)
   let markers = [
     ("SED", "sed (GNU sed) 4.9"),
+    ("PROCPS", "free from procps-ng 4.0.4"),
     ("RIPGREP", "ripgrep 15.1.0"),
     ("UTIL_LINUX", "hexdump from util-linux 2.40"),
     ("UTIL_LINUX", "column from util-linux 2.40"),
@@ -221,11 +222,12 @@ async test "oracle inventories retain missing executable failures hidden by pipe
     ("FINDUTILS", "xargs (GNU findutils) 4.10.0"),
     ("TYPST", "typst 0.15.1"),
   ]
-  let sources = ["SED", "RIPGREP", "UTIL_LINUX", "FINDUTILS", "TYPST"].map(project => {
-    project,
-    version: "fixture",
-    sha256: sha256_text(project),
-  })
+  let sources = ["SED", "PROCPS", "RIPGREP", "UTIL_LINUX", "FINDUTILS", "TYPST"].map(project => {
+      project,
+      version: "fixture",
+      sha256: sha256_text(project),
+    },
+  )
   let versions = markers.map(pair => pair.1).join("\n") + "\n"
   let complete = {
     ..profile,

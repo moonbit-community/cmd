@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "make",
-  "help": "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n{{help:help:0}}\n{{help:version:0}}\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\n",
+  "help": "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n{{help:stop:0}}\n{{help:no-silent:0}}\n{{help:compatibility:0}}\n{{help:help:0}}\n{{help:version:0}}\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n",
   "catalog_options": [
     "always-make",
     "directory",
@@ -10,15 +10,28 @@
     "keep-going",
     "just-print",
     "silent",
-    "what-if"
+    "what-if",
+    "stop",
+    "no-silent",
+    "compatibility"
   ],
-  "readme_options": ["file","C","just-print","j","k","always-make","help","version"],
+  "readme_options": [
+    "file",
+    "C",
+    "just-print",
+    "j",
+    "k",
+    "always-make",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "file",
       "aliases": [
         "-f",
-        "--file"
+        "--file",
+        "--makefile"
       ],
       "value": "required",
       "description": "Select a makefile.",
@@ -41,7 +54,9 @@
       "name": "just-print",
       "aliases": [
         "-n",
-        "--just-print"
+        "--just-print",
+        "--dry-run",
+        "--recon"
       ],
       "value": "none",
       "description": "Print recipes; recursive and `+` recipes still execute.",
@@ -53,7 +68,8 @@
       "name": "silent",
       "aliases": [
         "-s",
-        "--silent"
+        "--silent",
+        "--quiet"
       ],
       "value": "none",
       "description": "Suppress recipe echo.",
@@ -107,7 +123,9 @@
       "name": "W",
       "aliases": [
         "-W",
-        "--what-if"
+        "--what-if",
+        "--assume-new",
+        "--new-file"
       ],
       "value": "required",
       "description": "Treat FILE as newly modified.",
@@ -132,7 +150,8 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-v"
       ],
       "value": "none",
       "description": "Show help / package version.",
@@ -140,6 +159,48 @@
       "allow_attached": false,
       "help_lines": [
         "      --version   display version and exit"
+      ]
+    },
+    {
+      "name": "stop",
+      "aliases": [
+        "-S",
+        "--stop",
+        "--no-keep-going"
+      ],
+      "value": "none",
+      "description": "Stop on the first failed target, overriding an earlier -k.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -S, --stop  Cancel an earlier --keep-going."
+      ]
+    },
+    {
+      "name": "no-silent",
+      "aliases": [
+        "--no-silent"
+      ],
+      "value": "none",
+      "description": "Enable normal recipe echoing after --silent.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-silent  Restore recipe echoing."
+      ]
+    },
+    {
+      "name": "compatibility",
+      "aliases": [
+        "-b",
+        "-m"
+      ],
+      "value": "none",
+      "description": "Accept these two historical switches as GNU Make does.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -b, -m      Accept these historical compatibility switches."
       ]
     }
   ],

@@ -6,6 +6,7 @@ Query or expand a compiled terminal capability.
 
 ```sh
 moonx cli/tput -T xterm cup 2 3
+printf 'cols\ncup 2 3\n' | moonx cli/tput -S -T xterm
 ```
 
 ## Common options
@@ -16,12 +17,20 @@ moonx cli/tput -T xterm cup 2 3
 | Option | Description |
 | --- | --- |
 | `-T VALUE` | Use the specified terminal description. |
+| `-S` | Read capability commands from standard input. |
+| `-V` | Print the emulated ncurses version. |
+| `-v` | Warn about missing or extra capability parameters. |
+| `-x` | Clear the screen while keeping scrollback. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Supports boolean, numeric and byte-string capabilities, longname, clear and up to nine numeric parameters. Missing standard values retain ncurses status and output. Use -T for database dimensions. Live size, string parameters, terminal reinitialization and padding require additional terminal support.
+Several capability names can follow one another. Numeric arguments and the standard ncurses string parameters for program keys, labels, `Cs` and `Ms` are supported. With `-v`, a string capability reports missing or extra parameters. `-x clear` preserves scrollback. `-V` prints the pinned ncurses compatibility version. `--version` prints the command package version.
+
+`-S` reads ASCII-whitespace-separated capabilities from stdin. Blank lines are ignored. An absent boolean or string increments the failure count and execution continues. If any are absent, the final exit status is four plus that count, modulo 256. An unknown capability exits immediately with status 4.
+
+With no `-T`, a positive `COLUMNS` or `LINES` overrides the corresponding dimension. With all three standard streams redirected on POSIX, the command uses the database size, then defaults to 80 columns or 24 lines. Use `-T` to query the database directly. Live terminal dimensions, terminal reinitialization and timed padding require additional terminal support.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

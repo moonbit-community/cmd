@@ -23,18 +23,21 @@ Batch input items into child arguments, with optional replacement, delimiters, s
 | `-d VALUE`, `--delimiter VALUE` | Separate input items with the selected byte. |
 | `-n VALUE`, `--max-args VALUE` | Limit arguments per invocation. |
 | `-r`, `--no-run-if-empty` | Do not invoke the command for empty input. |
-| `-I VALUE`, `--replace VALUE` | Replace TEXT using logical input lines. |
-| `-P VALUE`, `--max-procs VALUE` | Run at most N batches concurrently. Default: `1`. |
+| `-I VALUE` | Replace TEXT using logical input lines. |
+| `-P VALUE`, `--max-procs VALUE` | Run at most N batches concurrently. Zero uses all available process slots. Default: `1`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-a VALUE`, `--arg-file VALUE` | Read items from FILE and pass standard input to the child. A dash reads items from stdin. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
+- `-a FILE` reads items from the file and leaves stdin available to the child. A dash reads items from stdin and gives the child EOF. `--process-slot-var=NAME` sets a different number for each concurrent child and reuses numbers as children finish. With `-n`, `-x` reports a size limit that prevents the requested batch from fitting.
+- `-o` reopens the controlling terminal for each child. It uses `/dev/tty` on POSIX. On Windows the child inherits the console and reads from `CONIN$`. If the device cannot be opened, xargs reports the host error and exits 125. An empty `-r` invocation skips the terminal open.
 - Child execution requires launcher permission. Arbitrary invalid byte sequences cannot always be transported as host arguments.
-- Default tokenization interprets quoting and backslashes; use -0 for NUL-separated filenames.
+- `-i` replaces `{}` by default. `-l` takes one logical line by default. Attached values such as `-iXX` and `-l2` change these defaults. A trailing blank joins the next line in line-count mode. `-0` keeps quotes and backslashes literal.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

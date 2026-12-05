@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: mktemp [OPTION]... [TEMPLATE]\nCreate an exclusive temporary file (0600) or directory (0700).\n  -d, --directory       create a directory\n  -p DIR, --tmpdir[=DIR] use DIR, then TMPDIR, then /tmp\n  -t                    prefer TMPDIR; reject template directories\n      --suffix=SUFFIX   append SUFFIX to a template ending in X\n  -q, --quiet           suppress creation and output errors\n      --help            display this help and exit\n      --version         display version and exit\nDefault template: tmp.XXXXXXXXXX. The final X run requires at least three Xs.\n"
+  "Usage: mktemp [OPTION]... [TEMPLATE]\nCreate an exclusive temporary file (0600) or directory (0700).\n  -d, --directory       create a directory\n  -p DIR, --tmpdir[=DIR] use DIR, then TMPDIR, then /tmp\n  -t                    prefer TMPDIR; reject template directories\n      --suffix=SUFFIX   append SUFFIX to a template ending in X\n  -q, --quiet           suppress creation and output errors\n  -u, --dry-run  Print an available name without creating it.\n      --help            display this help and exit\n      --version         display version and exit\nDefault template: tmp.XXXXXXXXXX. The final X run requires at least three Xs.\n"
 }
 
 ///|
@@ -15,5 +15,6 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("suffix"),
     @cli.flag("help"),
     @cli.flag("version"),
+    @cli.flag("dry-run", short='u'),
   ]
 }

@@ -7,6 +7,24 @@ priv suberror StreamError {
 }
 
 ///|
+priv enum Framing {
+  Plain
+  AwaitSeparator
+  Sequence
+}
+
+///|
+priv suberror SequenceError {
+  SequenceError(String)
+}
+
+///|
+priv suberror RecordBoundary {
+  Separator(String?)
+  EndOfInput(String)
+}
+
+///|
 // Retains one input chunk, one scalar token and the current nesting path.
 // Container values are never materialized; empty containers are leaf events.
 priv struct StreamInput {
@@ -27,6 +45,8 @@ priv struct StreamInput {
   mut pending : Json?
   mut initialized : Bool
   mut finished : Bool
+  mut framing : Framing
+  mut previous_space : Bool
 }
 
 ///|
@@ -41,6 +61,7 @@ fn StreamInput::new(
 fn StreamInput::pull(
   read_chunk : async () -> Bytes?,
   file_boundaries : Set[Int64],
+  sequence~ : Bool = false,
 ) -> StreamInput {
   {
     read_chunk,
@@ -60,6 +81,12 @@ fn StreamInput::pull(
     pending: None,
     initialized: false,
     finished: false,
+    framing: if sequence {
+      AwaitSeparator
+    } else {
+      Plain
+    },
+    previous_space: false,
   }
 }
 
@@ -87,6 +114,7 @@ async fn StreamInput::peek(self : StreamInput) -> Byte? {
 async fn StreamInput::take(self : StreamInput) -> Byte? {
   let byte = self.peek()
   if byte is Some(byte) {
+    self.previous_space = json_space(byte)
     self.position += 1
     self.offset += 1L
     self.advance_buffer(byte)
@@ -166,14 +194,42 @@ fn[T] StreamInput::error(
 }
 
 ///|
-async fn StreamInput::scalar(self : StreamInput) -> Json {
+async fn StreamInput::scalar(self : StreamInput, streaming : Bool) -> Json {
   let token : Array[Byte] = []
   if self.peek() == Some(b'"') {
     token.push(self.take().unwrap())
     let mut escaped = false
     for ;; {
       guard self.take() is Some(byte) else {
+        if self.framing is Sequence {
+          raise EndOfInput("Unfinished string at EOF")
+        }
         self.error("Unfinished string at EOF")
+      }
+      if self.framing is Sequence && byte == b'\x1e' {
+        if !self.frames.is_empty() {
+          raise Separator(Some("Truncated value"))
+        }
+        let partial = @utf8.decode_lossy(Bytes::from_array(token)[1:])
+        if partial.is_empty() {
+          raise Separator(None)
+        }
+        let numeric = @ast.parse_number(partial) is Some(_)
+        if !streaming {
+          raise Separator(
+            Some(
+              if numeric {
+                "Potentially truncated top-level numeric value"
+              } else {
+                "Truncated value"
+              },
+            ),
+          )
+        }
+        if numeric || partial is ("true" | "false" | "null") {
+          raise Separator(None)
+        }
+        raise Separator(Some(literal_error(partial)))
       }
       token.push(byte)
       if escaped {
@@ -190,32 +246,113 @@ async fn StreamInput::scalar(self : StreamInput) -> Json {
   } else {
     while self.peek() is Some(byte) &&
           !json_space(byte) &&
+          !(self.framing is Sequence && byte == b'\x1e') &&
           ![b'[', b']', b'{', b'}', b':', b',', b'"'].contains(byte) {
       token.push(self.take().unwrap())
     }
     let text = @utf8.decode_lossy(Bytes::from_array(token))
-    match text {
-      "true" => return Json::boolean(true)
-      "false" => return Json::boolean(false)
-      "null" => return Json::null()
-      _ => ()
+    let value = match text {
+      "true" => Some(Json::boolean(true))
+      "false" => Some(Json::boolean(false))
+      "null" => Some(Json::null())
+      _ => @ast.parse_number(text)
     }
-    match stream_number(text) {
-      Some(value) => value
-      None => {
-        let message = if text.has_prefix("t") ||
-          text.has_prefix("f") ||
-          text.has_prefix("n") {
-          "Invalid literal"
-        } else {
-          "Invalid numeric literal"
+    let next = self.peek()
+    if self.framing is Sequence {
+      let top_number = self.frames.is_empty() &&
+        value is Some(_) &&
+        !(text is ("true" | "false" | "null"))
+      if next == Some(b'\x1e') {
+        if !streaming || !self.frames.is_empty() {
+          ignore(self.take())
+          raise Separator(
+            Some(
+              if top_number {
+                "Potentially truncated top-level numeric value"
+              } else {
+                "Truncated value"
+              },
+            ),
+          )
         }
-        if self.peek() == Some(b'\n') {
-          raise StreamError(message, self.line + 1, 0)
+        if value is None {
+          ignore(self.take())
+          raise Separator(Some(literal_error(text)))
         }
-        self.error(message, next=self.peek() is Some(_))
+      } else if next is None {
+        if value is None {
+          raise EndOfInput(literal_error(text) + " at EOF")
+        }
+        if !streaming && top_number {
+          raise EndOfInput(
+            "Potentially truncated top-level numeric value at EOF",
+          )
+        }
       }
     }
+    match value {
+      Some(value) => value
+      None => {
+        let message = literal_error(text)
+        if next == Some(b'\n') {
+          raise StreamError(message, self.line + 1, 0)
+        }
+        self.error(message, next=next is Some(_))
+      }
+    }
+  }
+}
+
+///|
+fn literal_error(text : String) -> String {
+  if text.has_prefix("'") {
+    "Invalid string literal; expected \", but got '"
+  } else if text.has_prefix("t") ||
+    text.has_prefix("f") ||
+    text.has_prefix("nu") {
+    "Invalid literal"
+  } else {
+    "Invalid numeric literal"
+  }
+}
+
+///|
+fn unmatched_end(byte : Byte, streaming : Bool) -> String {
+  let message = if byte == b']' { "Unmatched ']'" } else { "Unmatched '}'" }
+  if streaming {
+    message + " at the top-level"
+  } else {
+    message
+  }
+}
+
+///|
+fn StreamInput::reset_record(self : StreamInput) -> Unit {
+  self.pending = None
+  self.frames.clear()
+  self.path.clear()
+  self.ready.clear()
+}
+
+///|
+fn StreamInput::sequence_error(
+  self : StreamInput,
+  message : String,
+  errors~ : Bool,
+  resync~ : Bool = false,
+) -> Json? raise SequenceError {
+  let detail = message +
+    " at line " +
+    self.line.to_string() +
+    ", column " +
+    self.column.to_string() +
+    (if resync { " (need RS to resync)" } else { "" })
+  let path = if errors { [..self.path] } else { [] }
+  self.reset_record()
+  if errors {
+    Some(Json::array([Json::string(detail), Json::array(path)]))
+  } else {
+    raise SequenceError(detail)
   }
 }
 
@@ -239,6 +376,7 @@ priv struct StreamFrame {
 async fn StreamInput::next_event(
   self : StreamInput,
   errors~ : Bool = false,
+  streaming~ : Bool = true,
   open_container~ : ((ArrayView[Json], Bool) -> Unit)? = None,
 ) -> Json? {
   if !self.ready.is_empty() {
@@ -255,12 +393,33 @@ async fn StreamInput::next_event(
     self.column = 0
   }
   self.initialized = true
+  if self.framing is AwaitSeparator {
+    while self.take() is Some(byte) {
+      if byte == b'\x1e' {
+        self.framing = Sequence
+        break
+      }
+    }
+    if self.framing is AwaitSeparator {
+      self.finished = true
+      return self.sequence_error("Unfinished abandoned text at EOF", errors~)
+    }
+  }
   let frames = self.frames
   let path = self.path
   while self.space() is Some(byte) {
     let current = frames.last()
     let failure = try {
       match byte {
+        b'\x1e' if self.framing is Sequence => {
+          let truncated = !frames.is_empty() &&
+            (streaming || !self.previous_space)
+          ignore(self.take())
+          if truncated {
+            raise Separator(Some("Truncated value"))
+          }
+          self.reset_record()
+        }
         b'[' | b'{' => {
           ignore(self.take())
           if current is Some(frame) {
@@ -309,11 +468,7 @@ async fn StreamInput::next_event(
         b']' | b'}' => {
           ignore(self.take())
           guard current is Some(frame) else {
-            self.error(
-              "Unmatched '" +
-              byte.to_int().to_char().unwrap().to_string() +
-              "' at the top-level",
-            )
+            self.error(unmatched_end(byte, streaming))
           }
           if frame.phase is Next {
             self.error(
@@ -357,7 +512,7 @@ async fn StreamInput::next_event(
           }
         }
         _ => {
-          let value = self.scalar()
+          let value = self.scalar(streaming)
           match current {
             None => {
               if byte != b'"' &&
@@ -365,8 +520,7 @@ async fn StreamInput::next_event(
                 [b']', b'}', b':', b','].contains(delimiter) {
                 self.error(
                   match delimiter {
-                    b']' => "Unmatched ']' at the top-level"
-                    b'}' => "Unmatched '}' at the top-level"
+                    b']' | b'}' => unmatched_end(delimiter, streaming)
                     b':' => "':' not as part of an object"
                     _ => "Expected value before ','"
                   },
@@ -392,6 +546,15 @@ async fn StreamInput::next_event(
       }
       None
     } catch {
+      Separator(None) => {
+        self.reset_record()
+        continue
+      }
+      Separator(Some(message)) => return self.sequence_error(message, errors~)
+      EndOfInput(message) => {
+        self.finished = true
+        return self.sequence_error(message, errors~)
+      }
       StreamError(_, _, _) as error => Some(error)
       error => raise error
     }
@@ -401,6 +564,9 @@ async fn StreamInput::next_event(
       }
       self.line = line
       self.column = column
+      if self.framing is Sequence {
+        return self.sequence_error(message, errors~, resync=true)
+      }
       self.ready.push(
         Json::array([
           Json::string(
@@ -428,6 +594,9 @@ async fn StreamInput::next_event(
   }
   self.finished = true
   if !frames.is_empty() {
+    if self.framing is Sequence {
+      return self.sequence_error("Unfinished JSON term at EOF", errors~)
+    }
     if errors {
       self.ready.push(
         Json::array([

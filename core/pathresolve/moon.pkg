@@ -1,5 +1,7 @@
 import {
   "cli/core/platform",
+  "moonbitlang/core/async/fs" @binary_fs,
+  "moonbitlang/core/async/os_error" @binary_error,
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",
   "moonbitlang/x/path",
@@ -7,3 +9,7 @@ import {
 }
 
 supported_targets = "wasm"
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"

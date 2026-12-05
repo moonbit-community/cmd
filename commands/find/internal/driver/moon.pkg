@@ -12,6 +12,7 @@ import {
   "moonbitlang/async/process" @child_process,
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
 }
 
 supported_targets = "wasm"

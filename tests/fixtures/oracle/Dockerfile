@@ -413,6 +413,29 @@ RUN sha256sum /oracle/bin/curl /oracle/bin/wget \
 RUN ln -s /oracle/bin/dash /oracle/bin/sh \
   && ln -sf /oracle/bin/dash /bin/sh
 
+# The Ubuntu base supplies ncurses tput and its terminfo runtime.
+ARG TPUT_VERSION=6.4+20240113-1ubuntu2
+ARG TPUT_SHA256=24c34f2bd1df45475395d9278841369b56741591b67259947881bb55fef7cc88
+RUN test "$(dpkg-query -W -f='${Version}' ncurses-bin)" = "$TPUT_VERSION" \
+  && test "$(dpkg-query -W -f='${Version}' libtinfo6)" = "$TPUT_VERSION" \
+  && echo "$TPUT_SHA256  /usr/bin/tput" | sha256sum --check --strict \
+  && echo "2df10fddb66b29963f36c931b70e6ee9a666c3cb69e764e5633ce501767328d0  /usr/bin/clear" | sha256sum --check --strict \
+  && ln -s /usr/bin/tput /oracle/bin/tput \
+  && ln -s /usr/bin/clear /oracle/bin/clear
+
+# Pin both the procps front end and the library that derives memory counters.
+ARG PROCPS_VERSION=2:4.0.4-4ubuntu3
+ARG PROCPS_SHA256=113ecc2f06cc4298f169aa68c6c24d1b55175ed2b8f1c83b6f213b8955cd28cf
+RUN if ! dpkg-query -W -f='${Version}' procps 2>/dev/null | grep -Fxq "$PROCPS_VERSION"; then \
+      apt-get update && apt-get install --yes --no-install-recommends \
+        "procps=$PROCPS_VERSION" "libproc2-0=$PROCPS_VERSION" && rm -rf /var/lib/apt/lists/*; \
+    fi \
+  && test "$(dpkg-query -W -f='${Version}' procps)" = "$PROCPS_VERSION" \
+  && test "$(dpkg-query -W -f='${Version}' libproc2-0)" = "$PROCPS_VERSION" \
+  && echo "$PROCPS_SHA256  /usr/bin/free" | sha256sum --check --strict \
+  && echo "20f01d969cd6c2f7958dc551f2375244ac99532711394e9ccc4160e182c6c677  /usr/lib/x86_64-linux-gnu/libproc2.so.0" | sha256sum --check --strict \
+  && ln -s /usr/bin/free /oracle/bin/free
+
 COPY --chmod=0755 entrypoint.sh versions.sh /usr/local/bin/
 COPY Dockerfile /usr/local/share/mooncmd-oracle/Dockerfile
 

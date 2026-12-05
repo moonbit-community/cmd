@@ -19,6 +19,21 @@ pub(all) struct Credentials {
   groups : Array[String]
 }
 
+pub struct LocalAccounts {
+  // private fields
+}
+pub async fn LocalAccounts::group_ids(Self, LocalUser, include_login_gid? : Bool) -> Array[String]
+pub async fn LocalAccounts::group_name(Self, String) -> String?
+pub async fn LocalAccounts::open() -> Self
+pub async fn LocalAccounts::user(Self, String, numeric? : Bool) -> LocalUser?
+pub async fn LocalAccounts::user_name(Self, String) -> String?
+
+pub struct LocalUser {
+  name : String
+  uid : String
+  gid : String
+}
+
 pub(all) enum NameDatabase {
   Passwd
   Group

@@ -31,9 +31,9 @@ async test "tree links are leaves even for dangling and cyclic targets" {
     }
   }
   let counts = node_counts(node, root=true)
-  assert_eq((counts.directories, counts.files), (2, 6))
+  assert_eq((counts.directories, counts.files), (3, 5))
   let dirs = collect_node(root, "root", 0, parse_arguments(["-d"]).options)
-  assert_eq(dirs.children.map(child => child.name), ["sub"])
+  assert_eq(dirs.children.map(child => child.name), ["directory-link", "sub"])
   let pruned = collect_node(
     root,
     "root",
@@ -48,39 +48,32 @@ async test "tree links are leaves even for dangling and cyclic targets" {
 }
 
 ///|
-async test "tree link sizes reject without measuring or reading referents" {
+async test "tree measures valid dangling and cyclic links without reading their referents" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-link-size-")
   defer @fs.rmdir(root, recursive=true)
-  @fs.symlink(root + "/broken", target=root + "/missing", force_symlink=true)
-  for flag in ["-s", "-h", "--si", "--du"] {
-    try
-      collect_node(
-        root + "/broken",
-        "broken",
-        0,
-        parse_arguments([flag]).options,
-      )
-    catch {
-      TreeError(message) =>
+  @fs.write_file(root + "/regular", b"abc")
+  for
+    (name, target) in [
+      ("valid", "regular"),
+      ("broken", "missing"),
+      ("loop", "loop"),
+    ] {
+    let link = root + "/" + name
+    let target_path = root + "/" + target
+    @fs.symlink(link, target=target_path, force_symlink=true)
+    for flag in ["-s", "-h", "--si", "--du"] {
+      let node = collect_node(link, name, 0, parse_arguments([flag]).options)
+      assert_eq(node.size, Some(@fs.file_size(link)))
+      if !(@async.platform is Windows) {
         assert_eq(
-          message,
-          "symbolic-link sizes require unavailable public metadata: '" +
-          root +
-          "/broken'",
+          node.size,
+          Some(@utf8.encode(target_path).length().to_int64()),
         )
-    } noraise {
-      _ => fail("link size must not be fabricated")
+      }
+      assert_eq(node.note, Some("error opening dir"))
+      assert_eq(node.children.length(), 0)
     }
   }
-  let leaf = collect_node(
-    root + "/broken",
-    "broken",
-    0,
-    parse_arguments([]).options,
-  )
-  assert_true(leaf.kind == SymLink)
-  assert_eq(leaf.note, None)
-  assert_eq(leaf.children.length(), 0)
 }
 
 ///|
@@ -116,6 +109,7 @@ async test "tree link representations preserve type name escaping and link color
     name: "a<&",
     path: "./a<&",
     kind: SymLink,
+    directory: false,
     children: [],
     size: None,
     note: None,

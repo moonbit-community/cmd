@@ -8,6 +8,7 @@ async fn StreamInput::next_json(self : StreamInput) -> Json? {
   let mut value : Json = null
   let mut found = false
   while self.next_event(
+          streaming=false,
           open_container=Some((path, object) => {
             // A repeated key starts a new value, even when its next leaves share a path.
             value = assemble(
@@ -75,6 +76,9 @@ async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
         options.indent,
         options.tab,
         self.colors,
+        ascii=options.ascii_output,
+        zero=options.raw_zero,
+        sequence=options.sequence,
       )
     },
   )

@@ -4,6 +4,9 @@ priv struct Options {
   input_files : Array[String]
   mut help : Bool
   mut quiet : Bool
+  mut user_agent : String
+  mut referer : String?
+  mut spider : Bool
   mut output_document : String?
   mut log_file : String?
   mut append_log : Bool
@@ -15,6 +18,8 @@ priv struct Options {
   mut retry_delay_ms : Int32
   mut max_redirects : Int32
   mut content_disposition : Bool
+  mut content_on_error : Bool
+  mut ignore_length : Bool
   headers : Array[@netops.HttpHeader]
   mut request_method : @netops.HttpMethod
   mut method_explicit : Bool
@@ -46,6 +51,9 @@ fn default_options() -> Options {
     input_files: [],
     help: false,
     quiet: DEFAULT_QUIET,
+    user_agent: "Wget/1.25.0",
+    referer: None,
+    spider: false,
     output_document: None,
     log_file: None,
     append_log: false,
@@ -57,6 +65,8 @@ fn default_options() -> Options {
     retry_delay_ms: DEFAULT_RETRY_DELAY_MS,
     max_redirects: DEFAULT_MAX_REDIRECTS,
     content_disposition: DEFAULT_CONTENT_DISPOSITION,
+    content_on_error: false,
+    ignore_length: false,
     headers: [],
     request_method: @netops.Get,
     method_explicit: false,
@@ -93,6 +103,28 @@ fn parse_seconds(value : String, option : String) -> Int32 raise UsageError {
   @cli.parse_idle_timeout(value) catch {
     _ => raise UsageError("\{option}: invalid time period '\{value}'")
   }
+}
+
+///|
+fn retry_interval(value : String) -> Int32 raise UsageError {
+  let (number, unit) = match value {
+    [.. rest, 's'] => (rest, 1.0)
+    [.. rest, 'm'] => (rest, 60.0)
+    [.. rest, 'h'] => (rest, 3600.0)
+    [.. rest, 'd'] => (rest, 86400.0)
+    _ => (value[:], 1.0)
+  }
+  let magnitude = @string.parse_double(number) catch {
+    _ => raise UsageError("--waitretry: Invalid time period '" + value + "'")
+  }
+  let seconds = magnitude * unit
+  if seconds < 0.0 {
+    raise UsageError("--waitretry: Negative time period '" + value + "'")
+  }
+  if seconds.is_nan() || seconds.is_inf() || seconds > 2147483.647 {
+    raise UsageError("--waitretry: Invalid time period '" + value + "'")
+  }
+  (seconds * 1000.0).ceil().to_int()
 }
 
 ///|
@@ -136,9 +168,26 @@ fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
 }
 
 ///|
+fn boolean_value(name : String, value : String) -> Bool raise UsageError {
+  match value.to_lower() {
+    "on" | "yes" | "1" => true
+    "off" | "no" | "0" => false
+    _ =>
+      raise UsageError(
+        name + ": Invalid boolean '" + value + "'; use `on' or `off'.",
+      )
+  }
+}
+
+///|
+fn attached_boolean(name : String) -> Bool {
+  name is ("--ignore-length" | "--content-on-error" | "--auth-no-challenge")
+}
+
+///|
 fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   let specs = option_specs()
-  let parsed = @cli.parse(auth_arguments(args, specs), specs) catch {
+  let parsed = @cli.parse(args, specs) catch {
     @cli.CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
@@ -147,11 +196,37 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   options.input_files.append(parsed.values("input-file"))
   options.help = parsed.contains("help")
   options.quiet = enabled(parsed, "quiet")
+  options.user_agent = parsed
+    .last_value("user-agent")
+    .unwrap_or(options.user_agent)
+  options.referer = parsed.last_value("referer")
+  options.spider = enabled(parsed, "spider")
   options.output_document = parsed.last_value("output-document")
   options.continue_download = enabled(parsed, "continue")
   options.timestamping = enabled(parsed, "timestamping")
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.content_disposition = enabled(parsed, "content-disposition")
+  let positive_index : Map[String, Int32] = Map([])
+  for name in parsed.order {
+    match name {
+      "no-content-on-error" => options.content_on_error = false
+      "no-ignore-length" => options.ignore_length = false
+      "content-on-error" | "ignore-length" | "auth-no-challenge" => {
+        let index = positive_index.get(name).unwrap_or(0)
+        positive_index[name] = index + 1
+        let value = match parsed.occurrences[name][index] {
+          Some(text) => boolean_value("--" + name, text)
+          None => true
+        }
+        match name {
+          "content-on-error" => options.content_on_error = value
+          "ignore-length" => options.ignore_length = value
+          _ => options.auth_no_challenge = value
+        }
+      }
+      _ => ()
+    }
+  }
   options.no_check_certificate = parsed.last_occurrence([
       "check-certificate", "no-check-certificate",
     ]) ==
@@ -176,18 +251,6 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     Some(value) => Some(value)
     None => parsed.last_value("password")
   }
-  if parsed.last_value("auth-no-challenge") is Some(value) {
-    options.auth_no_challenge = match value.to_lower() {
-      "on" | "yes" | "1" => true
-      "off" | "no" | "0" => false
-      _ =>
-        raise UsageError(
-          "--auth-no-challenge: Invalid boolean '" +
-          value +
-          "'; use `on' or `off'.",
-        )
-    }
-  }
   options.cookies = parsed.last_occurrence(["cookies", "no-cookies"]) !=
     Some("no-cookies")
   options.load_cookies = parsed.last_value("load-cookies")
@@ -208,7 +271,7 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     options.tries = parse_nonnegative(value, "--tries")
   }
   if parsed.last_value("waitretry") is Some(value) {
-    options.retry_delay_ms = parse_seconds(value, "--waitretry")
+    options.retry_delay_ms = retry_interval(value)
   }
   if parsed.last_value("max-redirect") is Some(value) {
     options.max_redirects = parse_nonnegative(value, "--max-redirect")

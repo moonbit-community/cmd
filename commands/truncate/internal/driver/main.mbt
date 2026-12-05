@@ -1,5 +1,13 @@
 ///|
 async fn report(path : String, error : Error) -> Unit {
+  if error is @resize.SizeOverflow {
+    @stdio.stderr.text.write(
+      "truncate: overflow extending size of file " +
+      @quoting.locale_quote(@utf8.encode(path)) +
+      "\n",
+    )
+    return
+  }
   let message = match error {
     Failure(reason) => reason
     @cli.CliError(option~, message~, ..) => message + ": " + option
@@ -21,16 +29,45 @@ async fn run(args : ArrayView[String]) -> Int32 {
     @stdio.stdout.text.write("truncate \{MODULE_VERSION}\n")
     return 0
   }
-  guard !parsed.operands.is_empty() else { raise Failure("missing operand") }
-  let requested = parsed.last_value("size").map(@resize.parse)
-  let size = match (parsed.last_value("reference"), requested) {
-    (Some(path), change) => @resize.from_reference(path, change)
-    (None, Some(change)) => change
-    (None, None) => raise Failure("missing --size or --reference")
+  let mut requested = None
+  for raw in parsed.values("size") {
+    requested = Some(@resize.parse(raw, previous?=requested))
   }
+  let reference = parsed.last_value("reference")
+  let blocks = parsed.contains("io-blocks")
+  if reference is None && requested is None {
+    raise Failure(
+      "you must specify either '--size' or '--reference'" + @resize.USAGE_HINT,
+    )
+  }
+  if reference is Some(_) && requested is Some(Exact(_)) {
+    raise Failure(
+      "you must specify a relative '--size' with '--reference'" +
+      @resize.USAGE_HINT,
+    )
+  }
+  if blocks && requested is None {
+    raise Failure(
+      "'--io-blocks' was specified but '--size' was not" + @resize.USAGE_HINT,
+    )
+  }
+  guard !parsed.operands.is_empty() else {
+    raise Failure("missing file operand" + @resize.USAGE_HINT)
+  }
+  let base = match reference {
+    Some(path) => Some(@resize.reference_size(path))
+    None => None
+  }
+  let size = requested.unwrap_or(Add(0L))
   let mut status = 0
   for path in parsed.operands {
-    @resize.apply(size, path, no_create=parsed.contains("no-create")) catch {
+    @resize.apply(
+      size,
+      path,
+      no_create=parsed.contains("no-create"),
+      io_blocks=blocks,
+      reference?=base,
+    ) catch {
       error => {
         report(path, error)
         status = 1

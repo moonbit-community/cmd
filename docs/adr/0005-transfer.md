@@ -10,7 +10,10 @@ Use released public TCP/TLS readers and writers with a private connection owner
 for direct and proxy setup. Preserve the parsed canonical host without passing
 it through a second URL parser. HttpWire owns pure MoonBit HTTP/1 serialization,
 framing, request payloads, timeouts and write errors. Core exposes one scoped
-streaming exchange; curl and wget own their policies in `internal/download`.
+streaming exchange. Curl and Wget own their policies in `internal/download`.
+The HTTP/1.1 request line is the default. Curl can select HTTP/1.0 for every
+origin request, including a redirected request. An HTTP/1.0 upload of unknown
+length fails before writing the request headers.
 The former default/profile switch and combined transfer options are retired.
 Do not delegate to host tools or add responsibility-free forwarding layers.
 
@@ -89,7 +92,8 @@ three-platform development CI and exact-coordinate publication acceptance.
 | Explicit cookies | Initial-origin scope; jar and explicit fields stay separate | Replace outgoing jar cookies and follow origins; response storage remains active |
 | Body failure | Empty reply 52, partial body 18, receive 56, write 23 | Fixed truncation/malformed framing fail; exhausted network retries return 4 |
 | Chunk EOF | Incomplete framing/payload fails | Payload/trailer EOF accepted; next-size-line or post-payload-CRLF EOF fails |
-| Consumed stdin | --retry-all-errors may retry an empty body; replay-required redirect fails with 65 | StdinBody is not retried |
+| Consumed stdin | `-T -` streams once. A redirect requiring rewind fails with 65. Form and JSON data from `@-` are buffered during option parsing and replay across transfers. | StdinBody is not retried |
+| Query arguments | Encoded fields accept arbitrary input bytes. Raw `-G` data uses the UTF-8 request-target interface. | URL arguments use the existing IRI profile. |
 
 Cookie domain/path/Secure/expiry, update order and malformed/overflow Max-Age
 policies remain profile-specific. Exact wire tests own the detailed cases;
@@ -415,7 +419,7 @@ normalization, configuration loading, all proxy dialects or published acceptance
 
 ## Output ownership
 
-Curl opens ordinary files on first payload or successful empty completion.
+Curl opens ordinary body output on the first payload or successful empty completion. With `-i` or `-I`, the first included header opens ordinary output. A separate `-D` file is initialized before the first request and receives headers for all transfers in order.
 Initial empty failure preserves unopened destinations. Retry resets an opened
 regular file before another request; remove-on-error applies only after final
 failure. Stdout prefixes cannot be reset. A network error remains primary if
@@ -423,7 +427,7 @@ flushing the 4096-byte file buffer also fails.
 
 Curl -O -J exclusively creates eligible 2xx/3xx server-selected names and keeps
 the first name across retries. Existing names fail unchanged. Selected 404/500
-responses use ordinary URL-derived output; -f rejects before opening.
+responses use ordinary URL-derived output. With `-f`, included headers can open the destination before the status rejects the body. When waiting for a server-selected name, curl keeps included headers until the name or the first body bytes arrive.
 
 Wget resumes from the actual selected file. A 206 must match Content-Range
 before writing and finish with the declared span. A 200 skips retained prefix

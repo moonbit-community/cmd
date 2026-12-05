@@ -26,6 +26,7 @@ pub fn expand_text(
       @async.platform is Windows,
     )
     .replace_all(old="${WORK}", new=root)
+    .replace_all(old="${STDIN_CHILD}", new=option_child_source("stdin"))
     .replace_all(old="${PRINTF_CHILD}", new=option_child_source("printf"))
     .replace_all(old="${PRINTENV_CHILD}", new=option_child_source("printenv"))
     .replace_all(old="${FALSE_CHILD}", new=option_child_source("false"))
@@ -47,6 +48,7 @@ pub fn expand_args(
   for arg in args {
     match arg {
       "${PRINTF_CHILD}" => result.append(option_child_words("printf"))
+      "${STDIN_CHILD}" => result.append(option_child_words("stdin"))
       "${PRINTENV_CHILD}" => result.append(option_child_words("printenv"))
       "${FALSE_CHILD}" => result.append(option_child_words("false"))
       "${PWD_CHILD}" => result.append(option_child_words("pwd"))
@@ -281,6 +283,8 @@ pub fn is_network_case(fixture : Case) -> Bool {
   fixture.args.any(arg => {
     arg.contains("${HTTP_BASE}") || arg.contains("${HTTPS_BASE}")
   }) ||
+  fixture.stdin_text.unwrap_or("").contains("${HTTP_BASE}") ||
+  fixture.environment.values().any(value => value.contains("${HTTP_BASE}")) ||
   fixture.files.any(file => {
     file.content_text.unwrap_or("").contains("${HTTP_BASE}") ||
     file.content_hex
@@ -409,6 +413,12 @@ async fn snapshot_into(
           let (s, n) = @fs.ctime(child, follow_symlink=false)
           metadata[dimension] = "\{s}:\{n}"
         }
+        "size" =>
+          if kind == Regular {
+            let file = @fs.open(child, mode=ReadOnly)
+            defer file.close()
+            metadata[dimension] = file.size().to_string()
+          }
         "content" | "type" => ()
         _ => fail("unknown observation dimension: \{dimension}")
       }
@@ -437,6 +447,8 @@ pub async fn snapshot(
   stat_path~ : String = "stat",
   readlink_path~ : String = "readlink",
   unreadable_inputs~ : ArrayView[String] = [],
+  archive_outputs~ : ArrayView[String] = [],
+  tar_record_outputs~ : ArrayView[String] = [],
 ) -> Array[SnapshotEntry] {
   let entries : Array[SnapshotEntry] = []
   snapshot_into(root, "", entries, observe, stat_path, readlink_path)
@@ -445,6 +457,14 @@ pub async fn snapshot(
   for index in 0..<entries.length() {
     let entry = entries[index]
     if content && entry.kind == "file" {
+      if archive_outputs.contains(entry.path) {
+        let members = read_archive_members(root, entry.path)
+        entries[index] = {
+          ..entry,
+          content: @utf8.encode(ToJson::to_json(members).stringify()),
+        }
+        continue
+      }
       let path = @path.Path(root).join(Path(entry.path)).to_string()
       let sync_timestamp = baseline && observe.contains("atime")
       let content = @fs.read_file(path, sync_timestamp~).binary() catch {
@@ -460,7 +480,12 @@ pub async fn snapshot(
         }
         error => raise error
       }
-      entries[index] = { ..entry, content, }
+      let observed = if tar_record_outputs.contains(entry.path) {
+        @utf8.encode(Json((content.length(), tar_records(content))).stringify())
+      } else {
+        content
+      }
+      entries[index] = { ..entry, content: observed, }
     }
   }
   // Only the baseline includes accesses caused by preparing its content
@@ -571,6 +596,7 @@ pub fn normalize_text(
   for rule in rules {
     if rule.field == field {
       match rule.rule {
+        "pr-page-time" => text = normalize_page_times(text)
         "temporary-path" =>
           text = text.replace_all(old=temporary_root, new="<TMP>")
         "path-separator" => text = text.replace_all(old="\\", new="/")

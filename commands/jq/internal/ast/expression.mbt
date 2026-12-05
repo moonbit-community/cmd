@@ -27,6 +27,10 @@ pub(all) enum Expr {
   // Built-ins (Phase 2b)
   Length // length
   Keys // keys
+  UnsortedKeys
+  SelectInput(InputKind)
+  Convert(Conversion)
+  SearchSorted(Expr)
   Values // values
   Type // type
   Empty // empty
@@ -44,6 +48,9 @@ pub(all) enum Expr {
   Combinations // combinations - cartesian product
   Transpose // transpose - matrix transpose
   // Numeric
+  Negate(Expr)
+  UnaryMath(UnaryMath)
+  BinaryMath(BinaryMath, Expr, Expr)
   Add // add (sum array)
   Floor // floor
   Sqrt // sqrt
@@ -62,7 +69,7 @@ pub(all) enum Expr {
   Contains(Expr) // contains(value)
   Inside(Expr) // inside(value)
   // Object/Array operations
-  Has(String) // has(key)
+  Has(Expr) // has(key)
   In(Expr) // in(object)
   ToEntries // to_entries
   FromEntries // from_entries

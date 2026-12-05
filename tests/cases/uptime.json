@@ -29,6 +29,114 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "upstream-uptime-short-version",
+      "command": "uptime",
+      "args": [
+        "-V"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 0,
+      "expected_stdout_text": "uptime 0.1.1\n",
+      "expected_stderr_text": "",
+      "oracle": false,
+      "coverage": [
+        "version"
+      ]
+    },
+    {
+      "id": "upstream-uptime-since-host-limit",
+      "command": "uptime",
+      "args": [
+        "--since"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "uptime: query requires Linux procfs\n",
+      "expected_rejection": "Linux procfs",
+      "oracle": false,
+      "coverage": [
+        "since"
+      ]
+    },
+    {
+      "id": "upstream-uptime-boot-utc",
+      "command": "uptime",
+      "args": [
+        "-s"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC0"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "coverage": [
+        "since"
+      ]
+    },
+    {
+      "id": "upstream-uptime-boot-offset",
+      "command": "uptime",
+      "args": [
+        "--since"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC-09"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "coverage": [
+        "since"
+      ]
+    },
+    {
+      "id": "upstream-uptime-boot-priority",
+      "command": "uptime",
+      "args": [
+        "-sp"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC0"
+      },
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "coverage": [
+        "since"
+      ]
     }
   ]
 }

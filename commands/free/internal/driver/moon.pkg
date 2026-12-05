@@ -1,11 +1,18 @@
 import {
   "cli/core/cli",
+  "cli/free/internal/memory",
+  "moonbitlang/core/float",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/string",
 }
+
+import {
+  "moonbitlang/core/json",
+} for "wbtest"
 
 supported_targets = "wasm"
 

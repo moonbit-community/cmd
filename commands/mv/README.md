@@ -14,6 +14,8 @@ moonx cli/mv --backup=simple report.txt archive/
 
 Move a source to a destination, or multiple sources into a directory. Select overwrite, update and backup behavior explicitly.
 
+`-t DIR` moves one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
+
 ## Common options
 
 <!-- BEGIN GENERATED OPTIONS -->
@@ -24,23 +26,31 @@ Move a source to a destination, or multiple sources into a directory. Select ove
 | `-f`, `--force` | Replace without asking. |
 | `-n`, `--no-clobber` | Skip existing targets successfully. |
 | `-i`, `--interactive` | Ask before replacing; refusal or EOF returns 1. |
-| `--update=MODE` | Select the documented destination update policy. |
-| `--backup=CONTROL` | Select the documented backup naming policy. |
+| `--update[=VALUE]` | Copy or move older sources by default. An attached MODE selects all, none, none-fail or older. |
+| `--backup[=VALUE]` | Select a backup method. A bare option uses VERSION_CONTROL or existing. |
 | `-T`, `--no-target-directory` | Treat target as a complete path; one source only. |
 | `-v`, `--verbose` | Show moves. |
+| `-Z`, `--context` | Use the default destination labeling behavior. |
+| `--debug` | Explain each same-filesystem rename. |
+| `--exchange` | Apply exchange operand and overwrite rules. Swapping two entries requires atomic filesystem exchange support. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-For a directory destination, the source basename is appended after the filesystem resolves the supplied directory.
+For a directory destination, the source basename is appended after the filesystem resolves the supplied directory. With `--strip-trailing-slashes`, a regular source ending in `/` can move into a directory or to an explicit `-T` destination. A two-operand rename to an absent destination still checks the original trailing slash.
 
 - `--no-copy` moves by rename. If the rename fails after `-b` saved the destination, its previous contents remain at the backup name. The default move restores that backup on failure. Cross-filesystem copying remains unsupported. Windows rejects moving symlinks/junctions and backing up destination links.
 - On POSIX, `-u` skips distinct files with equal timestamps and `-i` prompts before replacing them. Without backups, both detect hard-link aliases before moving. Windows retains the equal-time refusal because the filesystem type cannot be verified.
 - If both a move and backup restoration fail, inspect the destination and backup paths named in the diagnostic before retrying.
+
+`--exchange` applies target-directory, interactive, no-clobber and update rules before an exchange. Backup requests conflict with `--exchange`. A move that needs to swap two entries reports the missing atomic exchange operation and preserves both entries.
+
+Default labeling accepts `-Z` or `--context` without a value. `--debug` reports the renamed path, its backup when present, and skipped targets. A bare `--backup` honors `VERSION_CONTROL`. `-S` enables backups and overrides `SIMPLE_BACKUP_SUFFIX`.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

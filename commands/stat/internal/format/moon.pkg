@@ -1,5 +1,8 @@
 import {
   "moonbitlang/core/async/fs",
+  "cli/core/fsops",
+  "moonbitlang/core/buffer",
+  "cli/core/time_zone",
   "moonbitlang/core/async/os_error",
 }
 

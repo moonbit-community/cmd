@@ -22,11 +22,15 @@ Attempt all operands, preserving existing directory modes with -p. Explicit mode
 | `-p`, `--parents` | Create missing parent directories. |
 | `-m VALUE`, `--mode VALUE` | Set the leaf mode, numeric or supported symbolic. |
 | `-v`, `--verbose` | Show created directories. |
+| `-Z` | Use the default directory label. |
+| `--context[=VALUE]` | Use default directory labeling. An explicit context emits the pinned build’s unavailable-labeling warning. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-Z` and bare `--context` create directories with their normal labels. The pinned GNU build has no SELinux or SMACK support. An explicit `--context=CTX`, including an empty value, emits a warning and continues with directory creation.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 

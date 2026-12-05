@@ -116,7 +116,8 @@ fn config_arguments(text : String) -> Array[String] raise {
     if !parsed.operands.is_empty() {
       raise ConfigLineError(name, "had unsupported trailing garbage")
     }
-    if parsed.order.any(name => {
+    if !parsed.contains("max-filesize") &&
+      parsed.order.any(name => {
         specs.any(spec => spec.name == name && spec.takes_value)
       }) &&
       !parsed
@@ -124,7 +125,7 @@ fn config_arguments(text : String) -> Array[String] raise {
       .map(value => value.has_prefix("@"))
       .unwrap_or(false) {
       ignore(parse_options(args[offset:])) catch {
-        UsageError(_) =>
+        _ =>
           raise ConfigLineError(
             name,
             if parsed.order.any(name => {
@@ -161,8 +162,12 @@ async fn config_file_into(
   read : async (String) -> String,
   depth : Int32,
   file_headers~ : Set[Int32],
+  variables~ : Map[String, Bytes],
+  data~ : RequestData,
+  options~ : Options = default_options(),
 ) -> Unit {
-  for index, line in text.split("\n").to_array() {
+  let mut number = 0
+  for line in text.split("\n") {
     let args = config_arguments(line.to_owned()) catch {
       ConfigLineError(option, reason) => {
         let parsed = try @cli.parse(output, option_specs()) catch {
@@ -178,7 +183,7 @@ async fn config_file_into(
           config_diagnostic(
             (if path == "-" { "<stdin>" } else { path }) +
             ":" +
-            (index + 1).to_string() +
+            (number + 1).to_string() +
             " config file option '" +
             option +
             "' " +
@@ -196,13 +201,26 @@ async fn config_file_into(
       }
       error => raise error
     }
-    expand_config_into(output, args, read, depth, file_headers~) catch {
+    if args.is_empty() {
+      continue
+    }
+    number += 1
+    expand_config_into(
+      output,
+      args,
+      read,
+      depth,
+      file_headers~,
+      variables~,
+      data~,
+      options~,
+    ) catch {
       ConfigOptionError(option, reason) as error => {
         config_report(
           output,
           (if path == "-" { "<stdin>" } else { path }) +
           ":" +
-          (index + 1).to_string() +
+          number.to_string() +
           " config file option '" +
           option.trim_start(chars="-").to_owned() +
           "' " +
@@ -232,10 +250,13 @@ async fn config_report(output : Array[String], message : String) -> Unit {
 }
 
 ///|
-async fn config_diagnostic(message : String) -> Unit {
+async fn config_diagnostic(
+  message : String,
+  prefix~ : Bytes = b"curl: ",
+) -> Unit {
   // Curl's non-terminal diagnostic width is 79 bytes including its prefix.
   let bytes = @utf8.encode(message)
-  let width = 73
+  let width = 79 - prefix.length()
   let mut offset = 0
   while offset < bytes.length() {
     let mut count = (bytes.length() - offset).min(width)
@@ -251,9 +272,78 @@ async fn config_diagnostic(message : String) -> Unit {
       }
     }
     @stdio.stderr.write(
-      b"curl: " + bytes[offset:offset + count].to_owned() + b"\n",
+      prefix + bytes[offset:offset + count].to_owned() + b"\n",
     )
     offset += count
+  }
+}
+
+///|
+async fn warn_method_conflict(requested : String, earlier : String) -> Unit {
+  config_diagnostic(
+    "You can only select one HTTP request method! You asked for both " +
+    requested +
+    " and " +
+    earlier +
+    ".",
+    prefix=b"Warning: ",
+  )
+}
+
+///|
+async fn reject_etag_urls(output : Array[String], argument : String) -> Unit {
+  config_report(output, "The etag options only work on a single URL")
+  raise ConfigOptionError(argument, "is badly used here")
+}
+
+///|
+async fn config_url(
+  output : Array[String],
+  options : Options,
+  argument : String,
+  value : String,
+) -> Unit {
+  if value.is_empty() {
+    raise ConfigOptionError(
+      argument, "blank argument where content is expected",
+    )
+  }
+  let source = value.strip_prefix("@")
+  async fn add(url : String) -> Unit {
+    if (options.etag_compare is Some(_) || options.etag_save is Some(_)) &&
+      options.url_count > 0 {
+      reject_etag_urls(output, argument)
+    }
+    if source is Some(_) {
+      options.urls_from_file.insert(options.url_count)
+    }
+    options.url_count += 1
+    output.append(["--url", url])
+  }
+  if source is Some(source) {
+    try {
+      if source == "-" {
+        read_url_list(@stdio.stdin, add)
+      } else {
+        let file = @fs.open(
+          @platform.normalize_input_separators(source.to_owned()),
+          mode=ReadOnly,
+        )
+        defer file.close()
+        read_url_list(file, add)
+      }
+    } catch {
+      @os_error.OSError(_)
+      | ConfigOptionError(_, _)
+      | BadUrlList
+      | @utf8.Malformed(_) =>
+        raise ConfigOptionError(
+          argument, "error encountered when reading a file",
+        )
+      error => raise error
+    }
+  } else {
+    add(value)
   }
 }
 
@@ -264,6 +354,9 @@ async fn expand_config_into(
   read : async (String) -> String,
   depth : Int32,
   file_headers~ : Set[Int32] = Set([]),
+  variables~ : Map[String, Bytes] = Map([]),
+  data~ : RequestData = RequestData::new(),
+  options~ : Options = default_options(),
 ) -> Unit {
   let specs = option_specs()
   let mut index = 0
@@ -272,7 +365,7 @@ async fn expand_config_into(
     index += 1
     if arg == "--" {
       for value in args[index:] {
-        output.append(["--url", value])
+        config_url(output, options, value, value)
       }
       break
     }
@@ -304,11 +397,15 @@ async fn expand_config_into(
         tokens.push((name, None))
       }
     } else {
-      // Keeping URLs as options preserves their order across included files.
-      output.append(["--url", arg])
+      config_url(output, options, arg, arg)
       continue
     }
-    for (name, attached) in tokens {
+    for (spelling, attached) in tokens {
+      let expand = spelling.has_prefix("--expand-")
+      let name = if expand { "--" + spelling[9:].to_owned() } else { spelling }
+      if expand && name.has_prefix("--no-") {
+        raise ConfigOptionError(arg, "is unknown")
+      }
       let spec = specs
         .iter()
         .find_first(spec => {
@@ -316,33 +413,183 @@ async fn expand_config_into(
           spec.short.map(char => "-" + char.to_string()) == Some(name)
         })
       guard spec is Some(spec) else {
-        raise UsageError("unrecognized option: '" + name + "'")
+        if name.strip_prefix("--no-") is Some(positive) &&
+          specs.any(option => {
+            option.name[:] == positive &&
+            (option.takes_value || option.name is ("http1.0" | "http1.1"))
+          }) {
+          raise ConfigOptionError(
+            arg, "the given option cannot be reversed with a --no- prefix",
+          )
+        }
+        raise ConfigOptionError(arg, "is unknown")
       }
       let takes_value = spec.takes_value
-      let value = if takes_value && attached is None {
+      if expand &&
+        !takes_value &&
+        (attached is Some(_) || index < args.length()) {
+        raise ConfigOptionError(arg, "variable expansion failure")
+      }
+      let value = if !takes_value {
+        None
+      } else if attached is None {
         guard args.get(index) is Some(value) else {
-          raise UsageError(name + " requires an argument")
+          raise ConfigOptionError(arg, "requires parameter")
         }
         index += 1
         Some(value)
       } else {
         attached
       }
-      let current = if !takes_value && attached is Some(value) {
-        [name + "=" + value]
-      } else if value is Some(value) {
-        [name, value]
+      let value = if value is Some(raw) &&
+        (
+          expand ||
+          spec.name == "variable" ||
+          is_post_option(spec.name) ||
+          spec.name == "url-query"
+        ) {
+        async fn warn(message : String) -> Unit {
+          if !enabled(@cli.parse(output, specs), "silent") {
+            config_diagnostic(message, prefix=b"Warning: ")
+          }
+        }
+        try {
+          let bytes = if expand {
+            expand_variables(raw, variables, warn)
+          } else {
+            @utf8.encode(raw)
+          }
+          if spec.name == "variable" {
+            define_variable(bytes, variables, warn)
+            continue
+          }
+          if is_post_option(spec.name) || spec.name == "url-query" {
+            data.append(spec.name, bytes)
+            // The final argument parser uses these options for method selection.
+            // RequestData owns their expanded bytes, which need not be UTF-8.
+            output.append([name, raw])
+            continue
+          }
+          Some(variable_text(bytes))
+        } catch {
+          DataReadError(path) => {
+            config_report(output, "Failed to open " + path)
+            raise ConfigOptionError(
+              spelling, "error encountered when reading a file",
+            )
+          }
+          VariableRead(detail) => {
+            if detail is Some(message) {
+              config_report(output, message)
+            }
+            raise ConfigOptionError(
+              spelling, "error encountered when reading a file",
+            )
+          }
+          VariableSyntax =>
+            raise ConfigOptionError(
+              spelling, "syntax error in --variable argument",
+            )
+          VariableTooLarge => raise ConfigOptionError(spelling, "out of memory")
+          VariableError(message) => {
+            config_report(output, message)
+            raise ConfigOptionError(spelling, "variable expansion failure")
+          }
+          err => raise err
+        }
       } else {
-        [name]
+        value
+      }
+      let current = if value is Some(value) { [name, value] } else { [name] }
+      if spec.name == "url" && value is Some(url) {
+        config_url(output, options, arg, url)
+        continue
+      }
+      if spec.name is ("etag-save" | "etag-compare") && value is Some(path) {
+        if options.url_count > 1 {
+          reject_etag_urls(output, arg)
+        }
+        if path.is_empty() {
+          raise ConfigOptionError(
+            arg, "blank argument where content is expected",
+          )
+        }
+        if spec.name == "etag-save" {
+          options.etag_save = Some(path)
+        } else {
+          options.etag_compare = Some(path)
+        }
+        output.append(current)
+        continue
       }
       ignore(@cli.parse(current, specs)) catch {
         @cli.CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
       }
+      if spec.name is ("output" | "output-dir" | "dump-header") &&
+        value == Some("") {
+        raise ConfigOptionError(
+          spelling, "blank argument where content is expected",
+        )
+      }
+      if spec.name == "max-filesize" && value is Some(raw) {
+        match parse_file_size(raw) {
+          Ok(size) => options.max_file_size = size
+          Err(reason) => raise ConfigOptionError(spelling, reason)
+        }
+        continue
+      }
+      if spec.name == "range" && value is Some(value) {
+        if value.is_empty() {
+          raise ConfigOptionError(
+            spelling, "blank argument where content is expected",
+          )
+        }
+        let (range, warning) = @download.ByteRange::parse(value)
+        data.range = Some(range)
+        if warning is Some(text) &&
+          !enabled(@cli.parse(output, specs), "silent") {
+          config_diagnostic(text, prefix=b"Warning: ")
+        }
+      }
+      if spec.name is ("http1.0" | "http1.1") {
+        let previous = @cli.parse(output, specs)
+        if previous.last_occurrence(["http1.0", "http1.1"]) is Some(version) &&
+          version != spec.name &&
+          !enabled(previous, "silent") {
+          @stdio.stderr.write(
+            "Warning: Overrides previous HTTP version option\n",
+          )
+        }
+      }
+      if spec.name is ("fail" | "fail-with-body") {
+        let previous = @cli.parse(output, specs)
+        if !enabled(previous, "silent") {
+          match (spec.name, http_failure(previous)) {
+            ("fail", KeepBody) =>
+              @stdio.stderr.write(
+                "Warning: --fail deselects --fail-with-body here\n",
+              )
+            ("fail-with-body", DropBody) =>
+              @stdio.stderr.write(
+                "Warning: --fail-with-body deselects --fail here\n",
+              )
+            _ => ()
+          }
+        }
+      }
       if spec.name == "head" || spec.name == "no-head" {
         let previous = @cli.parse(output, specs)
         let opposite = if spec.name == "head" { "no-head" } else { "head" }
         if previous.contains(opposite) {
+          if !enabled(previous, "silent") {
+            let (requested, earlier) = if spec.name == "head" {
+              (HEAD_OPTION, GET_OPTION)
+            } else {
+              (GET_OPTION, HEAD_OPTION)
+            }
+            warn_method_conflict(requested, earlier)
+          }
           raise OptionConflict("--" + spec.name)
         }
       }
@@ -398,12 +645,20 @@ async fn expand_config_into(
             )
           }
         }
-        config_file_into(output, text, path, read, depth + 1, file_headers~) catch {
+        config_file_into(
+          output,
+          text,
+          path,
+          read,
+          depth + 1,
+          file_headers~,
+          variables~,
+          data~,
+          options~,
+        ) catch {
           ConfigOptionError(_, reason) => raise ConfigOptionError(name, reason)
           error => raise error
         }
-      } else if !takes_value && attached is Some(value) {
-        output.push(name + "=" + value)
       } else {
         output.push(name)
         if value is Some(value) {
@@ -418,8 +673,11 @@ async fn expand_config_into(
 async fn configured_arguments(
   args : ArrayView[String],
   file_headers~ : Set[Int32],
+  data~ : RequestData,
+  options~ : Options = default_options(),
 ) -> Array[String] {
   let output : Array[String] = []
+  let variables : Map[String, Bytes] = Map([])
   let disabled = args.get(0) == Some("--disable") ||
     args.get(0).map(arg => arg.has_prefix("-q")).unwrap_or(false)
   if !disabled {
@@ -442,13 +700,32 @@ async fn configured_arguments(
     }
     for path in candidates {
       let text = config_text(path) catch { _ => continue }
-      config_file_into(output, text, path, config_text, 0, file_headers~) catch {
+      config_file_into(
+        output,
+        text,
+        path,
+        config_text,
+        0,
+        file_headers~,
+        variables~,
+        data~,
+        options~,
+      ) catch {
         ConfigOptionError(_, _) => ()
         error => raise error
       }
       break
     }
   }
-  expand_config_into(output, args, config_text, 0, file_headers~)
+  expand_config_into(
+    output,
+    args,
+    config_text,
+    0,
+    file_headers~,
+    variables~,
+    data~,
+    options~,
+  )
   output
 }

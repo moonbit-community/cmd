@@ -14,6 +14,7 @@ fn test_batches(
     max_args,
     max_lines,
     max_bytes,
+    strict_size: false,
     replace: None,
     eof: None,
     no_empty: true,
@@ -150,7 +151,7 @@ async test "xargs batches count multibyte arguments once and preserve line group
     @io.Utf8Writer(writer).write("one two\n\nthree\nfour five\n")
   })
   defer lines.close()
-  let grouped = test_batches(lines, mode=Lines, max_args=0, max_lines=2)
+  let grouped = test_batches(lines, max_args=0, max_lines=2)
   assert_eq(grouped.next(), Some(["one", "two", "three"]))
   assert_eq(grouped.next(), Some(["four", "five"]))
   assert_eq(grouped.next(), None)

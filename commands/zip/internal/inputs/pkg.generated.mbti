@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/zip/internal/inputs"
+
+// Values
+pub async fn select(ArrayView[String], recursive~ : Bool, junk_paths~ : Bool, directories~ : Bool, required~ : Bool, includes~ : ArrayView[String], excludes~ : ArrayView[String], async (String) -> Unit) -> Array[Entry]
+
+// Errors
+pub(all) suberror InputError {
+  Missing(String)
+  Duplicate(String, String, String)
+}
+
+// Types and methods
+pub(all) struct Entry {
+  source : String
+  name : String
+  directory : Bool
+}
+pub async fn Entry::size(Self) -> UInt64
+
+// Type aliases
+
+// Traits

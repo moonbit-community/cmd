@@ -80,31 +80,51 @@ fn request_component(
   redirect~ : Bool,
   query~ : Bool = false,
 ) -> String raise TransferError {
-  let result = StringBuilder()
-  for character in value {
-    if unsafe_request_character(character) {
+  if value.iter().all(c => c > ' ' && c < '\u007f' && (query || c != '%')) {
+    return value
+  }
+  let input = @utf8.encode(value)
+  let output = Buffer()
+  let digits = b"0123456789ABCDEF"
+  fn escape(byte : Byte) -> Unit {
+    output.write_byte(b'%')
+    output.write_byte(digits[byte.to_int() >> 4])
+    output.write_byte(digits[byte.to_int() & 15])
+  }
+  let mut i = 0
+  while i < input.length() {
+    let byte = input[i]
+    if byte <= b' ' || byte == b'\x7f' {
       guard redirect else {
         raise invalid_url("URL rejected: Malformed input to a URL function")
       }
-      if query && character == ' ' {
-        result.write_char('+')
-        continue
+      if query && byte == b' ' {
+        output.write_byte(b'+')
+      } else {
+        escape(byte)
       }
-      let code = character.to_int()
-      result.write_char('%')
-      result.write_char("0123456789ABCDEF".get_char(code >> 4).unwrap())
-      result.write_char("0123456789ABCDEF".get_char(code & 15).unwrap())
+    } else if !query && byte >= b'\x80' {
+      escape(byte)
+    } else if !query &&
+      byte == b'%' &&
+      i + 2 < input.length() &&
+      @netops.hex_value(input[i + 1].to_char()) is Some(high) &&
+      @netops.hex_value(input[i + 2].to_char()) is Some(low) {
+      escape(((high << 4) | low).to_byte())
+      i += 2
     } else {
-      result.write_char(character)
+      output.write_byte(byte)
     }
+    i += 1
   }
-  result.to_string()
+  try! @utf8.decode(output.to_bytes(), ignore_bom=false)
 }
 
 ///|
 fn ParsedUrl::for_transfer(
   self : ParsedUrl,
   redirect~ : Bool = false,
+  path_as_is~ : Bool = false,
   utf8_hosts~ : Bool = true,
 ) -> ParsedUrl raise TransferError {
   if !self.host_normalized {
@@ -134,7 +154,14 @@ fn ParsedUrl::for_transfer(
     host_normalized: true,
     ip_literal: self.ip_literal,
     port: self.port,
-    path: request_component(self.path, redirect~),
+    path: request_component(
+      if path_as_is {
+        self.path
+      } else {
+        @netops.remove_dot_segments(self.path, encoded_dots=true)
+      },
+      redirect~,
+    ),
     query: match self.query {
       Some(query) => Some(request_component(query, redirect~, query=true))
       None => None

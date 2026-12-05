@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n  -d, --delimiter=BYTE  separate literal input items with BYTE or an escape\n  -p, --interactive     confirm each invocation through an independent console\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n-P N replenishes individual free slots; --show-limits leaves stdin untouched.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n  -d, --delimiter=BYTE  separate literal input items with BYTE or an escape\n  -p, --interactive     confirm each invocation through an independent console\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n-P N runs up to N children at once. Use -P0 for no configured limit.\n  -a, --arg-file=FILE       read items from FILE and preserve child stdin\n  -x, --exit                fail if a requested batch exceeds -s\n      --process-slot-var=NAME  expose the process slot to each child\n  -e[STRING], --eof[=STRING]  set or disable the logical end marker\n  -i[STRING], --replace[=STRING]  replace STRING, default {}\n  -l[N], --max-lines[=N]    use at most N logical lines, default 1\n  -o, --open-tty            reopen the controlling terminal as child stdin\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
@@ -11,17 +11,24 @@ fn metadata_option_matches(name : String, spelling : String) -> Bool {
     "0" => ["-0", "--null"].contains(spelling)
     "delimiter" => ["-d", "--delimiter"].contains(spelling)
     "max-args" => ["-n", "--max-args"].contains(spelling)
-    "max-lines" => ["-L", "--max-lines"].contains(spelling)
+    "max-lines" => ["-L"].contains(spelling)
     "max-chars" => ["-s", "--max-chars"].contains(spelling)
-    "eof" => ["-E", "--eof"].contains(spelling)
+    "eof" => ["-E"].contains(spelling)
     "no-run-if-empty" => ["-r", "--no-run-if-empty"].contains(spelling)
-    "replace" => ["-I", "--replace"].contains(spelling)
+    "replace" => ["-I"].contains(spelling)
     "P" => ["-P", "--max-procs"].contains(spelling)
     "verbose" => ["-t", "--verbose"].contains(spelling)
     "interactive" => ["-p", "--interactive"].contains(spelling)
     "show-limits" => ["--show-limits"].contains(spelling)
     "help" => ["--help"].contains(spelling)
     "version" => ["--version"].contains(spelling)
+    "arg-file" => ["-a", "--arg-file"].contains(spelling)
+    "exit" => ["-x", "--exit"].contains(spelling)
+    "process-slot-var" => ["--process-slot-var"].contains(spelling)
+    "e" => ["-e", "--eof"].contains(spelling)
+    "i" => ["-i", "--replace"].contains(spelling)
+    "l" => ["-l", "--max-lines"].contains(spelling)
+    "open-tty" => ["-o", "--open-tty"].contains(spelling)
     _ => false
   }
 }

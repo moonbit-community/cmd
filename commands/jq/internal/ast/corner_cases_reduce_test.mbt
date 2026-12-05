@@ -17,12 +17,9 @@ test "corner: reduce with array elements" {
 
 ///|
 test "corner: reduce with empty array" {
-  debug_inspect(
-    test_query("reduce .[] as $item (0; . + $item)", "[]"),
-    content=(
-      #|"Number(0)"
-    ),
-  )
+  json_inspect(coverage_eval("reduce .[] as $item (0; . + $item)", "[]"), content=[
+    0,
+  ])
 }
 
 ///|

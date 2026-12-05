@@ -1,9 +1,23 @@
 import {
   "cli/core/stream",
+  "cli/core/fsops",
+  "cli/core/platform",
+  "cli/core/terminal",
+  "cli/core/numfmt",
+  "cli/core/time_zone",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
   "cli/core/gzipops",
   "cli/core/cli" @args,
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/stdio",
 }
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
 
 supported_targets = "wasm"

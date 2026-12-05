@@ -703,7 +703,7 @@
         "help"
       ],
       "source_version": "workspace cli/sort@0.2.7 metadata contract",
-      "expected_stdout_text": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "expected_stdout_text": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n",
       "expected_stderr_text": ""
     },
     {
@@ -722,7 +722,7 @@
         "version"
       ],
       "source_version": "workspace cli/sort@0.2.7 metadata contract",
-      "expected_stdout_text": "sort 0.2.13\n",
+      "expected_stdout_text": "sort 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -3283,6 +3283,367 @@
           "path": "--check-quiet",
           "content_text": "a\nb\n"
         }
+      ]
+    },
+    {
+      "id": "upstream-sort-files0-file",
+      "command": "sort",
+      "args": [
+        "--files0-from=paths"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "z\na\n"
+        },
+        {
+          "path": "two rows",
+          "content_text": "y\nb\n"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f20726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-stdin",
+      "command": "sort",
+      "args": [
+        "--files0-from",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "z\na\n"
+        },
+        {
+          "path": "two rows",
+          "content_text": "y\nb\n"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f20726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "74776f20726f7773006f6e65",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-repeat",
+      "command": "sort",
+      "args": [
+        "--files0-from=absent",
+        "--files0-from=paths"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "z\na\n"
+        },
+        {
+          "path": "two rows",
+          "content_text": "y\nb\n"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f20726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-zero-output",
+      "command": "sort",
+      "args": [
+        "-zu",
+        "--files0-from=paths"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_hex": "7a006100"
+        },
+        {
+          "path": "two rows",
+          "content_hex": "62006100"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f20726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_hex": "610062007a00",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-empty",
+      "command": "sort",
+      "args": [
+        "--files0-from=-"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sort: no input from '-'\n"
+    },
+    {
+      "id": "upstream-sort-files0-empty-entry",
+      "command": "sort",
+      "args": [
+        "--files0-from=-"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "780000",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sort: -:2: invalid zero-length file name\n"
+    },
+    {
+      "id": "upstream-sort-files0-stdin-name",
+      "command": "sort",
+      "args": [
+        "--files0-from=names"
+      ],
+      "files": [
+        {
+          "path": "names",
+          "content_hex": "2d00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sort: when reading file names from standard input, no file name of '-' allowed\n"
+    },
+    {
+      "id": "upstream-sort-files0-extra",
+      "command": "sort",
+      "args": [
+        "--files0-from=absent",
+        "extra"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sort: extra operand 'extra'\nfile operands cannot be combined with --files0-from\nTry 'sort --help' for more information.\n"
+    },
+    {
+      "id": "upstream-sort-files0-missing",
+      "command": "sort",
+      "args": [
+        "--files0-from=absent"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sort: open failed: absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sort-files0-check",
+      "command": "sort",
+      "args": [
+        "-C",
+        "--files0-from=-"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "z\na\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "6f6e6500",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-merge",
+      "command": "sort",
+      "args": [
+        "-m",
+        "--files0-from=paths"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "b\nz\n"
+        },
+        {
+          "path": "two rows",
+          "content_text": "a\ny\n"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f20726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sort-files0-newline",
+      "command": "sort",
+      "args": [
+        "--files0-from=paths"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "z\na\n"
+        },
+        {
+          "path": "two\nrows",
+          "content_text": "y\nb\n"
+        },
+        {
+          "path": "paths",
+          "content_hex": "6f6e650074776f0a726f777300"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "files0-from"
+      ],
+      "stdin_hex": "",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\ny\nz\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
       ]
     }
   ]

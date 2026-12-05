@@ -24,6 +24,7 @@ moonx cli/readlink -m new/folder
 | `-v`, `--verbose` | Report lookup errors. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-q`, `--quiet`, `-s`, `--silent` | Suppress lookup diagnostics. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

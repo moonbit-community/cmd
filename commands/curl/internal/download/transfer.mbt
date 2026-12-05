@@ -41,16 +41,27 @@ pub async fn transfer(
   observer? : async (TransferEvent) -> Unit,
 ) -> TransferResult {
   validate_options(options)
+  let counter = BodySize::new(options.max_file_size)
   @netops.validate_headers(options.headers)
   let started = @async.now()
   let requested_url = url
+  let included = HeaderOutput::new(output, options.show_headers)
+  defer (if included is Some(headers) && headers.sink is Some(sink) {
+    sink.close()
+  })
+  errdefer (if included is Some(headers) && headers.sink is Some(sink) {
+    sink.close()
+    @async.protect_from_cancel(() => sink.cleanup_after_error())
+  })
   let mut parsed = @netops.parse_absolute_url(url).for_transfer(
+    path_as_is=options.path_as_is,
     utf8_hosts=options.utf8_hosts,
   )
   let credential_origin = parsed.origin_key()
   let mut request_method = options.request_method
   let mut body = options.body
   let mut headers = options.headers.copy()
+  let mut referer = options.referer
   let cookie_data = options.cookie_data
   let seen : Map[(String, String?, String), Bool] = Map([])
   let mut redirect_count = 0
@@ -77,6 +88,32 @@ pub async fn transfer(
       },
       suppressed=options.suppressed_headers,
     )
+    if options.range is Some(range) {
+      let (name, value) = if body is EmptyBody {
+        ("Range", "bytes=" + range.wire)
+      } else {
+        (
+          "Content-Range",
+          "bytes " + range.wire + "/" + length.unwrap_or(-1L).to_string(),
+        )
+      }
+      if !@netops.has_header(per_request, name) &&
+        !options.suppressed_headers.contains(name.to_lower()) {
+        per_request.push(@netops.http_header(name, value))
+      }
+    }
+    if body is BytesBody(_) &&
+      !@netops.has_header(per_request, "Content-Type") &&
+      !options.suppressed_headers.contains("content-type") {
+      per_request.push(
+        @netops.http_header("Content-Type", "application/x-www-form-urlencoded"),
+      )
+    }
+    if referer is Some(value) &&
+      !@netops.has_header(per_request, "Referer") &&
+      !options.suppressed_headers.contains("referer") {
+      per_request.push(@netops.http_header("Referer", value))
+    }
     let stored = if options.suppressed_headers.contains("cookie") {
       None
     } else {
@@ -119,7 +156,13 @@ pub async fn transfer(
       }
     }
     let transport = transport_for(options, started)
-    let pending_cookie : Ref[Bytes?] = Ref(None)
+    let block : HeaderBlock = { code: 0, pending: None, length: None, }
+    async fn on_line(raw : Bytes, field : HttpHeader?) -> Unit {
+      emit(observer, ResponseHeader(raw, status=block.code))
+      if included is Some(headers) {
+        headers.line(raw, field, block.code, observer)
+      }
+    }
     let result = @netops.with_response(
       {
         target: parsed,
@@ -130,15 +173,10 @@ pub async fn transfer(
         chunked: length is None && !(body is EmptyBody),
       },
       transport,
-      receive_header=event => {
-        receive_header(
-          event,
-          parsed,
-          options.cookie_jar,
-          observer,
-          pending_cookie,
-        )
-      },
+      http_version=options.http_version,
+      head_response?=options.head_response,
+      response_length=() => block.length,
+      receive_header=event => block.receive(event, parsed, options, on_line),
       client => {
         let head = client.head()
         if !head.complete && head.code != 200 {
@@ -159,55 +197,6 @@ pub async fn transfer(
             content_length=total,
           ),
         )
-        if is_redirect(head.code) &&
-          client.header("Location") is Some(location) &&
-          options.redirects is FollowRedirects(limit) {
-          if redirect_count >= limit {
-            client.close()
-            raise transfer_error(
-              RedirectFailure,
-              "maximum redirects (\{limit}) exceeded",
-              status=head.code,
-            )
-          }
-          let next = @netops.resolve_location(parsed, location).for_transfer(
-            redirect=true,
-            utf8_hosts=options.utf8_hosts,
-          ) catch {
-            @netops.TransferError(message~, ..) => {
-              client.close()
-              raise transfer_error(
-                RedirectFailure,
-                "invalid redirect target: \{message}",
-                status=head.code,
-              )
-            }
-          }
-          emit(
-            observer,
-            Redirected(status=head.code, from=parsed.to_url(), to=next.to_url()),
-          )
-          let cross_origin = parsed.origin_key() != next.origin_key()
-          let (next_method, next_body, strip_entity) = rewritten_request(
-            head.code,
-            request_method,
-            body,
-            options.preserve_method_on_redirect,
-          )
-          require_replayable_redirect(next_body, client.sent_bytes())
-          headers = filtered_headers(
-            headers,
-            cross_origin,
-            strip_entity,
-            keep_cookie=false,
-          )
-          request_method = next_method
-          body = next_body
-          parsed = next
-          redirect_count += 1
-          client.close()
-          return None
-        }
         if options.fail_on_http_error && head.code >= 400 {
           client.close()
           let basic_challenge = head.code == 401 &&
@@ -229,13 +218,79 @@ pub async fn transfer(
             status=head.code,
           )
         }
-        let filename = if output is FileOutput(content_disposition=true, ..) {
-          client
-          .header("Content-Disposition")
-          .bind(@netops.content_disposition_filename)
-        } else {
-          None
+        if options.max_file_size > 0L &&
+          total is Some(length) &&
+          length > options.max_file_size {
+          raise transfer_error(
+            FileSizeFailure,
+            "Maximum file size exceeded",
+            status=head.code,
+            context=failure_context(ResponseHeaders),
+          )
         }
+        if is_redirect(head.code) &&
+          client.header("Location") is Some(location) &&
+          options.redirects is FollowRedirects(limit) {
+          if redirect_count >= limit {
+            client.close()
+            raise transfer_error(
+              RedirectFailure,
+              "maximum redirects (\{limit}) exceeded",
+              status=head.code,
+            )
+          }
+          let next = @netops.resolve_location(
+            parsed,
+            location,
+            encoded_dots=true,
+          ).for_transfer(
+            redirect=true,
+            path_as_is=options.path_as_is &&
+              (
+                location.to_lower().has_prefix("http://") ||
+                location.to_lower().has_prefix("https://")
+              ),
+            utf8_hosts=options.utf8_hosts,
+          ) catch {
+            @netops.TransferError(message~, ..) => {
+              client.close()
+              raise transfer_error(
+                RedirectFailure,
+                "invalid redirect target: \{message}",
+                status=head.code,
+              )
+            }
+          }
+          emit(
+            observer,
+            Redirected(status=head.code, from=parsed.to_url(), to=next.to_url()),
+          )
+          let cross_origin = parsed.origin_key() != next.origin_key()
+          let (next_method, next_body, strip_entity) = rewritten_request(
+            head.code,
+            request_method,
+            body,
+            options.preserve_method_on_redirect,
+            keep_post=options.keep_post.contains(head.code),
+          )
+          require_replayable_redirect(next_body, client.sent_bytes())
+          headers = filtered_headers(
+            headers,
+            cross_origin,
+            strip_entity,
+            keep_cookie=false,
+          )
+          request_method = next_method
+          body = next_body
+          if options.auto_referer {
+            referer = Some(parsed.origin() + parsed.request_target())
+          }
+          parsed = next
+          redirect_count += 1
+          client.close()
+          return None
+        }
+        let filename = included.bind(headers => headers.suggested_name)
         let (response_offset, response_span) = client.resumed_range(
           options.resume_from,
         )
@@ -265,7 +320,14 @@ pub async fn transfer(
             )
           _ => output
         }
-        let sink = TransferSink::new(effective_output, head.code, filename) catch {
+        let sink = try {
+          if included is Some(headers) && headers.sink is Some(opened) {
+            headers.sink = None
+            opened
+          } else {
+            TransferSink::new(effective_output, head.code, filename, observer?)
+          }
+        } catch {
           @netops.TransferError(..) as error =>
             raise with_failure_context(
               error,
@@ -273,22 +335,37 @@ pub async fn transfer(
             )
           error => raise error
         }
-        let mut count = 0L
+        let trailer : (async (Bytes) -> Unit)? = if observer is Some(_) ||
+          options.show_headers {
+          Some(raw => {
+            emit(observer, ResponseHeader(raw, status=head.code))
+            if options.show_headers && !(output is DiscardOutput) {
+              sink.write_header(raw, observer)
+            }
+          })
+        } else {
+          None
+        }
         let received = sink.with_scope(() => {
           try {
             if !sink.deferred_open {
               sink.start(observer, response_offset)
             }
             for ;; {
-              let chunk = match client.read(max_len=65536) {
+              let chunk = match
+                client.read(max_len=65536, receive_trailer?=trailer) {
                 Data(bytes) => bytes
                 End => break
                 Incomplete(_) => raise client.incomplete_error()
               }
-              count += chunk.length().to_int64()
-              sink.start(observer, response_offset)
-              sink.write(chunk)
-              emit(observer, Progress(received=count, content_length=total))
+              if counter.received == 0L && included is Some(headers) {
+                headers.flush(sink, observer)
+              }
+              counter.write(chunk, sink, observer, response_offset)
+              emit(
+                observer,
+                Progress(received=counter.received, content_length=total),
+              )
             }
             let expected_body_length = match response_span {
               Some(_) => response_span
@@ -296,15 +373,15 @@ pub async fn transfer(
             }
             if !(head.framing is Bodyless) &&
               expected_body_length is Some(expected) &&
-              count != expected {
+              counter.received != expected {
               raise transfer_error(
                 PartialBodyFailure,
-                "response body ended after \{count} of \{expected} bytes",
+                "response body ended after \{counter.received} of \{expected} bytes",
               )
             }
             sink.start(observer, response_offset)
             sink.flush()
-            count
+            counter.received
           } catch {
             @netops.TransferError(..) as transfer_failure => {
               sink.flush_after_failure()
@@ -316,7 +393,7 @@ pub async fn transfer(
               raise response_body_failure(
                 transfer_failure,
                 head.framing,
-                received_bytes=count,
+                received_bytes=counter.received,
                 committed_bytes=sink.committed,
                 write_outcome_uncertain=sink.write_uncertain,
               )
@@ -334,7 +411,7 @@ pub async fn transfer(
                 context=failure_context(
                   ResponseBody,
                   framing=head.framing,
-                  received_bytes=count,
+                  received_bytes=counter.received,
                   committed_bytes=sink.committed,
                   write_outcome_uncertain=sink.write_uncertain,
                 ),

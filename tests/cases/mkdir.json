@@ -110,8 +110,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/mkdir@0.2.7 metadata contract",
-      "expected_stdout_text": "Usage: mkdir [-p] [-m MODE] [-v] DIRECTORY...\n      --help      display this help and exit\n      --version   display version and exit\nMODE accepts octal or symbolic permissions (rwxXst, copied classes and comma clauses).\nSticky-only +t yields 1755 on Linux and 1777 on macOS; a=rwx,+t yields 1777.\nOmitted-who expressions requiring the process umask are unavailable.\nNew POSIX parents failing public write/search checks cause status 2; created parents remain.\nPassing access checks does not establish GNU parent-mode parity under restrictive umasks or ACLs.\nWindows explicit modes reject before creation; -p existing directories remain no-ops.\nOrdinary option/operand errors exit 1; capability refusals exit 2.\n",
+      "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
+      "expected_stdout_text": "Usage: mkdir [-p] [-m MODE] [-v] [-Z] DIRECTORY...\n  -Z, --context[=CTX]  Use default labeling or request an explicit context.\n      --help      display this help and exit\n      --version   display version and exit\nMODE accepts octal or symbolic permissions (rwxXst, copied classes and comma clauses).\nSticky-only +t yields 1755 on Linux and 1777 on macOS; a=rwx,+t yields 1777.\nOmitted-who expressions requiring the process umask are unavailable.\nNew POSIX parents failing public write/search checks cause status 2; created parents remain.\nPassing access checks does not establish GNU parent-mode parity under restrictive umasks or ACLs.\nWindows explicit modes reject before creation; -p existing directories remain no-ops.\nOrdinary option/operand errors exit 1; capability refusals exit 2.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-158"
@@ -134,8 +134,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/mkdir@0.2.7 metadata contract",
-      "expected_stdout_text": "mkdir 0.2.11\n",
+      "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
+      "expected_stdout_text": "mkdir 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -942,18 +942,16 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "mkdir: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "mkdir: unrecognized option '--issue22-unknown'\nTry 'mkdir --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "sentinel",
           "content_text": "retained\n",
           "unchanged": true
         }
-      ],
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+      ]
     },
     {
       "id": "f17-mkdir-missing-option-value",
@@ -968,11 +966,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "mkdir: option requires a value: 'mode'\n",
+      "expected_stderr_text": "mkdir: option '--mode' requires an argument\nTry 'mkdir --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Both implementations identify an option error; local text, empty stdout and status are exact, while upstream help trailers differ."
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "f29-mkdir-windows-numeric-new",
@@ -1365,6 +1361,952 @@
       "aliases": [
         "f29-mkdir-umasks-oracle"
       ]
+    },
+    {
+      "id": "upstream-mkdir-context-short",
+      "command": "mkdir",
+      "args": [
+        "-Z",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-long",
+      "command": "mkdir",
+      "args": [
+        "--context",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-label",
+      "command": "mkdir",
+      "args": [
+        "--context=system_u:object_r:tmp_t:s0",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-empty-label",
+      "command": "mkdir",
+      "args": [
+        "--context=",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-abbreviation",
+      "command": "mkdir",
+      "args": [
+        "--con=x",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-separate-words",
+      "command": "mkdir",
+      "args": [
+        "--context",
+        "label",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "label",
+          "kind": "directory"
+        },
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-separate-mode",
+      "command": "mkdir",
+      "args": [
+        "--mode",
+        "--context",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: invalid mode '--context'\n"
+    },
+    {
+      "id": "upstream-mkdir-context-short-cluster",
+      "command": "mkdir",
+      "args": [
+        "-Zpv",
+        "dir/leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "mkdir: created directory 'dir'\nmkdir: created directory 'dir/leaf'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-after-operand",
+      "command": "mkdir",
+      "args": [
+        "leaf",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-posix-after",
+      "command": "mkdir",
+      "args": [
+        "leaf",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        },
+        {
+          "path": "--context=x",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-multiple-labels",
+      "command": "mkdir",
+      "args": [
+        "--context=one",
+        "-Z",
+        "--con=",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-literal",
+      "command": "mkdir",
+      "args": [
+        "--",
+        "--context=x",
+        "-Z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "--context=x",
+          "kind": "directory"
+        },
+        {
+          "path": "-Z",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-parent-exists",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "-p",
+        "existing"
+      ],
+      "files": [
+        {
+          "path": "existing",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "existing",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-failure-continues",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "existing",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "existing",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "existing",
+          "kind": "directory"
+        },
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: cannot create directory 'existing': File exists\n"
+    },
+    {
+      "id": "upstream-mkdir-context-existing-file",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "existing",
+        "leaf"
+      ],
+      "files": [
+        {
+          "path": "existing",
+          "content_text": "kept"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        },
+        {
+          "path": "existing",
+          "unchanged": true
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: cannot create directory 'existing': File exists\n"
+    },
+    {
+      "id": "upstream-mkdir-context-missing",
+      "command": "mkdir",
+      "args": [
+        "-Z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: missing operand\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-missing-labelled",
+      "command": "mkdir",
+      "args": [
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: missing operand\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-missing-before-invalid-mode",
+      "command": "mkdir",
+      "args": [
+        "-m",
+        "bad",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: missing operand\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-invalid-mode",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "-mbad",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: invalid mode 'bad'\n"
+    },
+    {
+      "id": "upstream-mkdir-context-unknown-after",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "--bad",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: unrecognized option '--bad'\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-unknown-before",
+      "command": "mkdir",
+      "args": [
+        "--bad",
+        "--context=x",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: unrecognized option '--bad'\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-invalid-short",
+      "command": "mkdir",
+      "args": [
+        "-Za",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: invalid option -- 'a'\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-short-no-optional-label",
+      "command": "mkdir",
+      "args": [
+        "-Zfoo",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: invalid option -- 'f'\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-missing-mode",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\nmkdir: option requires an argument -- 'm'\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-ambiguous",
+      "command": "mkdir",
+      "args": [
+        "--=x",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: option '--=x' is ambiguous; possibilities: '--context' '--mode' '--parents' '--verbose' '--help' '--version'\nTry 'mkdir --help' for more information.\n"
+    },
+    {
+      "id": "upstream-mkdir-context-quiet-noop",
+      "command": "mkdir",
+      "args": [
+        "-Z",
+        "--context",
+        "-Z",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context",
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-mkdir-context-mode",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "-m700",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory",
+          "mode": 448
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-separator-value",
+      "command": "mkdir",
+      "args": [
+        "--context=--help",
+        "--",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "context"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "upstream-mkdir-context-optional-glued",
+      "command": "mkdir",
+      "args": [
+        "-Zp",
+        "--mode=755",
+        "leaf"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "default-context"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "leaf",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "mkdir-context-help-before-label",
+      "command": "mkdir",
+      "args": [
+        "--he",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: mkdir [-p] [-m MODE] [-v] [-Z] DIRECTORY...\n  -Z, --context[=CTX]  Use default labeling or request an explicit context.\n      --help      display this help and exit\n      --version   display version and exit\nMODE accepts octal or symbolic permissions (rwxXst, copied classes and comma clauses).\nSticky-only +t yields 1755 on Linux and 1777 on macOS; a=rwx,+t yields 1777.\nOmitted-who expressions requiring the process umask are unavailable.\nNew POSIX parents failing public write/search checks cause status 2; created parents remain.\nPassing access checks does not establish GNU parent-mode parity under restrictive umasks or ACLs.\nWindows explicit modes reject before creation; -p existing directories remain no-ops.\nOrdinary option/operand errors exit 1; capability refusals exit 2.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "mkdir-context-label-before-help",
+      "command": "mkdir",
+      "args": [
+        "--context=x",
+        "--help",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: mkdir [-p] [-m MODE] [-v] [-Z] DIRECTORY...\n  -Z, --context[=CTX]  Use default labeling or request an explicit context.\n      --help      display this help and exit\n      --version   display version and exit\nMODE accepts octal or symbolic permissions (rwxXst, copied classes and comma clauses).\nSticky-only +t yields 1755 on Linux and 1777 on macOS; a=rwx,+t yields 1777.\nOmitted-who expressions requiring the process umask are unavailable.\nNew POSIX parents failing public write/search checks cause status 2; created parents remain.\nPassing access checks does not establish GNU parent-mode parity under restrictive umasks or ACLs.\nWindows explicit modes reject before creation; -p existing directories remain no-ops.\nOrdinary option/operand errors exit 1; capability refusals exit 2.\n",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
+    },
+    {
+      "id": "mkdir-context-version-before-label",
+      "command": "mkdir",
+      "args": [
+        "-Zp",
+        "--vers",
+        "--context=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "mkdir 0.2.12\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "mkdir-context-label-before-version",
+      "command": "mkdir",
+      "args": [
+        "--con=",
+        "--version",
+        "--bad"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "context"
+      ],
+      "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
+      "expected_status": 0,
+      "expected_stdout_text": "mkdir 0.2.12\n",
+      "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
     }
   ]
 }

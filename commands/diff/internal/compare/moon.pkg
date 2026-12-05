@@ -2,6 +2,11 @@ supported_targets = "wasm"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/int",
+  "moonbitlang/core/int64",
+  "moonbitlang/core/encoding/utf8",
   "cli/core/bytere",
+  "cli/core/textwidth",
+  "cli/core/terminal",
   "moonbitlang/core/buffer",
 }

@@ -308,6 +308,8 @@ fn validate_oracle_run_args(args : Array[String]) -> Unit raise {
       "--user"
       | "-u"
       | "--network"
+      | "--cap-drop"
+      | "--hostname"
       | "--tmpfs"
       | "-v"
       | "--volume"

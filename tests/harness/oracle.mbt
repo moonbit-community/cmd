@@ -170,6 +170,8 @@ pub fn oracle_profile_errors(profile : OracleProfile) -> Array[String] {
       ("GZIP", "gzip "),
       ("TAR", "tar (GNU tar) "),
       ("ZIP", "This is Zip "),
+      ("TPUT", "ncurses "),
+      ("PROCPS", "free from procps-ng "),
       ("UNZIP", "UnZip "),
       ("UTIL_LINUX", "hexdump from util-linux "),
       ("UTIL_LINUX", "column from util-linux "),

@@ -15,7 +15,9 @@ published acceptance are separate manual workflows.
 Linux checks standalone scripts and generated inputs once; three-platform builds
 and tests perform warning-denying product/tool compilation. Share prepared Linux
 artifacts before tests, bound to the same run's producer attempt, so upstream preparation
-and comparisons overlap correctness. Both jobs remain required at the final
+and comparisons overlap correctness. A comparison-only retry reuses the producing
+attempt's artifact. If that earlier artifact is unavailable, the comparison job
+rebuilds the same revision and verifies the usual manifest. Both jobs remain required at the final
 workflow gate. Cache writes remain restricted to main. Published acceptance
 uses one release-profile tool build, and resource profiles reuse one observer
 build. Retire one-time capture and experiment launchers after their inputs and

@@ -1,7 +1,12 @@
 ///|
 fn long_spec(specs : ArrayView[OptionSpec], name : String) -> OptionSpec? {
   for spec in specs {
-    if spec.name == name {
+    let matches = match spec.spellings {
+      Some(spellings) =>
+        spellings.any(s => s.has_prefix("--") && s[2:] == name[:])
+      None => spec.name == name
+    }
+    if matches {
       return Some(spec)
     }
   }
@@ -11,7 +16,14 @@ fn long_spec(specs : ArrayView[OptionSpec], name : String) -> OptionSpec? {
 ///|
 fn short_spec(specs : ArrayView[OptionSpec], short : Char) -> OptionSpec? {
   for spec in specs {
-    if spec.short == Some(short) {
+    let matches = match spec.spellings {
+      Some(spellings) =>
+        spellings.any(s => {
+          s.length() == 2 && s[0] == '-' && s[1].to_int() == short.to_int()
+        })
+      None => spec.short == Some(short)
+    }
+    if matches {
       return Some(spec)
     }
   }
@@ -58,9 +70,15 @@ fn missing_value(spec : OptionSpec) -> CliError {
 }
 
 ///|
+/// For the selected required long options, an empty attached value is a missing
+/// argument. The diagnostic preserves the trailing equals sign.
+/// For positional options, on_operand reports each operand and the number of
+/// preceding entries in the result's option order.
 pub fn parse(
   args : ArrayView[String],
   specs : ArrayView[OptionSpec],
+  nonempty_attached~ : ArrayView[String] = [],
+  on_operand? : (String, Int32) -> Unit,
 ) -> ParsedArgs raise CliError {
   let occurrences : Map[String, Array[String?]] = Map([])
   let operands : Array[String] = []
@@ -76,6 +94,9 @@ pub fn parse(
     }
     if !options || arg == "-" || !arg.has_prefix("-") {
       operands.push(arg)
+      if on_operand is Some(observe) {
+        observe(arg, order.length())
+      }
       index += 1
       continue
     }
@@ -88,8 +109,16 @@ pub fn parse(
           message="unknown option",
         )
       }
-      if spec.takes_value {
+      if spec.attached_only {
+        add_occurrence(occurrences, order, spec, attached)
+      } else if spec.takes_value {
         let value = match attached {
+          Some("") if nonempty_attached.contains(spec.name) =>
+            raise CliError(
+              kind=MissingOptionValue,
+              option=name + "=",
+              message="option requires a value",
+            )
           Some(value) => value
           None => {
             index += 1
@@ -130,7 +159,10 @@ pub fn parse(
           message="unknown short option",
         )
       }
-      if spec.takes_value {
+      if spec.attached_only && offset + 1 == cluster.length() {
+        add_occurrence(occurrences, order, spec, None)
+        break
+      } else if spec.takes_value {
         let remaining = cluster[offset + 1:].to_owned()
         let value = if remaining != "" && spec.allow_attached {
           remaining

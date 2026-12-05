@@ -26,6 +26,7 @@ pub(all) struct Normalization {
 pub(all) struct ExpectedFile {
   path : String
   exists : Bool?
+  size_bytes : Int64?
   kind : String?
   content_text : String?
   content_hex : String?
@@ -39,6 +40,8 @@ pub(all) struct ExpectedFile {
   different_identity_as : String?
   same_mode_as : String?
   mode_mask : Int32?
+  archive_members : Array[ArchiveMember]?
+  tar_records : Array[TarRecord]?
 }
 
 ///|

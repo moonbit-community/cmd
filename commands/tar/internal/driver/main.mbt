@@ -1,20 +1,75 @@
 ///|
+fn parse_args(
+  args : ArrayView[String],
+) -> (@cli.ParsedArgs, Array[MemberArgument]) raise {
+  let specs = option_specs()
+  let tokens = if args is [first, ..] &&
+    !first.is_empty() &&
+    !first.has_prefix("-") {
+    let expanded : Array[String] = []
+    let mut next = 1
+    for letter in first {
+      expanded.push("-" + letter.to_string())
+      if specs.any(spec => spec.short == Some(letter) && spec.takes_value) {
+        guard args.get(next) is Some(arg) else {
+          raise TarUsage(
+            "Old option '" + letter.to_string() + "' requires an argument.",
+          )
+        }
+        expanded.push(arg)
+        next += 1
+      }
+    }
+    expanded.append(args[next:])
+    expanded[:]
+  } else {
+    args
+  }
+  let members : Array[MemberArgument] = []
+  let order = []
+  let occurrences : Map[String, Array[String?]] = Map([])
+  let operands = @cli.scan_gnu_options(
+    tokens,
+    specs,
+    posix=false,
+    on_operand=value => members.push(Name(@utf8.encode(value))),
+    (name, value) => {
+      order.push(name)
+      occurrences.get_or_init(name, () => []).push(value)
+      if member_option(name) {
+        members.push(Option(name, value.map(v => @utf8.encode(v))))
+      }
+      name is ("help" | "version")
+    },
+  ) catch {
+    @cli.CliError(message~, ..) => {
+      // A fatal value in the consumed prefix precedes a later syntax error.
+      ignore(archive_options({ order, occurrences, operands: [], }))
+      raise TarSyntax(message)
+    }
+  }
+  ({ order, occurrences, operands, }, members)
+}
+
+///|
 async fn tar(args : ArrayView[String]) -> Unit {
-  let normalized = args.to_owned()
-  if normalized.get(0) is Some(first) &&
-    !first.has_prefix("-") &&
-    !first.is_empty() {
-    normalized[0] = "-" + first
+  let (parsed, arguments) = parse_args(args)
+  let settings = archive_options(parsed)
+  for option in parsed.order {
+    match option {
+      "help" => {
+        @stdio.stdout.text.write(metadata_help())
+        return
+      }
+      "version" => {
+        @stdio.stdout.text.write("tar \{MODULE_VERSION}\n")
+        return
+      }
+      _ => ()
+    }
   }
-  let parsed = @cli.parse(normalized, option_specs())
-  if parsed.contains("help") {
-    @stdio.stdout.text.write(metadata_help())
-    return
-  }
-  if parsed.contains("version") {
-    @stdio.stdout.text.write("tar \{MODULE_VERSION}\n")
-    return
-  }
+  let { strip, occurrence, quoting, .. } = settings
+  let record_size = settings.record_bytes()
   guard parsed.last_value("file") is Some(path) else {
     raise @archivefs.ArchiveError("missing -f ARCHIVE")
   }
@@ -25,75 +80,402 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if parsed.contains("to-stdout") && mode != "extract" {
     raise @archivefs.ArchiveError("-O requires -x")
   }
-  if parsed.contains("directory") && mode != "extract" {
-    raise @archivefs.ArchiveError("-C requires -x")
+  let utc = parsed.contains("utc")
+  let verbosity = if utc {
+    2
+  } else {
+    parsed.occurrences.get("verbose").unwrap_or([]).length() +
+    (if mode == "list" { 1 } else { 0 })
+  }
+  let block_numbers = parsed.contains("block-number")
+  let zone = if verbosity >= 2 { Some(@time_zone.load(utc~)) } else { None }
+  let numeric_owner = parsed.contains("numeric-owner")
+  let full_time = parsed.contains("full-time")
+  if parsed.contains("skip-old-files") && parsed.contains("keep-old-files") {
+    raise @archivefs.ArchiveError(
+      "--skip-old-files and --keep-old-files cannot be used together",
+    )
+  }
+  let start = parsed.last_value("starting-file")
+  let same_order = parsed.contains("same-order")
+  let has_operands = !parsed.operands.is_empty() ||
+    parsed.contains("add-file") ||
+    parsed.contains("files-from")
+  if occurrence != 0UL && !has_operands {
+    raise TarUsage("--occurrence is meaningless without a file list")
   }
   if mode == "create" {
-    guard !parsed.operands.is_empty() else {
-      raise @archivefs.ArchiveError("no files specified")
-    }
-    let bytes = @ustar.write(
-      @archivefs.collect(parsed.operands, recursive=true),
-    )
-    let archive = if parsed.contains("gzip") {
-      @gzip.compress(bytes)
+    let conflict = if occurrence != 0UL {
+      Some("--occurrence")
+    } else if start is Some(_) {
+      Some("--starting-file")
+    } else if same_order {
+      Some("--same-order")
     } else {
-      bytes
+      None
+    }
+    if conflict is Some(option) {
+      raise TarUsage("'" + option + "' cannot be used with '-c'")
+    }
+    if !has_operands {
+      raise TarUsage("Cowardly refusing to create an empty archive")
+    }
+  }
+  let index = match parsed.last_value("index-file") {
+    Some(path) =>
+      Some(
+        @fs.open(
+          path,
+          mode=WriteOnly,
+          create_mode=CreateOrTruncate,
+          permission=0o666,
+        ),
+      ) catch {
+        @os_error.OsError(kind, ..) as error => {
+          let reason = match kind {
+            NotFound => "No such file or directory"
+            NotDirectory => "Not a directory"
+            AccessDenied => "Permission denied"
+            _ => error.to_string()
+          }
+          raise TarBytes(
+            quoting.name(@utf8.encode(path), colon=true) +
+            @utf8.encode(
+              ": Cannot open: " +
+              reason +
+              "\ntar: Error is not recoverable: exiting now",
+            ),
+          )
+        }
+        error => raise error
+      }
+    None => None
+  }
+  defer (if index is Some(file) { file.close() })
+  let listing : &@io.BinaryWriter = match index {
+    Some(file) => (file : &@io.BinaryWriter)
+    None if (mode == "create" && path == "-") ||
+      (mode == "extract" && parsed.contains("to-stdout")) =>
+      (@stdio.stderr : &@io.BinaryWriter)
+    None => (@stdio.stdout : &@io.BinaryWriter)
+  }
+  let disk = mode == "extract" && !parsed.contains("to-stdout")
+  let archive_read : ArchiveRead = {
+    path,
+    gzip: parsed.contains("gzip"),
+    ignore_zeros: parsed.contains("ignore-zeros"),
+    same_order,
+    occurrence,
+    start,
+    strip,
+    bytes: None,
+  }
+  let ordered_inputs = disk &&
+    same_order &&
+    (parsed.contains("files-from") || parsed.contains("exclude-from"))
+  let members = MemberOptions::new(
+    create=mode == "create",
+    quoting~,
+    archive_stdin=mode != "create" && path == "-",
+    may_change_directory=ordered_inputs ||
+      parsed.contains("directory") ||
+      parsed.contains("files-from"),
+    planned_lists?=if ordered_inputs {
+      Some({ archive: archive_read, entries: Map([]), operand_count: 0, })
+    } else {
+      None
+    },
+  )
+  members.consume(arguments, None) catch {
+    TarBytes(message) =>
+      if mode == "create" {
+        members.fatal = Some(message)
+      } else {
+        members.actions.push((members.names.length(), Stop(message)))
+      }
+    error => raise error
+  }
+  if mode == "create" {
+    let paths = members.names.map(operand => {
+      @utf8.decode(operand.name, ignore_bom=false) catch {
+        _ =>
+          raise TarBytes(
+            quoting.name(operand.name, colon=true) +
+            b": non-UTF-8 filenames require a byte-path filesystem API",
+          )
+      }
+    })
+    let errors : Array[(Int32, Bytes)] = []
+    let mut missed = false
+    let mut notice = 0
+    fn append_notices(operand : Int32, position : Int32) {
+      while members.actions.get(notice) is Some((before, action)) &&
+            before <= operand {
+        if action is Report(message) {
+          errors.push((position, message))
+        }
+        notice += 1
+      }
+    }
+    let collected = @archivefs.collect(
+      paths,
+      recursive=members.options.recursive,
+      preserve_names=true,
+      on_operand=append_notices,
+      inspect_directory?=if members.tags.is_empty() {
+        None
+      } else {
+        Some((i, source, name, position) => {
+          members.tagged_directory(
+            i,
+            source,
+            name,
+            position,
+            verbose=verbosity > 0,
+            errors,
+          )
+        })
+      },
+      directory_for_operand=i => {
+        members.directories.0[members.names[i].directory].resolved.unwrap()
+      },
+      order_children=children => settings.order.apply(children),
+      missing=(position, name, kind) => {
+        missed = true
+        let before = if name.is_empty() {
+          "tar: Substituting `.' for empty member name\n"
+        } else {
+          ""
+        }
+        let reason = if kind == NotDirectory {
+          "Not a directory"
+        } else {
+          "No such file or directory"
+        }
+        errors.push(
+          (
+            position,
+            @utf8.encode(before + "tar: ") +
+            quoting.name(@utf8.encode(name), colon=true) +
+            @utf8.encode(": Cannot stat: " + reason + "\n"),
+          ),
+        )
+      },
+      for_operand=i => {
+        let operand = members.names[i]
+        let exclude = if operand.exclusions == 0 {
+          None
+        } else {
+          let active = members.rules[:operand.exclusions]
+          Some(path => @ustar.excluded(active, path))
+        }
+        { recursive: operand.options.recursive, exclude, }
+      },
+    )
+    append_notices(paths.length(), collected.length())
+    let image = @ustar.write(collected, record_size~)
+    let output = if members.fatal is Some(_) {
+      image.bytes[:image.flushed_length]
+    } else {
+      image.bytes[:]
+    }
+    let archive = if parsed.contains("gzip") {
+      @gzip.compress(output)[:]
+    } else {
+      output
     }
     guard archive.length() <= @archivefs.MAX_BYTES else {
       raise @archivefs.ArchiveError("archive size limit exceeded")
     }
     @archivefs.write_archive(path, archive)
+    if verbosity > 0 || !errors.is_empty() {
+      let headers = if verbosity > 0 && (zone is Some(_) || block_numbers) {
+        @ustar.read(image.bytes)
+      } else {
+        []
+      }
+      let mut pending = 0
+      for i in 0..<=collected.length() {
+        while errors.get(pending) is Some((position, message)) && position == i {
+          @stdio.stderr.write(message)
+          pending += 1
+        }
+        guard verbosity > 0 && collected.get(i) is Some(item) else { continue }
+        let display = quoting.name(@utf8.encode(item.name))
+        let line = if zone is Some(zone) {
+          headers[i].describe(
+            zone,
+            numeric_owner~,
+            full_time~,
+            display_name=display,
+            quote_target=raw => quoting.name(raw),
+          )
+        } else {
+          display
+        }
+        let prefix = if block_numbers {
+          "block \{headers[i].header_block}: "
+        } else {
+          ""
+        }
+        listing.write(@utf8.encode(prefix) + line + b"\n")
+      }
+    }
+    if members.fatal is Some(message) {
+      raise TarBytes(message)
+    }
+    if !members.trailing.is_empty() {
+      @stdio.stderr.text.write(
+        "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\n",
+      )
+      for option in members.trailing {
+        @stdio.stderr.text.write("tar: " + option + " has no effect\n")
+      }
+    }
+    if missed || members.failed || !members.trailing.is_empty() {
+      raise @archivefs.ArchiveError(
+        "Exiting with failure status due to previous errors",
+      )
+    }
     return
   }
-  let input = @archivefs.read_archive(path)
-  let bytes = if parsed.contains("gzip") || input.has_prefix(b"\x1f\x8b") {
-    @gzip.decompress(input, max_output_bytes=@archivefs.MAX_BYTES)
-  } else {
-    input
-  }
-  let entries = @ustar.read(bytes)
-  let wanted = parsed.operands
-  let seen : Set[String] = Set([])
-  let selected = entries.filter(entry => {
-    if wanted.is_empty() {
-      return true
-    }
-    let mut match_entry = false
-    for name in wanted {
-      if entry.name == name ||
-        entry.name.has_prefix(name.trim_end(chars="/").to_owned() + "/") {
-        seen.insert(name)
-        match_entry = true
+  let mut action_index = 0
+  async fn read_options_through(operand : Int32, pending : Bool) -> Unit {
+    while members.actions.get(action_index) is Some((before, action)) &&
+          before <= operand {
+      action_index += 1
+      match action {
+        Report(message) => @stdio.stderr.write(message)
+        Stop(message) => raise TarBytes(message)
+        OpenDirectory(index) =>
+          if pending {
+            ignore(members.directories.open(index, quoting, pending~))
+          }
       }
     }
-    match_entry
-  })
-  for name in wanted {
-    guard seen.contains(name) else {
-      raise @archivefs.ArchiveError("member not found: " + name)
-    }
   }
-  if mode == "list" {
-    for entry in selected {
-      @stdio.stdout.text.write(entry.name + "\n")
+  read_options_through(
+    if same_order {
+      0
+    } else {
+      members.names.length()
+    },
+    false,
+  )
+  let (selection, records) = archive_read.scan(
+    members,
+    validate_tail=disk,
+    block_numbers~,
+    omitted_dirs=parsed.contains("show-omitted-dirs"),
+  )
+  let show_transformed = parsed.contains("show-transformed-names")
+  let targets = []
+  if disk {
+    members.plan_targets(
+      records,
+      strip~,
+      skip_existing=parsed.contains("skip-old-files"),
+      (_, _, target) => targets.push(target),
+    )
+  }
+  let output = targets.iter()
+  let mut root = "."
+  for record in records {
+    let entry = match record {
+      Selected(entry) => entry
+      ReadNames(position) => {
+        read_options_through(position, false)
+        continue
+      }
+      ChangeDirectory(index) => {
+        root = members.directories.open(index, quoting)
+        continue
+      }
+      ZeroBlock(block) => {
+        listing.write(@utf8.encode("block \{block}: ** Block of NULs **\n"))
+        continue
+      }
+      EndOfFile(block) => {
+        listing.write(@utf8.encode("block \{block}: ** End of File **\n"))
+        continue
+      }
+      OmittedDirectory(name) => {
+        let path = quoting.name(
+          @utf8.encode(name.trim_end(chars="/")),
+          colon=true,
+        )
+        @stdio.stderr.write(b"tar: " + path + b": Omitting\n")
+        continue
+      }
     }
-  } else if parsed.contains("to-stdout") {
-    for entry in selected {
-      match entry.content {
-        Regular(payload) => @stdio.stdout.write(payload)
-        Directory => ()
-        Special =>
-          raise @archivefs.ArchiveError(
-            "unsupported archive member: " + entry.name,
+    let stripped = entry.strip_name(strip)
+    if mode == "extract" && stripped.is_empty() {
+      continue
+    }
+    if verbosity > 0 {
+      let display = if show_transformed && entry.name.has_suffix("/") {
+        quoting.name(@utf8.encode(stripped.trim_end(chars="/"))) + b"/"
+      } else {
+        quoting.name(
+          @utf8.encode(if show_transformed { stripped } else { entry.name }),
+        )
+      }
+      let line = match zone {
+        Some(zone) =>
+          entry.describe(
+            zone,
+            numeric_owner~,
+            full_time~,
+            display_name=display,
+            quote_target=raw => quoting.name(raw),
           )
+        None => display
+      }
+      let prefix = if block_numbers {
+        let block = entry.header_block + (if mode == "extract" { 1 } else { 0 })
+        "block \{block}: "
+      } else {
+        ""
+      }
+      listing.write(@utf8.encode(prefix) + line + b"\n")
+    }
+    if mode == "extract" {
+      if parsed.contains("to-stdout") {
+        match entry.content {
+          Regular(payload) => @stdio.stdout.write(payload)
+          Directory | HardLink(_) | Special => ()
+        }
+      } else {
+        output.next().unwrap().write(root)
       }
     }
-  } else {
-    @archivefs.extract(
-      selected,
-      parsed.last_value("directory").unwrap_or("."),
-      create_root=false,
+  }
+  let missing = selection.missing()
+  let mut missing_names = false
+  for item in missing {
+    let (name, warn, reason) = match item {
+      ReadNames(position) => {
+        read_options_through(position, true)
+        continue
+      }
+      NotFound(name, warn~) => (name, warn, ": Not found in archive\n")
+      MissingOccurrence(name, warn~) =>
+        (name, warn, ": Required occurrence not found in archive\n")
+    }
+    missing_names = true
+    if warn && looks_like_pattern(name) {
+      @stdio.stderr.text.write(
+        "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
+      )
+    }
+    @stdio.stderr.write(
+      b"tar: " + quoting.name(name, colon=true) + @utf8.encode(reason),
+    )
+  }
+  read_options_through(members.names.length(), true)
+  if missing_names || members.failed {
+    raise @archivefs.ArchiveError(
+      "Exiting with failure status due to previous errors",
     )
   }
 }
@@ -101,6 +483,22 @@ async fn tar(args : ArrayView[String]) -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   let err = try tar(@env.args()[1:]) catch {
+    TarBytes(message) => {
+      @stdio.stderr.write(b"tar: " + message + b"\n")
+      @env.exit(2)
+      return
+    }
+    TarUsage(msg) =>
+      msg + "\nTry 'tar --help' or 'tar --usage' for more information."
+    TarSyntax(msg) => {
+      @stdio.stderr.text.write(
+        "tar: " +
+        msg +
+        "\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      )
+      @env.exit(64)
+      return
+    }
     @archivefs.ArchiveError(msg) => msg
     @cli.CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()

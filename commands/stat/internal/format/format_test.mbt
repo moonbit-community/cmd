@@ -1,6 +1,6 @@
 ///|
 test "stat reports invalid format directives before looking up operands" {
-  for text in ["%", "%i", "%03s"] {
+  for text in ["%i", "%03s"] {
     try @format.parse(text) catch {
       _ => ()
     } noraise {

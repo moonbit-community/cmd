@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Choose an existing extraction directory.\n  --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
+  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
 }
 
 ///|
@@ -10,12 +10,67 @@ fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("create", short='c'),
     @cli.flag("list", short='t'),
-    @cli.flag("extract", short='x'),
+    @cli.flag("extract", short='x').with_spellings(["-x", "--extract", "--get"]),
     @cli.option("file", short='f'),
-    @cli.flag("gzip", short='z'),
+    @cli.flag("gzip", short='z').with_spellings([
+      "-z", "--gzip", "--gunzip", "--ungzip",
+    ]),
     @cli.flag("to-stdout", short='O'),
-    @cli.flag("help"),
+    @cli.flag("help").with_spellings(["--help", "-?"]),
     @cli.flag("version"),
     @cli.option("directory", short='C'),
+    @cli.flag("verbose", short='v'),
+    @cli.flag("recursion"),
+    @cli.flag("no-recursion"),
+    @cli.flag("full-time"),
+    @cli.flag("utc"),
+    @cli.flag("numeric-owner"),
+    @cli.flag("keep-old-files", short='k'),
+    @cli.flag("skip-old-files"),
+    @cli.option("strip-components"),
+    @cli.flag("show-transformed-names").with_spellings([
+      "--show-transformed-names", "--show-stored-names",
+    ]),
+    @cli.option("index-file"),
+    @cli.flag("ignore-zeros", short='i'),
+    @cli.option("blocking-factor", short='b'),
+    @cli.option("record-size"),
+    @cli.option("starting-file", short='K'),
+    @cli.flag("same-order", short='s').with_spellings([
+      "-s", "--same-order", "--preserve-order",
+    ]),
+    @cli.optional("occurrence"),
+    @cli.option("exclude"),
+    @cli.flag("exclude-vcs"),
+    @cli.flag("exclude-backups"),
+    @cli.flag("wildcards"),
+    @cli.flag("no-wildcards"),
+    @cli.flag("anchored"),
+    @cli.flag("no-anchored"),
+    @cli.flag("ignore-case"),
+    @cli.flag("no-ignore-case"),
+    @cli.flag("wildcards-match-slash"),
+    @cli.flag("no-wildcards-match-slash"),
+    @cli.flag("block-number", short='R'),
+    @cli.flag("show-omitted-dirs"),
+    @cli.option("add-file"),
+    @cli.flag("unquote"),
+    @cli.flag("no-unquote"),
+    @cli.option("quoting-style"),
+    @cli.option("quote-chars"),
+    @cli.option("no-quote-chars"),
+    @cli.option("exclude-from", short='X'),
+    @cli.option("sort"),
+    @cli.option("files-from", short='T'),
+    @cli.flag("null"),
+    @cli.flag("no-null"),
+    @cli.flag("verbatim-files-from"),
+    @cli.flag("no-verbatim-files-from"),
+    @cli.flag("exclude-caches"),
+    @cli.flag("exclude-caches-under"),
+    @cli.flag("exclude-caches-all"),
+    @cli.option("exclude-tag"),
+    @cli.option("exclude-tag-under"),
+    @cli.option("exclude-tag-all"),
   ]
 }

@@ -1,4 +1,27 @@
 ///|
+priv enum LinkMode {
+  Physical
+  Logical
+  Strip
+}
+
+///|
+async fn resolve(
+  path : String,
+  existence : @pathresolve.Existence,
+  mode : LinkMode,
+) -> String {
+  match mode {
+    Physical => @pathresolve.resolve_path(path, existence, false)
+    Strip => @pathresolve.resolve_path(path, existence, true)
+    Logical => {
+      let lexical = @pathresolve.resolve_path(path, existence, true)
+      @pathresolve.resolve_path(lexical, existence, false)
+    }
+  }
+}
+
+///|
 pub async fn run_main() -> Unit {
   let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
     @cli.CliError(kind=MissingOptionValue, option~, ..) if option ==
@@ -39,7 +62,12 @@ pub async fn run_main() -> Unit {
     Some("canonicalize-missing") => @pathresolve.Missing
     _ => @pathresolve.AllButLast
   }
-  let strip = parsed.contains("strip") || parsed.contains("no-symlinks")
+  let mode = match
+    parsed.last_occurrence(["logical", "physical", "strip", "no-symlinks"]) {
+    Some("logical") => Logical
+    Some("strip" | "no-symlinks") => Strip
+    _ => Physical
+  }
   let base_arg = parsed.last_value("relative-base")
   let to_arg = match parsed.last_value("relative-to") {
     Some(_) as value => value
@@ -49,7 +77,7 @@ pub async fn run_main() -> Unit {
   let mut relative_base : String? = None
   for (argument, is_base) in [(to_arg, false), (base_arg, true)] {
     if argument is Some(argument) {
-      let value = @pathresolve.resolve_path(argument, existence, strip) catch {
+      let value = resolve(argument, existence, mode) catch {
         @pathresolve.ReadlinkBoundary(_) => {
           @stdio.stderr.write(
             "realpath: unsupported capability: unresolved symbolic-link target (readlink)\n",
@@ -85,7 +113,7 @@ pub async fn run_main() -> Unit {
   let separator = if parsed.contains("zero") { "\u0000" } else { "\n" }
   let mut status = 0
   for operand in parsed.operands {
-    let value = @pathresolve.resolve_path(operand, existence, strip) catch {
+    let value = resolve(operand, existence, mode) catch {
       @pathresolve.ReadlinkBoundary(_) => {
         if !parsed.contains("quiet") {
           @stdio.stderr.write(

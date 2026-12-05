@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "diff",
-  "help": "Usage: diff [-qsauciwbBZrN] [-U LINES | -C LINES] [--label LABEL] FILE1 FILE2\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified and context output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:recursive:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: diff [-qsauciwbBZrNEtTdeny] [-W WIDTH] [-I PATTERN] [-p] [-F PATTERN] [-D NAME] [-U LINES | -C LINES] [-L LABEL] FILE1 FILE2\n       diff [OPTION]... --from-file=FILE [FILE]...\n       diff [OPTION]... --to-file=FILE [FILE]...\n{{help:help:0}}\n{{help:version:0}}\nCompare files, directories or one stdin operand. Normal, unified, context, side-by-side, ed and RCS output.\n{{help:brief:0}}\n{{help:ignore-case:0}}\n{{help:ignore-trailing-space:0}}\n{{help:strip-trailing-cr:0}}\n{{help:ignore-tab-expansion:0}}\n{{help:expand-tabs:0}}\n{{help:initial-tab:0}}\n{{help:suppress-blank-empty:0}}\n{{help:tabsize:0}}\n{{help:label:0}}\n{{help:normal:0}}\n{{help:minimal:0}}\n{{help:horizon-lines:0}}\n{{help:no-dereference:0}}\n{{help:paginate:0}}\n{{help:speed-large-files:0}}\n{{help:side-by-side:0}}\n{{help:width:0}}\n{{help:left-column:0}}\n{{help:suppress-common-lines:0}}\n{{help:ignore-matching-lines:0}}\n{{help:show-c-function:0}}\n{{help:show-function-line:0}}\n{{help:ifdef:0}}\n{{help:line-format:0}}\n{{help:old-line-format:0}}\n{{help:new-line-format:0}}\n{{help:unchanged-line-format:0}}\n{{help:old-group-format:0}}\n{{help:new-group-format:0}}\n{{help:changed-group-format:0}}\n{{help:unchanged-group-format:0}}\n{{help:color:0}}\n{{help:palette:0}}\n{{help:ed:0}}\n{{help:rcs:0}}\n{{help:recursive:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:from-file:0}}\n{{help:to-file:0}}\n{{help:ignore-file-name-case:0}}\n{{help:no-ignore-file-name-case:0}}\n{{help:starting-file:0}}\nTimestamp headers use TZ=UTC or public TZif files; label stdin explicitly.\nNon-C locale collation and link-target-text comparison remain unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
   "catalog_options": [
     "brief",
     "report-identical-files",
@@ -19,9 +19,94 @@
     "strip-trailing-cr",
     "recursive",
     "new-file",
-    "unidirectional-new-file"
+    "unidirectional-new-file",
+    "ignore-tab-expansion",
+    "expand-tabs",
+    "initial-tab",
+    "suppress-blank-empty",
+    "tabsize",
+    "normal",
+    "minimal",
+    "horizon-lines",
+    "ed",
+    "rcs",
+    "exclude",
+    "exclude-from",
+    "starting-file",
+    "from-file",
+    "to-file",
+    "ignore-file-name-case",
+    "no-ignore-file-name-case",
+    "side-by-side",
+    "width",
+    "left-column",
+    "suppress-common-lines",
+    "ignore-matching-lines",
+    "show-c-function",
+    "show-function-line",
+    "ifdef",
+    "line-format",
+    "old-line-format",
+    "new-line-format",
+    "unchanged-line-format",
+    "old-group-format",
+    "new-group-format",
+    "changed-group-format",
+    "unchanged-group-format",
+    "speed-large-files",
+    "color",
+    "palette",
+    "paginate",
+    "no-dereference"
   ],
-  "readme_options": ["unified","context","recursive","brief","ignore-all-space","ignore-case","help","version"],
+  "readme_options": [
+    "unified",
+    "context",
+    "recursive",
+    "brief",
+    "ignore-all-space",
+    "ignore-case",
+    "help",
+    "version",
+    "ignore-tab-expansion",
+    "expand-tabs",
+    "initial-tab",
+    "suppress-blank-empty",
+    "tabsize",
+    "normal",
+    "minimal",
+    "horizon-lines",
+    "ed",
+    "rcs",
+    "exclude",
+    "exclude-from",
+    "starting-file",
+    "from-file",
+    "to-file",
+    "ignore-file-name-case",
+    "no-ignore-file-name-case",
+    "side-by-side",
+    "width",
+    "left-column",
+    "suppress-common-lines",
+    "ignore-matching-lines",
+    "show-c-function",
+    "show-function-line",
+    "ifdef",
+    "line-format",
+    "old-line-format",
+    "new-line-format",
+    "unchanged-line-format",
+    "old-group-format",
+    "new-group-format",
+    "changed-group-format",
+    "unchanged-group-format",
+    "speed-large-files",
+    "color",
+    "palette",
+    "paginate",
+    "no-dereference"
+  ],
   "options": [
     {
       "name": "brief",
@@ -113,12 +198,17 @@
     {
       "name": "label",
       "aliases": [
+        "-L",
         "--label"
       ],
       "value": "required",
       "description": "Override a header label.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "short": "L",
+      "help_lines": [
+        "  -L, --label=LABEL    Use LABEL for the old or new file."
+      ]
     },
     {
       "name": "ignore-case",
@@ -252,14 +342,542 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-v"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "  -v, --version   display version and exit"
+      ],
+      "short": "v"
+    },
+    {
+      "name": "ignore-tab-expansion",
+      "aliases": [
+        "-E",
+        "--ignore-tab-expansion"
+      ],
+      "value": "none",
+      "description": "Compare tabs and the spaces up to the same stop as equal.",
+      "short": "E",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -E, --ignore-tab-expansion  Ignore differences in tab expansion."
+      ]
+    },
+    {
+      "name": "expand-tabs",
+      "aliases": [
+        "-t",
+        "--expand-tabs"
+      ],
+      "value": "none",
+      "description": "Expand input tabs to spaces in displayed differences.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -t, --expand-tabs     Expand tabs in displayed lines."
+      ]
+    },
+    {
+      "name": "initial-tab",
+      "aliases": [
+        "-T",
+        "--initial-tab"
+      ],
+      "value": "none",
+      "description": "Align line markers and content with a tab.",
+      "short": "T",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -T, --initial-tab     Align displayed lines with a tab after their markers."
+      ]
+    },
+    {
+      "name": "suppress-blank-empty",
+      "aliases": [
+        "--suppress-blank-empty"
+      ],
+      "value": "none",
+      "description": "Omit the layout space or tab on empty output lines.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --suppress-blank-empty  Omit layout whitespace on empty output lines."
+      ]
+    },
+    {
+      "name": "tabsize",
+      "aliases": [
+        "--tabsize"
+      ],
+      "value": "required",
+      "description": "Set the distance between tab stops. The default is eight columns.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --tabsize=N      Set tab stops every N columns (default 8)."
+      ]
+    },
+    {
+      "name": "normal",
+      "aliases": [
+        "--normal"
+      ],
+      "value": "none",
+      "description": "Select normal output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --normal         Select normal output."
+      ]
+    },
+    {
+      "name": "minimal",
+      "aliases": [
+        "-d",
+        "--minimal"
+      ],
+      "value": "none",
+      "description": "Retain all lines in the search for a minimal edit script.",
+      "short": "d",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --minimal        Search for the smallest set of changes."
+      ]
+    },
+    {
+      "name": "horizon-lines",
+      "aliases": [
+        "--horizon-lines"
+      ],
+      "value": "required",
+      "description": "Keep this many lines of matching prefix and suffix in the search.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --horizon-lines=N  Keep N lines of common prefix and suffix in the search."
+      ]
+    },
+    {
+      "name": "ed",
+      "aliases": [
+        "-e",
+        "--ed"
+      ],
+      "value": "none",
+      "description": "Write a reverse-order ed script.",
+      "short": "e",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -e, --ed             Write an ed script."
+      ]
+    },
+    {
+      "name": "rcs",
+      "aliases": [
+        "-n",
+        "--rcs"
+      ],
+      "value": "none",
+      "description": "Write forward RCS edit commands with line counts.",
+      "short": "n",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -n, --rcs            Write an RCS-format diff."
+      ]
+    },
+    {
+      "name": "exclude",
+      "aliases": [
+        "-x",
+        "--exclude"
+      ],
+      "value": "required",
+      "description": "Exclude matching entry names from directory comparisons.",
+      "short": "x",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -x, --exclude=PAT    Skip directory entries matching a shell pattern."
+      ]
+    },
+    {
+      "name": "exclude-from",
+      "aliases": [
+        "-X",
+        "--exclude-from"
+      ],
+      "value": "required",
+      "description": "Read directory exclusion patterns from a file or standard input.",
+      "short": "X",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin."
+      ]
+    },
+    {
+      "name": "starting-file",
+      "aliases": [
+        "-S",
+        "--starting-file"
+      ],
+      "value": "required",
+      "description": "Start the top-level directory comparison at this filename.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -S, --starting-file=FILE  Start at FILE in the top-level directory."
+      ]
+    },
+    {
+      "name": "from-file",
+      "aliases": [
+        "--from-file"
+      ],
+      "value": "required",
+      "description": "Compare this file or directory to each operand.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --from-file=FILE  Compare this file or directory to each operand."
+      ]
+    },
+    {
+      "name": "to-file",
+      "aliases": [
+        "--to-file"
+      ],
+      "value": "required",
+      "description": "Compare each operand to this file or directory.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --to-file=FILE  Compare each operand to this file or directory."
+      ]
+    },
+    {
+      "name": "ignore-file-name-case",
+      "aliases": [
+        "--ignore-file-name-case"
+      ],
+      "value": "none",
+      "description": "Ignore case when comparing directory entry names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --ignore-file-name-case  Ignore case when comparing directory entry names."
+      ]
+    },
+    {
+      "name": "no-ignore-file-name-case",
+      "aliases": [
+        "--no-ignore-file-name-case"
+      ],
+      "value": "none",
+      "description": "Compare directory entry names case-sensitively.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-ignore-file-name-case  Compare directory entry names case-sensitively."
+      ]
+    },
+    {
+      "name": "side-by-side",
+      "aliases": [
+        "-y",
+        "--side-by-side"
+      ],
+      "value": "none",
+      "description": "Display both inputs in parallel columns.",
+      "short": "y",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -y, --side-by-side   Display both inputs in parallel columns."
+      ]
+    },
+    {
+      "name": "width",
+      "aliases": [
+        "-W",
+        "--width"
+      ],
+      "value": "required",
+      "description": "Set the side-by-side output width in columns. The default is 130.",
+      "short": "W",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -W, --width=NUM      Set the side-by-side width (default 130)."
+      ]
+    },
+    {
+      "name": "left-column",
+      "aliases": [
+        "--left-column"
+      ],
+      "value": "none",
+      "description": "Display only the left side of common lines.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --left-column    Display only the left side of common lines."
+      ]
+    },
+    {
+      "name": "suppress-common-lines",
+      "aliases": [
+        "--suppress-common-lines"
+      ],
+      "value": "none",
+      "description": "Omit common lines in side-by-side output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --suppress-common-lines  Omit common lines in side-by-side output."
+      ]
+    },
+    {
+      "name": "ignore-matching-lines",
+      "aliases": [
+        "-I",
+        "--ignore-matching-lines"
+      ],
+      "value": "required",
+      "description": "Ignore changes in which every affected line matches a supplied basic regular expression.",
+      "short": "I",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -I, --ignore-matching-lines=RE  Ignore changes whose lines all match RE."
+      ]
+    },
+    {
+      "name": "show-c-function",
+      "aliases": [
+        "-p",
+        "--show-c-function"
+      ],
+      "value": "none",
+      "description": "Show the preceding C function in each context or unified hunk header.",
+      "short": "p",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -p, --show-c-function  Show the preceding C function in a hunk header."
+      ]
+    },
+    {
+      "name": "show-function-line",
+      "aliases": [
+        "-F",
+        "--show-function-line"
+      ],
+      "value": "required",
+      "description": "Use a basic regular expression to select preceding lines for hunk headers.",
+      "short": "F",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -F, --show-function-line=RE  Show the most recent preceding line matching RE."
+      ]
+    },
+    {
+      "name": "ifdef",
+      "aliases": [
+        "-D",
+        "--ifdef"
+      ],
+      "value": "required",
+      "description": "Merge files with C preprocessor directives for the supplied name.",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -D, --ifdef=NAME     Merge files with C preprocessor directives."
+      ]
+    },
+    {
+      "name": "line-format",
+      "aliases": [
+        "--line-format"
+      ],
+      "value": "required",
+      "description": "Set the output format for every line.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --line-format=FMT            Use FMT for all lines."
+      ]
+    },
+    {
+      "name": "old-line-format",
+      "aliases": [
+        "--old-line-format"
+      ],
+      "value": "required",
+      "description": "Set the format for lines from the old file.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --old-line-format=FMT        Use FMT for old lines."
+      ]
+    },
+    {
+      "name": "new-line-format",
+      "aliases": [
+        "--new-line-format"
+      ],
+      "value": "required",
+      "description": "Set the format for lines from the new file.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --new-line-format=FMT        Use FMT for new lines."
+      ]
+    },
+    {
+      "name": "unchanged-line-format",
+      "aliases": [
+        "--unchanged-line-format"
+      ],
+      "value": "required",
+      "description": "Set the format for lines common to both inputs.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --unchanged-line-format=FMT  Use FMT for common lines."
+      ]
+    },
+    {
+      "name": "old-group-format",
+      "aliases": [
+        "--old-group-format"
+      ],
+      "value": "required",
+      "description": "Set the output format for deleted groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --old-group-format=FMT       Use FMT for deleted groups."
+      ]
+    },
+    {
+      "name": "new-group-format",
+      "aliases": [
+        "--new-group-format"
+      ],
+      "value": "required",
+      "description": "Set the output format for inserted groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --new-group-format=FMT       Use FMT for inserted groups."
+      ]
+    },
+    {
+      "name": "changed-group-format",
+      "aliases": [
+        "--changed-group-format"
+      ],
+      "value": "required",
+      "description": "Set the output format for changed groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --changed-group-format=FMT   Use FMT for changed groups."
+      ]
+    },
+    {
+      "name": "unchanged-group-format",
+      "aliases": [
+        "--unchanged-group-format"
+      ],
+      "value": "required",
+      "description": "Set the output format for common groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --unchanged-group-format=FMT Use FMT for common groups."
+      ]
+    },
+    {
+      "name": "speed-large-files",
+      "aliases": [
+        "--speed-large-files"
+      ],
+      "value": "none",
+      "description": "Use long matching runs to partition large comparisons with scattered changes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --speed-large-files  Prefer long matching runs in large comparisons."
+      ]
+    },
+    {
+      "name": "color",
+      "aliases": [
+        "--color"
+      ],
+      "value": "optional",
+      "description": "Color output always, never or automatically on a verified terminal.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --color[=WHEN]     Use always, never or auto. A bare option selects auto."
+      ]
+    },
+    {
+      "name": "palette",
+      "aliases": [
+        "--palette"
+      ],
+      "value": "required",
+      "description": "Set the color escape sequences used for headers, ranges and lines.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --palette=PALETTE  Set colon-separated color capabilities."
+      ]
+    },
+    {
+      "name": "paginate",
+      "aliases": [
+        "-l",
+        "--paginate"
+      ],
+      "short": "l",
+      "value": "none",
+      "description": "Print each file comparison in pages with a timestamp, title and page number.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --paginate       Paginate each comparison using GNU pr page layout."
+      ]
+    },
+    {
+      "name": "no-dereference",
+      "aliases": [
+        "--no-dereference"
+      ],
+      "value": "none",
+      "description": "Inspect symbolic links without following their final path component.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-dereference  Compare symbolic links as directory entries."
       ]
     }
   ],
@@ -285,8 +903,46 @@
         "recursive",
         "new-file",
         "unidirectional-new-file",
+        "normal",
+        "ignore-tab-expansion",
+        "expand-tabs",
+        "initial-tab",
+        "suppress-blank-empty",
+        "tabsize",
         "help",
-        "version"
+        "version",
+        "minimal",
+        "horizon-lines",
+        "ed",
+        "rcs",
+        "exclude",
+        "exclude-from",
+        "starting-file",
+        "from-file",
+        "to-file",
+        "ignore-file-name-case",
+        "no-ignore-file-name-case",
+        "side-by-side",
+        "width",
+        "left-column",
+        "suppress-common-lines",
+        "ignore-matching-lines",
+        "show-c-function",
+        "show-function-line",
+        "ifdef",
+        "line-format",
+        "old-line-format",
+        "new-line-format",
+        "unchanged-line-format",
+        "old-group-format",
+        "new-group-format",
+        "changed-group-format",
+        "unchanged-group-format",
+        "speed-large-files",
+        "color",
+        "palette",
+        "paginate",
+        "no-dereference"
       ]
     }
   ]

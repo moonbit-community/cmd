@@ -1,7 +1,10 @@
 import {
   "cli/core/cli",
+  "cli/core/quoting",
   "cli/core/fsops",
   "cli/core/platform",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "cli/install/internal/copy",

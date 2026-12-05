@@ -30,7 +30,7 @@ fn from_rules(rules : Rules) -> Zone {
 }
 
 ///|
-pub async fn load(utc~ : Bool = false) -> Zone {
+pub async fn load(utc~ : Bool = false, fallback_utc~ : Bool = false) -> Zone {
   let tz = @env.get_env_var("TZ")
   if utc || tz is Some("" | "UTC" | "UTC0" | "GMT" | "GMT0") {
     let name = if !utc && tz is Some("GMT" | "GMT0") { "GMT" } else { "UTC" }
@@ -50,20 +50,39 @@ pub async fn load(utc~ : Bool = false) -> Zone {
     name.iter().any(c => c is ('<' | '>' | ':')) {
     return from_rules(parse_rules(name))
   }
+  let directory = @env.get_env_var("TZDIR").unwrap_or("/usr/share/zoneinfo")
   let file = if name.has_prefix("/") ||
     name.contains("\\") ||
     (name.length() > 1 && name[1] == ':') {
     name
   } else {
-    @env.get_env_var("TZDIR").unwrap_or("/usr/share/zoneinfo") + "/" + name
+    directory + "/" + name
   }
   if @fs.exists(file) {
     return decode(@fs.read_binary(file))
   }
   if tz is None {
+    if fallback_utc || @async.platform is Linux {
+      return from_rules(parse_rules("UTC0"))
+    }
     fail("local timezone database unavailable; set TZ or use -u")
   }
-  from_rules(parse_rules(name))
+  let rules = parse_rules(name, allow_missing_dates=@async.platform is Linux)
+  if rules.daylight is Some(_) && rules.start is None {
+    if @fs.exists(directory + "/posixrules") {
+      fail(
+        "POSIX DST timezone requires explicit transition rules when the host provides a separate posixrules file",
+      )
+    }
+    // glibc's fallback applies when both the named zone and the host's
+    // posixrules transition table are absent.
+    return from_rules({
+      ..rules,
+      start: Some(Month(3, 2, 0, 7200)),
+      end: Some(Month(11, 1, 0, 7200)),
+    })
+  }
+  from_rules(rules)
 }
 
 ///|

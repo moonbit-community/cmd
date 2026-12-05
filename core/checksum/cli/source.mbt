@@ -2,27 +2,6 @@
 using @checksum {type Algorithm, type Digest, type DigestSpec}
 
 ///|
-fn named_algorithm(value : String) -> Digest? {
-  match value {
-    "bsd" => Some(Bsd)
-    "sysv" => Some(Sysv)
-    "crc" => Some(Crc)
-    "crc32b" => Some(Crc32b)
-    "md5" => Some(Fixed(Md5))
-    "sha1" => Some(Fixed(Sha1))
-    "sha224" => Some(Sha224)
-    "sha256" => Some(Fixed(Sha256))
-    "sha384" => Some(Sha384)
-    "sha512" => Some(Fixed(Sha512))
-    "sha2" => Some(Sha2)
-    "sha3" => Some(Sha3)
-    "blake2b" => Some(Blake2b)
-    "sm3" => Some(Sm3)
-    _ => None
-  }
-}
-
-///|
 fn digest_tag(spec : DigestSpec) -> String {
   match spec.algorithm {
     Sha2 => "SHA\{spec.bits}"
@@ -33,17 +12,26 @@ fn digest_tag(spec : DigestSpec) -> String {
 }
 
 ///|
-async fn digest_source(spec : DigestSpec, path : String) -> (Bytes, UInt64) {
-  if path == "-" {
-    @checksum.digest_reader(spec, @stdio.stdin)
+async fn digest_source(
+  spec : DigestSpec,
+  path : String,
+  on_open? : async () -> Unit,
+) -> (Bytes, UInt64) {
+  let file = if path == "-" {
+    None
   } else {
-    let file = @fs.open(path, mode=ReadOnly)
-    defer file.close()
-    if file.kind() is Directory {
-      raise DigestError("Is a directory")
-    }
-    @checksum.digest_reader(spec, file)
+    Some(@fs.open(path, mode=ReadOnly))
   }
+  defer (if file is Some(f) { f.close() })
+  if on_open is Some(report) {
+    report()
+  }
+  let reader : &@io.BinaryReader = match file {
+    Some(f) if f.kind() is Directory => raise DigestError("Is a directory")
+    Some(f) => (f : &@io.BinaryReader)
+    None => (@stdio.stdin : &@io.BinaryReader)
+  }
+  @checksum.digest_reader(spec, reader)
 }
 
 ///|

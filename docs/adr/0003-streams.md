@@ -451,6 +451,10 @@ and [ordering](../performance/ordering.md).
 
 ## Known limits and tradeoffs
 
+GNU diff also consults stdout for a bare `--color` or explicit `--color=auto`. MoonX uses the shared terminal policy for this decision. Explicit `--color=always` enables the palette for redirected output and interactive output.
+
+Vim xxd chooses automatic byte coloring from stdout, including when a named file receives the dump. MoonX exposes the descriptor kind but cannot tell whether a character device is a terminal. Redirected and unverified descriptors use plain output. Explicit `-R always` enables ANSI coloring independently of the destination and `NO_COLOR`. GNU strings `-U highlight` uses the same stdout policy. It emits plain Unicode escapes for redirected or unverified streams. GNU grep’s optional `--color` argument also defaults to this automatic policy. Explicit `--color=always` styles redirected output. Revisit automatic mode when a public stdout terminal query becomes available.
+
 Current support boundaries remain in [compatibility.md](../compatibility.md).
 Windows regular-stdin padding in wc needs descriptor metadata. Tac retains
 its overlapping-separator discrepancy; rg has no effective DFA byte-budget,

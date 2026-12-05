@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "command": "mv",
-  "help": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n{{help:help:0}}\n{{help:version:0}}\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\n",
+  "help": "Usage: mv [-f|-i|-n] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [--no-copy] [-T] [-v] SOURCE... DEST\n{{help:context:0}}\n{{help:debug:0}}\n{{help:exchange:0}}\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nDeclining an interactive overwrite returns status 1 and preserves both files.\nFailed backup restoration reports both failures and the backup path.\nTimestamps describe source and destination entries, including dangling links.\nEqual-time interactive/update targets require comparable file identities (POSIX).\nWindows Wasm symlink/junction moves and link backups require a verified host fix.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\nNumbered backups advance after the highest valid positive decimal version.\n",
   "catalog_options": [
     "no-copy",
+    "exchange",
     "force",
     "no-clobber",
     "no-target-directory",
@@ -13,13 +14,33 @@
     "update-mode",
     "backup",
     "backup-control",
-    "suffix"
+    "suffix",
+    "target-directory",
+    "strip-trailing-slashes",
+    "context",
+    "debug"
   ],
-  "readme_options": ["force","no-clobber","interactive","update-mode","backup-control","no-target-directory","verbose","help","version"],
+  "readme_options": [
+    "force",
+    "no-clobber",
+    "interactive",
+    "update-mode",
+    "backup-control",
+    "no-target-directory",
+    "verbose",
+    "help",
+    "version",
+    "target-directory",
+    "context",
+    "debug",
+    "exchange"
+  ],
   "options": [
     {
       "name": "no-copy",
-      "aliases": ["--no-copy"],
+      "aliases": [
+        "--no-copy"
+      ],
       "value": "none",
       "description": "Use rename only and fail across filesystems.",
       "repeatable": true,
@@ -64,46 +85,48 @@
     {
       "name": "update",
       "aliases": [
-        "-u",
-        "--update"
+        "-u"
       ],
       "value": "none",
       "description": "Select older (bare -u/--update), all, none or none-fail.",
       "short": "u",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "update-mode",
       "aliases": [
-        "--update=MODE"
+        "--update"
       ],
-      "value": "required",
-      "description": "Select the documented destination update policy.",
+      "value": "optional",
+      "description": "Copy or move older sources by default. An attached MODE selects all, none, none-fail or older.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "parser_spellings": true
     },
     {
       "name": "backup",
       "aliases": [
-        "-b",
-        "--backup"
+        "-b"
       ],
       "value": "none",
       "description": "Back up targets: none, simple, numbered or existing; bare flag selects existing.",
       "short": "b",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true
     },
     {
       "name": "backup-control",
       "aliases": [
-        "--backup=CONTROL"
+        "--backup"
       ],
-      "value": "required",
-      "description": "Select the documented backup naming policy.",
+      "value": "optional",
+      "description": "Select a backup method. A bare option uses VERSION_CONTROL or existing.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "parser_spellings": true
     },
     {
       "name": "suffix",
@@ -147,6 +170,50 @@
       "allow_attached": false
     },
     {
+      "name": "context",
+      "aliases": [
+        "-Z",
+        "--context"
+      ],
+      "value": "none",
+      "description": "Use the default destination labeling behavior.",
+      "short": "Z",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -Z, --context  Use default destination labeling."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Explain each same-filesystem rename.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "      --debug    Explain each rename."
+      ]
+    },
+    {
+      "name": "exchange",
+      "aliases": [
+        "--exchange"
+      ],
+      "value": "none",
+      "description": "Apply exchange operand and overwrite rules. Swapping two entries requires atomic filesystem exchange support.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "      --exchange Exchange source and destination. Atomic exchange requires host support."
+      ]
+    },
+    {
       "name": "help",
       "aliases": [
         "--help"
@@ -171,6 +238,34 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "target-directory",
+      "aliases": [
+        "-t",
+        "--target-directory"
+      ],
+      "value": "required",
+      "description": "Place each source in the specified directory.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "t",
+      "help_lines": [
+        "  -t DIR, --target-directory=DIR  Use DIR as the destination directory."
+      ]
+    },
+    {
+      "name": "strip-trailing-slashes",
+      "aliases": [
+        "--strip-trailing-slashes"
+      ],
+      "value": "none",
+      "description": "Remove trailing separators from each source operand.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --strip-trailing-slashes  Remove trailing separators from source paths."
+      ]
     }
   ],
   "tables": [
@@ -178,18 +273,24 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "no-copy",
-        "force",
-        "no-clobber",
-        "interactive",
-        "update",
-        "update-mode",
         "backup",
         "backup-control",
-        "suffix",
+        "context",
+        "debug",
+        "exchange",
+        "force",
+        "interactive",
+        "no-clobber",
+        "no-copy",
         "no-target-directory",
+        "strip-trailing-slashes",
+        "suffix",
+        "target-directory",
+        "update",
+        "update-mode",
         "verbose",
-        "help"
+        "help",
+        "version"
       ]
     }
   ]

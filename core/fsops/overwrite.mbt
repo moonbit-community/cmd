@@ -25,13 +25,25 @@ pub(all) enum OverwriteDecision {
 }
 
 ///|
-pub fn parse_update_mode(value : String) -> UpdateMode raise FsOpError {
-  match value {
+fn gnu_update_mode(value : String) -> UpdateMode raise @cli.CliError {
+  match
+    @cli.gnu_choice("--update", value, [
+      ["all"],
+      ["none"],
+      ["none-fail"],
+      ["older"],
+    ]) {
     "all" => UpdateAll
     "none" => UpdateNone
     "none-fail" => UpdateNoneFail
-    "older" => UpdateOlder
-    _ => raise FsOpError("invalid update mode: '\{value}'")
+    _ => UpdateOlder
+  }
+}
+
+///|
+pub fn parse_update_mode(value : String) -> UpdateMode raise FsOpError {
+  gnu_update_mode(value) catch {
+    @cli.CliError(message~, ..) => raise FsOpError(message)
   }
 }
 

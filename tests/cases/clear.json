@@ -20,7 +20,8 @@
       "comparison": "contract",
       "expected_stdout_text": "\u001b[H\u001b[2J\u001b[3J",
       "expected_stderr_text": "",
-      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3"
+      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3",
+      "oracle": true
     },
     {
       "id": "clear-preserve-scrollback",
@@ -43,7 +44,8 @@
       "comparison": "contract",
       "expected_stdout_text": "\u001b[H\u001b[2J",
       "expected_stderr_text": "",
-      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3"
+      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3",
+      "oracle": true
     },
     {
       "id": "clear-reject-operand",
@@ -65,8 +67,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "clear: unexpected operand: bad\n",
-      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3"
+      "expected_stderr_text": "Usage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "source_version": "ncurses tic -x; am, cols#73, clear, cup and extended E3",
+      "oracle": true
     },
     {
       "id": "clear-linux-reference",
@@ -83,6 +86,456 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "upstream-clear-version-alias",
+      "command": "clear",
+      "args": [
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "curses-version"
+      ]
+    },
+    {
+      "id": "clear-ncurses-version-after-unknown",
+      "command": "clear",
+      "args": [
+        "-kV"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "clear: invalid option -- 'k'\nUsage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-version-before-unknown",
+      "command": "clear",
+      "args": [
+        "-Vj"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-version-ignores-operand",
+      "command": "clear",
+      "args": [
+        "bad",
+        "-V"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-version-skips-lookup",
+      "command": "clear",
+      "args": [
+        "-Tmissing",
+        "-V"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-many-extra",
+      "command": "clear",
+      "args": [
+        "bad",
+        "other"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-unknown-short",
+      "command": "clear",
+      "args": [
+        "-k"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "clear: invalid option -- 'k'\nUsage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-unknown-long",
+      "command": "clear",
+      "args": [
+        "--nocap"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "clear: invalid option -- '-'\nUsage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-missing-type",
+      "command": "clear",
+      "args": [
+        "-T"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "clear: option requires an argument -- 'T'\nUsage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-unknown-terminal",
+      "command": "clear",
+      "args": [
+        "-Tmissing"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "'missing': unknown terminal type.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-no-term",
+      "command": "clear",
+      "args": [],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "'': unknown terminal type.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-cluster",
+      "command": "clear",
+      "args": [
+        "-xTcmdterm"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "\u001b[H\u001b[2J",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-silent-extra",
+      "command": "clear",
+      "args": [
+        "--",
+        "unused"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-missing-capability",
+      "command": "clear",
+      "args": [
+        "-Tnoerase"
+      ],
+      "files": [
+        {
+          "path": "db/n/noerase",
+          "content_hex": "1a011f0002000100000000006e6f65726173657c4d697373696e6720636c6561722073657175656e6365000001004000"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-term-option-after-operand",
+      "command": "clear",
+      "args": [
+        "unused",
+        "-x",
+        "-Tcmdterm"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Usage: clear [options]\n\nOptions:\n  -T TERM     use this instead of $TERM\n  -V          print curses-version\n  -x          do not try to clear scrollback\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-version-dup",
+      "command": "clear",
+      "args": [
+        "-VV"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "ncurses 6.4.20240113\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-no-type-value",
+      "command": "clear",
+      "args": [
+        "-T",
+        ""
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "'': unknown terminal type.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-ncurses-version-argument-type",
+      "command": "clear",
+      "args": [
+        "-TV"
+      ],
+      "files": [
+        {
+          "path": "db/c/cmdterm",
+          "content_hex": "1a011800020001000b001900636d647465726d7c436f6d6d616e6420666978747572650000014900ffffffffffffffffffff0000ffffffffffffffff08001b5b481b5b324a001b5b256925703125643b257032256448000000000000010002000800000000001b5b334a00453300"
+        }
+      ],
+      "environment": {
+        "TERM": "cmdterm",
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "'V': unknown terminal type.\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "clear-package-version",
+      "command": "clear",
+      "args": [
+        "--version"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "expected_stdout_text": "clear 0.1.2\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false
     }
   ]
 }

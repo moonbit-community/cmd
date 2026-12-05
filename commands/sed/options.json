@@ -1,14 +1,20 @@
 {
   "schema": 1,
   "command": "sed",
-  "help": "Usage: sed [-nE] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\nStream editor: p/d/q/=, s/RE/REPLACEMENT/[gNp], h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
+  "help": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n{{help:separate:0}}\n{{help:null-data:0}}\n{{help:unbuffered:0}}\n{{help:line-length:0}}\n{{help:in-place:0}}\n{{help:follow-symlinks:0}}\n{{help:sandbox:0}}\n{{help:help:0}}\n{{help:version:0}}\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
   "catalog_options": [
     "expression",
     "file",
     "extended-regexp",
     "quiet",
     "silent",
-    "in-place"
+    "in-place",
+    "follow-symlinks",
+    "unbuffered",
+    "separate",
+    "null-data",
+    "line-length",
+    "sandbox"
   ],
   "options": [
     {
@@ -82,6 +88,49 @@
       "allow_attached": true
     },
     {
+      "name": "in-place",
+      "aliases": [
+        "-i",
+        "--in-place"
+      ],
+      "value": "optional",
+      "description": "In-place replacement requires preserving file ownership and mode.",
+      "short": "i",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation."
+      ]
+    },
+    {
+      "name": "follow-symlinks",
+      "aliases": [
+        "--follow-symlinks"
+      ],
+      "value": "none",
+      "description": "Follow symlinks when editing in place.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --follow-symlinks  Follow symlinks in in-place mode."
+      ]
+    },
+    {
+      "name": "unbuffered",
+      "aliases": [
+        "-u",
+        "--unbuffered"
+      ],
+      "value": "none",
+      "description": "Read as little input as possible and flush output between records.",
+      "short": "u",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -u, --unbuffered  Read minimal input and flush output between records."
+      ]
+    },
+    {
       "name": "help",
       "aliases": [
         "--help"
@@ -106,6 +155,64 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "separate",
+      "aliases": [
+        "-s",
+        "--separate"
+      ],
+      "value": "none",
+      "description": "Restart line numbers, ranges and hold space for each input file.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "s",
+      "help_lines": [
+        "  -s, --separate   Treat input files as separate streams."
+      ]
+    },
+    {
+      "name": "null-data",
+      "aliases": [
+        "-z",
+        "--null-data"
+      ],
+      "value": "none",
+      "description": "Use NUL to delimit records, including multiline pattern and hold spaces.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "z",
+      "help_lines": [
+        "  -z, --null-data  Terminate records with NUL."
+      ]
+    },
+    {
+      "name": "line-length",
+      "aliases": [
+        "-l",
+        "--line-length"
+      ],
+      "value": "required",
+      "description": "Set the default line width of the l command. Zero disables wrapping.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping."
+      ]
+    },
+    {
+      "name": "sandbox",
+      "aliases": [
+        "--sandbox"
+      ],
+      "value": "none",
+      "description": "Reject commands that read or write other files or execute commands.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --sandbox    Disable e, r, R, w, W and substitution e/w operations."
+      ]
     }
   ],
   "tables": [
@@ -120,7 +227,14 @@
         "expression",
         "file",
         "help",
-        "version"
+        "version",
+        "separate",
+        "null-data",
+        "in-place",
+        "follow-symlinks",
+        "unbuffered",
+        "line-length",
+        "sandbox"
       ]
     }
   ]

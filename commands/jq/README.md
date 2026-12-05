@@ -10,6 +10,8 @@ printf '%s' '{"name":"Moon"}' | moonx cli/jq -r '.name'
 moonx cli/jq -n -c '{ok: true, values: [1, 2]}'
 
 moonx cli/jq -c '.items[]' input.json
+
+moonx cli/jq -nc --args '$ARGS.positional' a 'two words'
 ```
 
 Read consecutive JSON values from files or stdin. The default filter is identity; raw, slurp, stream, variables, functions and module loading are supported.
@@ -28,16 +30,30 @@ Read consecutive JSON values from files or stdin. The default filter is identity
 | `-R`, `--raw-input` | read text lines; -Rs reads all text |
 | `-e`, `--exit-status` | return 1 for false/null, 4 for no result |
 | `-f`, `--from-file` | read the first positional argument as a filter file |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-a`, `--ascii-output` | escape non-ASCII characters in JSON output |
+| `--raw-output0` | write raw strings and terminate results with NUL |
+| `--args` | Collect subsequent positional arguments as strings. |
+| `--seq` | read and write JSON text sequences separated by ASCII RS |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
+`--seq` processes JSON text sequences. Each record starts with ASCII RS (0x1e). End a numeric record with whitespace so jq can tell that it is complete. For example, `printf '\0361\n\0362\n' | moonx cli/jq --seq -c '. + 1'` writes two framed records containing 2 and 3. With `--stream-errors`, parse errors appear in the event stream.
+
+`--args` and `--jsonargs` switch how jq collects subsequent operands. `$ARGS.named` contains the first binding for each name. Use `--rawfile name path` to keep newlines in a string, or `--slurpfile name path` to collect JSON values. `-b` preserves LF bytes on Windows. `--unbuffered` writes each complete result before waiting for further input.
+
+`any(condition)` and `all(condition)` test array elements or object values and stop when the answer is known. `isempty(filter)` stops after its first output. `add(filter)` sums the generated values, returning `null` for an empty stream.
+
+`frexp` splits a number into a fraction and a binary exponent. `modf` splits fractional and integral parts. `ldexp`, `hypot`, `atan2` and two-argument `pow` evaluate both argument filters against the input. The evaluator also supports hyperbolic functions, binary and decimal logarithms, rounding to nearest even, `nan` and `infinite`. Transcendental results use the MoonBit double-precision math library.
+
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
 
+- `--ascii-output` escapes non-ASCII characters. `--raw-output0` terminates each result with NUL and reports embedded NUL in raw strings.
+- `has($key)` accepts computed keys. `keys` sorts object keys, `keys_unsorted` preserves insertion order, and `values` passes through each non-null input.
 - Use -f with a positional filter filename. --arg NAME VALUE and --argjson NAME JSON each consume two arguments.
 - The implemented language is a subset of jq; exact numeric ordering at or above 2^53 and complete upstream diagnostics are not claimed. Invalid later input may follow already-written results.
 - Color requires -C. -l/--logs skips invalid JSON lines. The value-filter engine is also available as cli/jq/engine.

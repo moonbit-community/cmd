@@ -1,9 +1,11 @@
 import {
   "cli/tree/internal/pattern",
+  "cli/tree/internal/ordering",
 }
 
 import {
   "cli/core/fswalk",
+  "cli/core/textwidth",
   "cli/core/cli",
   "moonbitlang/async",
   "moonbitlang/async/fs",

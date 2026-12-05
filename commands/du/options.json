@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "du",
-  "help": "Usage: du {-b|-A|--inodes} [-asclL0] [FILE...]\n{{help:bytes:0}}\n{{help:apparent-size:0}}\n{{help:block-size:0}}\n{{help:kilobytes:0}}\n{{help:all:0}}\n{{help:summarize:0}}\n{{help:inodes:0}}\n{{help:total:0}}\n{{help:count-links:0}}\n{{help:dereference:0}}\n{{help:null:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+  "help": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n{{help:bytes:0}}\n{{help:apparent-size:0}}\n{{help:block-size:0}}\n{{help:kilobytes:0}}\n{{help:all:0}}\n{{help:summarize:0}}\n{{help:inodes:0}}\n{{help:total:0}}\n{{help:count-links:0}}\n{{help:dereference:0}}\n{{help:null:0}}\n{{help:max-depth:0}}\n{{help:human-readable:0}}\n{{help:si:0}}\n{{help:megabytes:0}}\n{{help:separate-dirs:0}}\n{{help:dereference-args:0}}\n{{help:no-dereference:0}}\n{{help:threshold:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:files0-from:0}}\n{{help:time:0}}\n{{help:time-style:0}}\n{{help:one-file-system:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
   "catalog_options": [
     "bytes",
     "apparent-size",
@@ -15,7 +15,24 @@
     "dereference",
     "null",
     "help",
-    "version"
+    "version",
+    "max-depth",
+    "human-readable",
+    "si",
+    "megabytes",
+    "separate-dirs",
+    "dereference-args",
+    "follow-args",
+    "no-dereference",
+    "threshold",
+    "exclude",
+    "exclude-from",
+    "files0-from",
+    "time",
+    "time-style",
+    "one-file-system",
+    "block-size-short",
+    "threshold-short"
   ],
   "options": [
     {
@@ -49,19 +66,30 @@
       "short": "A"
     },
     {
-      "name": "block-size",
+      "name": "block-size-short",
       "aliases": [
-        "-B",
-        "--block-size"
+        "-B"
       ],
       "value": "required",
       "description": "Round output up to this positive byte unit.",
       "short": "B",
       "repeatable": true,
       "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "block-size",
+      "aliases": [
+        "--block-size"
+      ],
+      "value": "required",
+      "description": "Round output up to this positive byte unit.",
+      "repeatable": true,
+      "allow_attached": true,
       "help_lines": [
         "  -B, --block-size VALUE  Round output up to this positive byte unit."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "kilobytes",
@@ -206,6 +234,230 @@
       "help_lines": [
         "  --version  Show the package version."
       ]
+    },
+    {
+      "name": "max-depth",
+      "aliases": [
+        "-d",
+        "--max-depth"
+      ],
+      "value": "required",
+      "description": "Print entries at most N levels below each starting path.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "d",
+      "help_lines": [
+        "  -d, --max-depth=N  Print through depth N (the starting path is depth 0)."
+      ]
+    },
+    {
+      "name": "human-readable",
+      "aliases": [
+        "-h",
+        "--human-readable"
+      ],
+      "value": "none",
+      "description": "Scale totals by powers of 1024.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "h",
+      "help_lines": [
+        "  -h, --human-readable  Scale totals by powers of 1024."
+      ]
+    },
+    {
+      "name": "si",
+      "aliases": [
+        "--si"
+      ],
+      "value": "none",
+      "description": "Scale totals by powers of 1000.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --si  Scale totals by powers of 1000."
+      ]
+    },
+    {
+      "name": "megabytes",
+      "aliases": [
+        "-m"
+      ],
+      "value": "none",
+      "description": "Use units of 1048576 bytes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "m",
+      "help_lines": [
+        "  -m  Use units of 1048576 bytes."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "separate-dirs",
+      "aliases": [
+        "-S",
+        "--separate-dirs"
+      ],
+      "value": "none",
+      "description": "Exclude nested directory totals from their parent's displayed size.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "S",
+      "help_lines": [
+        "  -S, --separate-dirs  Exclude child-directory totals from each directory."
+      ]
+    },
+    {
+      "name": "dereference-args",
+      "aliases": [
+        "-D",
+        "--dereference-args"
+      ],
+      "value": "none",
+      "description": "Follow symbolic links supplied as operands.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "D",
+      "help_lines": [
+        "  -D, -H, --dereference-args  Follow symbolic links supplied as operands."
+      ]
+    },
+    {
+      "name": "follow-args",
+      "aliases": [
+        "-H"
+      ],
+      "value": "none",
+      "description": "Follow symbolic links supplied as operands.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "H",
+      "parser_name": "dereference-args",
+      "parser_spellings": true
+    },
+    {
+      "name": "no-dereference",
+      "aliases": [
+        "-P",
+        "--no-dereference"
+      ],
+      "value": "none",
+      "description": "Measure symbolic links themselves.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "P",
+      "help_lines": [
+        "  -P, --no-dereference  Measure symbolic links themselves (default)."
+      ]
+    },
+    {
+      "name": "threshold-short",
+      "aliases": [
+        "-t"
+      ],
+      "value": "required",
+      "description": "Only print totals at least SIZE, or at most |SIZE| for negative SIZE.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "threshold",
+      "aliases": [
+        "--threshold"
+      ],
+      "value": "required",
+      "description": "Only print totals at least SIZE, or at most |SIZE| for negative SIZE.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -t, --threshold=SIZE  Filter displayed sizes or inode counts."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "exclude",
+      "aliases": [
+        "--exclude"
+      ],
+      "value": "required",
+      "description": "Skip matching entries and their descendants.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --exclude=PATTERN  Skip paths matching a shell pattern."
+      ]
+    },
+    {
+      "name": "exclude-from",
+      "aliases": [
+        "-X",
+        "--exclude-from"
+      ],
+      "value": "required",
+      "description": "Read one exclude pattern per line, trimming trailing whitespace. Use - for stdin.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "X",
+      "help_lines": [
+        "  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace."
+      ]
+    },
+    {
+      "name": "files0-from",
+      "aliases": [
+        "--files0-from"
+      ],
+      "value": "required",
+      "description": "Read NUL-delimited UTF-8 paths from FILE or standard input (-).",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --files0-from=FILE  Read NUL-delimited starting paths."
+      ]
+    },
+    {
+      "name": "time",
+      "aliases": [
+        "--time"
+      ],
+      "value": "optional",
+      "description": "Print the newest modification, access or status-change time.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime."
+      ]
+    },
+    {
+      "name": "time-style",
+      "aliases": [
+        "--time-style"
+      ],
+      "value": "required",
+      "description": "Choose full-iso, long-iso, iso or a custom +FORMAT.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --time-style=STYLE  Format the timestamp."
+      ]
+    },
+    {
+      "name": "one-file-system",
+      "aliases": [
+        "-x",
+        "--one-file-system"
+      ],
+      "value": "none",
+      "description": "Count operands on one filesystem. Comparing an included child with its parent requires device IDs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "x",
+      "help_lines": [
+        "  -x, --one-file-system  Count operands on one filesystem; included children require device IDs."
+      ]
     }
   ],
   "tables": [
@@ -213,19 +465,36 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "bytes",
-        "apparent-size",
-        "block-size",
-        "kilobytes",
         "all",
-        "summarize",
-        "inodes",
-        "total",
+        "apparent-size",
+        "block-size-short",
+        "block-size",
+        "bytes",
         "count-links",
         "dereference",
+        "dereference-args",
+        "follow-args",
+        "exclude",
+        "exclude-from",
+        "files0-from",
+        "human-readable",
+        "inodes",
+        "si",
+        "max-depth",
         "null",
+        "no-dereference",
+        "one-file-system",
+        "separate-dirs",
+        "summarize",
+        "total",
+        "threshold-short",
+        "threshold",
+        "time",
+        "time-style",
         "help",
-        "version"
+        "version",
+        "kilobytes",
+        "megabytes"
       ]
     }
   ]

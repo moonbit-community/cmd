@@ -273,10 +273,56 @@ fn evaluate_step(
       evaluate(child, input, env).bind(value => {
         atom_stream(() => eval_inside(Constant(value), input, env))
       })
-    In(child) =>
-      evaluate(child, input, env).bind(value => {
-        atom_stream(() => eval_in(Constant(value), input, env))
+    SearchSorted(child) => {
+      guard input is Array(values) else {
+        raise TypeError(describe_value(input) + " cannot be searched from")
+      }
+      evaluate(child, input, env).map(needle => {
+        let mut lower = 0
+        let mut upper = values.length()
+        while lower < upper {
+          let middle = lower + (upper - lower) / 2
+          let order = compare_json(values[middle], needle)
+          if order == 0 {
+            return Json::number(middle.to_double())
+          }
+          if order < 0 {
+            lower = middle + 1
+          } else {
+            upper = middle
+          }
+        }
+        Json::number((-lower - 1).to_double())
       })
+    }
+    SelectInput(kind) =>
+      if kind.accepts(input) {
+        Stream::one(input)
+      } else {
+        Stream::empty()
+      }
+    Values => if input is Null { Stream::empty() } else { Stream::one(input) }
+    Convert(kind) => Stream::one(kind.apply(input))
+    Negate(child) =>
+      evaluate(child, input, env).map(value => {
+        match value {
+          Number(n, repr=Some(literal)) => negate_decimal(n, literal)
+          Number(n, ..) => Json::number(-n)
+          _ => raise TypeError(describe_value(value) + " cannot be negated")
+        }
+      })
+    UnaryMath(op) => Stream::one(op.apply(math_number(input)))
+    BinaryMath(op, left, right) =>
+      evaluate(right, input, env).bind(b => {
+        evaluate(left, input, env).map(a => {
+          let x = math_number(a)
+          let y = math_number(b)
+          Json::number(op.apply(x, y))
+        })
+      })
+    Has(child) => evaluate(child, input, env).map(key => has_key(input, key))
+    In(child) =>
+      evaluate(child, input, env).map(container => has_key(container, input))
     IndicesOf(child) =>
       evaluate(child, input, env).bind(value => {
         atom_stream(() => eval_indices_of(Constant(value), input, env))
@@ -311,8 +357,8 @@ fn eval_atom(expr : Expr, input : Json) -> Iter[Json] raise InterpreterError {
     Index(indices) => eval_index_access(indices, input)
     Slice(start, end) => eval_slice_access(start, end, input)
     Length => eval_length(input)
-    Keys => eval_keys(input)
-    Values => eval_values(input)
+    Keys => eval_keys(input, sorted=true)
+    UnsortedKeys => eval_keys(input, sorted=false)
     Type => eval_type(input)
     Empty => eval_empty()
     Not => eval_not(input)
@@ -334,7 +380,6 @@ fn eval_atom(expr : Expr, input : Json) -> Iter[Json] raise InterpreterError {
     Join(sep) => eval_join(sep, input)
     StartsWith(prefix) => eval_starts_with(prefix, input)
     EndsWith(suffix) => eval_ends_with(suffix, input)
-    Has(key) => eval_has(key, input)
     ToEntries => eval_to_entries(input)
     FromEntries => eval_from_entries(input)
     Range(n) => eval_range(n)

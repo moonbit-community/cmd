@@ -2,6 +2,7 @@ import {
   "cli/core/platform",
   "cli/core/cli",
   "cli/core/fsops",
+  "cli/core/quoting",
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",
   "moonbitlang/x/fs" @xfs,

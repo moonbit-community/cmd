@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/zip/internal/encoding"
+
+import {
+  "cli/zip/internal/inputs",
+}
+
+// Values
+pub async fn create(ArrayView[@inputs.Entry], level~ : Int32, suffixes~ : ArrayView[String], extra_times~ : Bool) -> (Bytes, Array[StoredEntry])
+
+// Errors
+
+// Types and methods
+pub(all) struct StoredEntry {
+  name : String
+  size : Int32
+  packed : Int32
+  deflated : Bool
+}
+pub fn StoredEntry::progress(Self) -> String
+
+// Type aliases
+
+// Traits

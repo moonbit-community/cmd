@@ -32,7 +32,7 @@ test "find size grammar retains uintmax thresholds and rejects numeric extension
 
 ///|
 test "find glob patterns remain anchored" {
-  let pattern = try! glob_regex("*.mbt")
-  assert_true(pattern.execute("main.mbt") is Some(_))
-  assert_true(pattern.execute("main.txt") is None)
+  let pattern = glob_regex("*.mbt")
+  assert_true(pattern.matches("main.mbt"))
+  assert_false(pattern.matches("main.txt"))
 }

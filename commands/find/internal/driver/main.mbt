@@ -1,6 +1,8 @@
 ///|
 priv struct Entry {
   path : String
+  root : String
+  depth : Int32
   kind : @fs.FileKind
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
@@ -22,7 +24,7 @@ priv struct MetadataNeeds {
 ///|
 priv struct FindEvaluation {
   times : FindContext
-  batch : FindBatch?
+  batches : Map[Int32, FindBatch]
 }
 
 ///|
@@ -42,20 +44,15 @@ fn base_name(path : String) -> String {
   if path == "/" {
     return "/"
   }
-  let chars : Array[Char] = path.iter().collect()
-  let mut end = chars.length()
-  while end > 1 && chars[end - 1] == '/' {
+  let mut end = path.length()
+  while end > 1 && path_separator(path[end - 1]) {
     end -= 1
   }
   let mut start = end
-  while start > 0 && chars[start - 1] != '/' {
+  while start > 0 && !path_separator(path[start - 1]) {
     start -= 1
   }
-  let out = StringBuilder()
-  for index in start..<end {
-    out.write_char(chars[index])
-  }
-  out.to_string()
+  path[start:end].to_owned()
 }
 
 ///|
@@ -100,6 +97,8 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
   match self {
     Empty => { ..needs, regular_size: true, }
     Size(_, _, _) => { ..needs, size: true, }
+    Action(Format(parts)) =>
+      { ..needs, size: parts.any(p => p is Field('s', _, _, _, _, _)), }
     TimeAge(kind, _) | Newer(kind, _, _) =>
       match kind {
         AccessTime => { ..needs, atime: true, }
@@ -172,8 +171,8 @@ async fn Expression::evaluate(
 ) -> (Bool, Bool) {
   match self {
     Always(value) => (value, false)
-    Name(regex) => (regex.execute(base_name(entry.path)) is Some(_), false)
-    Path(regex) => (regex.execute(entry.path) is Some(_), false)
+    Name(glob) => (glob.matches(base_name(entry.path)), false)
+    Path(glob) => (glob.matches(entry.path), false)
     Kind(wanted) => (kind_matches(entry.kind, wanted), false)
     Empty =>
       (
@@ -255,14 +254,25 @@ async fn Expression::evaluate(
 }
 
 ///|
+fn path_separator(unit : UInt16) -> Bool {
+  unit == '/' || (@async.platform is Windows && unit == '\\')
+}
+
+///|
 fn join_path(parent : String, name : String) -> String {
-  if parent == "." {
-    "./" + name
-  } else if parent == "/" {
-    "/" + name
-  } else {
-    @fsops.path_in(parent, name)
+  if parent.is_empty() {
+    return name
   }
+  if path_separator(parent[parent.length() - 1]) ||
+    (
+      @async.platform is Windows &&
+      parent.length() == 2 &&
+      parent[1] == ':' &&
+      (parent[0] is ('A'..<='Z') || parent[0] is ('a'..<='z'))
+    ) {
+    return parent + name
+  }
+  parent + "/" + name
 }
 
 ///|
@@ -274,12 +284,12 @@ fn begins_expression(token : String) -> Bool {
 pub async fn run_main() -> Unit {
   let now = @fsops.current_timestamp()
   let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  if metadata_args is ["--version" | "-version"] {
     @stdio.stdout.write("find \{MODULE_VERSION}\n")
     return
   }
   let args = @env.args()[1:]
-  if args.length() == 1 && args[0] == "--help" {
+  if args is ["--help" | "-help"] {
     @stdio.stdout.write(metadata_help())
     return
   }
@@ -309,7 +319,7 @@ pub async fn run_main() -> Unit {
     max_depth: 0x7FFFFFFF,
     depth_first: false,
     explicit_depth: false,
-    action: None,
+    actions: [],
   }
   let expression : Expression = if expression_tokens.is_empty() {
     Always(true)
@@ -335,7 +345,7 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  if parser.action is Some(Delete) &&
+  if parser.actions.any(a => a is Delete) &&
     !parser.explicit_depth &&
     expression.contains_prune() {
     @stdio.stderr.write(

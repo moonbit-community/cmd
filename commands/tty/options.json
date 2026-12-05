@@ -16,6 +16,7 @@
       "value": "none",
       "description": "Report status without writing a name.",
       "short": "s",
+      "parser_spellings": true,
       "repeatable": true,
       "allow_attached": false
     },

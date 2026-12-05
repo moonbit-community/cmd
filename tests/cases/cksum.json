@@ -74,7 +74,7 @@
         "help"
       ],
       "source_version": "workspace cli/cksum@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
+      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
       "expected_stderr_text": ""
     },
     {
@@ -93,7 +93,7 @@
         "version"
       ],
       "source_version": "workspace cli/cksum@0.1.5 metadata contract",
-      "expected_stdout_text": "cksum 0.1.10\n",
+      "expected_stdout_text": "cksum 0.1.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -1710,9 +1710,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -1752,9 +1754,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -1794,9 +1798,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -1836,9 +1842,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -1878,9 +1886,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -1920,9 +1930,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -1963,9 +1975,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -2005,9 +2019,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -2047,9 +2063,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -2088,9 +2106,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -2130,9 +2150,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -2172,9 +2194,11 @@
           "unchanged": true
         }
       ],
-      "oracle": false,
-      "source_version": "Independent standard abc digest vector; manually specified success, mismatch and malformed-line diagnostics.",
-      "environment": {},
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "environment": {
+        "LC_ALL": "C"
+      },
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": ""
@@ -2209,6 +2233,3665 @@
       "comparison": "contract",
       "expected_stderr_text": "",
       "stdin_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-default",
+      "command": "cksum",
+      "args": [
+        "--debug"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "39393337333835363720360a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-short",
+      "command": "cksum",
+      "args": [
+        "--d"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "39393337333835363720360a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-prefix",
+      "command": "cksum",
+      "args": [
+        "--debu"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "39393337333835363720360a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-repeat",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--debug"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "39393337333835363720360a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-stdin-last",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3939333733383536372036202d0a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "34323934393637323935203020656d7074790a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-named",
+      "command": "cksum",
+      "args": [
+        "a",
+        "--debug"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-two",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "a",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31323139313331353534203320610a353934393430343735203720620a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-three",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "a",
+        "b",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        },
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31323139313331353534203320610a353934393430343735203720620a34323934393637323935203020656d7074790a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-missing",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "missing"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-cksum-debug-missing-first",
+      "command": "cksum",
+      "args": [
+        "missing",
+        "--d",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: missing: No such file or directory\ncksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-missing-after",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "a",
+        "missing",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31323139313331353534203320610a353934393430343735203720620a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\ncksum: missing: No such file or directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-directory",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "subdir",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "subdir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\ncksum: subdir: Is a directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-zero",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "-z",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "313231393133313535342033206100",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-raw",
+      "command": "cksum",
+      "args": [
+        "--raw",
+        "--debug",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "48aa78a2",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-raw-two",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--raw",
+        "a",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: the --raw option is not supported with multiple files\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bsd-no-probes",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-a",
+        "bsd",
+        "a",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "313635353620202020203120610a333339303420202020203120620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-sysv-no-probes",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "--algo=sysv",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "363436203120620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-crc32b",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-acrc32b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3334323231363434363420360a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-crc32b-two",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "-acrc32b",
+        "a",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "383931353638353738203320610a313031363935363134203720620a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\ncksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-crc32b-missing",
+      "command": "cksum",
+      "args": [
+        "--de",
+        "--alg",
+        "crc32b",
+        "missing",
+        "a",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "383931353638353738203320610a313031363935363134203720620a",
+      "expected_stderr_text": "cksum: missing: No such file or directory\ncksum: using slicing-by-8 CRC32B software support\ncksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-crc32b-separated",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-acrc32b",
+        "a",
+        "missing",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "383931353638353738203320610a313031363935363134203720620a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\ncksum: missing: No such file or directory\ncksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-crc32b-dir",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-acrc32b",
+        "subdir",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "subdir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "30203020656d7074790a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\ncksum: subdir: Is a directory\ncksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-crc32b-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--raw",
+        "-acrc32b",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "352441c2",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-last-crc",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-acrc32b",
+        "-acrc",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-last-modern",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-acrc",
+        "-asha256",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-last-ieee",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--algorithm=md5",
+        "--algorithm=crc32b",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "383931353638353738203320610a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-modern-check",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--check",
+        "md5-list"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "md5-list",
+          "content_text": "900150983cd24fb0d6963f7d28e17f72  a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: md5-list: no properly formatted checksum lines found\n"
+    },
+    {
+      "id": "upstream-cksum-debug-check-bad",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--check",
+        "bad-list"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "bad-list",
+          "content_text": "invalid\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: bad-list: no properly formatted checksum lines found\n"
+    },
+    {
+      "id": "upstream-cksum-debug-check-quiet",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-c",
+        "--quiet",
+        "md5-list"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "md5-list",
+          "content_text": "900150983cd24fb0d6963f7d28e17f72  a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: md5-list: no properly formatted checksum lines found\n"
+    },
+    {
+      "id": "upstream-cksum-debug-check-status",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-c",
+        "--status",
+        "md5-list"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        },
+        {
+          "path": "md5-list",
+          "content_text": "900150983cd24fb0d6963f7d28e17f72  a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: md5-list: no properly formatted checksum lines found\n"
+    },
+    {
+      "id": "upstream-cksum-debug-check-crc",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-c",
+        "-acrc",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: --check is not supported with --algorithm={bsd,sysv,crc,crc32b}\n"
+    },
+    {
+      "id": "upstream-cksum-debug-check-ieee",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-c",
+        "-acrc32b",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: --check is not supported with --algorithm={bsd,sysv,crc,crc32b}\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "-l8"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: --length is only supported with --algorithm blake2b, sha2, or sha3\n"
+    },
+    {
+      "id": "upstream-cksum-debug-base64-raw",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--raw",
+        "--base64"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: --base64 and --raw are mutually exclusive\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-arg",
+      "command": "cksum",
+      "args": [
+        "--debug=yes"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--debug' doesn't allow an argument\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-prefix-arg",
+      "command": "cksum",
+      "args": [
+        "--de="
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--debug' doesn't allow an argument\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-unknown",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--bogus"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: unrecognized option '--bogus'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-unknown-before",
+      "command": "cksum",
+      "args": [
+        "--no-such",
+        "--deb"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: unrecognized option '--no-such'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-ambiguous-b",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "--b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--b' is ambiguous; possibilities: '--base64' '--binary'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-ambiguity-s",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--s"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--s' is ambiguous; possibilities: '--status' '--strict'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-short-unknown",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "-k"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid option -- 'k'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-algo",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--algo=cr"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid argument 'cr' for '--algorithm'\nValid arguments are:\n  - 'bsd'\n  - 'sysv'\n  - 'crc'\n  - 'crc32b'\n  - 'md5'\n  - 'sha1'\n  - 'sha224'\n  - 'sha256'\n  - 'sha384'\n  - 'sha512'\n  - 'sha2'\n  - 'sha3'\n  - 'blake2b'\n  - 'sm3'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-algo-before-version",
+      "command": "cksum",
+      "args": [
+        "-abad",
+        "--version"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid argument 'bad' for '--algorithm'\nValid arguments are:\n  - 'bsd'\n  - 'sysv'\n  - 'crc'\n  - 'crc32b'\n  - 'md5'\n  - 'sha1'\n  - 'sha224'\n  - 'sha256'\n  - 'sha384'\n  - 'sha512'\n  - 'sha2'\n  - 'sha3'\n  - 'blake2b'\n  - 'sm3'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-algo-before-bad",
+      "command": "cksum",
+      "args": [
+        "-abad",
+        "--debug=x"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid argument 'bad' for '--algorithm'\nValid arguments are:\n  - 'bsd'\n  - 'sysv'\n  - 'crc'\n  - 'crc32b'\n  - 'md5'\n  - 'sha1'\n  - 'sha224'\n  - 'sha256'\n  - 'sha384'\n  - 'sha512'\n  - 'sha2'\n  - 'sha3'\n  - 'blake2b'\n  - 'sm3'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-length-before-version",
+      "command": "cksum",
+      "args": [
+        "-lX",
+        "--version"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: 'X'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-length-before-bad",
+      "command": "cksum",
+      "args": [
+        "-lX",
+        "--debug=x"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: 'X'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-length-before-algo",
+      "command": "cksum",
+      "args": [
+        "-ljunk",
+        "-abad"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: 'junk'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-neg-length",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "-l-1"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '-1': Value too large for defined data type\n"
+    },
+    {
+      "id": "upstream-cksum-debug-missing-algo",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "--alg"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--algorithm' requires an argument\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-missing-length",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--len"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--length' requires an argument\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-value-is-debug",
+      "command": "cksum",
+      "args": [
+        "--length",
+        "--debug"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '--debug'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-terminator",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--",
+        "--debug"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: --debug: No such file or directory\n"
+    },
+    {
+      "id": "upstream-cksum-debug-bad-case",
+      "command": "cksum",
+      "args": [
+        "--DEBUG"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: unrecognized option '--DEBUG'\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-repeated-level",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "-asha2",
+        "-l128",
+        "-l256",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-unknown-before-help",
+      "command": "cksum",
+      "args": [
+        "--debug=no",
+        "--help"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: option '--debug' doesn't allow an argument\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-posix-late",
+      "command": "cksum",
+      "args": [
+        "a",
+        "--debug"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: --debug: No such file or directory\n"
+    },
+    {
+      "id": "upstream-cksum-debug-posix-early",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "a",
+        "-asha256"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\ncksum: -asha256: No such file or directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-posix-operand",
+      "command": "cksum",
+      "args": [
+        "a",
+        "--algo",
+        "md5"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: --algo: No such file or directory\ncksum: md5: No such file or directory\n"
+    },
+    {
+      "id": "upstream-cksum-debug-algo-bsd-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "bsd",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "313635353620202020203120610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-bsd-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "bsd",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "8470",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-bsd-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "bsd",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "303030303020202020203020656d7074790a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sysv-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sysv",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "323934203120610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sysv-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sysv",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "0286",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sysv-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sysv",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "30203020656d7074790a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-crc-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "crc",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31323139313331353534203320610a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-algo-crc-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "crc",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2376123b",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-algo-crc-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "crc",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "34323934393637323935203020656d7074790a",
+      "expected_stderr_text": "cksum: using software CRC lookup table\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-algo-crc32b-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "crc32b",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "383931353638353738203320610a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-algo-crc32b-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "crc32b",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "060fc07e",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-algo-crc32b-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "crc32b",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "30203020656d7074790a",
+      "expected_stderr_text": "cksum: using slicing-by-8 CRC32B software support\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-cksum-debug-algo-md5-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "md5",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "4d443520286129203d2039303031353039383363643234666230643639363366376432386531376637320a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-md5-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "md5",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "59d0d19fc45ca69230d858f60a5557f8",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-md5-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "md5",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "4d44352028656d70747929203d2064343164386364393866303062323034653938303039393865636638343237650a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha1-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha1",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5348413120286129203d20613939393365333634373036383136616261336532353731373835306332366339636430643839640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha1-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha1",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "7bee8f3b184e1e141ff76efe369c3b8bfc50e64c",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha1-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha1",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "534841312028656d70747929203d20646133396133656535653662346230643332353562666566393536303138393061666438303730390a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha224-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha224",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132323420286129203d2032333039376432323334303564383232383634326134373762646132353562333261616462636534626461306233663765333663396461370a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha224-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha224",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "6b49cb07b62b7fdf80746259e5cc6d1ce1b1ebf4353c0da2cacd00b3",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha224-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha224",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5348413232342028656d70747929203d2064313461303238633261336132626339343736313032626232383832333463343135613262303166383238656136326163356233653432660a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha256-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha256",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha256-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha256",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "480c2336b410f1ad5f8bf1b28944490255804b65350c527787e74ebdd511e3a4",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha256-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha256",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5348413235362028656d70747929203d20653362306334343239386663316331343961666266346338393936666239323432376165343165343634396239333463613439353939316237383532623835350a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha384-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha384",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484133383420286129203d206362303037353366343561333565386262356130336436393961633635303037323732633332616230656465643136333161386236303561343366663562656438303836303732626131653763633233353862616563613133346338323561370a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha384-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha384",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "32fe218a0eef028b025864b7f0aaf735ebd9463b4a64359eebe60611cf602a805bff0eeabac322a45174d9ce9a526b61",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha384-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha384",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5348413338342028656d70747929203d203338623036306137353161633936333834636439333237656231623165333661323166646237313131346265303734333463306363376266363366366531646132373465646562666537366636356662643531616432663134383938623935620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha512-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha512",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484135313220286129203d2064646166333561313933363137616261636334313733343961653230343133313132653666613465383961393765613230613965656565363462353564333961323139323939326132373466633161383336626133633233613366656562626434353464343432333634336365383065326139616339346661353463613439660a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha512-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha512",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "a7f76f090fcd3a897220845ad31254c754e1245065d91581ed8a801c6a7d276c7818bf2f0303ef9df9d2efd0c22c8a78ac6acc41f332ec91316f1b29eb4cc527",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha512-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha512",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5348413531322028656d70747929203d2063663833653133353765656662386264663135343238353064363664383030376436323065343035306235373135646338336634613932316433366365396365343764306431336335643835663262306666383331386432383737656563326636336239333162643437343137613831613533383332376166393237646133650a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-blake2b-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "blake2b",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "424c414b45326220286129203d2062613830613533663938316334643064366132373937623639663132663665393463323132663134363835616334623734623132626236666462666661326431376438376335333932616162373932646332353264356465343533336363393531386433386161386462663139323561623932333836656464343030393932330a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-blake2b-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "blake2b",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "4e2397d6dca75f37f2b217f7e8cf99b1e7e0ab6620431b041bc106ae7fe219ca35dec00e5964863c30ac7a1fed89bc16c0c5f57b576dae5cc9222ad82ba956ac",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-blake2b-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "blake2b",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "424c414b4532622028656d70747929203d2037383661303266373432303135393033633663366664383532353532643237323931326634373430653135383437363138613836653231376637316635343139643235653130333161666565353835333133383936343434393334656230346239303361363835623134343862373535643536663730316166653962653263650a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sm3-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sm3",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "534d3320286129203d20363663376630663436326565656464396431663264343662646331306534653234313637633438373563663266376132323937646130326238663462613865300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sm3-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sm3",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "d01cc799b2c73d10b108d1d67bcc98ed81d63f457b6d5123069c8b23e12fb0c9",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sm3-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sm3",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "534d332028656d70747929203d20316162323164383335356366613137663865363131393438333165383161386632326265633863373238666566623734376564303335656235303832616132620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha2-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha2",
+        "-l256",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha2-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha2",
+        "-l256",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "480c2336b410f1ad5f8bf1b28944490255804b65350c527787e74ebdd511e3a4",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha2-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha2",
+        "-l256",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5348413235362028656d70747929203d20653362306334343239386663316331343961666266346338393936666239323432376165343165343634396239333463613439353939316237383532623835350a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha3-tag",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha3",
+        "-l256",
+        "--tag",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "534841332d32353620286129203d20336139383564613734666532323562323034356331373264366264333930626438353566303836653365396435323562343662666532343531313433313533320a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha3-raw",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha3",
+        "-l256",
+        "--raw",
+        "b"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "a7fdc3da8f35a320f6130c1c010d5c254fbcbfe4b0034630c9784d5eebf5896d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-algo-sha3-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        "sha3",
+        "-l256",
+        "empty"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "534841332d3235362028656d70747929203d20613766666336663862663165643736363531633134373536613036316436363266353830666634646534336234396661383264383061346238306638343334610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-length-positive",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=+256",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-length-leading-space",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length= 256",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-length-trailing-space",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=256 ",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '256 '\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-zeroes",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=00256",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "53484132353620286129203d20626137383136626638663031636665613431343134306465356461653232323362303033363161333936313737613963623431306666363166323030313561640a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-length-minus-zero",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=-0",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '-0'\ncksum: digest length for 'SHA2' must be 224, 256, 384, or 512\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-signed-negative",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length= -1",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ' -1': Value too large for defined data type\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ''\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-float",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=1.5",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '1.5'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-suffix",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=1K",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '1K'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-decimal-overflow",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=9223372036854775808",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '9223372036854775808'\ncksum: digest length for 'SHA2' must be 224, 256, 384, or 512\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-negative-overflow",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=-9223372036854775809",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '-9223372036854775809': Value too large for defined data type\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-many-digits",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=999999999999999999999999999999999999",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '999999999999999999999999999999999999'\ncksum: digest length for 'SHA2' must be 224, 256, 384, or 512\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-junk-overflow",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=999999999999999999999999999999x",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '999999999999999999999999999999x'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-hex",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=0x100",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '0x100'\n"
+    },
+    {
+      "id": "upstream-cksum-debug-length-plus",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha2",
+        "--length=+",
+        "a"
+      ],
+      "stdin_hex": "61626300ff0a",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: '+'\n"
+    },
+    {
+      "id": "cksum-debug-help-stops",
+      "command": "cksum",
+      "args": [
+        "--help",
+        "--debug=x"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/cksum@0.1.11 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cksum-debug-short-help",
+      "command": "cksum",
+      "args": [
+        "--d",
+        "--he",
+        "--broken"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/cksum@0.1.11 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cksum-debug-version-stops",
+      "command": "cksum",
+      "args": [
+        "--ver",
+        "--bad"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/cksum@0.1.11 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cksum 0.1.11\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cksum-debug-debug-version",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "--version",
+        "-lbad"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/cksum@0.1.11 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cksum 0.1.11\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-negative",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-l-3"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ‘-3’: Value too large for defined data type\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-junk",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-lnaïve"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ‘naïve’\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-sha2",
+      "command": "cksum",
+      "args": [
+        "--deb",
+        "-asha2",
+        "-l127"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ‘127’\ncksum: digest length for ‘SHA2’ must be 224, 256, 384, or 512\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-sha3",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-asha3",
+        "-l+8"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ‘+8’\ncksum: digest length for ‘SHA3’ must be 224, 256, 384, or 512\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-blake-max",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-ablake2b",
+        "-l513"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ‘513’\ncksum: maximum digest length for ‘BLAKE2b’ is 512 bits\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-blake-step",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-ablake2b",
+        "-l7"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid length: ‘7’\ncksum: length is not a multiple of 8\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-algorithm",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-aétude"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid argument ‘étude’ for ‘--algorithm’\nValid arguments are:\n  - ‘bsd’\n  - ‘sysv’\n  - ‘crc’\n  - ‘crc32b’\n  - ‘md5’\n  - ‘sha1’\n  - ‘sha224’\n  - ‘sha256’\n  - ‘sha384’\n  - ‘sha512’\n  - ‘sha2’\n  - ‘sha3’\n  - ‘blake2b’\n  - ‘sm3’\nTry 'cksum --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cksum-debug-utf8-empty",
+      "command": "cksum",
+      "args": [
+        "--debug",
+        "-a",
+        ""
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "cksum: invalid argument ‘’ for ‘--algorithm’\nValid arguments are:\n  - ‘bsd’\n  - ‘sysv’\n  - ‘crc’\n  - ‘crc32b’\n  - ‘md5’\n  - ‘sha1’\n  - ‘sha224’\n  - ‘sha256’\n  - ‘sha384’\n  - ‘sha512’\n  - ‘sha2’\n  - ‘sha3’\n  - ‘blake2b’\n  - ‘sm3’\nTry 'cksum --help' for more information.\n"
     }
   ]
 }

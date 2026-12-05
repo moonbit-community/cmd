@@ -8,9 +8,10 @@ Display directory trees as text, JSON or HTML through MoonX.
 moonx cli/tree -L 2 .
 
 moonx cli/tree -J --noreport .
+moonx cli/tree --dirsfirst --sort=version .
 ```
 
-Walk directory entries with optional depth, pattern and pruning rules. Symbolic links appear as named leaves.
+Walk directory entries with optional depth, pattern and pruning rules. Nested symbolic links appear as named leaves. An explicit link to a directory lists that directory.
 
 ## Common options
 
@@ -28,13 +29,18 @@ Walk directory entries with optional depth, pattern and pruning rules. Symbolic 
 | `--prune` | Omit directories left empty by filtering. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `--sort VALUE` | Sort by name, version, size, mtime, ctime or none. |
+| `--dirsfirst` | Group directories before files when sorting. |
+| `-i` | Omit branch indentation and compact JSON output. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-- Link-target display and mode-based colors are unavailable. Selected size operations on links reject explicitly; directory-size behavior depends on the platform.
+- Name and version sorting use byte order. Size sorting starts with the largest entry, and time sorting starts with the oldest whole second. `-r` reverses the order within each group. `-U` preserves the host directory order.
+- Text output uses ASCII branches in the C locale and box drawing in UTF-8 locales. `-N`, `-q` and `-Q` control text filenames. `-i` omits branch guides in text output and writes compact JSON.
+- Sizes include the byte length of the symbolic link itself. Directory grouping and `-d` recognize links to directories. Link-target text and mode-based colors remain unavailable. Directory-size queries depend on the host.
 - Color must be selected explicitly when needed.
 
 Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.

@@ -12,6 +12,173 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-06
+
+- Development `jq --seq` reads and writes JSON text sequences, including streaming events, slurp and recovery from malformed records.
+- Development `tar -C` preserves Windows drive and UNC paths and explicit relative native paths during listing and extraction.
+- Development `tar` recognizes GNU cache and custom directory markers during creation, including the `-under` and `-all` exclusion variants.
+- Development `tar` reads member names and positional options from files or standard input with `-T`, including NUL-separated and verbatim lists.
+- Development `tar` and `du` distinguish a missing input path from a regular-file parent on Windows for directory changes and exclusion files.
+- Development `tar` uses positional `-C` directories for listing and extraction, including separate output directories for selected members.
+
+## 2026-12-05
+
+- Development `tar` applies repeated `-C` options in order during creation and retains member names across changes of source directory.
+- Development `tar` uses filesystem order by default and supports GNU name sorting during recursive creation. Multi-entry inode sorting reports the filesystem API limit.
+- Development `tar` reads positional GNU exclusion files and standard input with `-X` and `--exclude-from`.
+- Development `tar` implements GNU file name quoting styles and character selection for listings, link targets and diagnostics.
+- Development `diff --no-dereference` handles link types and same-entry comparisons. Distinct symbolic links report the stored-target API limitation.
+- Development `diff` paginates file comparisons with GNU page headers, form-feed boundaries and deferred status messages.
+- Development `diff` supports forced GNU coloring and custom palettes. `ls` and `diff` share palette decoding and preserve GNU’s trailing question mark in the `^?` escape.
+- Development `diff` accepts GNU's short `-L` file label and diagnoses a third label in option order.
+- Development `diff` implements GNU large-file search and the default search cost limit. `--minimal` preserves the shortest edit script.
+- Development `diff` merges files with GNU `-D` and supports custom group and line formats, including conditionals, numbering and literal bytes.
+
+- Development `diff` adds GNU C function and custom regular-expression headings in context and unified output.
+
+- Development `diff` supports GNU `-I` and `--ignore-matching-lines` across output styles and preserves nearby ignored changes according to the requested context.
+
+- Development `diff` adds GNU side-by-side output with configurable width, tab alignment, common-line selection and incomplete final lines.
+
+- The test runner starts the HTTP fixture for URLs supplied through text stdin or the environment and connects the pinned original to the same server.
+
+- Development `sed` adds GNU sandbox checks for script commands and substitutions, ordered script diagnostics and case-insensitive substitution flags.
+- Development `strings` adds GNU data-section scanning and target selection for ELF, Intel PE/COFF and hexadecimal object records.
+- Development `curl` rejects a directory selected for ETag output before starting the transfer on Windows.
+- Development `curl` reads URLs from `@FILE` or `@-`, including their output filenames and ETag option constraints.
+- The command test runner accepts capability drops for isolated Docker comparisons and removes root symlink fixtures before retaining reports.
+- Development `curl` sends file-backed ETag conditions and records ETags from HTTP headers and trailers. Shortening an existing regular ETag file requires open-file truncation.
+- Development `chmod` supports `-f`, `--silent` and `--quiet`, continues after failed file operands, and follows directory symlink operands during numeric recursion.
+- Development `chmod -R --preserve-root` protects the filesystem root and its aliases by directory identity.
+- Development `chmod` follows GNU link traversal, dereference precedence and cycle handling for `-H`, `-L`, `-P`, `-h` and `--dereference`.
+- Development `cksum` reports its CRC implementation with `--debug` and follows GNU option abbreviations, argument ordering and digest length diagnostics.
+- Development `wc` reports its line counter with `--debug` and follows GNU option abbreviations, error ordering and file-list diagnostics.
+
+- Development `gzip`, `gunzip` and `zcat` handle the GNU license action, option abbreviations and ordered argument errors.
+- Development `gzip`, `gunzip` and `zcat` pass uncompressed input through with `-f` and follow GNU header-error recovery with repeated force flags.
+- Development `gzip`, `gunzip` and `zcat` synchronize redirected regular-file output with `--synchronous` on Linux and macOS.
+- Development `gzip` creates rsync-friendly streams with `--rsyncable`. All three gzip commands accept the option.
+- Development `gzip`, `gunzip` and `zcat` honor performance defaults from `GZIP` and accept GNU's legacy `--bits` argument.
+
+- Development `tar` selects numbered occurrences, starts at a named member and processes operands in archive order.
+- Development `tar` excludes matching paths, backup files and version-control metadata during creation, listing and extraction.
+- Development `tar` supports positional wildcard, anchoring, case and path-separator settings for member and exclusion patterns.
+- Development `tar` reports archive block numbers and directories omitted by member selection.
+- Development `tar` accepts names through `--add-file`, applies positional filename unquoting, and keeps readable inputs when another named file is missing.
+
+- Development `wget` supports ignoring HTTP response lengths and saving HTTP error bodies, including their configuration settings and negative switches.
+
+- Development `diff` supports case-insensitive filename matching in directory comparisons and exclusions, including exact-spelling matches and fixed-operand batches.
+
+- Development `curl` supports download size limits, streaming partial output on exit 63, and ignoring HTTP Content-Length.
+
+- Development `diff` supports GNU fixed-operand comparisons with `--from-file` and `--to-file`, and reports missing and extra operands using GNU diagnostics.
+
+- Development `gzip`, `gunzip` and `zcat` support GNU text mode and keep-input reporting on streams. Named sibling output still requires filesystem metadata operations.
+
+- Development `curl` supports `--no-clobber` numbered outputs and `--clobber` for server-selected filenames.
+
+- Development `curl` supports output directories, creation of output and header-dump parents, and skipping transfers whose local destination already exists.
+
+- Development `curl` preserves bytes in expanded request bodies and variable assignments, and matches curl 8.22.0 range reads, name diagnostics, JSON escaping and Base64 decoding.
+
+- Development `gzip`, `gunzip` and `zcat` support GNU stream listings and verbose output, including member validation, stored names, timestamps, CRC-32 and multi-file totals.
+
+- Development `install` supports simple and numbered GNU backups, custom suffixes and both backup environment variables. Numbered backups retain successive same-basename inputs.
+
+- Development `install` accepts GNU target-directory options, verbose output and the traditional `-c` flag. It reports empty directory names and trailing slashes on missing file destinations with GNU diagnostics. It replaces distinct hard links and symbolic links and preserves the first installed file when source basenames collide.
+
+## 2026-12-04
+
+- Development `cp` and `mv` diagnose invalid multi-source targets before changing files. `mv --exchange` supports overwrite decisions and reports the missing atomic operation when a swap is required.
+
+- Development `ls` emits GNU file hyperlinks and accepts WHEN values for coloring and classifying names.
+
+- Development `du` and `ls` parse GNU block sizes through the full unsigned 64-bit range. `du` supports binary thresholds and reports numeric errors using the supplied option spelling.
+
+- Development `ls` displays GNU security-context columns, accepts size units and Dired layout selection, and validates long-listing time styles and GNU option ordering.
+
+- Development `cp` and `mv` match GNU labeling options, ordered attribute and update arguments, backup controls and operand diagnostics. `mv --debug` reports renamed and skipped targets.
+
+- Development `install` supports default, explicit and preserved context requests under the pinned GNU build’s labeling rules.
+
+- Development `mkdir` accepts GNU security-context options, long abbreviations and ordered diagnostics.
+
+- Development `free` adds procps-ng units, human-readable, one-line, low/high and commitment reports, interval sampling and the reference version flag.
+
+- Development `tty` accepts `--quiet`, GNU long abbreviations and option precedence. Usage and stdout failures return statuses 2 and 3.
+
+- Development `grep` supports GNU `--color`, contextual match spans, newline-separated patterns and GNU `-L` exit status.
+
+- Development `id` and `groups` accept Linux login operands and local group memberships. `id` also resolves numeric UIDs and emits GNU multi-user NUL delimiters.
+
+- Development `id` accepts the historical `-a` flag, implements GNU option conflict handling and matches the pinned `--context` diagnostic.
+
+- Development `strings -U` supports GNU Binutils 2.44 Unicode display modes for files and stdin.
+
+- Development `diff` and `du` report empty list filenames consistently on Windows, Linux and macOS.
+
+- Development `strings` extracts printable text from 16-bit and 32-bit units in both byte orders and supports all ASCII whitespace and numeric minimum lengths.
+
+- Development `du` accepts binary depth values, reads GNU-style exclusion lists and preserves leading BOMs in NUL-delimited paths.
+
+- Development `diff` filters directory entries with `-x` and `-X`, and starts a top-level directory comparison at `-S FILE`.
+
+- Development `diff` supports ed and RCS edit scripts, minimal comparisons and configurable matching edge lines.
+
+- Development `diff` supports tab-aware comparison, configurable tab expansion, aligned change markers and empty-line formatting.
+
+- Development `gzip`, `gunzip` and `zcat` support custom input suffixes, GNU suffix lookup and recursive directory processing for stdout and integrity checks.
+
+- Development `sed` supports `l` with configurable wrapping, exit codes for `q` and `Q`, filename output with `F`, clearing pattern space with `z`, and scripts from standard input.
+
+- Development `curl` supports HTTP and local file ranges, per-URL uploads and output names, `--out-null`, `--remote-name-all` and `--path-as-is`. `-i` and `-I` use the selected output and `-D` saves headers for all URLs.
+
+- Development `truncate` handles GNU size suffixes, repeated relative sizes, and zero I/O block units. Nonzero block counts report the missing filesystem metadata.
+
+- Development `clear` matches ncurses version output, usage errors and unknown-terminal diagnostics.
+
+- Development `tput` supports ncurses batch input, chained capabilities, standard string parameters, verbose warnings and clear without erasing scrollback.
+
+- Development `zip` reads names from stdin, filters archive members, flattens paths and previews new and existing archives. It records modification times and honors Info-ZIP’s stored suffixes, `-n` and Deflate size selection.
+
+- Development `wget` checks remote resources with `--spider` and supports custom User-Agent and Referer headers.
+
+- Development `unzip` supports wildcard includes and exclusions, case-insensitive matching, basename extraction, archive comments and short or verbose metadata listings.
+
+- Development builds support curl `-0`, `--http1.0` and `--http1.1`. The curl option inventory now uses the pinned release parser table, including dotted versions and compatibility aliases.
+
+- Development builds let `du -x` measure named files and directories whose children are all excluded or absent.
+
+- Development builds support `gzip -c FILE` with the original basename and modification time. The gzip commands accept `-N` and `--name`, read legacy member headers and report GNU trailer diagnostics.
+
+- Development: `rm --one-file-system` handles file and flat directory operands and reports the device-ID requirement for nested directories.
+
+- Development: `tree` supports name, version, time, size and enumeration order, directory grouping, filename quoting and compact JSON. Explicit directory links list their contents. Link sizes use no-follow metadata.
+
+- Development: `xxd -R` supports ANSI byte coloring for addressed hexadecimal, little-endian, binary and EBCDIC dumps.
+
+- Development `tar` strips leading path components on extraction, writes separate listings and reads concatenated archives with `-i`. New archives use 10 KiB records by default and accept explicit record sizes.
+
+- Development `curl` adds JSON request bodies, encoded URL queries, automatic Referer, per-status POST redirects, HTTP error body retention and progress control. It reads `@-` request data in argument order and reuses it across transfers.
+
+- Development builds add logical and physical symlink traversal to `realpath`, custom record separators and output announcements to `split`, and positional arguments and file bindings to `jq`.
+- `grep` adds directory and device actions, exclusion lists, logical link traversal, numeric context, tab-aligned prefixes and line-buffered output.
+- `xargs` accepts argument files, strict batch size limits, logical EOF markers and per-child slot variables. Children receive EOF when xargs reads items from stdin. Optional `-i` and `-l` values, continuations and grouping precedence follow findutils. `-o` gives each child the controlling terminal.
+
+## 2026-12-03
+
+- `cp` and `mv` accept explicit target directories and source slash stripping. `ls` adds filename filters, version and extension sorting, file-type indicators and NUL output. `date -f` reads dates by line, Make reads repeated `-f` inputs in order and Linux `uptime -s` displays the boot time.
+
+- `grep` supports per-file match limits, stdin labels and NUL filenames. `tar` adds verbose listings and recursion controls. `mktemp -u` prints an unused name. Compression and header-selection commands accept additional upstream aliases.
+
+- `jq` and `jqlog` support dynamic membership, type selectors, numeric decomposition and scaling, hyperbolic functions, conversions and binary search. `jq` adds ASCII and NUL-delimited output. `rg -z` searches gzip files.
+
+- Development builds add bounded-depth `du` output, UTF-8 character selection in `cut`, regional UTF-8 locale detection, and NUL-delimited `rev`.
+- `du` also accepts NUL-separated roots, exclusions, thresholds and time styles. `stat` accepts formatted timestamps and `--printf`. `date` adds file reference times, RFC 3339 and calendar fields.
+- GNU Make supports text and filename functions, substitution references and lazy conditionals. `sed` supports transliteration, separate files and NUL records. `sort` reads NUL-delimited filename lists.
+- `find` supports case-insensitive globs, ordered actions and early exit. `join -j` selects both keys. `xxd` supports decimal offsets and capitalized C identifiers. Command declarations include additional upstream aliases.
+
 ## 2026-11-30
 
 - Development builds emit jqlog records before pipe EOF and implement GNU filename version ordering in sort.

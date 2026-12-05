@@ -21,7 +21,7 @@ Print ten lines by default. Use -n for lines or -c for bytes; negative counts om
 
 | Option | Description |
 | --- | --- |
-| `-q`, `--quiet` | Suppress file headers. |
+| `-q`, `--quiet`, `--silent` | Suppress file headers. |
 | `-v`, `--verbose` | Always show file headers. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `-n VALUE`, `--lines VALUE` | Select N records. Default: `10`. |

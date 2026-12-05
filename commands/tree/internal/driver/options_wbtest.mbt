@@ -29,11 +29,27 @@ async test "tree all never descends dot entries and prunes only selected empty b
 }
 
 ///|
+async test "unsorted traversal preserves host enumeration even with reverse and grouping" {
+  let root = @fs.tmpdir(prefix="tree-unsorted-")
+  defer @fs.rmdir(root, recursive=true)
+  for name in ["v10", "a", "v2"] {
+    @fs.write_file(root + "/" + name, "")
+  }
+  @fs.mkdir(root + "/middle")
+  let raw = @fswalk.read_directory(root)
+  for args in [["-U", "--dirsfirst", "-r"], ["--filesfirst", "--sort=none"]] {
+    let result = collect_node(root, "root", 0, parse_arguments(args).options)
+    assert_eq(result.children.map(node => node.name), raw)
+  }
+}
+
+///|
 async test "structured tree escapes names title and URL bytes without ANSI color" {
   let leaf : TreeNode = {
     name: "a\"<&\n",
     path: "./a\"<&\n",
     kind: Regular,
+    directory: false,
     children: [],
     size: None,
     note: None,
@@ -43,6 +59,7 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     name: ".",
     path: ".",
     kind: Directory,
+    directory: true,
     children: [leaf],
     size: None,
     note: None,
@@ -85,6 +102,7 @@ async test "all tree formats batch output without retaining the complete rendere
     name: "abcdefghij",
     path: "./abcdefghij",
     kind: Regular,
+    directory: false,
     children: [],
     size: None,
     note: None,
@@ -95,6 +113,7 @@ async test "all tree formats batch output without retaining the complete rendere
     name: ".",
     path: ".",
     kind: Directory,
+    directory: true,
     children: Array::make(10000, leaf),
   }
   let counts = node_counts(root, root=true)
@@ -146,15 +165,16 @@ async test "tree uses available public size and rejects unavailable mode predica
   } noraise {
     size => Some(size)
   }
+  let options = parse_arguments(["-s"]).options
   match observed {
     None =>
-      try collect_node(root, "root", 0, parse_arguments(["-s"]).options) catch {
+      try collect_node(root, "root", 0, options) catch {
         TreeError(message) => assert_true(message.contains("cannot read size"))
       } noraise {
         _ => fail("an unavailable directory size must not be invented")
       }
     Some(size) => {
-      let node = collect_node(root, "root", 0, parse_arguments(["-s"]).options)
+      let node = collect_node(root, "root", 0, options)
       assert_eq(node.size, Some(size))
       @fs.mkdir(root + "/sub")
       @fs.write_file(root + "/a", "aaa")
@@ -189,6 +209,7 @@ test "disk usage report counts aggregate roots without counting descendants twic
     name: "b",
     path: "sub/b",
     kind: Regular,
+    directory: false,
     children: [],
     size: Some(13L),
     note: None,
@@ -199,6 +220,7 @@ test "disk usage report counts aggregate roots without counting descendants twic
     name: "sub",
     path: "sub",
     kind: Directory,
+    directory: true,
     children: [leaf],
     size: Some(18L),
   }

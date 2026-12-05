@@ -110,13 +110,19 @@ fn streaming_options() -> GrepOptions {
     no_filename: false,
     whole_line: false,
     word: false,
-    recursive: false,
+    line_buffered: false,
+    tab_width: 0,
     suppress_messages: false,
     zero_terminated: false,
+    null_filename: false,
+    stdin_label: "(standard input)",
+    group_separator: Some("--"),
+    max_count: None,
     before_context: 0,
     after_context: 0,
     context_enabled: false,
     binary_mode: Report,
+    colors: None,
   }
 }
 

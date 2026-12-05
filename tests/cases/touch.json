@@ -125,7 +125,7 @@
         "help"
       ],
       "source_version": "workspace cli/touch@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n      --help      display this help and exit\n      --version   display version and exit\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-285"
@@ -149,7 +149,7 @@
         "version"
       ],
       "source_version": "workspace cli/touch@0.2.4 metadata contract",
-      "expected_stdout_text": "touch 0.2.8\n",
+      "expected_stdout_text": "touch 0.2.9\n",
       "expected_stderr_text": ""
     },
     {
@@ -730,6 +730,136 @@
       "expected_stdout_text": "",
       "expected_stderr_text": "touch: unknown option: 'unknown-option'\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+    },
+    {
+      "id": "upstream-touch-historical-force",
+      "command": "touch",
+      "args": [
+        "-f",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "force"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "new",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-touch-nofollow-missing",
+      "command": "touch",
+      "args": [
+        "-h",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "touch: setting times of 'missing': No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-touch-nofollow-skip-missing",
+      "command": "touch",
+      "args": [
+        "-chf",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-dereference",
+        "no-create",
+        "force"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-touch-nofollow-existing-link",
+      "command": "touch",
+      "args": [
+        "--no-dereference",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "coverage": [
+        "no-dereference"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "touch: cannot update 'link': timestamp setters are unavailable in moonbitlang/async\n",
+      "expected_rejection": "timestamp setters",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "missing",
+          "unchanged": true
+        }
+      ]
     }
   ]
 }

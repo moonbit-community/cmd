@@ -55,6 +55,7 @@ pub async fn run(
   stdin? : @async_process.ProcessInput,
   stdout? : @async_process.ProcessOutput,
   stderr? : @async_process.ProcessOutput,
+  no_console_window~ : Bool = true,
 ) -> Int32 {
   @async_process.run(
     spec.program,
@@ -65,7 +66,7 @@ pub async fn run(
     stdout?,
     stderr?,
     cwd=spec.context.cwd,
-    no_console_window=true,
+    no_console_window~,
     cancel_handler=@async_process.hard_cancel(),
   ).exit_code
 }

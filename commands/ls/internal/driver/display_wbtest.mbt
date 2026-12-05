@@ -1,4 +1,9 @@
 ///|
+test "file URL encoding escapes reserved bytes and preserves path separators" {
+  assert_eq(uri_component("a#%?=é/z", path=true), "a%23%25%3f%3d%c3%a9/z")
+}
+
+///|
 test "C byte quoting keeps shell and C maybe decisions distinct" {
   for style in [Shell, ShellAlways] {
     assert_eq(quote_name("a'$'b", style, false), ("'a'\\''$'\\''b'", 13, true))
@@ -36,6 +41,8 @@ async test "column and comma layouts use strict per column width and GNU tab sto
     color: None,
     suffix: "",
     pad: false,
+    link: None,
+    outer_quotes: false,
   })
   let options = ls_options(parse_arguments(["-C", "-w20", "-T0"]))
   let render = async fn(options : Options) {
@@ -76,6 +83,8 @@ async test "unlimited layout emits bounded output batches without retaining the 
     color: None,
     suffix: "",
     pad: false,
+    link: None,
+    outer_quotes: false,
   })
   let mut calls = 0
   let mut total = 0
@@ -105,20 +114,19 @@ test "display values reject earlier invalid occurrences and preserve unlimited w
     ls_options(parse_arguments(["-C", "-w18446744073709551616000"])).width,
     0L,
   )
+  let error_for = (argv : Array[String]) => {
+    try {
+      ignore(parse_arguments(argv))
+      None
+    } catch {
+      ArgumentError(message, status) => Some((message, status))
+    }
+  }
+  assert_true(error_for(["-w-1", "-w20"]) is Some((_, 2)))
+  assert_true(error_for(["--quoting-style=bogus", "-Q"]) is Some((_, 1)))
+  assert_true(error_for(["--color=bogus", "--color=never"]) is Some((_, 1)))
   assert_true(
-    invalid_display_option(parse_arguments(["-w-1", "-w20"])) is Some((_, 2)),
-  )
-  assert_true(
-    invalid_display_option(parse_arguments(["--quoting-style=bogus", "-Q"]))
-    is Some((_, 1)),
-  )
-  assert_true(
-    invalid_display_option(parse_arguments(["--color=bogus", "--color=never"]))
-    is Some((_, 1)),
-  )
-  assert_true(
-    invalid_display_option(parse_arguments(["--quoting-style=sh"]))
-    is Some((message, 1)) &&
+    error_for(["--quoting-style=sh"]) is Some((message, 1)) &&
     message.has_prefix("ls: ambiguous argument 'sh'"),
   )
   assert_true(ls_options(parse_arguments(["-Cxm1"])).layout == Lines)
@@ -139,7 +147,9 @@ async test "color suffix precedence preserves bytes and exact case exceptions" {
     name,
     path: name,
     kind: Some(Regular),
+    directory_for_sort: false,
     timestamp: None,
+    display_width: 0,
     size: None,
   }
   assert_eq(entry_color(entry("lower.txt"), palette), Some(b"T"))
@@ -189,8 +199,10 @@ async test "type and target color uses public file kind without executable guess
     name,
     path: root + "/" + name,
     kind: Some(SymLink),
+    directory_for_sort: false,
     timestamp: None,
     size: None,
+    display_width: 0,
   }
   assert_eq(entry_color(entry("link.txt"), palette), Some(b"T"))
   assert_eq(entry_color(entry("orphan"), palette), Some(b"O"))

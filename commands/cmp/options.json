@@ -102,15 +102,17 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-v"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
-      ]
+        "  -v, --version   display version information and exit"
+      ],
+      "short": "v"
     }
   ],
   "tables": [
@@ -124,7 +126,8 @@
         "print-bytes",
         "bytes",
         "ignore-initial",
-        "help"
+        "help",
+        "version"
       ]
     }
   ]

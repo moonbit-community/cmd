@@ -342,7 +342,7 @@
         "help"
       ],
       "source_version": "workspace cli/rm@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: rm [OPTION]... FILE...\n  -f, --force             ignore missing files; never prompt\n  -i                      prompt for each removal using stdin\n  -I                      prompt once for recursion or more than three operands\n      --interactive[=WHEN] never, once or always (default with option)\n  -r, -R, --recursive     remove directory trees without following symlinks\n                          reject symbolic links with trailing separators\n  -d, --dir               remove empty directories\n  -v, --verbose           print removed paths\n      --preserve-root     protect filesystem roots (default)\n      --no-preserve-root  disable root protection\n      --help              display this help and exit\n      --version           display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: rm [OPTION]... FILE...\n  -f, --force             ignore missing files; never prompt\n  -i                      prompt for each removal using stdin\n  -I                      prompt once for recursion or more than three operands\n      --interactive[=WHEN] never, once or always (default with option)\n  -r, -R, --recursive     remove directory trees without following symlinks\n                          reject symbolic links with trailing separators\n  -d, --dir               remove empty directories\n  -v, --verbose           print removed paths\n      --preserve-root     protect filesystem roots (default)\n      --no-preserve-root  disable root protection\n      --one-file-system   keep recursive removal on the operand filesystem; nested directories require device IDs\n      --help              display this help and exit\n      --version           display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-202"
@@ -366,7 +366,7 @@
         "version"
       ],
       "source_version": "workspace cli/rm@0.2.5 metadata contract",
-      "expected_stdout_text": "rm 0.2.9\n",
+      "expected_stdout_text": "rm 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -1730,6 +1730,737 @@
       ],
       "expected_stderr_contains": "option",
       "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+    },
+    {
+      "id": "upstream-rm-one-file-system-file",
+      "command": "rm",
+      "args": [
+        "--one-file-system",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "sample",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-recursive-file",
+      "command": "rm",
+      "args": [
+        "-r",
+        "--one-file-system",
+        "sample"
+      ],
+      "files": [
+        {
+          "path": "sample",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "sample",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-empty-root",
+      "command": "rm",
+      "args": [
+        "--one-file-system",
+        "-r",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-flat-root",
+      "command": "rm",
+      "args": [
+        "-rf",
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/a",
+          "content_text": "x"
+        },
+        {
+          "path": "root/z",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-two-origins",
+      "command": "rm",
+      "args": [
+        "-r",
+        "--one-file-system",
+        "aa",
+        "zz"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "kind": "directory"
+        },
+        {
+          "path": "aa/child",
+          "content_text": "x"
+        },
+        {
+          "path": "zz",
+          "kind": "directory"
+        },
+        {
+          "path": "zz/child",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "aa",
+          "exists": false
+        },
+        {
+          "path": "zz",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-explicit-child-root",
+      "command": "rm",
+      "args": [
+        "--one-file-system",
+        "-r",
+        "root/sub"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub/a",
+          "content_text": "x"
+        },
+        {
+          "path": "root/b",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root/sub",
+          "exists": false
+        },
+        {
+          "path": "root/b",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-directory-nonrecursive",
+      "command": "rm",
+      "args": [
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/a",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root/a",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "rm: cannot remove 'root': Is a directory\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-rm-one-file-system-empty-directory-mode",
+      "command": "rm",
+      "args": [
+        "-d",
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-missing-force",
+      "command": "rm",
+      "args": [
+        "--one-file-system",
+        "-fr",
+        "missing"
+      ],
+      "files": [],
+      "expected_files": [
+        {
+          "path": "missing",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-multiple-files-verbose",
+      "command": "rm",
+      "args": [
+        "-v",
+        "--one-file-system",
+        "aa",
+        "zz"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": "x"
+        },
+        {
+          "path": "zz",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "aa",
+          "exists": false
+        },
+        {
+          "path": "zz",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "removed 'aa'\nremoved 'zz'\n",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-decline-operand",
+      "command": "rm",
+      "args": [
+        "-I",
+        "-r",
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub/in",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root/sub/in",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "n\n",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "rm: remove 1 argument recursively? ",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-decline-descent",
+      "command": "rm",
+      "args": [
+        "-i",
+        "-r",
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub/in",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root/sub/in",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "n\n",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "rm: descend into directory 'root'? ",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-directory-link",
+      "command": "rm",
+      "args": [
+        "-r",
+        "--one-file-system",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/safe",
+          "content_text": "x"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "root"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "exists": false
+        },
+        {
+          "path": "root/safe",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-nested-link",
+      "command": "rm",
+      "args": [
+        "-r",
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/alias",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-literal-spelling",
+      "command": "rm",
+      "args": [
+        "--",
+        "--one-file-system"
+      ],
+      "files": [
+        {
+          "path": "--one-file-system",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "--one-file-system",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_status": 0
+    },
+    {
+      "id": "upstream-rm-one-file-system-no-arguments",
+      "command": "rm",
+      "args": [
+        "--one-file-system"
+      ],
+      "files": [],
+      "expected_files": [],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "rm: missing operand\nTry 'rm --help' for more information.\n",
+      "expected_status": 1
+    },
+    {
+      "id": "upstream-rm-one-file-system-nested-directory",
+      "command": "rm",
+      "args": [
+        "-rf",
+        "--one-file-system",
+        "root"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub/keep",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root/sub/keep",
+          "content_text": "x",
+          "unchanged": true
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "boundary",
+      "oracle": false,
+      "source_version": "MoonX filesystem device ID boundary",
+      "expected_rejection": "requires filesystem device IDs",
+      "expected_status": 1,
+      "expected_stderr_text": "rm: --one-file-system requires filesystem device IDs for nested directory 'root/sub'\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-rm-one-file-system-empty-mount-candidate",
+      "command": "rm",
+      "args": [
+        "-r",
+        "--one-file-system",
+        "root",
+        "later"
+      ],
+      "files": [
+        {
+          "path": "root",
+          "kind": "directory"
+        },
+        {
+          "path": "root/sub",
+          "kind": "directory"
+        },
+        {
+          "path": "later",
+          "content_text": "x"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "root/sub",
+          "exists": true
+        },
+        {
+          "path": "later",
+          "exists": false
+        }
+      ],
+      "stdin_text": "",
+      "normalizations": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "coverage": [
+        "one-file-system"
+      ],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "MoonX filesystem device ID boundary",
+      "expected_status": 1,
+      "expected_stderr_text": "rm: --one-file-system requires filesystem device IDs for nested directory 'root/sub'\n",
+      "expected_stdout_text": ""
     }
   ]
 }

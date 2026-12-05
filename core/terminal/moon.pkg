@@ -1,6 +1,7 @@
 import {
   "moonbitlang/x/fs" @file,
   "cstoooo/terminfo",
+  "cli/core/cli",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",

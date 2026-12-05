@@ -120,7 +120,7 @@
         "help"
       ],
       "source_version": "workspace cli/xargs@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n  -d, --delimiter=BYTE  separate literal input items with BYTE or an escape\n  -p, --interactive     confirm each invocation through an independent console\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n-P N replenishes individual free slots; --show-limits leaves stdin untouched.\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stdout_text": "Usage: xargs [-0prt] [-d BYTE] [-n N] [-L N] [-s BYTES] [-P N] [-E EOF] [-I REPLACE] [COMMAND [ARG...]]\n  -d, --delimiter=BYTE  separate literal input items with BYTE or an escape\n  -p, --interactive     confirm each invocation through an independent console\nComplete -n/-L batches can execute before EOF; later input errors preserve completed child effects.\n-P N runs up to N children at once. Use -P0 for no configured limit.\n  -a, --arg-file=FILE       read items from FILE and preserve child stdin\n  -x, --exit                fail if a requested batch exceeds -s\n      --process-slot-var=NAME  expose the process slot to each child\n  -e[STRING], --eof[=STRING]  set or disable the logical end marker\n  -i[STRING], --replace[=STRING]  replace STRING, default {}\n  -l[N], --max-lines[=N]    use at most N logical lines, default 1\n  -o, --open-tty            reopen the controlling terminal as child stdin\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": ""
     },
     {
@@ -139,7 +139,7 @@
         "version"
       ],
       "source_version": "workspace cli/xargs@0.2.4 metadata contract",
-      "expected_stdout_text": "xargs 0.2.7\n",
+      "expected_stdout_text": "xargs 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -883,6 +883,817 @@
       "expected_stderr_text": "",
       "stdin_text": "",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "upstream-xargs-arg-file",
+      "command": "xargs",
+      "args": [
+        "-a",
+        "items",
+        "-n1",
+        "${PRINTF_CHILD}",
+        "<%s>\\n"
+      ],
+      "stdin_text": "unused stdin\n",
+      "files": [
+        {
+          "path": "items",
+          "content_text": "one 'two words'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "arg-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<one>\n<two words>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-arg-file-last",
+      "command": "xargs",
+      "args": [
+        "--arg-file=missing",
+        "-aitems",
+        "-0",
+        "${PRINTF_CHILD}",
+        "[%s]\\n"
+      ],
+      "stdin_text": "ignored",
+      "files": [
+        {
+          "path": "items",
+          "content_hex": "61000062"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "arg-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[a]\n[]\n[b]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-arg-file-dash",
+      "command": "xargs",
+      "args": [
+        "--arg-file",
+        "-",
+        "-n1",
+        "${PRINTF_CHILD}",
+        "[%s]\\n"
+      ],
+      "stdin_text": "from stdin",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "arg-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[from]\n[stdin]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-missing-arg-file",
+      "command": "xargs",
+      "args": [
+        "-a",
+        "missing",
+        "-r",
+        "${PRINTF_CHILD}"
+      ],
+      "stdin_text": "item\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "arg-file"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "xargs: Cannot open input file 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-xargs-slot-reuse",
+      "command": "xargs",
+      "args": [
+        "--process-slot-var=SLOT",
+        "-I{}",
+        "-P1",
+        "${PRINTENV_CHILD}",
+        "SLOT"
+      ],
+      "stdin_text": "a\nb\nc",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "SLOT": "parent"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "process-slot-var"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0\n0\n0\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-empty-slot",
+      "command": "xargs",
+      "args": [
+        "--process-slot-var",
+        ""
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "process-slot-var"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "xargs: failed to unset environment variable : Invalid argument\n"
+    },
+    {
+      "id": "upstream-xargs-invalid-slot",
+      "command": "xargs",
+      "args": [
+        "--process-slot-var=A=B"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "process-slot-var"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "xargs: option --process-slot-var may not be set to a value which includes `='\n"
+    },
+    {
+      "id": "upstream-xargs-exit-oversized-batch",
+      "command": "xargs",
+      "args": [
+        "-xn2",
+        "-s10",
+        "echo"
+      ],
+      "stdin_text": "abc def",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "exit"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "xargs: argument list too long\n"
+    },
+    {
+      "id": "upstream-xargs-strict-without-group",
+      "command": "xargs",
+      "args": [
+        "--exit",
+        "-s10",
+        "echo"
+      ],
+      "stdin_text": "abc def",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "exit"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "abc\ndef\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-legacy-eof",
+      "command": "xargs",
+      "args": [
+        "-eSTOP",
+        "${PRINTF_CHILD}",
+        "[%s]\\n"
+      ],
+      "stdin_text": "one\nSTOP\ntwo\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "e"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[one]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-disable-eof",
+      "command": "xargs",
+      "args": [
+        "-Eend",
+        "--eof",
+        "-e",
+        "${PRINTF_CHILD}",
+        "%s\\n"
+      ],
+      "stdin_text": "end\na\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "e"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "end\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-arg-file-preserves-stdin",
+      "command": "xargs",
+      "args": [
+        "-a",
+        "items",
+        "-I{}",
+        "${STDIN_CHILD}"
+      ],
+      "stdin_text": "from caller\r\n",
+      "files": [
+        {
+          "path": "items",
+          "content_text": "one"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "expected_stdout_text": "from caller\r\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "arg-file"
+      ]
+    },
+    {
+      "id": "upstream-xargs-input-dash-gives-child-eof",
+      "command": "xargs",
+      "args": [
+        "-a-",
+        "-I{}",
+        "${STDIN_CHILD}"
+      ],
+      "stdin_text": "one\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "coverage": [
+        "arg-file"
+      ]
+    },
+    {
+      "id": "upstream-xargs-replace-optional",
+      "command": "xargs",
+      "args": [
+        "-i",
+        "${PRINTF_CHILD}",
+        "<%s>\\n",
+        "{}"
+      ],
+      "coverage": [
+        "i"
+      ],
+      "stdin_text": "  first line  \n''\n'a  b' \\\"q\\\"\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "<first line  >\n<>\n<a  b \"q\">\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-replace-attached",
+      "command": "xargs",
+      "args": [
+        "-iXX",
+        "${PRINTF_CHILD}",
+        "[%s]\\n",
+        "XX:XX"
+      ],
+      "coverage": [
+        "i"
+      ],
+      "stdin_text": "one two\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[one two:one two]\n[last:last]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-replace-long-default",
+      "command": "xargs",
+      "args": [
+        "--replace",
+        "${PRINTF_CHILD}",
+        "[%s]\\n",
+        "{}"
+      ],
+      "coverage": [
+        "i"
+      ],
+      "stdin_text": "a\nb",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[a]\n[b]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-replace-long-argument",
+      "command": "xargs",
+      "args": [
+        "--replace=WORD",
+        "${PRINTF_CHILD}",
+        "[%s]\\n",
+        "xWORD"
+      ],
+      "coverage": [
+        "i"
+      ],
+      "stdin_text": "   foo \t\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[xfoo \t]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-replace-escaped-newline",
+      "command": "xargs",
+      "args": [
+        "-I{}",
+        "${PRINTF_CHILD}",
+        "[%s]\\n",
+        "{}"
+      ],
+      "coverage": [
+        "replace"
+      ],
+      "stdin_text": "left\\\nright\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[left\nright]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-replace-empty-input",
+      "command": "xargs",
+      "args": [
+        "-i",
+        "${PRINTF_CHILD}",
+        "should not run\\n"
+      ],
+      "coverage": [
+        "i"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-optional-lines",
+      "command": "xargs",
+      "args": [
+        "-l",
+        "${PRINTF_CHILD}",
+        "%s:%s\\n"
+      ],
+      "coverage": [
+        "l"
+      ],
+      "stdin_text": "one \n two\nthree four\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "one:two\nthree:four\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-optional-lines-long",
+      "command": "xargs",
+      "args": [
+        "--max-lines",
+        "${PRINTF_CHILD}",
+        "%s:%s\\n"
+      ],
+      "coverage": [
+        "l"
+      ],
+      "stdin_text": "\n one 'two words'\nthree\\ x four\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "one:two words\nthree x:four\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-lines-attached",
+      "command": "xargs",
+      "args": [
+        "-l2",
+        "${PRINTF_CHILD}",
+        "[%s %s %s]\\n"
+      ],
+      "coverage": [
+        "l"
+      ],
+      "stdin_text": "a\t\nb\nc\nd\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[a b c]\n[d  ]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-last-grouping-wins",
+      "command": "xargs",
+      "args": [
+        "-n2",
+        "-l",
+        "-i",
+        "-n1",
+        "${PRINTF_CHILD}",
+        "%s\\n",
+        "{}"
+      ],
+      "coverage": [
+        "l",
+        "i",
+        "max-args"
+      ],
+      "stdin_text": "a  b\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "a  b\nc\n",
+      "expected_stderr_text": "xargs: warning: options --max-args and --max-lines/-l are mutually exclusive, ignoring previous --max-args value\nxargs: warning: options --max-lines and --replace/-I/-i are mutually exclusive, ignoring previous --max-lines value\n"
+    },
+    {
+      "id": "upstream-xargs-last-arg-count-wins",
+      "command": "xargs",
+      "args": [
+        "--replace",
+        "--max-args=2",
+        "${PRINTF_CHILD}",
+        "%s:%s\\n"
+      ],
+      "coverage": [
+        "i",
+        "max-args"
+      ],
+      "stdin_text": "a b\nc\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "a:b\nc:\n",
+      "expected_stderr_text": "xargs: warning: options --replace and --max-args/-n are mutually exclusive, ignoring previous --replace value\n"
+    },
+    {
+      "id": "upstream-xargs-lines-counts-empty-quotes",
+      "command": "xargs",
+      "args": [
+        "--max-lines=1",
+        "${PRINTF_CHILD}",
+        "%s:%s\\n"
+      ],
+      "coverage": [
+        "l"
+      ],
+      "stdin_text": "'' x\n' y ' z\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": ":x\n y :z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-line-eof-keeps-prefix",
+      "command": "xargs",
+      "args": [
+        "-l2",
+        "-E",
+        "STOP",
+        "${PRINTF_CHILD}",
+        "[%s]\\n"
+      ],
+      "coverage": [
+        "l",
+        "eof"
+      ],
+      "stdin_text": "a b\nc STOP ignored\nunused\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[a]\n[b]\n[c]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-nul-delimiter-replacement",
+      "command": "xargs",
+      "args": [
+        "-0i",
+        "${PRINTF_CHILD}",
+        "[%s]\\n",
+        "{}"
+      ],
+      "coverage": [
+        "i",
+        "0"
+      ],
+      "stdin_text": "  a \"b\"\u0000c\t\u0000",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[  a \"b\"]\n[c\t]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-malformed-replacement-quote",
+      "command": "xargs",
+      "args": [
+        "-i",
+        "${PRINTF_CHILD}",
+        "%s\\n",
+        "{}"
+      ],
+      "coverage": [
+        "i"
+      ],
+      "stdin_text": "'unfinished\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "xargs: unmatched single quote; by default quotes are special to xargs unless you use the -0 option\n"
+    },
+    {
+      "id": "upstream-xargs-unlimited-processes",
+      "command": "xargs",
+      "args": [
+        "-P0",
+        "-n2",
+        "${PRINTF_CHILD}",
+        "[%s]\\n"
+      ],
+      "coverage": [
+        "P"
+      ],
+      "stdin_text": "ok done\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU findutils 4.10.0",
+      "expected_status": 0,
+      "expected_stdout_text": "[ok]\n[done]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-xargs-terminal-stdin",
+      "command": "xargs",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "timeout_ms": 70000,
+      "coverage": [
+        "open-tty"
+      ]
+    },
+    {
+      "id": "upstream-xargs-skip-terminal-on-empty-input",
+      "command": "xargs",
+      "args": [
+        "-or",
+        "${FALSE_CHILD}"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "open-tty"
+      ]
     }
   ]
 }

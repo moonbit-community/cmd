@@ -17,7 +17,7 @@
         "help"
       ],
       "source_version": "workspace cli/realpath@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: realpath [OPTION]... NAME...\n  -e, --canonicalize-existing  require every component to exist\n  -E, --canonicalize           allow a missing final component (default)\n  -m, --canonicalize-missing   allow missing or non-directory components\n  -s, --strip, --no-symlinks   do not expand symbolic links\n      --relative-to=DIR        print relative to DIR\n      --relative-base=DIR      use relative output only inside DIR\n  -q, --quiet                 suppress operand errors\n  -z, --zero                  terminate output with NUL\n      --help                  display this help and exit\n      --version               display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: realpath [OPTION]... NAME...\n  -e, --canonicalize-existing  require every component to exist\n  -E, --canonicalize           allow a missing final component (default)\n  -m, --canonicalize-missing   allow missing or non-directory components\n  -L, --logical                resolve .. before symbolic links\n  -P, --physical               resolve symbolic links before .. (default)\n  -s, --strip, --no-symlinks   do not expand symbolic links\n      --relative-to=DIR        print relative to DIR\n      --relative-base=DIR      use relative output only inside DIR\n  -q, --quiet                 suppress operand errors\n  -z, --zero                  terminate output with NUL\n      --help                  display this help and exit\n      --version               display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": "",
       "aliases": [
         "p0-realpath-help"
@@ -41,7 +41,7 @@
         "version"
       ],
       "source_version": "workspace cli/realpath@0.1.5 metadata contract",
-      "expected_stdout_text": "realpath 0.1.10\n",
+      "expected_stdout_text": "realpath 0.1.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -1914,6 +1914,414 @@
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_stderr_contains": "option",
       "diagnostic_reason": "Both implementations identify an option error; local text, empty stdout and status are exact, while upstream help trailers differ."
+    },
+    {
+      "id": "upstream-realpath-logical-parent",
+      "command": "realpath",
+      "args": [
+        "-L",
+        "--relative-to=.",
+        "link/../leaf",
+        "link"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "kind": "directory"
+        },
+        {
+          "path": "target/child",
+          "kind": "directory"
+        },
+        {
+          "path": "target/leaf",
+          "content_text": "physical"
+        },
+        {
+          "path": "leaf",
+          "content_text": "logical"
+        },
+        {
+          "path": "link",
+          "target": "target/child",
+          "kind": "symlink"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "Use the host path separator for canonical paths."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical",
+        "physical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "leaf\ntarget/child\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-physical-parent",
+      "command": "realpath",
+      "args": [
+        "--physical",
+        "--relative-to=.",
+        "link/../leaf"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "kind": "directory"
+        },
+        {
+          "path": "target/child",
+          "kind": "directory"
+        },
+        {
+          "path": "target/leaf",
+          "content_text": "physical"
+        },
+        {
+          "path": "leaf",
+          "content_text": "logical"
+        },
+        {
+          "path": "link",
+          "target": "target/child",
+          "kind": "symlink"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "Use the host path separator for canonical paths."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical",
+        "physical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "target/leaf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-last-logical",
+      "command": "realpath",
+      "args": [
+        "-sPL",
+        "--relative-to=.",
+        "link/../leaf",
+        "link"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "kind": "directory"
+        },
+        {
+          "path": "target/child",
+          "kind": "directory"
+        },
+        {
+          "path": "target/leaf",
+          "content_text": "physical"
+        },
+        {
+          "path": "leaf",
+          "content_text": "logical"
+        },
+        {
+          "path": "link",
+          "target": "target/child",
+          "kind": "symlink"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "Use the host path separator for canonical paths."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical",
+        "physical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "leaf\ntarget/child\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-last-strip",
+      "command": "realpath",
+      "args": [
+        "--logical",
+        "--no-symlinks",
+        "--relative-to=.",
+        "link",
+        "link/../leaf"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "kind": "directory"
+        },
+        {
+          "path": "target/child",
+          "kind": "directory"
+        },
+        {
+          "path": "target/leaf",
+          "content_text": "physical"
+        },
+        {
+          "path": "leaf",
+          "content_text": "logical"
+        },
+        {
+          "path": "link",
+          "target": "target/child",
+          "kind": "symlink"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "Use the host path separator for canonical paths."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical",
+        "physical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\nleaf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-logical-relative-base",
+      "command": "realpath",
+      "args": [
+        "-L",
+        "--relative-to=link/..",
+        "--relative-base=link/..",
+        "--relative-to=.",
+        "link/../leaf"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "kind": "directory"
+        },
+        {
+          "path": "target/child",
+          "kind": "directory"
+        },
+        {
+          "path": "target/leaf",
+          "content_text": "physical"
+        },
+        {
+          "path": "leaf",
+          "content_text": "logical"
+        },
+        {
+          "path": "link",
+          "target": "target/child",
+          "kind": "symlink"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "Use the host path separator for canonical paths."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical",
+        "physical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "leaf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-last-physical",
+      "command": "realpath",
+      "args": [
+        "--logical",
+        "-P",
+        "--relative-to=.",
+        "link/../leaf"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "target",
+          "kind": "directory"
+        },
+        {
+          "path": "target/child",
+          "kind": "directory"
+        },
+        {
+          "path": "target/leaf",
+          "content_text": "physical"
+        },
+        {
+          "path": "leaf",
+          "content_text": "logical"
+        },
+        {
+          "path": "link",
+          "target": "target/child",
+          "kind": "symlink"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "path-separator",
+          "comment": "Use the host path separator for canonical paths."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical",
+        "physical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "target/leaf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-logical-missing",
+      "command": "realpath",
+      "args": [
+        "--logical",
+        "-m",
+        "--relative-to=.",
+        "missing/../out"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "out\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-realpath-physical-requires-prefix",
+      "command": "realpath",
+      "args": [
+        "-Pe",
+        "--relative-to=.",
+        "missing/../out"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "coverage": [
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "realpath: missing/../out: No such file or directory\n"
     }
   ]
 }

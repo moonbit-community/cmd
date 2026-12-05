@@ -167,33 +167,33 @@ async test "returned execution survives observer failure cancellation and missin
 async test "outer cancellation retains invocation intent without fabricating execution" {
   let work = @fs.tmpdir(prefix="mooncmd-network-cancel-")
   defer (@fs.rmdir(work, recursive=true) catch { _ => () })
-  let entered = Ref(false)
+  let entered : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
+  let hold : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
   let executor : Executor = {
     invoke: _ => {
       assert_true(@fs.exists(work + "/call-0.intent.json"))
-      entered.val = true
-      @async.sleep(10000)
-      {
-        run: {
-          output: { status: 0, stdout: b"", stderr: b"", },
-          timed_out: false,
-          cleanup_error: None,
-        },
-        source_version: "unreturned",
-        program: "unreturned",
-        args: [],
-        infrastructure_error: None,
-        retain_identity: true,
-      }
+      entered.put(())
+      hold.get()
+      fail("the cancelled executor must never return")
     },
   }
-  let finished = @async.with_timeout_opt(500, () => {
-    ignore(
-      network_request(executor, work, "wget", ["--keep-session-cookies", "url"]),
-    )
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      let task = group.spawn(() => {
+        network_request(executor, work, "wget", [
+          "--keep-session-cookies", "url",
+        ])
+      })
+      entered.get()
+      task.cancel()
+      try task.wait() catch {
+        @async.WaitedTaskAlreadyCancelled => ()
+        error => raise error
+      } noraise {
+        _ => fail("the in-flight request must be cancelled")
+      }
+    })
   })
-  assert_true(finished is None)
-  assert_true(entered.val)
   assert_false(@fs.exists(work + "/call-0.execution.json"))
   assert_false(@fs.exists(work + "/call-0.status.txt"))
   assert_true(

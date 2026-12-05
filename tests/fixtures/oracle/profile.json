@@ -7,8 +7,8 @@
   "image_digest": "",
   "versions": "",
   "versions_sha256": "",
-  "dockerfile_sha256": "b68e75c220f4e63fc075186824dbe85b7816acb094c066303404b09f51b87a2d",
-  "versions_script_sha256": "ddf99487e5c47ace31bce21b8d462aa2d635353b8b5cf54768a0de4a94c5b4ed",
+  "dockerfile_sha256": "5806972d13a80a6a4b034322c4b192a3f89b35c07dcdf332ac5a45348ebe6090",
+  "versions_script_sha256": "44667b1424a98bbcc71c0d4124e966288dda0e06602f87fa061240b53f245a24",
   "sources": [],
   "binding_status": "unsealed: verify recipe bytes inside the exact image and the complete executable inventory before sealing"
 }

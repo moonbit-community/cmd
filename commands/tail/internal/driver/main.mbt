@@ -339,8 +339,7 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write(metadata_help())
     return
   }
-  let quiet = parsed.contains("quiet")
-  let verbose = parsed.contains("verbose")
+  let header_mode = parsed.last_occurrence(["quiet", "verbose"])
   let follow = parsed.last_occurrence(["follow", "follow-name"])
   let delimiter = if parsed.contains("zero-terminated") {
     b'\x00'
@@ -374,7 +373,8 @@ pub async fn run_main() -> Unit {
   }
   let files = parsed.operands
   let sources = if files.is_empty() { ["-"] } else { files }
-  let show_headers = (sources.length() > 1 || verbose) && !quiet
+  let show_headers = header_mode == Some("verbose") ||
+    (sources.length() > 1 && header_mode != Some("quiet"))
   if follow == Some("follow-name") {
     if @async.platform is Windows || sources.contains("-") {
       @stdio.stderr.write(

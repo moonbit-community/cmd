@@ -215,7 +215,7 @@
         "help"
       ],
       "source_version": "workspace cli/make@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\n",
+      "expected_stdout_text": "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n  -S, --stop  Cancel an earlier --keep-going.\n      --no-silent  Restore recipe echoing.\n  -b, -m      Accept these historical compatibility switches.\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-150"
@@ -239,7 +239,7 @@
         "version"
       ],
       "source_version": "workspace cli/make@0.2.4 metadata contract",
-      "expected_stdout_text": "make 0.2.13\n",
+      "expected_stdout_text": "make 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -2601,11 +2601,9 @@
         "MAKEFLAGS": "",
         "MAKELEVEL": "0"
       },
-      "expected_status": 2,
-      "expected_stdout_text": "",
-      "expected_stderr_contains": "GNU function 'if' is outside the supported make profile",
-      "expected_rejection": "GNU function 'if' is outside the supported make profile",
-      "diagnostic_reason": "The explicit boundary diagnostic accompanies status 2, empty stdout and independently absent marker/side-effect files; recipe aggregate error text is a separate context.",
+      "expected_status": 0,
+      "expected_stdout_text": "<ok>",
+      "expected_stderr_text": "",
       "expected_files": [
         {
           "path": "marker",
@@ -2641,11 +2639,9 @@
         "MAKEFLAGS": "",
         "MAKELEVEL": "0"
       },
-      "expected_status": 2,
-      "expected_stdout_text": "",
-      "expected_stderr_contains": "substitution references are outside the supported make profile",
-      "expected_rejection": "substitution references are outside the supported make profile",
-      "diagnostic_reason": "The explicit boundary diagnostic accompanies status 2, empty stdout and independently absent marker/side-effect files; recipe aggregate error text is a separate context.",
+      "expected_status": 0,
+      "expected_stdout_text": "<input.o>",
+      "expected_stderr_text": "",
       "expected_files": [
         {
           "path": "marker",
@@ -9062,6 +9058,540 @@
           "exists": false
         }
       ],
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-sort",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(sort z a z)'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a z\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-filter",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(filter %.c %.h,mod.c file.txt a.h)|$(filter-out %.c %.h,mod.c file.txt a.h)'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "mod.c a.h|file.txt\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-list",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(words  a b c )|$(word 2,first second third)|$(wordlist 2,3,one  two   three  four)|$(firstword a b)|$(lastword a b)'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3|second|two   three|a|b\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-replace",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(subst aa,x,baaaa)|$(patsubst %.c,obj/%.o,a.c  b.c kit.h)|$(patsubst a,A,a  b  a )'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "bxx|obj/a.o obj/b.o kit.h|A  b  A \n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-names",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(basename .hidden a/b.c)|$(suffix .hidden a/b.c plain)|$(dir a/b c)|$(notdir dir/file tree/ x)'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": " a/b|.hidden .c|a/ ./|file  x\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-join",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(join a b c,1 2)|$(addprefix a/,x y)|$(addsuffix .c,x y)'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a1 b2 c|a/x a/y|x.c y.c\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-branches",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(if ok,yes,$(error unused))|$(and ,$(error unused))|$(or yes,$(error unused))|$(foreach v,a b,$(v)-$(v))'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "yes||yes|a-a b-b\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-value",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "X = $(Y)\nY := ok\nall:\n\t@printf '%s\\n' '$(flavor X)|$(flavor Y)|$(flavor Q)|$(value X)|$(value Y)'\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "recursive|simple|undefined|$(Y)|ok\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [],
+      "oracle": true
+    },
+    {
+      "id": "upstream-make-makefiles-ordered",
+      "command": "make",
+      "args": [
+        "-frules.mk",
+        "--makefile=set.mk"
+      ],
+      "files": [
+        {
+          "path": "rules.mk",
+          "content_text": "all:\n\t@printf '%s\\n' '$(X)'\n"
+        },
+        {
+          "path": "set.mk",
+          "content_text": "X := second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "second\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-makefile-stdin",
+      "command": "make",
+      "args": [
+        "--makefile",
+        "-",
+        "-"
+      ],
+      "files": [],
+      "stdin_text": "-:\n\t@printf 'ok\\n'\n",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-dry-run-long",
+      "command": "make",
+      "args": [
+        "--dry-run",
+        "-frules.mk",
+        "X=done"
+      ],
+      "files": [
+        {
+          "path": "rules.mk",
+          "content_text": "all:\n\t@printf '%s\\n' '$(X)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "just-print"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "printf '%s\\n' 'done'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-recon-long",
+      "command": "make",
+      "args": [
+        "--recon",
+        "--makefile=rules.mk"
+      ],
+      "files": [
+        {
+          "path": "rules.mk",
+          "content_text": "all:\n\t@printf '%s\\n' '$(X)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "just-print"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "printf '%s\\n' ''\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-quiet-alias",
+      "command": "make",
+      "args": [
+        "--quiet"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\tprintf 'tested\\n'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "silent"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "tested\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-restore-echo",
+      "command": "make",
+      "args": [
+        "-s",
+        "--no-silent"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\tprintf 'tested\\n'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "no-silent"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "printf 'tested\\n'\ntested\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-historical-switches",
+      "command": "make",
+      "args": [
+        "-bms"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\tprintf 'tested\\n'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "compatibility"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "tested\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-clusters",
+      "command": "make",
+      "args": [
+        "-nsfMakefile"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\tprintf 'tested\\n'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "just-print",
+        "file"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "printf 'tested\\n'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-stop-keep-going-order",
+      "command": "make",
+      "args": [
+        "-kS",
+        "--no-keep-going"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\tprintf 'tested\\n'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "stop"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "printf 'tested\\n'\ntested\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-version-short",
+      "command": "make",
+      "args": [
+        "-v"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "version"
+      ],
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "make 0.2.14\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-assume-new",
+      "command": "make",
+      "args": [
+        "--assume-new=dep",
+        "--new-file",
+        "dep"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: dep\n\t@printf 'built\\n'\n"
+        },
+        {
+          "path": "out",
+          "content_text": "1",
+          "mtime": "202101010000.00"
+        },
+        {
+          "path": "dep",
+          "content_text": "2",
+          "mtime": "202001010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "W"
+      ],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "built\n",
       "expected_stderr_text": ""
     }
   ]

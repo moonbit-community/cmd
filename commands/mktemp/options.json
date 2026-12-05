@@ -1,12 +1,13 @@
 {
   "schema": 1,
   "command": "mktemp",
-  "help": "Usage: mktemp [OPTION]... [TEMPLATE]\nCreate an exclusive temporary file (0600) or directory (0700).\n{{help:directory:0}}\n{{help:tmpdir:0}}\n{{help:tmpdir-short-t:0}}\n{{help:suffix:0}}\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\nDefault template: tmp.XXXXXXXXXX. The final X run requires at least three Xs.\n",
+  "help": "Usage: mktemp [OPTION]... [TEMPLATE]\nCreate an exclusive temporary file (0600) or directory (0700).\n{{help:directory:0}}\n{{help:tmpdir:0}}\n{{help:tmpdir-short-t:0}}\n{{help:suffix:0}}\n{{help:quiet:0}}\n{{help:dry-run:0}}\n{{help:help:0}}\n{{help:version:0}}\nDefault template: tmp.XXXXXXXXXX. The final X run requires at least three Xs.\n",
   "catalog_options": [
     "directory",
     "quiet",
     "suffix",
-    "tmpdir"
+    "tmpdir",
+    "dry-run"
   ],
   "options": [
     {
@@ -107,6 +108,21 @@
       "help_lines": [
         "  -t                    prefer TMPDIR; reject template directories"
       ]
+    },
+    {
+      "name": "dry-run",
+      "aliases": [
+        "-u",
+        "--dry-run"
+      ],
+      "value": "none",
+      "description": "Print an available name without creating it.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "u",
+      "help_lines": [
+        "  -u, --dry-run  Print an available name without creating it."
+      ]
     }
   ],
   "tables": [
@@ -120,7 +136,8 @@
         "tmpdir-short-t",
         "suffix",
         "help",
-        "version"
+        "version",
+        "dry-run"
       ]
     }
   ]

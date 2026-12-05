@@ -17,7 +17,10 @@ priv struct CliOptions {
   logs : Bool
   stream : Bool
   stream_errors : Bool
+  sequence : Bool
   raw_output : Bool
+  ascii_output : Bool
+  raw_zero : Bool
   compact_output : Bool
   null_input : Bool
   sort_keys : Bool
@@ -28,7 +31,8 @@ priv struct CliOptions {
   color_output : Bool
   indent : Int32?
   tab : Bool
-  arguments : Map[String, String]
+  named : Map[String, Json]
+  positional : Array[Json]
   library_paths : Array[String]
 }
 
@@ -42,11 +46,6 @@ priv enum CliParseResult {
 ///|
 priv suberror ArgError {
   ArgError(String)
-}
-
-///|
-fn json_string_literal(value : String) -> String {
-  Json::string(value).stringify()
 }
 
 ///|
@@ -68,46 +67,12 @@ fn sort_json(value : Json) -> Json {
 }
 
 ///|
-fn prepare_args(args : ArrayView[String]) -> Array[String] raise ArgError {
-  let prepared : Array[String] = []
-  let mut index = 0
-  let mut options = true
-  let mut value_next = false
-  while index < args.length() {
-    let arg = args[index]
-    if value_next || !options {
-      prepared.push(arg)
-      value_next = false
-      index += 1
-      continue
-    }
-    if arg == "--" {
-      options = false
-    }
-    if arg == "--arg" || arg == "--argjson" {
-      if index + 2 >= args.length() {
-        raise ArgError("\{arg} requires NAME and VALUE")
-      }
-      prepared.push(arg + "=" + args[index + 1] + "\u{0}" + args[index + 2])
-      index += 3
-    } else {
-      prepared.push(arg)
-      index += 1
-      if options {
-        value_next = arg == "--indent" || arg == "-L" || arg == "--library-path"
-      }
-    }
+async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
+  let argv = prepare_args(args) catch {
+    ArgError(message) => return Error(message)
+    error => return Error("jq: \{error}")
   }
-  prepared
-}
-
-///|
-fn parse_cli(args : ArrayView[String]) -> CliParseResult {
-  let normalized = prepare_args(args) catch {
-    ArgError(message) =>
-      return Error("jq: argument preparation failed: \{message}")
-  }
-  let parsed = @cli.parse(normalized, option_specs()) catch {
+  let parsed = @cli.parse(argv.flags, option_specs()) catch {
     @cli.CliError(option~, message~, ..) =>
       return Error("jq: \{message}: '\{option}'\n\{metadata_help()}")
   }
@@ -156,71 +121,24 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
       _ => ()
     }
   }
-  let arguments : Map[String, String] = Map([])
-  let string_args = parsed.values("arg")
-  let json_args = parsed.values("argjson")
-  let mut string_index = 0
-  let mut json_index = 0
-  for option in parsed.order {
-    if option != "arg" && option != "argjson" {
-      continue
-    }
-    let value = if option == "arg" {
-      let value = string_args[string_index]
-      string_index += 1
-      value
-    } else {
-      let value = json_args[json_index]
-      json_index += 1
-      value
-    }
-    let parts : Array[String] = value
-      .split("\u{0}")
-      .map(item => item.to_owned())
-      .collect()
-    if parts.length() != 2 || parts[0] == "" {
-      return Error("jq: --\{option} requires NAME and VALUE")
-    }
-    if option == "arg" {
-      arguments[parts[0]] = json_string_literal(parts[1])
-    } else {
-      ignore(@json.parse(parts[1])) catch {
-        _ =>
-          return Error(
-            "jq: invalid JSON text passed to --argjson\nUse jq --help for help with command-line options,\nor see the jq manpage, or online docs at https://jqlang.org",
-          )
-      }
-      arguments[parts[0]] = parts[1]
-    }
-  }
-  let positionals = parsed.operands
   let query = if parsed.contains("from-file") {
-    guard positionals.get(0) is Some(path) else {
+    guard argv.filter is Some(path) else {
       return Error("jq: --from-file requires a filter file\n" + metadata_help())
     }
     QuerySource::File(path)
   } else {
-    QuerySource::Inline(positionals.get(0).unwrap_or("."))
-  }
-  let inputs : Array[InputSource] = []
-  for index in 1..<positionals.length() {
-    let path = positionals[index]
-    if path == "-" {
-      inputs.push(Stdin)
-    } else {
-      inputs.push(File(path))
-    }
-  }
-  if inputs.is_empty() {
-    inputs.push(Stdin)
+    QuerySource::Inline(argv.filter.unwrap_or("."))
   }
   Run({
     query,
-    inputs,
+    inputs: argv.inputs,
     logs: parsed.contains("logs"),
     stream: parsed.contains("stream") || parsed.contains("stream-errors"),
     stream_errors: parsed.contains("stream-errors"),
-    raw_output: parsed.contains("raw-output"),
+    sequence: parsed.contains("seq"),
+    raw_output: parsed.contains("raw-output") || parsed.contains("raw-output0"),
+    ascii_output: parsed.contains("ascii-output"),
+    raw_zero: parsed.contains("raw-output0"),
     compact_output,
     null_input: parsed.contains("null-input"),
     sort_keys: parsed.contains("sort-keys"),
@@ -232,7 +150,8 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     !parsed.contains("monochrome-output"),
     indent: Some(indent),
     tab,
-    arguments,
+    named: argv.named,
+    positional: argv.positional,
     library_paths: parsed.values("library-path"),
   })
 }
@@ -271,6 +190,11 @@ fn render_result(
 }
 
 ///|
+priv suberror RenderError {
+  RenderError(String)
+}
+
+///|
 async fn write_results(
   results : Iter[Json],
   raw_output : Bool,
@@ -280,15 +204,33 @@ async fn write_results(
   indent : Int32?,
   tab : Bool,
   colors : Array[String]?,
+  ascii~ : Bool = false,
+  zero~ : Bool = false,
+  sequence~ : Bool = false,
 ) -> Json? {
   let mut last : Json? = None
   for value in results {
-    @stdio.stdout.write(
-      render_result(
-        value, raw_output, compact_output, sort_keys, indent, tab, colors,
-      ),
+    if zero && !ascii && value is String(text) && text.contains("\u0000") {
+      raise RenderError(
+        "Cannot dump a string containing NUL with --raw-output0 option",
+      )
+    }
+    let rendered = render_result(
+      value,
+      raw_output && !ascii,
+      compact_output,
+      sort_keys,
+      indent,
+      tab,
+      colors,
     )
-    if !join_output {
+    if sequence && !(raw_output && value is String(_)) {
+      @stdio.stdout.write("\u001e")
+    }
+    @stdio.stdout.write(if ascii { ascii_json(rendered) } else { rendered })
+    if zero {
+      @stdio.stdout.write("\u0000")
+    } else if !join_output {
       @stdio.stdout.write("\n")
     }
     last = Some(value)
@@ -308,7 +250,7 @@ fn status_for_results(values : Array[Json]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  if metadata_args is ["--version" | "-V"] {
     @stdio.stdout.write("jq \{MODULE_VERSION}\n")
     return
   }
@@ -402,7 +344,7 @@ pub async fn run_main() -> Unit {
         if options.null_input {
           state.emit(Json::null())
         } else {
-          while cursor.next() is Some(value) {
+          while cursor.next(report_sequence_errors=true) is Some(value) {
             state.emit(value)
           }
         }
@@ -421,6 +363,15 @@ pub async fn run_main() -> Unit {
           )
         }
       } catch {
+        RenderError(message) => {
+          let location = match cursor.sources.filename {
+            Some(file) => "\{file}:\{cursor.sources.line}"
+            None => "<unknown>"
+          }
+          @stdio.stderr.write("jq: error (at \{location}): \{message}\n")
+          @env.exit(5)
+          return
+        }
         @ast.InputError(message) => {
           let filename = cursor.sources.filename.unwrap_or("<stdin>")
           @stdio.stderr.write(

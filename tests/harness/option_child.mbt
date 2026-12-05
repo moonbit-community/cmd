@@ -20,6 +20,7 @@ pub fn option_child_required(fixture : Case) -> Bool {
   fixture.id.has_prefix("tee-output-errors") ||
   fixture.args.any(arg => {
     arg.contains("${PRINTF_CHILD}") ||
+    arg.contains("${STDIN_CHILD}") ||
     arg.contains("${PRINTENV_CHILD}") ||
     arg.contains("${FALSE_CHILD}") ||
     arg.contains("${PWD_CHILD}") ||
@@ -48,6 +49,10 @@ pub async fn run_option_child(args : ArrayView[String]) -> Int32 {
       1
     }
     ["false", ..] => 1
+    ["stdin", ..] => {
+      @stdio.stdout.write_reader(@stdio.stdin)
+      0
+    }
     ["pwd", ..] => {
       @stdio.stdout.write(@fs.realpath(".") + "\n")
       0

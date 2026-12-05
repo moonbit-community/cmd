@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/strings/internal/object"
+
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+}
+
+// Values
+pub async fn sections(@fs.File, String, String?, async (String) -> Unit) -> Array[Section]
+
+pub async fn write_records(@fs.File, HexFormat, Int64, Int64, &@io.BinaryWriter) -> Unit
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum HexFormat {
+  IntelHex
+  SRecord
+}
+
+pub(all) enum Section {
+  FileRange(Int64, Int64)
+  Records(HexFormat, Int64, Int64)
+  TekSection(TekImage, UInt64, Int64)
+}
+
+type TekImage
+pub async fn TekImage::write_section(Self, UInt64, Int64, &@io.BinaryWriter) -> Unit
+
+// Type aliases
+
+// Traits

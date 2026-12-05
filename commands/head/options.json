@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "head",
-  "help": "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "bytes",
     "lines",
@@ -14,13 +14,18 @@
       "name": "quiet",
       "aliases": [
         "-q",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
       "description": "Suppress file headers.",
       "short": "q",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -q, --quiet, --silent  Suppress file headers."
+      ]
     },
     {
       "name": "verbose",

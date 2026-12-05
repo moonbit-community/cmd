@@ -19,11 +19,8 @@ fn reject_unsupported_function(reference : String) -> Unit raise MakeError {
   // GNU make 4.4.1 function_table_init; detect lazy functions before touching
   // their arguments. Unknown names retain ordinary variable-name expansion.
   if [
-      "abspath", "addprefix", "addsuffix", "basename", "dir", "notdir", "subst",
-      "suffix", "filter", "filter-out", "findstring", "firstword", "flavor", "join",
-      "lastword", "patsubst", "realpath", "sort", "strip", "wildcard", "word", "wordlist",
-      "words", "origin", "foreach", "let", "call", "info", "error", "warning", "intcmp",
-      "if", "or", "and", "value", "eval", "file",
+      "wildcard", "origin", "let", "call", "info", "error", "warning", "intcmp",
+      "eval", "file",
     ].contains(name) {
     raise MakeError(
       "GNU function '\{name}' is outside the supported make profile",

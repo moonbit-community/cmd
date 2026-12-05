@@ -1,16 +1,21 @@
 ///|
-pub fn block_size(text : String) -> Int64 raise {
-  guard !text.is_empty() && text.iter().all(ch => ch >= '0' && ch <= '9') else {
-    raise Failure("invalid block size")
+pub fn parse_depth(text : String) -> Int64 raise {
+  let s = text.trim_start(chars=" \t\n\r\u000b\u000c")
+  let digits = match s {
+    ['+' | '-', .. rest] => rest
+    _ => s
   }
-  let size = @string.parse_int64(text)
-  guard size > 0 else { raise Failure("invalid block size") }
-  size
-}
-
-///|
-pub fn blocks(bytes : Int64, unit : Int64) -> Int64 {
-  bytes / unit + (if bytes % unit == 0L { 0L } else { 1L })
+  guard !digits.is_empty() && !digits.contains("_") else {
+    raise Failure("invalid depth")
+  }
+  let radix = match digits {
+    ['0', 'x' | 'X', ..] => 16
+    ['0', 'b' | 'B', ..] => 2
+    ['0', 'o' | 'O', ..] => raise Failure("invalid depth")
+    ['0', ..] => 8
+    _ => 10
+  }
+  @string.parse_int64(s, radix~)
 }
 
 ///|
@@ -22,6 +27,23 @@ pub fn add(left : Int64, right : Int64) -> Int64 raise {
 }
 
 ///|
+pub(all) struct Total {
+  size : Int64
+  latest : @fsops.FileTimestamp?
+}
+
+///|
+fn Total::plus(self : Total, other : Total) -> Total raise {
+  let latest = match (self.latest, other.latest) {
+    (Some(a), Some(b)) =>
+      Some(if @fsops.compare_timestamps(a, b) < 0 { b } else { a })
+    (Some(a), None) => Some(a)
+    (None, time) => time
+  }
+  { size: add(self.size, other.size), latest, }
+}
+
+///|
 pub(all) enum Detail {
   Directories
   All
@@ -29,43 +51,68 @@ pub(all) enum Detail {
 }
 
 ///|
+pub(all) enum Links {
+  Physical
+  Arguments
+  Logical
+}
+
+///|
 pub(all) suberror WalkError {
   UnreadableDirectory
+  DeviceIdUnavailable
 }
 
 ///|
 pub async fn measure(
   operands : ArrayView[String],
   detail~ : Detail,
-  follow~ : Bool,
+  max_depth~ : Int64 = @int64.MAX_VALUE,
+  links~ : Links,
+  separate_dirs~ : Bool = false,
+  one_file_system~ : Bool = false,
+  exclude~ : @fswalk.Exclusions = @fswalk.Exclusions::new(),
   count_links~ : Bool,
   inodes~ : Bool,
-  emit~ : async (String, Int64) -> Unit,
+  time? : @fsops.TimestampKind,
+  emit~ : async (String, Total) -> Unit,
   report~ : async (String, Error) -> Unit,
-) -> Int64 {
+) -> Total {
   let windows = @platform.is_windows()
   if windows && !count_links && operands.length() > 1 {
     raise Failure("multiple operands on Windows require -l to count each name")
   }
   let seen : Array[@xfs.FileIdentity] = []
   let ancestors : Array[@xfs.FileIdentity] = []
-  async fn visit(path : String, is_operand : Bool) -> Int64 {
+  let empty : Total = { size: 0L, latest: None, }
+  let mut grand_total = empty
+  async fn visit(path : String, depth : Int64) -> (Total, Bool) {
+    if !exclude.is_empty() && excluded(exclude, path) {
+      return (empty, false)
+    }
+    let is_operand = depth == 0L
+    let follow = links is Logical || (is_operand && links is Arguments)
     let (kind, own, identity) = try {
       let kind = @fs.kind(path, follow_symlink=follow)
-      if windows && kind is Directory && (!count_links || follow) {
+      if windows &&
+        !one_file_system &&
+        kind is Directory &&
+        (!count_links || follow) {
         raise Failure("Windows directory traversal requires -l without -L")
       }
-      let identity = if (
-          !count_links &&
-          (kind is Directory || !is_operand || operands.length() > 1)
-        ) ||
-        (follow && kind is Directory) {
+      let track_names = !count_links &&
+        (
+          operands.length() > 1 ||
+          (!one_file_system && (kind is Directory || !is_operand))
+        )
+      let track_ancestors = !one_file_system && follow && kind is Directory
+      let identity = if track_names || track_ancestors {
         guard @xfs.identity(path, follow_symlink=follow) is Some(id) else {
           raise Failure("file identity unavailable")
         }
         if (!count_links && seen.contains(id)) ||
           (kind is Directory && ancestors.contains(id)) {
-          return 0L
+          return (empty, kind is Directory)
         }
         Some(id)
       } else {
@@ -79,22 +126,20 @@ pub async fn measure(
         // GNU du counts only entries with a usable POSIX st_size.
         0L
       }
-      (kind, own, identity)
+      let latest = match time {
+        Some(field) =>
+          Some(@fsops.read_file_timestamp(path, field, follow_symlink=follow))
+        None => None
+      }
+      (kind, Total::{ size: own, latest, }, identity)
     } catch {
       error => {
         report(path, error)
-        return 0L
+        return (empty, false)
       }
     }
-    if !count_links && identity is Some(id) {
-      seen.push(id)
-    }
-    let mut size = own
-    if kind is Directory {
-      if follow && identity is Some(id) {
-        ancestors.push(id)
-      }
-      let children = @fs.readdir(path, include_hidden=true) catch {
+    let children = if kind is Directory {
+      let names = @fs.readdir(path, include_hidden=true) catch {
         @os_error.OsError(AccessDenied, ..) => {
           report(path, UnreadableDirectory)
           []
@@ -104,25 +149,54 @@ pub async fn measure(
           []
         }
       }
-      for name in children {
-        let child = (if path.has_suffix("/") { path } else { path + "/" }) +
-          name
-        size = add(size, visit(child, false))
+      let prefix = if path.has_suffix("/") { path } else { path + "/" }
+      if one_file_system {
+        // GNU compares the device of every included child, even a mounted file.
+        if !names.is_empty() &&
+          (
+            exclude.is_empty() ||
+            names.any(name => !excluded(exclude, prefix + name))
+          ) {
+          report(path, DeviceIdUnavailable)
+          return (empty, true)
+        }
+        None
+      } else {
+        Some((prefix, names))
+      }
+    } else {
+      None
+    }
+    if !count_links && identity is Some(id) {
+      seen.push(id)
+    }
+    let mut size = own
+    grand_total = grand_total.plus(own)
+    if children is Some((prefix, names)) {
+      if follow && identity is Some(id) {
+        ancestors.push(id)
+      }
+      for name in names {
+        let (subtotal, directory) = visit(prefix + name, depth + 1L)
+        if !(separate_dirs && directory) {
+          size = size.plus(subtotal)
+        }
       }
       if follow && identity is Some(_) {
         ignore(ancestors.pop())
       }
     }
     if is_operand ||
-      detail is All ||
-      (detail is Directories && kind is Directory) {
+      (
+        depth <= max_depth &&
+        (detail is All || (detail is Directories && kind is Directory))
+      ) {
       emit(path, size)
     }
-    size
+    (size, kind is Directory)
   }
-  let mut total = 0L
   for path in operands {
-    total = add(total, visit(path, true))
+    ignore(visit(path, 0L))
   }
-  total
+  grand_total
 }

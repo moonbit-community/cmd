@@ -196,6 +196,47 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         connection..write(response).end_response()
       }
+      "/wget-request-connection" => {
+        let value = request.headers.get("Connection").unwrap_or("<absent>")
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": value.length().to_string(),
+        })
+        connection..write(value).end_response()
+        connection.close()
+      }
+      "/wget-request-headers" => {
+        let agent = request.headers.get("User-Agent").unwrap_or("<absent>")
+        let referer = request.headers.get("Referer").unwrap_or("<absent>")
+        let result = @utf8.encode(agent + "\n" + referer + "\n")
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": result.length().to_string(),
+        })
+        connection..write(result).end_response()
+      }
+      path if path.has_prefix("/wget-probe-") => {
+        let status = match path {
+          "/wget-probe-405" => 405
+          "/wget-probe-500" => 500
+          "/wget-probe-501" => 501
+          _ => 200
+        }
+        let code = if request.meth is Head { status } else { 200 }
+        let reason = match code {
+          405 => "Method Not Allowed"
+          500 => "Internal Server Error"
+          501 => "Not Implemented"
+          _ => "OK"
+        }
+        let data = "body\n"
+        connection.send_response(code, reason, extra_headers={
+          "Content-Length": data.length().to_string(),
+          "Content-Type": "text/plain",
+        })
+        if !(request.meth is Head) {
+          connection.write(data)
+        }
+        connection.end_response()
+      }
       "/method-check" => {
         let expected = request.headers.get("X-Expected").unwrap_or("")
         let accepted = oracle_request_name(request) == expected
@@ -215,6 +256,61 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         )
         .end_response()
       }
+      target if target.has_prefix("/request-target?") => {
+        let response = @utf8.encode(
+          oracle_request_name(request) +
+          " " +
+          target +
+          " " +
+          request.headers.get("User-Agent").unwrap_or(""),
+        )
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
+      path if path == "/request-data" || path.has_prefix("/request-data?") => {
+        let content = body.read_all().binary()
+        let accept = request.headers.get("Accept").unwrap_or("<absent>")
+        let content_type = request.headers
+          .get("Content-Type")
+          .unwrap_or("<absent>")
+        let response = @utf8.encode(
+            "\{oracle_request_name(request)} \{path}\n\{accept}\n\{content_type}\n",
+          ) +
+          content
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
+      path if path.has_prefix("/referer-start") || path == "/referer-next" =>
+        connection
+        ..send_response(302, "Found", extra_headers={
+          "Location": if path == "/referer-next" {
+            "/referer"
+          } else if path == "/referer-start-chain" {
+            "/referer-next"
+          } else {
+            "/referer"
+          },
+          "Content-Length": "0",
+        })
+        .end_response()
+      "/referer" => {
+        let value = request.headers.get("Referer").unwrap_or("<absent>")
+        let base = "http://" + request.headers.get("Host").unwrap_or("")
+        let response = @utf8.encode(
+          match value.strip_prefix(base + "/") {
+            Some(path) => "<origin>/" + path.to_owned()
+            None => value
+          },
+        )
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
       "/inspect" => {
         let content = body.read_all().binary()
         let marker = request.headers.get("X-Marker").unwrap_or("")
@@ -226,6 +322,68 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
           "Content-Length": response.length().to_string(),
         })
         connection..write(response).end_response()
+      }
+      target if target == "/path-echo" ||
+        target.has_prefix("/path-echo/") ||
+        target.has_prefix("/path-echo?") => {
+        let response = @utf8.encode(target)
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+        })
+        connection..write(response).end_response()
+      }
+      "/path-redirect-relative"
+      | "/path-redirect-absolute"
+      | "/path-redirect-scheme" => {
+        let location = match request.path {
+          "/path-redirect-absolute" =>
+            "http://127.0.0.1:" +
+            server.addr.port().to_string() +
+            "/path-echo/a/../b"
+          "/path-redirect-scheme" =>
+            "//127.0.0.1:" +
+            server.addr.port().to_string() +
+            "/path-echo/a/../b"
+          _ => "/path-echo/a/../b"
+        }
+        connection
+        ..send_response(302, "Found", extra_headers={
+          "Content-Length": "0",
+          "Location": location,
+        })
+        .end_response()
+      }
+      "/range-redirect" =>
+        connection
+        ..send_response(302, "Found", extra_headers={
+          "Location": "/range-fields",
+          "Content-Length": "0",
+        })
+        .end_response()
+      "/range-fields" => {
+        let range = request.headers.get("Range").unwrap_or("<absent>")
+        let content_range = request.headers
+          .get("Content-Range")
+          .unwrap_or("<absent>")
+        let response = @utf8.encode(
+            oracle_request_name(request) +
+            "\n" +
+            range +
+            "\n" +
+            content_range +
+            "\n",
+          ) +
+          body.read_all().binary()
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": response.length().to_string(),
+          "X-Range": range,
+          "X-Content-Range": content_range,
+        })
+        if request.meth == @http.Head {
+          connection.end_response()
+        } else {
+          connection..write(response).end_response()
+        }
       }
       "/range" => {
         let ranged = request.headers.get("Range") == Some("bytes=3-")

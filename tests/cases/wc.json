@@ -38,8 +38,8 @@
       "comparison": "contract",
       "expected_stderr_text": "",
       "stdin_text": "中é\n",
-      "expected_stdout_text": "6\n",
-      "source_version": "Workspace regional locale byte profile"
+      "expected_stdout_text": "3\n",
+      "source_version": "UTF-8 character counting in a regional locale"
     },
     {
       "id": "wc-regular-stdin-count-width",
@@ -268,12 +268,13 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "source_version": "workspace 0.2.0 retained compat assertions",
+      "source_version": "GNU Coreutils 9.11",
       "expected_stdout_text": "",
       "coverage": [
         "files0-from"
       ],
-      "expected_stderr_text": "wc: extra operand with --files0-from\n"
+      "expected_stderr_text": "wc: extra operand 'short'\nfile operands cannot be combined with --files0-from\nTry 'wc --help' for more information.\n",
+      "oracle": true
     },
     {
       "id": "compat-text-line-596",
@@ -500,7 +501,7 @@
         "help"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "Usage: wc [-lwcmL] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --help      display this help and exit\n      --version   display version and exit\nIn C.UTF-8, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
       "expected_stderr_text": ""
     },
     {
@@ -519,7 +520,7 @@
         "version"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "wc 0.2.11\n",
+      "expected_stdout_text": "wc 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -1310,18 +1311,16 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "wc: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "wc: unrecognized option '--issue22-unknown'\nTry 'wc --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
+      "source_version": "GNU Coreutils 9.11",
       "expected_files": [
         {
           "path": "sentinel",
           "content_text": "retained\n",
           "unchanged": true
         }
-      ],
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+      ]
     },
     {
       "id": "f17-wc-missing-option-value",
@@ -1336,11 +1335,9 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "wc: option requires a value: 'files0-from'\n",
+      "expected_stderr_text": "wc: option '--files0-from' requires an argument\nTry 'wc --help' for more information.\n",
       "oracle": true,
-      "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
-      "expected_stderr_contains": "option",
-      "diagnostic_reason": "Both implementations identify an option error; local text, empty stdout and status are exact, while upstream help trailers differ."
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "wc-help-rejects-attached-value",
@@ -1354,10 +1351,10 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_stdout_text": "",
-      "expected_stderr_text": "wc: flag does not accept a value: 'help'\n",
-      "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+      "expected_stderr_text": "wc: option '--help' doesn't allow an argument\nTry 'wc --help' for more information.\n",
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "wc-unknown-option-retains-newline",
@@ -1371,17 +1368,17 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_stdout_text": "",
-      "expected_stderr_text": "wc: unknown option: 'unknown\noption'\n",
-      "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+      "expected_stderr_text": "wc: unrecognized option '--unknown\noption=value'\nTry 'wc --help' for more information.\n",
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "wc-help-does-not-hide-invalid-option",
       "command": "wc",
       "args": [
-        "--help",
-        "--unknown-option"
+        "--unknown-option",
+        "--help"
       ],
       "stdin_text": "unconsumed\n",
       "files": [],
@@ -1389,10 +1386,10 @@
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_stdout_text": "",
-      "expected_stderr_text": "wc: unknown option: 'unknown-option'\n",
-      "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+      "expected_stderr_text": "wc: unrecognized option '--unknown-option'\nTry 'wc --help' for more information.\n",
+      "source_version": "GNU Coreutils 9.11"
     },
     {
       "id": "wc-repeated-total-keeps-last-value",
@@ -1412,6 +1409,2779 @@
       "expected_stdout_text": "3\n",
       "expected_stderr_text": "",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
+    },
+    {
+      "id": "upstream-wc-regional",
+      "command": "wc",
+      "args": [
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "",
+        "LC_CTYPE": "zh_CN.UTF-8",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "3\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "chars"
+      ],
+      "oracle": false,
+      "stdin_text": "中文\n"
+    },
+    {
+      "id": "upstream-wc-locale-precedence",
+      "command": "wc",
+      "args": [
+        "-m"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "LC_CTYPE": "zh_CN.UTF-8",
+        "LANG": "C.UTF-8"
+      },
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stdout_text": "7\n",
+      "expected_stderr_text": "",
+      "comparison": "contract",
+      "coverage": [
+        "chars"
+      ],
+      "oracle": true,
+      "stdin_text": "中文\n"
+    },
+    {
+      "id": "upstream-wc-debug-default",
+      "command": "wc",
+      "args": [
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "20202020202032202020202020203420202020202032300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-duplicate",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "20202020202032202020202020203420202020202032300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-short",
+      "command": "wc",
+      "args": [
+        "--d"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "20202020202032202020202020203420202020202032300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-abbrev",
+      "command": "wc",
+      "args": [
+        "--debu"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "20202020202032202020202020203420202020202032300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-words",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-w"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "340a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-bytes",
+      "command": "wc",
+      "args": [
+        "--de",
+        "--byt"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "32300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-chars",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "--cha"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "32300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-width",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "--max"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-letters",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-clw"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "20202020202032202020202020203420202020202032300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-named-default",
+      "command": "wc",
+      "args": [
+        "a",
+        "--deb"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "322032203420610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-two-words",
+      "command": "wc",
+      "args": [
+        "-w",
+        "a",
+        "--debug",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203220620a203420746f74616c0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-partial",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-wc",
+        "absent",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "203220313220620a203220313220746f74616c0a",
+      "expected_stderr_text": "wc: absent: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-total-only",
+      "command": "wc",
+      "args": [
+        "a",
+        "--d",
+        "--to=o",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3320342031360a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-total-never",
+      "command": "wc",
+      "args": [
+        "--t",
+        "n",
+        "--d",
+        "a",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220203220203420610a203120203220313220620a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-total-always",
+      "command": "wc",
+      "args": [
+        "--tot=al",
+        "--deb",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "322032203420610a322032203420746f74616c0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-zero-list",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "--f=list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "list",
+          "content_text": "a\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203220620a203420746f74616c0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-empty-list",
+      "command": "wc",
+      "args": [
+        "--d",
+        "--files0-from=empty-list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "empty-list",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-invalid",
+      "command": "wc",
+      "args": [
+        "--debug=1"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: option '--debug' doesn't allow an argument\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-invalid-short",
+      "command": "wc",
+      "args": [
+        "--deb="
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: option '--debug' doesn't allow an argument\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-unknown-option",
+      "command": "wc",
+      "args": [
+        "--issuenone",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: unrecognized option '--issuenone'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-invalid-in-cluster",
+      "command": "wc",
+      "args": [
+        "-cv",
+        "--d"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid option -- 'v'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-debug-first-invalid",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "--unknown"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: unrecognized option '--unknown'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-total-first",
+      "command": "wc",
+      "args": [
+        "--total=bad",
+        "--debug=1"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid argument 'bad' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-bad-overridden",
+      "command": "wc",
+      "args": [
+        "--total=bad",
+        "--total=only"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid argument 'bad' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-bad-before-help",
+      "command": "wc",
+      "args": [
+        "--total=bad",
+        "--help"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid argument 'bad' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-bad-before-version",
+      "command": "wc",
+      "args": [
+        "--total=a",
+        "--version"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: ambiguous argument 'a' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-suffix-as-value",
+      "command": "wc",
+      "args": [
+        "--total",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid argument '--debug' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-missing-total",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "--t"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: option '--total' requires an argument\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-missing-list",
+      "command": "wc",
+      "args": [
+        "--d",
+        "--fil"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: option '--files0-from' requires an argument\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-empty-total",
+      "command": "wc",
+      "args": [
+        "--de",
+        "--total="
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: ambiguous argument '' for '--total'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'only'\n  - 'never'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-missing-list-path",
+      "command": "wc",
+      "args": [
+        "--d",
+        "--files0-from=absent"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: cannot open 'absent' for reading: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-extra",
+      "command": "wc",
+      "args": [
+        "--d",
+        "--files0-from=list",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "list",
+          "content_text": "a\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: extra operand 'a'\nfile operands cannot be combined with --files0-from\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-extra-spaced",
+      "command": "wc",
+      "args": [
+        "--d",
+        "--files0-from",
+        "list",
+        "a b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "list",
+          "content_text": "a\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: extra operand 'a b'\nfile operands cannot be combined with --files0-from\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-dash-as-operand",
+      "command": "wc",
+      "args": [
+        "--debu",
+        "--",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: --debug: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-dash-before",
+      "command": "wc",
+      "args": [
+        "--",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: --debug: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-dash-name",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-w",
+        "--",
+        "-l"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31202d6c0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-empty-name-first",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-w",
+        "--files0-from=list-empty-name"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "list-empty-name",
+          "content_text": "a\u0000\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "203220610a203220620a203420746f74616c0a",
+      "expected_stderr_text": "wc: list-empty-name:2: invalid zero-length file name\n"
+    },
+    {
+      "id": "upstream-wc-debug-directory-words",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-w",
+        "subdir",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "subdir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "20202020202030207375626469720a2020202020203220610a2020202020203220746f74616c0a",
+      "expected_stderr_text": "wc: subdir: Is a directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-case",
+      "command": "wc",
+      "args": [
+        "--DEBUG"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: unrecognized option '--DEBUG'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-no-debug",
+      "command": "wc",
+      "args": [
+        "--no-debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: unrecognized option '--no-debug'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-newline-key",
+      "command": "wc",
+      "args": [
+        "--weird\nkey=1"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: unrecognized option '--weird\nkey=1'\nTry 'wc --help' for more information.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-unknown-short",
+      "command": "wc",
+      "args": [
+        "-X"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid option -- 'X'\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-stderr-first",
+      "command": "wc",
+      "args": [
+        "--debug=x",
+        "--total=no"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: option '--debug' doesn't allow an argument\nTry 'wc --help' for more information.\n"
+    },
+    {
+      "id": "upstream-wc-debug-valid-plus-missing",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "a",
+        "missing"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "322032203420610a322032203420746f74616c0a",
+      "expected_stderr_text": "wc: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-char-mode",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "--ch",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3420610a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-last-list",
+      "command": "wc",
+      "args": [
+        "--f=absent",
+        "--f=list",
+        "--deb",
+        "-w"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "list",
+          "content_text": "a\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203220620a203420746f74616c0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-posix-late",
+      "command": "wc",
+      "args": [
+        "a",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "322032203420610a322032203420746f74616c0a",
+      "expected_stderr_text": "wc: --debug: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-posix-early",
+      "command": "wc",
+      "args": [
+        "--d",
+        "a",
+        "--words"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "322032203420610a322032203420746f74616c0a",
+      "expected_stderr_text": "wc: --words: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-posix-terminator",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "--",
+        "a",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220203220203420610a203120203220313220620a203320203420313620746f74616c0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-posix-bad-total",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "a",
+        "--total=bad"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "322032203420610a322032203420746f74616c0a",
+      "expected_stderr_text": "wc: '--total=bad': No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-lines-c",
+      "command": "wc",
+      "args": [
+        "-l",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "320a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-lines-utf8",
+      "command": "wc",
+      "args": [
+        "-l",
+        "--debug"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "320a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-lines-bytes-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-lc"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202032300a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-lines-bytes-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-lc"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202032300a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-lines-chars-c",
+      "command": "wc",
+      "args": [
+        "-lm",
+        "--debu"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202032300a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-lines-chars-utf8",
+      "command": "wc",
+      "args": [
+        "-lm",
+        "--debu"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202031380a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-lines-words-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-lw"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202020340a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-lines-words-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-lw"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202020340a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-lines-width-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-lL"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202031300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-lines-width-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-lL"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "2020202020203220202020202031300a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-multi-lines-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "a",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203120620a203320746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-multi-lines-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "a",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203120620a203320746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-missing-first-c",
+      "command": "wc",
+      "args": [
+        "-l",
+        "--d",
+        "missing",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "3220610a3220746f74616c0a",
+      "expected_stderr_text": "wc: missing: No such file or directory\nwc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-missing-first-utf8",
+      "command": "wc",
+      "args": [
+        "-l",
+        "--d",
+        "missing",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "3220610a3220746f74616c0a",
+      "expected_stderr_text": "wc: missing: No such file or directory\nwc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-missing-last-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "a",
+        "missing"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "3220610a3220746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\nwc: missing: No such file or directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-missing-last-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "a",
+        "missing"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "3220610a3220746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\nwc: missing: No such file or directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-missing-only-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "missing"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-missing-only-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "missing"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: missing: No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-directory-c",
+      "command": "wc",
+      "args": [
+        "-l",
+        "--d",
+        "subdir",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "subdir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "20202020202030207375626469720a2020202020203220610a2020202020203220746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\nwc: subdir: Is a directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-directory-utf8",
+      "command": "wc",
+      "args": [
+        "-l",
+        "--d",
+        "subdir",
+        "a"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "subdir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "20202020202030207375626469720a2020202020203220610a2020202020203220746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\nwc: subdir: Is a directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-empty-c",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-l",
+        "empty-list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "empty-list",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3020656d7074792d6c6973740a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-empty-utf8",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-l",
+        "empty-list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "empty-list",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3020656d7074792d6c6973740a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-mixed-files-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "missing",
+        "empty-list",
+        "a",
+        "missing2"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "empty-list",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "3020656d7074792d6c6973740a3220610a3220746f74616c0a",
+      "expected_stderr_text": "wc: missing: No such file or directory\nwc: using WebAssembly SIMD128 for line counting\nwc: missing2: No such file or directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-mixed-files-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "missing",
+        "empty-list",
+        "a",
+        "missing2"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "empty-list",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "3020656d7074792d6c6973740a3220610a3220746f74616c0a",
+      "expected_stderr_text": "wc: missing: No such file or directory\nwc: using WebAssembly SIMD128 for line counting\nwc: missing2: No such file or directory\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-files0-c",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "--f=list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "list",
+          "content_text": "a\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203120620a203320746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-files0-utf8",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-l",
+        "--f=list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "list",
+          "content_text": "a\u0000b\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "203220610a203120620a203320746f74616c0a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-totals-c",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-l",
+        "--to=only",
+        "a",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "330a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "upstream-wc-debug-totals-utf8",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-l",
+        "--to=only",
+        "a",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "-l",
+          "content_text": "dash\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "scenario",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "330a",
+      "expected_stderr_text": "wc: using WebAssembly SIMD128 for line counting\n",
+      "timeout_ms": 60000
+    },
+    {
+      "id": "wc-debug-help-stops",
+      "command": "wc",
+      "args": [
+        "--help",
+        "--debug=x"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/wc@0.2.13 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wc-debug-abbrev-help",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "--he",
+        "--unknown"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/wc@0.2.13 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wc-debug-version-stops",
+      "command": "wc",
+      "args": [
+        "--version",
+        "--bad"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/wc@0.2.13 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "wc 0.2.13\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "wc-debug-debug-version",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "--ver"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/wc@0.2.13 help and version contract",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "wc 0.2.13\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-quoted-equals",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-w",
+        "--",
+        "x=y"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: 'x=y': No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-quoted-colon",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-w",
+        "a:b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: 'a:b': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-quoted-space",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "missing path"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: 'missing path': No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-quoted-apostrophe",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-w",
+        "it's gone"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: \"it's gone\": No such file or directory\n"
+    },
+    {
+      "id": "upstream-wc-debug-quoted-newline",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "not\nhere"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: 'not'$'\\n''here': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-successful-newline",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "line\nbreak"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "line\nbreak",
+          "content_text": "abc\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3120276c696e652724275c6e2727627265616b270a",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-successful-space",
+      "command": "wc",
+      "args": [
+        "--debug",
+        "-w",
+        "two words"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "two words",
+          "content_text": "x y\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "322074776f20776f7264730a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-wc-debug-successful-colon",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "field:tag"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "field:tag",
+          "content_text": "xx"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "31206669656c643a7461670a",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-list-newline",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "--files0-from=weird-list"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        },
+        {
+          "path": "line\nbreak",
+          "content_text": "abc\n"
+        },
+        {
+          "path": "two words",
+          "content_text": "x y\n"
+        },
+        {
+          "path": "weird-list",
+          "content_text": "line\nbreak\u0000two words\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "3120276c696e652724275c6e2727627265616b270a322074776f20776f7264730a3320746f74616c0a",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-list-directory",
+      "command": "wc",
+      "args": [
+        "--d",
+        "-w",
+        "--f=subdir"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "subdir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: subdir: read error: Is a directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-wc-debug-empty-arg",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-w",
+        ""
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "",
+      "expected_stderr_text": "wc: invalid zero-length file name\n"
+    },
+    {
+      "id": "upstream-wc-debug-two-missing-first",
+      "command": "wc",
+      "args": [
+        "--deb",
+        "-wc",
+        "missing",
+        "missing2",
+        "b"
+      ],
+      "stdin_text": "alpha beta\n中\r\nlast",
+      "files": [
+        {
+          "path": "b",
+          "content_text": "beta second\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "oracle": true,
+      "comparison": "contract",
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_hex": "203220313220620a203220313220746f74616c0a",
+      "expected_stderr_text": "wc: missing: No such file or directory\nwc: missing2: No such file or directory\n"
     }
   ]
 }

@@ -26,6 +26,22 @@ test "xxd styles grouping case and EBCDIC preserve source bytes" {
 }
 
 ///|
+test "xxd preserves every byte and character in a 256-column forced-color row" {
+  let data = Array::makei(256, i => i.to_byte())
+  let colored = options(parse_args(["-Ralways", "-c256"]))
+  let mut text = @utf8.decode(dump_line(data, colored, 0L), ignore_bom=false)
+  for
+    escape in [
+      "\u001b[1;31m", "\u001b[1;32m", "\u001b[1;33m", "\u001b[1;34m", "\u001b[1;37m",
+      "\u001b[0m",
+    ] {
+    text = text.replace_all(old=escape, new="")
+  }
+  let plain = options(parse_args(["-Rnever", "-c256"]))
+  assert_eq(@utf8.encode(text), dump_line(data, plain, 0L))
+}
+
+///|
 test "xxd ordered mode selection and autoskip toggles" {
   assert_true(options(parse_args(["-b", "-e"])).style is Little)
   assert_true(options(parse_args(["-e", "-b"])).style is Bits)

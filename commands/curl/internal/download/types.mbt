@@ -25,6 +25,8 @@ pub(all) enum RedirectPolicy {
 #derive(Eq, Debug)
 pub(all) enum TransferFileMode {
   Truncate
+  Clobber
+  Numbered
   Append
 }
 
@@ -44,18 +46,28 @@ pub(all) enum TransferOutput {
 ///|
 pub(all) struct Options {
   utf8_hosts : Bool
+  path_as_is : Bool
+  show_headers : Bool
+  head_response : Bool?
   request_method : HttpMethod
+  http_version : @netops.HttpVersion
   headers : Array[HttpHeader]
   suppressed_headers : Array[String]
   body : RequestBody
   redirects : RedirectPolicy
   preserve_method_on_redirect : Bool
+  keep_post : Array[Int32]
+  referer : String?
+  auto_referer : Bool
   verify_tls : Bool
   proxy_url : String?
   connect_timeout_ms : Int32
   idle_timeout_ms : Int32
   max_time_ms : Int32?
+  max_file_size : Int64
+  ignore_content_length : Bool
   fail_on_http_error : Bool
+  range : ByteRange?
   resume_from : Int64?
   cookie_jar : CookieJar?
   cookie_data : String?
@@ -66,18 +78,28 @@ pub(all) struct Options {
 ///|
 pub fn options(
   utf8_hosts~ : Bool = true,
+  path_as_is~ : Bool = false,
+  show_headers~ : Bool = false,
+  head_response? : Bool,
   request_method~ : HttpMethod = Get,
+  http_version~ : @netops.HttpVersion = Http11,
   headers~ : Array[HttpHeader] = [],
   suppressed_headers~ : Array[String] = [],
   body~ : RequestBody = EmptyBody,
   redirects~ : RedirectPolicy = NoRedirects,
   preserve_method_on_redirect~ : Bool = false,
+  keep_post~ : Array[Int32] = [],
+  referer? : String,
+  auto_referer~ : Bool = false,
   verify_tls~ : Bool = true,
   proxy_url? : String,
   connect_timeout_ms~ : Int32 = 30_000,
   idle_timeout_ms~ : Int32 = 30_000,
   max_time_ms? : Int32,
+  max_file_size~ : Int64 = 0L,
+  ignore_content_length~ : Bool = false,
   fail_on_http_error~ : Bool = false,
+  range? : ByteRange,
   resume_from? : Int64,
   cookie_jar? : CookieJar,
   cookie_data? : String,
@@ -86,18 +108,28 @@ pub fn options(
 ) -> Options {
   {
     utf8_hosts,
+    path_as_is,
+    show_headers,
+    head_response,
     request_method,
+    http_version,
     headers,
     suppressed_headers,
     body,
     redirects,
     preserve_method_on_redirect,
+    keep_post,
+    referer,
+    auto_referer,
     verify_tls,
     proxy_url,
     connect_timeout_ms,
     idle_timeout_ms,
     max_time_ms,
+    max_file_size,
+    ignore_content_length,
     fail_on_http_error,
+    range,
     resume_from,
     cookie_jar,
     cookie_data,
@@ -109,7 +141,7 @@ pub fn options(
 ///|
 #derive(Debug)
 pub(all) enum TransferEvent {
-  ResponseHeader(Bytes)
+  ResponseHeader(Bytes, status~ : Int32)
   ResponseStarted(
     url~ : String,
     status~ : Int32,
@@ -119,6 +151,7 @@ pub(all) enum TransferEvent {
   )
   Redirected(status~ : Int32, from~ : String, to~ : String)
   OutputStarted(path~ : String?, response_offset~ : Int64)
+  OutputWarning(String)
   Progress(received~ : Int64, content_length~ : Int64?)
   Completed(received~ : Int64, content_length~ : Int64?)
 }

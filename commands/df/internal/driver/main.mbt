@@ -11,7 +11,7 @@ async fn run(args : ArrayView[String]) -> Unit {
   }
   guard parsed.last_value("output") is Some(text) else {
     raise Failure(
-      "capacity fields are unavailable; select --output=source,fstype,target",
+      "capacity fields are unavailable; select --output=source,fstype,target,file",
     )
   }
   guard !parsed.operands.is_empty() else {

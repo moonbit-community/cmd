@@ -44,7 +44,7 @@ Both line-buffered and block-buffered output use standard binary stdout.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- PCRE2, compressed search (-z), one-filesystem traversal and byte-based DFA cache limits are unsupported.
+- `-z` searches `.gz` and `.tgz` files through a streaming gzip decoder, including concatenated members. Ordinary files and stdin retain their input bytes. Other upstream compression formats require additional decoders. PCRE2, one-filesystem traversal and byte-based DFA cache limits remain unavailable.
 - Search runs on one thread without memory mapping. Multiline mode may retain the complete input.
 - Automatic terminal detection is unavailable: color, headings and line numbers require explicit options. Use --help for the full option list.
 

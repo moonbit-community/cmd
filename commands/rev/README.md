@@ -1,6 +1,6 @@
 # rev
 
-Reverse the bytes in each ASCII record through MoonX.
+Reverse the characters in each input record.
 
 ## Usage
 
@@ -8,6 +8,7 @@ Reverse the bytes in each ASCII record through MoonX.
 printf 'hello\n' | moonx cli/rev
 
 moonx cli/rev input.txt
+printf 'abc\0def\0' | moonx cli/rev -0
 ```
 
 Read files or stdin, reverse each record and write it with its original record separator.
@@ -19,13 +20,14 @@ Read files or stdin, reverse each record and write it with its original record s
 
 | Option | Description |
 | --- | --- |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-0`, `--zero` | Use NUL as the record delimiter. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- Non-ASCII input is rejected. Memory use grows with the longest record; NUL-delimited records are supported.
+UTF-8 locales reverse Unicode scalar values within each record. The C locale accepts ASCII. `-0` selects NUL as the record separator. Memory use grows with the longest record.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

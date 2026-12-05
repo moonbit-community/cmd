@@ -4,6 +4,7 @@ import {
 
 import {
   "cli/core/cli",
+  "cli/core/platform",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
