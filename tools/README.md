@@ -52,7 +52,7 @@ It does not regenerate and compare the release candidate as another gate.
 | Tool | Responsibility and caller |
 | --- | --- |
 | `run.mbtx` | Public dispatcher for checks, builds, tests and manual workflows. |
-| `ci.mbtx` | Select upstream cases, hand off prepared Linux artifacts from this run's producer, and summarize report size. Called by development CI. |
+| `ci.mbtx` | Select upstream cases against a verified PR tree or the event base, hand off prepared Linux artifacts from the current run, and summarize report size. |
 | `metadata/` | Generate and check option tables, help, README sections and catalog metadata. Linux runs it through `check inputs`. |
 | `release/` | Generate candidate coordinates and launch exact-coordinate MoonX acceptance. Acceptance is a manual workflow. |
 | `oracle.mbtx` | Prepare the immutable reference-image profile, version inventory and PSL comparison for Linux differential or published acceptance. |

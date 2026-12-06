@@ -156,12 +156,149 @@ fn producer_completed(jobs : Json, attempt_start : String) -> Bool? raise {
 }
 
 ///|
-async fn actions_json(endpoint : String) -> Json {
+async fn actions_json(endpoint : String, fields~ : Array[String] = []) -> Json {
+  let args = ["api", "--method", "GET", endpoint]
+  for field in fields {
+    args.append(["-f", field])
+  }
   let response = @async.with_timeout(30000, () => {
-    @shell.Cmd("gh", ["api", endpoint]).output()
+    @shell.Cmd("gh", args).output()
   })
   response.check()
   @json.parse(response.stdout())
+}
+
+///|
+async fn git_value(args : Array[String], cwd? : String) -> String {
+  let result = @shell.Cmd("git", args, cwd?).output()
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+///|
+async fn pull_request_baseline(
+  base : String,
+  merge : String,
+  report : String,
+) -> String {
+  if @env.get_env_var("GITHUB_EVENT_NAME") != Some("pull_request") {
+    return base
+  }
+  let event = @json.parse(@fs.read_file(required("GITHUB_EVENT_PATH")).text())
+  guard event
+    is {
+      "number": Number(number, ..),
+      "action": String(action),
+      "pull_request": {
+        "head": {
+          "sha": String(head),
+          "ref": String(branch),
+          "repo": { "id": Number(head_repo, ..), .. },
+          ..
+        },
+        ..
+      },
+      ..
+    } &&
+    git_value(["show", "-s", "--format=%P", merge]) == base + " " + head else {
+    return base
+  }
+  let toolchain = @crypto.bytes_to_hex_string(
+    @crypto.sha256(@fs.read_file(report + "/toolchain.log").binary()),
+  )
+  let prefix = "cmd-oracle-pr-" +
+    number.to_int().to_string() +
+    "-" +
+    base +
+    "-" +
+    toolchain +
+    "-"
+  let tree = git_value(["rev-parse", merge + "^{tree}"])
+  @fs.write_file(
+    required("GITHUB_OUTPUT"),
+    "baseline_artifact=" + prefix + tree + "\n",
+    create_mode=OpenOrCreate,
+    append=true,
+  )
+  if action != "synchronize" {
+    return base
+  }
+
+  // A previous successful workflow attests to the actual tested merge tree.
+  // Failed or cancelled pushes between that run and HEAD remain in the diff.
+  let repo = "repos/" + required("GITHUB_REPOSITORY") + "/actions/"
+  let response = actions_json(repo + "workflows/check.yml/runs", fields=[
+    "branch=" + branch,
+    "event=pull_request",
+    "status=success",
+    "per_page=5",
+  ])
+  verified_pr_baseline(base, head, number, head_repo, prefix, response, run_id => {
+    actions_json(repo + "runs/" + run_id + "/artifacts?per_page=100")
+  })
+}
+
+///|
+async fn verified_pr_baseline(
+  base : String,
+  head : String,
+  number : Double,
+  head_repo : Double,
+  prefix : String,
+  response : Json,
+  artifacts_for_run : async (String) -> Json,
+  cwd? : String,
+) -> String {
+  guard response is { "workflow_runs": Array(runs), .. } else { return base }
+  for run in runs {
+    guard run
+      is {
+        "id": Number(id, ..),
+        "head_sha": String(previous),
+        "head_repository": { "id": Number(repo, ..), .. },
+        "event": "pull_request",
+        "conclusion": "success",
+        "status": "completed",
+        "pull_requests": Array(prs),
+        ..
+      } &&
+      previous != head &&
+      repo == head_repo &&
+      (
+        prs.is_empty() ||
+        prs.any(pr => pr is { "number": Number(n, ..), .. } && n == number)
+      ) else {
+      continue
+    }
+    guard @shell.Cmd(
+        "git",
+        ["merge-base", "--is-ancestor", previous, head],
+        cwd?,
+      ).status() ==
+      0 else {
+      continue
+    }
+    let merged = @shell.Cmd(
+      "git",
+      ["merge-tree", "--write-tree", base, previous],
+      cwd?,
+    ).output()
+    guard merged.exit_code() == 0 else { continue }
+    let previous_tree = merged.stdout().trim().to_owned()
+    let run_id = id.to_int64().to_string()
+    let artifacts = artifacts_for_run(run_id)
+    if inputs_ready(artifacts, prefix + previous_tree) {
+      println(
+        "Comparing against the tested merge tree from successful PR run " +
+        run_id +
+        " (" +
+        previous +
+        ")",
+      )
+      return previous_tree
+    }
+  }
+  base
 }
 
 ///|
@@ -220,6 +357,97 @@ async fn wait_for_inputs() -> Unit {
     @async.sleep(5000)
   }
   fail("timed out waiting for prepared Linux inputs")
+}
+
+///|
+async fn test_pr_baseline(root : String) -> Unit {
+  ignore(git_value(["init", "-q"], cwd=root))
+  // Git creates read-only objects on Windows. Clear their attributes before
+  // the owner removes this temporary repository.
+  defer @async.protect_from_cancel(() => {
+    if @async.platform is Windows {
+      @shell.Cmd("attrib.exe", ["-R", "*", "/S", "/D"], cwd=root + "/.git").run()
+    }
+  })
+  let commits = []
+  for name in ["base", "initial", "interrupted", "latest"] {
+    @fs.write_file(root + "/" + name, name)
+    ignore(git_value(["add", name], cwd=root))
+    ignore(
+      git_value(
+        [
+          "-c", "user.name=CI", "-c", "user.email=ci@example.invalid", "-c", "commit.gpgsign=false",
+          "commit", "-qm", name,
+        ],
+        cwd=root,
+      ),
+    )
+    commits.push(git_value(["rev-parse", "HEAD"], cwd=root))
+  }
+  let tree = git_value(["rev-parse", commits[1] + "^{tree}"], cwd=root)
+  let prefix = "cmd-oracle-pr-42-base-toolchain-"
+  let run = fn(previous : String, conclusion : String, number : Int32) -> Json {
+    {
+      "id": 1,
+      "head_sha": previous,
+      "head_repository": { "id": 99 },
+      "status": "completed",
+      "conclusion": conclusion,
+      "event": "pull_request",
+      "pull_requests": if number == 0 {
+        []
+      } else {
+        [Json({ "number": number })]
+      },
+    }
+  }
+  let runs : Json = {
+    "workflow_runs": [
+      run(commits[3], "success", 42),
+      run(commits[2], "cancelled", 42),
+      run(commits[2], "failure", 42),
+      run(commits[2], "success", 43),
+      run(commits[1], "success", 0),
+    ],
+  }
+  let artifacts = fn(name : String) -> Json {
+    { "artifacts": [{ "name": name, "expired": false }] }
+  }
+  let mut lookups = 0
+  let selected = verified_pr_baseline(
+    commits[0],
+    commits[3],
+    42,
+    99,
+    prefix,
+    runs,
+    _ => {
+      lookups += 1
+      artifacts(prefix + tree)
+    },
+    cwd=root,
+  )
+  assert_eq(lookups, 1)
+  assert_eq(selected, tree)
+  assert_eq(
+    git_value(["diff", "--name-only", selected, commits[3]], cwd=root),
+    "interrupted\nlatest",
+  )
+  for stale in ["other-base-or-toolchain-" + tree, prefix + commits[1]] {
+    assert_eq(
+      verified_pr_baseline(
+        commits[0],
+        commits[3],
+        42,
+        99,
+        prefix,
+        runs,
+        _ => artifacts(stale),
+        cwd=root,
+      ),
+      commits[0],
+    )
+  }
 }
 
 ///|
@@ -344,6 +572,7 @@ async fn self_test() -> Unit {
   }
   let root = @fs.tmpdir(prefix="cmd-ci-integrity-")
   defer @fs.rmdir(root, recursive=true)
+  test_pr_baseline(root)
   try checked_artifact(root + "/missing", digest) catch {
     _ => ()
   } noraise {
@@ -407,7 +636,18 @@ async fn main {
     }
     ["select", base, head] => {
       @fs.mkdir(report, recursive=true, allow_exist=true)
-      run(["--select-oracle", base, head, report + "/oracle-selection.json"])
+      let comparison_base = pull_request_baseline(base, head, report) catch {
+        error => {
+          println("Using the event comparison base: " + error.to_string())
+          base
+        }
+      }
+      run([
+        "--select-oracle",
+        comparison_base,
+        head,
+        report + "/oracle-selection.json",
+      ])
     }
     ["export"] => {
       guard @async.platform is Linux else {

@@ -81,8 +81,12 @@ async fn run_case(
   let oracle_root = @path.Path(root).join(Path("oracle")).to_string()
   ensure_directory(candidate_root)
   ensure_directory(oracle_root)
-  @harness.prepare_fixture(candidate_root, fixture, http_base~)
-  @harness.prepare_fixture(oracle_root, fixture, http_base~)
+  @harness.prepare_fixture(
+    candidate_root,
+    fixture,
+    reference_root=oracle_root,
+    http_base~,
+  )
   let stdin = fixture.input(root=candidate_root, http_base~)
   let environment = controlled_environment(
     @harness.expand_environment(fixture.environment, candidate_root, http_base~),

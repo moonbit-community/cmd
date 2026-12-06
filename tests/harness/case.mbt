@@ -91,29 +91,14 @@ pub(all) struct Case {
 }
 
 ///|
-fn hex_nibble(char : Char) -> Int32? {
-  match char {
-    '0'..<='9' => Some(char.to_int() - '0'.to_int())
-    'a'..<='f' => Some(char.to_int() - 'a'.to_int() + 10)
-    'A'..<='F' => Some(char.to_int() - 'A'.to_int() + 10)
-    _ => None
-  }
-}
-
-///|
 pub fn decode_hex(value : String, label : String) -> Bytes raise Failure {
-  guard value.length() % 2 == 0 else { fail("\{label}: odd hex length") }
-  let output : Array[Byte] = []
-  for index = 0; index < value.length(); index = index + 2 {
-    guard value[index].to_char() is Some(h) &&
-      value[index + 1].to_char() is Some(l) &&
-      hex_nibble(h) is Some(high) &&
-      hex_nibble(l) is Some(low) else {
-      fail("\{label}: invalid hex at offset \{index}")
+  @hex.decode(value) catch {
+    @hex.Malformed(_) => {
+      guard value.length() % 2 == 0 else { fail("\{label}: odd hex length") }
+      let digits = value.iter().take_while(c => c.is_ascii_hexdigit()).count()
+      fail("\{label}: invalid hex at offset \{digits / 2 * 2}")
     }
-    output.push(((high << 4) | low).to_byte())
   }
-  Bytes::from_array(output)
 }
 
 ///|

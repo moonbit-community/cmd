@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-06
 
+- CI attributes case and option inventory changes to their commands and can reuse a verified comparison baseline on subsequent PR pushes. Fixture setup reuses binary inputs and fixed-time operations across independent work directories.
+
 - Development `jq --seq` reads and writes JSON text sequences, including streaming events, slurp and recovery from malformed records.
 - Development `tar -C` preserves Windows drive and UNC paths and explicit relative native paths during listing and extraction.
 - Development `tar` recognizes GNU cache and custom directory markers during creation, including the `-under` and `-all` exclusion variants.

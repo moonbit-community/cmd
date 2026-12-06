@@ -20,6 +20,9 @@ pub fn expand_text(
   root : String,
   http_base? : String,
 ) -> String {
+  if !value.contains("${") {
+    return value
+  }
   let expanded = expand_native_path_templates(
       value,
       root,
@@ -73,7 +76,9 @@ pub fn expand_environment(
 
 ///|
 pub fn expand_fixture_content(content : Bytes, http_base? : String) -> Bytes {
-  guard http_base is Some(base) else { return content }
+  guard http_base is Some(base) && content.find(b"${HTTP_BASE}") is Some(_) else {
+    return content
+  }
   let text = @utf8.decode(content) catch { _ => return content }
   @utf8.encode(text.replace_all(old="${HTTP_BASE}", new=base))
 }
@@ -131,149 +136,198 @@ pub async fn prepare_fixture(
   root : String,
   fixture : Case,
   http_base? : String,
+  reference_root? : String,
+  set_times? : async (Array[String], String?, String?) -> Unit,
+) -> Unit {
+  if fixture.files.is_empty() {
+    return
+  }
+  let roots = match reference_root {
+    Some(other) => [root, other]
+    None => [root]
+  }
+  let prepare = async fn(set_times) {
+    if roots.length() > 1 && fixture.delay_ms.unwrap_or(0) > 0 {
+      // Preserve the declared spacing within each independently prepared tree.
+      for root in roots {
+        prepare_files([root], fixture, set_times, http_base?)
+      }
+    } else {
+      prepare_files(roots, fixture, set_times, http_base?)
+    }
+  }
+  match set_times {
+    Some(set_times) => prepare(set_times)
+    None => with_fixture_timestamps([fixture], prepare)
+  }
+}
+
+///|
+async fn prepare_files(
+  roots : Array[String],
+  fixture : Case,
+  set_times : async (Array[String], String?, String?) -> Unit,
+  http_base? : String,
 ) -> Unit {
   for file in fixture.files {
     guard safe_relative_path(file.path) else {
       fail("unsafe fixture path: \{file.path}")
     }
-    let destination = @path.Path(root).join(Path(file.path)).to_string()
-    let parent = @path.Path(destination).dirname().to_string()
-    if !@fs.exists(parent) {
-      @fs.mkdir(parent, recursive=true)
-    }
-    match file.kind {
-      Some("symlink") => {
-        guard file.target is Some(target) && safe_symlink_target(target) else {
-          fail("unsafe symlink target")
+    let mut shared : Bytes? = None
+    let paths = []
+    for root in roots {
+      let destination = @path.Path(root).join(Path(file.path)).to_string()
+      create_fixture_entry(root, destination, file, () => {
+        if shared is Some(bytes) {
+          return bytes
         }
-        @fs.symlink(target~, destination)
-      }
-      Some("symbolic-link") | Some("junction") => {
-        guard file.target is Some(target) && safe_symlink_target(target) else {
-          fail("unsafe link target")
-        }
-        let junction = file.kind == Some("junction")
-        if junction {
-          guard @async.platform is Windows else {
-            fail("junction fixture requires Windows")
-          }
-          let target_path = @path.Path(parent).join(Path(target)).to_string()
-          guard @fs.kind(target_path, follow_symlink=false) == Directory else {
-            fail("junction fixture requires an existing directory target")
-          }
-          @fs.symlink(
-            target=@fs.realpath(target_path),
-            destination,
-            force_symlink=false,
-          )
-        } else {
-          @fs.symlink(target~, destination, force_symlink=true)
-        }
-        if @async.platform is Windows {
-          let (kind, _) = observe_windows_link(destination, root)
-          guard kind == (if junction { "Junction" } else { "SymbolicLink" }) else {
-            fail("Windows fixture created the wrong link type")
-          }
-        }
-      }
-      Some("directory") =>
-        // A prior child fixture may have created this owned parent implicitly.
-        // Its explicit declaration can set the final timestamps below.
-        if @fs.exists(destination) {
-          guard @fs.kind(destination, follow_symlink=false) is Directory else {
-            fail("directory fixture already exists with a different kind")
-          }
-          guard file.mode is None else {
-            fail(
-              "an implicit parent declaration can set timestamps but cannot override its creation mode",
-            )
-          }
-        } else {
-          @fs.mkdir(destination, recursive=true, permission?=file.mode)
-        }
-      Some("pipe") => {
-        guard !(@async.platform is Windows) else {
-          fail("POSIX FIFO fixture requires a POSIX host")
-        }
-        // Fixture setup only. Product metadata predicates never delegate to
-        // this host utility and must not open the resulting pipe.
-        let setup = run("/usr/bin/mkfifo", [destination])
-        guard setup.status == 0 && setup.stderr == b"" else {
-          fail("required FIFO fixture setup failed")
-        }
-        guard @fs.kind(destination, follow_symlink=false) == Pipe else {
-          fail("FIFO fixture did not create an actual pipe")
-        }
-      }
-      Some("hardlink") => {
-        guard file.target is Some(target) && safe_relative_path(target) else {
-          fail("unsafe hardlink target")
-        }
-        guard !(@async.platform is Windows) else {
-          fail("hardlink fixture observation unavailable on Windows")
-        }
-        let link = run("ln", [
-          @path.Path(root).join(Path(target)).to_string(),
-          destination,
-        ])
-        guard link.status == 0 else { fail("host hardlink fixture failed") }
-      }
-      _ =>
-        @fs.write_file(
-          destination,
-          expand_fixture_content(
-            input_bytes(
-              file.content_hex,
-              file.content_text.map(value => {
-                expand_text(value, root, http_base?)
-              }),
-              file.path,
-            ),
-            http_base?,
+        let bytes = expand_fixture_content(
+          input_bytes(
+            file.content_hex,
+            file.content_text.map(text => expand_text(text, root, http_base?)),
+            file.path,
           ),
-          permission?=file.mode,
+          http_base?,
         )
+        if roots.length() > 1 && !file.content_text.unwrap_or("").contains("${") {
+          shared = Some(bytes)
+        }
+        bytes
+      })
+      paths.push(destination)
     }
-    if @async.platform is Windows &&
-      (file.atime is Some(_) || file.mtime is Some(_)) {
-      let setup = run(
-        "powershell.exe",
-        [
-          "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop'; function Utc($value) { [DateTime]::SpecifyKind([DateTime]::ParseExact($value,'yyyyMMddHHmm.ss',[Globalization.CultureInfo]::InvariantCulture),[DateTimeKind]::Utc) }; $p=$env:MOONCMD_TIME_PATH; if ($env:MOONCMD_ATIME) { [IO.File]::SetLastAccessTimeUtc($p,(Utc $env:MOONCMD_ATIME)) }; if ($env:MOONCMD_MTIME) { [IO.File]::SetLastWriteTimeUtc($p,(Utc $env:MOONCMD_MTIME)) }",
-        ],
-        extra_env=Map([
-          ("MOONCMD_TIME_PATH", destination),
-          ("MOONCMD_ATIME", file.atime.unwrap_or("")),
-          ("MOONCMD_MTIME", file.mtime.unwrap_or("")),
-        ]),
-      )
-      guard setup.status == 0 else {
-        fail("fixed timestamp fixture failed: " + @utf8.decode(setup.stderr))
-      }
-    } else {
-      for (flag, time) in [("-a", file.atime), ("-m", file.mtime)] {
-        guard time is Some(time) else { continue }
-        let set = run(
-          "touch",
-          [flag, "-t", time, destination],
-          extra_env=Map([("TZ", "UTC")]),
-        )
-        guard set.status == 0 else { fail("fixed timestamp fixture failed") }
-      }
+    if file.atime is Some(_) || file.mtime is Some(_) {
+      set_times(paths, file.atime, file.mtime)
     }
     if fixture.delay_ms is Some(delay) && delay > 0 {
       @async.sleep(delay)
     }
   }
-  for file in fixture.files {
-    if file.readable is Some(expected) {
-      let destination = @path.Path(root).join(Path(file.path)).to_string()
-      let actual = @fs.can_read(destination)
-      guard actual == expected else {
-        fail(
-          "fixture precondition: \{fixture.id}: \{file.path}: readable=\{expected}, observed=\{actual}",
+  for root in roots {
+    for file in fixture.files {
+      if file.readable is Some(expected) {
+        let destination = @path.Path(root).join(Path(file.path)).to_string()
+        let actual = @fs.can_read(destination)
+        guard actual == expected else {
+          fail(
+            "fixture precondition: \{fixture.id}: \{file.path}: readable=\{expected}, observed=\{actual}",
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
+async fn create_fixture_entry(
+  root : String,
+  destination : String,
+  file : FixtureFile,
+  contents : () -> Bytes raise,
+) -> Unit {
+  let parent = @path.Path(destination).dirname().to_string()
+  if file.kind is Some(kind) && kind != "file" && !@fs.exists(parent) {
+    @fs.mkdir(parent, recursive=true, allow_exist=true)
+  }
+  match file.kind {
+    Some("symlink") => {
+      guard file.target is Some(target) && safe_symlink_target(target) else {
+        fail("unsafe symlink target")
+      }
+      @fs.symlink(target~, destination)
+    }
+    Some("symbolic-link") | Some("junction") => {
+      guard file.target is Some(target) && safe_symlink_target(target) else {
+        fail("unsafe link target")
+      }
+      let junction = file.kind == Some("junction")
+      if junction {
+        guard @async.platform is Windows else {
+          fail("junction fixture requires Windows")
+        }
+        let target_path = @path.Path(parent).join(Path(target)).to_string()
+        guard @fs.kind(target_path, follow_symlink=false) == Directory else {
+          fail("junction fixture requires an existing directory target")
+        }
+        @fs.symlink(
+          target=@fs.realpath(target_path),
+          destination,
+          force_symlink=false,
+        )
+      } else {
+        @fs.symlink(target~, destination, force_symlink=true)
+      }
+      if @async.platform is Windows {
+        let (kind, _) = observe_windows_link(destination, root)
+        guard kind == (if junction { "Junction" } else { "SymbolicLink" }) else {
+          fail("Windows fixture created the wrong link type")
+        }
+      }
+    }
+    Some("directory") =>
+      // A prior child fixture may have created this owned parent implicitly.
+      // Its explicit declaration can set the final timestamps below.
+      if @fs.exists(destination) {
+        guard @fs.kind(destination, follow_symlink=false) is Directory else {
+          fail("directory fixture already exists with a different kind")
+        }
+        guard file.mode is None else {
+          fail(
+            "an implicit parent declaration can set timestamps but cannot override its creation mode",
+          )
+        }
+      } else {
+        @fs.mkdir(destination, recursive=true, permission?=file.mode)
+      }
+    Some("pipe") => {
+      guard !(@async.platform is Windows) else {
+        fail("POSIX FIFO fixture requires a POSIX host")
+      }
+      // Fixture setup only. Product metadata predicates never delegate to
+      // this host utility and must not open the resulting pipe.
+      let setup = run("/usr/bin/mkfifo", [destination])
+      guard setup.status == 0 && setup.stderr == b"" else {
+        fail("required FIFO fixture setup failed")
+      }
+      guard @fs.kind(destination, follow_symlink=false) == Pipe else {
+        fail("FIFO fixture did not create an actual pipe")
+      }
+    }
+    Some("hardlink") => {
+      guard file.target is Some(target) && safe_relative_path(target) else {
+        fail("unsafe hardlink target")
+      }
+      guard !(@async.platform is Windows) else {
+        fail("hardlink fixture observation unavailable on Windows")
+      }
+      let link = run("ln", [
+        @path.Path(root).join(Path(target)).to_string(),
+        destination,
+      ])
+      guard link.status == 0 else { fail("host hardlink fixture failed") }
+    }
+    _ => {
+      let bytes = contents()
+      // Readers see these temporary inputs after close. Only a missing parent
+      // requires an extra filesystem operation before opening the file.
+      let open_output = async fn() {
+        @fs.open(
+          destination,
+          mode=WriteOnly,
+          create_mode=CreateOrTruncate,
+          sync=NoSync,
+          permission?=file.mode,
         )
       }
+      let output = open_output() catch {
+        @os_error.OSError(_) as err if err.is_ENOENT() => {
+          @fs.mkdir(parent, recursive=true, allow_exist=true)
+          open_output()
+        }
+        err => raise err
+      }
+      defer output.close()
+      output.write(bytes)
     }
   }
 }
