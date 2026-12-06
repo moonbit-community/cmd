@@ -362,6 +362,13 @@ async fn wait_for_inputs() -> Unit {
 ///|
 async fn test_pr_baseline(root : String) -> Unit {
   ignore(git_value(["init", "-q"], cwd=root))
+  // Git creates read-only objects on Windows. Clear their attributes before
+  // the owner removes this temporary repository.
+  defer @async.protect_from_cancel(() => {
+    if @async.platform is Windows {
+      @shell.Cmd("attrib.exe", ["-R", "*", "/S", "/D"], cwd=root + "/.git").run()
+    }
+  })
   let commits = []
   for name in ["base", "initial", "interrupted", "latest"] {
     @fs.write_file(root + "/" + name, name)
