@@ -29,6 +29,9 @@ jobs:
   linux:
     name: linux-correctness
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 30
     env:
       LANG: C
@@ -79,7 +82,9 @@ jobs:
       - name: Prepare products and execution tools
         run: moon run tools/run.mbtx -- prepare
       - name: Select required upstream comparisons
+        id: selection
         env:
+          GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: moon run tools/run.mbtx -- ci select "$BASE_SHA" "$GITHUB_SHA"
       - name: Export prepared Linux inputs
@@ -90,6 +95,16 @@ jobs:
           name: cmd-linux-build-${{ github.run_attempt }}
           path: ci-inputs
           retention-days: 1
+          if-no-files-found: error
+      - name: Record the PR comparison tree
+        if: steps.selection.outputs.baseline_artifact != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ steps.selection.outputs.baseline_artifact }}
+          path: test-reports/toolchain.log
+          retention-days: 7
+          overwrite: true
           if-no-files-found: error
       - name: Wasm package tests
         timeout-minutes: 5
@@ -293,6 +308,7 @@ jobs:
       - name: Rebuild unavailable inputs for a consumer-only retry
         if: steps.prepared.outputs.rebuild == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           moon run tools/run.mbtx -- prepare

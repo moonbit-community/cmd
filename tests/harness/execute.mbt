@@ -6,6 +6,7 @@ pub async fn execute_contract(
   http_base? : String,
   retain_success~ : Bool = false,
   observer? : String,
+  set_times? : async (Array[String], String?, String?) -> Unit,
 ) -> CaseReport {
   let start = @async.now()
   let verification = if fixture.expected_rejection is Some(_) {
@@ -57,7 +58,7 @@ pub async fn execute_contract(
   let mut evidence_path = work
   let dimensions = contract_observations(fixture)
   try {
-    prepare_fixture(fixture_root, fixture, http_base?)
+    prepare_fixture(fixture_root, fixture, http_base?, set_times?)
     let fixture = resolve_runtime_contract(fixture, fixture_root, http_base?)
     let before = if fixture.expected_rejection is Some(_) ||
       fixture.expected_files

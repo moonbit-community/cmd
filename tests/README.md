@@ -16,6 +16,12 @@ The jq filter package runs all 28 frozen adapter records, including the 3,000-me
 
 When metadata and contract suites run together, plain help and version fixtures share a process observation. Each case still checks its own expected bytes and retains its own result. Cases with a custom environment, input or working directory run separately. A large stable stdout can be pinned by its raw SHA-256 digest.
 
+Fixture entries are created in declaration order. Temporary input files use buffered writes and close before the case starts. Windows contract cases share one
+PowerShell process for fixed UTC timestamps and wait for each update. The Linux
+comparison writes separate candidate and upstream files from the same decoded
+literal bytes and sets matching timestamps in one call. Text containing workspace
+paths expands separately for each root. Explicit per-file delays retain their order.
+
 ## Commands
 
 | Command | Responsibility |
@@ -151,11 +157,21 @@ scenario also records the different outcomes when stdin is implicit.
 `functional` always runs complete applicable correctness. Linux upstream execution
 is a separate required job. `ci select BASE HEAD` uses both names of a rename,
 command source/test/dependency changes, command case files and the `inputs` paths
-on existing case registrations. Shared or unclassified execution inputs and a
-missing comparison baseline select all registered differential cases. Pure prose
+on existing case registrations. Changes to the case index, upstream spelling
+inventory and generated option table select the commands whose entries changed.
+Changes attributed to jq also select its jqlog consumer. Shared or unclassified
+execution inputs, unrecognized shared formats and a missing comparison baseline
+select all registered differential cases. Pure prose
 changes select none explicitly. An affected command without a differential case
 requires an explicit `oracle_boundary` in the existing release policy; an empty
 required selection fails. These boundaries do not establish parity.
+
+On subsequent PR pushes, CI looks for a successful run on the same PR and
+branch with the same base commit and Linux toolchain. It verifies the exact
+previous merge tree before using it as the comparison baseline. All changes
+since that tree are included, even across failed or cancelled pushes. If that
+evidence is unavailable, CI compares the full PR against its target base.
+The selection report records the Git baseline and the selected case IDs.
 
 `ubuntu-24.04` aggregates Linux correctness and the required comparison. Missing,
 failed, cancelled or unexpectedly skipped dependencies cannot pass. Main pushes

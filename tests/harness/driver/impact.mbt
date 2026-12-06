@@ -3,6 +3,7 @@
 priv struct OracleSelection {
   schema : Int32
   commit : String
+  comparison_base : String?
   scope : String
   reason : String
   commands : Array[String]
@@ -85,12 +86,37 @@ fn oracle_impact(
   paths : Array[String]?,
   commands : Array[String],
   cases : Array[@harness.Case],
+  metadata~ : Map[String, Array[String]] = Map([]),
 ) -> (String, String, Array[String]) {
   guard paths is Some(paths) && !paths.is_empty() else {
     return ("all", "comparison baseline unavailable or empty", commands)
   }
   let selected : Set[String] = Set([])
+  let consumers : Map[String, Set[String]] = Map([])
+  for fixture in cases {
+    for path in fixture.inputs.unwrap_or([]) {
+      let owners = consumers.get_or_init(path, () => Set([]))
+      owners.insert(fixture.command)
+      for command in fixture.related_commands.unwrap_or([]) {
+        owners.insert(command)
+      }
+    }
+  }
   for path in paths {
+    if consumers.get(path) is Some(owners) {
+      for command in owners {
+        selected.insert(command)
+      }
+    }
+    if command_metadata(path) {
+      guard metadata.get(path) is Some(owners) else {
+        return ("all", "unclassified shared metadata: " + path, commands)
+      }
+      for command in owners {
+        selected.insert(command)
+      }
+      continue
+    }
     let source = [".mbt", ".mbti", ".mbtx", ".mbt.md"].any(suffix => {
       path.has_suffix(suffix)
     })
@@ -114,11 +140,6 @@ fn oracle_impact(
       parts[0] == "commands" &&
       commands.contains(parts[1]) {
       selected.insert(parts[1])
-      // jqlog resolves the jq engine from the same command module. Include its
-      // consumer for source, package configuration and dependency changes.
-      if parts[1] == "jq" && commands.contains("jqlog") {
-        selected.insert("jqlog")
-      }
       continue
     }
     if parts is ["tests", "cases", file] && file.has_suffix(".json") {
@@ -128,16 +149,7 @@ fn oracle_impact(
         continue
       }
     }
-    let owners = cases.filter(fixture => {
-      fixture.inputs.unwrap_or([]).contains(path)
-    })
-    if !owners.is_empty() {
-      for fixture in owners {
-        selected.insert(fixture.command)
-        for command in fixture.related_commands.unwrap_or([]) {
-          selected.insert(command)
-        }
-      }
+    if consumers.contains(path) {
       continue
     }
     if source ||
@@ -153,6 +165,10 @@ fn oracle_impact(
         commands,
       )
     }
+  }
+  // jqlog consumes the jq engine, including changes attributed via metadata.
+  if selected.contains("jq") && commands.contains("jqlog") {
+    selected.insert("jqlog")
   }
   let result = selected.iter().collect()
   result.sort()
@@ -187,7 +203,20 @@ async fn select_oracle_changes(
   } else {
     None
   }
-  let (scope, reason, affected) = oracle_impact(paths, commands, all)
+  let metadata = Map([])
+  for path in paths.unwrap_or([]) {
+    if command_metadata(path) {
+      let owners = changed_metadata_commands(
+        revision_metadata(root, base, path),
+        revision_metadata(root, head, path),
+        commands,
+      ) catch {
+        _ => continue // Leave unreadable or unclassified changes on the full path.
+      }
+      metadata[path] = owners
+    }
+  }
+  let (scope, reason, affected) = oracle_impact(paths, commands, all, metadata~)
   let registry = @catalog.load(root + "/tests/cases/index.json")
   let cases = if scope == "none" {
     []
@@ -217,6 +246,7 @@ async fn select_oracle_changes(
   let selection : OracleSelection = {
     schema: 1,
     commit: head,
+    comparison_base: Some(base),
     scope,
     reason,
     commands: affected,

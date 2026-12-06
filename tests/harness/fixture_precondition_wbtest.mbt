@@ -81,3 +81,101 @@ async test "implicit directory declarations preserve creation modes and reject m
   assert_true(detail.contains("cannot override its creation mode"))
   assert_eq(@fs.read_file(root + "/parent/child").text(), "retained")
 }
+
+///|
+async test "paired fixture trees retain independent bytes, root templates and timestamp order" {
+  let root = @fs.tmpdir(prefix="mooncmd-paired-fixtures-")
+  defer @fs.rmdir(root, recursive=true)
+  let a = root + "/candidate"
+  let b = root + "/oracle"
+  let fixture : Case = @json.from_json({
+    "id": "paired",
+    "command": "cat",
+    "args": [],
+    "environment": {},
+    "expected_status": 0,
+    "normalizations": [],
+    "files": [
+      {
+        "path": "parent/金 [a]'.bin",
+        "content_hex": "00Ff",
+        "atime": "200001010000.00",
+        "mtime": "200001010000.00",
+      },
+      { "path": "parent", "kind": "directory", "mtime": "200101010000.00" },
+      { "path": "here", "content_text": "${WORK}\n${HTTP_BASE}" },
+      { "path": "url", "content_hex": "247b485454505f424153457d" },
+    ],
+  })
+  let requests = []
+  with_fixture_timestamps([fixture], set_times => {
+    prepare_fixture(a, fixture, reference_root=b, http_base="http://local", set_times=(
+      paths,
+      atime,
+      mtime,
+    ) => {
+      requests.push(paths.length())
+      set_times(paths, atime, mtime)
+    })
+  })
+  assert_eq(requests, [2, 2])
+  for work in [a, b] {
+    let data = work + "/parent/金 [a]'.bin"
+    assert_eq(@fs.atime(data).0, 946684800L)
+    assert_eq(@fs.mtime(data).0, 946684800L)
+    assert_eq(@fs.mtime(work + "/parent").0, 978307200L)
+    assert_eq(@fs.read_file(data).binary(), b"\x00\xff")
+    assert_eq(@fs.read_file(work + "/here").text(), work + "\nhttp://local")
+    assert_eq(@fs.read_file(work + "/url").text(), "http://local")
+  }
+  @fs.write_file(a + "/parent/金 [a]'.bin", "changed")
+  assert_eq(@fs.read_file(b + "/parent/金 [a]'.bin").binary(), b"\x00\xff")
+}
+
+///|
+async test "concurrent timestamp requests retain their own responses after an invalid date" {
+  let root = @fs.tmpdir(prefix="mooncmd-time-requests-")
+  defer @fs.rmdir(root, recursive=true)
+  let file : FixtureFile = @json.from_json({
+    "path": "first",
+    "mtime": "200001010000.00",
+  })
+  let fixture = { ..readability_fixture(true), files: [file], }
+  @fs.write_file(root + "/first", "")
+  @fs.write_file(root + "/second", "")
+  with_fixture_timestamps([fixture], set_times => {
+    try set_times([root + "/first"], None, Some("invalid")) catch {
+      error =>
+        assert_true(
+          error.to_string().contains("fixed timestamp fixture failed"),
+        )
+    } noraise {
+      _ => fail("invalid timestamp passed")
+    }
+    ignore(
+      @async.all([
+        () => set_times([root + "/first"], Some("199901010000.00"), file.mtime),
+        () => set_times([root + "/second"], None, Some("200101010000.00")),
+      ]),
+    )
+  })
+  assert_eq(@fs.atime(root + "/first").0, 915148800L)
+  assert_eq(@fs.mtime(root + "/first").0, 946684800L)
+  assert_eq(@fs.mtime(root + "/second").0, 978307200L)
+}
+
+///|
+test "binary fixture decoding retains the original error offsets" {
+  for
+    (input, problem) in [
+      ("0f0", "odd hex length"),
+      ("01fZ", "invalid hex at offset 2"),
+      ("ff金A", "invalid hex at offset 2"),
+    ] {
+    try decode_hex(input, "fixture") catch {
+      error => assert_true(error.to_string().contains("fixture: " + problem))
+    } noraise {
+      _ => fail("invalid bytes passed")
+    }
+  }
+}

@@ -378,30 +378,33 @@ async fn run_driver() -> Unit {
                 @fs.rmdir(root, recursive=true)
               })
             }
-            let tasks : Array[async () -> Unit] = cases.map(item => {
-              () => {
-                let transformed = match https_base {
-                  Some(url) =>
-                    {
-                      ..item,
-                      args: item.args.map(arg => {
-                        arg.replace_all(old="${HTTPS_BASE}", new=url)
-                      }),
-                    }
-                  None => item
+            @harness.with_fixture_timestamps(cases, set_times => {
+              let tasks : Array[async () -> Unit] = cases.map(item => {
+                () => {
+                  let transformed = match https_base {
+                    Some(url) =>
+                      {
+                        ..item,
+                        args: item.args.map(arg => {
+                          arg.replace_all(old="${HTTPS_BASE}", new=url)
+                        }),
+                      }
+                    None => item
+                  }
+                  @harness.append_report(
+                    reports,
+                    @harness.execute_contract(
+                      transformed,
+                      bin_root,
+                      report_dir,
+                      http_base?=base,
+                      set_times~,
+                    ),
+                  )
                 }
-                @harness.append_report(
-                  reports,
-                  @harness.execute_contract(
-                    transformed,
-                    bin_root,
-                    report_dir,
-                    http_base?=base,
-                  ),
-                )
-              }
+              })
+              run_scheduled_tasks(cases, tasks, jobs)
             })
-            run_scheduled_tasks(cases, tasks, jobs)
           })
         }
         "oracle" => {

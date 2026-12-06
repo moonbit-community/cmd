@@ -33,7 +33,7 @@ The standalone `test -t` reports false for redirected POSIX standard descriptors
 | [ps](../commands/ps/README.md) | Reads one `/proc/PID/stat` record for each selection. No-heading fields include `comm`, `pid`, `ppid`, `pgid`, `sid`, `tpgid`, `state`, `nice` and `nlwp`. Repeat `-o FIELD=` or use comma-separated fields. Names must be printable ASCII. A missing process returns status 1 with empty output. |
 | [nproc](../commands/nproc/README.md) | The default follows the current process affinity, OpenMP thread settings and the CPU quota hierarchy on a standard cgroup v2 mount. Realtime scheduling policies ignore quotas. --all counts configured CPU directories from sysfs. Nonstandard cgroup v2 mounts are rejected. |
 
-The [upstream option inventory](upstream-options.md) lists missing spellings for every command with a pinned option reference.
+The [upstream option inventory](upstream-options.md) lists missing spellings for every command with a pinned option reference. Editing a command’s entries selects its registered upstream comparisons and dependent consumers on Linux. The complete applicable correctness suite runs on Linux, macOS and Windows. See the [validation guide](../tests/README.md).
 
 ## Workspace and published packages
 

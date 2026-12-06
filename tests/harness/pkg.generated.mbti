@@ -59,7 +59,7 @@ pub async fn docker_user() -> String
 
 pub fn ends_with_newline(Bytes) -> Bool
 
-pub async fn execute_contract(Case, String, String, http_base? : String, retain_success? : Bool, observer? : String) -> CaseReport
+pub async fn execute_contract(Case, String, String, http_base? : String, retain_success? : Bool, observer? : String, set_times? : async (Array[String], String?, String?) -> Unit) -> CaseReport
 
 pub fn expand_args(ArrayView[String], String, http_base? : String) -> Array[String]
 
@@ -105,7 +105,7 @@ pub fn oracle_request_name(@http.Request) -> String
 
 pub fn parse_oracle_options(ArrayView[String]) -> OracleOptions raise Failure
 
-pub async fn prepare_fixture(String, Case, http_base? : String) -> Unit
+pub async fn prepare_fixture(String, Case, http_base? : String, reference_root? : String, set_times? : async (Array[String], String?, String?) -> Unit) -> Unit
 
 pub fn published_mode() -> Bool
 
@@ -172,6 +172,8 @@ pub fn validate_local_assertions(Array[Case], Array[String]) -> Unit raise
 pub async fn verify_oracle_image(String, docker_path? : String, profile_path? : String, expected_profile_path? : String, required_profile_ids? : Array[String]) -> OracleIdentity
 
 pub fn wasm_path(String, String) -> String
+
+pub async fn with_fixture_timestamps(ArrayView[Case], async (async (Array[String], String?, String?) -> Unit) -> Unit) -> Unit
 
 pub async fn with_oracle_workers(String, String, Int32, async () -> Unit) -> Unit
 
