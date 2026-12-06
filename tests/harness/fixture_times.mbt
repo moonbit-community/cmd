@@ -33,8 +33,9 @@ let windows_fixture_times : String =
   #|  try {
   #|    $r = ConvertFrom-Json -InputObject $line
   #|    foreach ($p in $r.paths) {
-  #|      if ($r.atime) { [IO.File]::SetLastAccessTimeUtc($p,(Utc $r.atime)) }
-  #|      if ($r.mtime) { [IO.File]::SetLastWriteTimeUtc($p,(Utc $r.mtime)) }
+  #|      $item = Get-Item -LiteralPath $p -Force
+  #|      if ($r.atime) { $item.LastAccessTimeUtc = (Utc $r.atime) }
+  #|      if ($r.mtime) { $item.LastWriteTimeUtc = (Utc $r.mtime) }
   #|    }
   #|    [Console]::WriteLine('ok')
   #|  } catch {
@@ -76,7 +77,11 @@ pub async fn with_fixture_timestamps(
     let lock = @async.Mutex()
     let mut broken = false
     execute((paths, atime, mtime) => {
-      let request : Json = { "paths": paths, "atime": atime, "mtime": mtime }
+      let request : Json = {
+        "paths": paths,
+        "atime": atime.unwrap_or(""),
+        "mtime": mtime.unwrap_or(""),
+      }
       lock.acquire()
       defer lock.release()
       guard !broken else { fail("fixed timestamp fixture worker disconnected") }

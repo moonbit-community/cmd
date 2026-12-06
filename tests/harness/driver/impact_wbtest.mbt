@@ -315,3 +315,28 @@ test "a parity change selects the owners of the case index, option inventory and
     }
   }
 }
+
+///|
+async test "full selection retains the PR baseline output when a comparison revision is missing" {
+  let dir = @fs.tmpdir(prefix="cmd-oracle-step-output-")
+  defer @fs.rmdir(dir, recursive=true)
+  let step = dir + "/outputs"
+  let output = dir + "/selection.json"
+  @fs.write_file(step, "baseline_artifact=verified-tree\n")
+  select_oracle_changes(
+    workspace_root(),
+    "absent-oracle-baseline",
+    "HEAD",
+    output,
+    step_output=Some(step),
+  )
+  assert_eq(
+    @fs.read_file(step).text(),
+    "baseline_artifact=verified-tree\nrequired=true\n",
+  )
+  let selection : OracleSelection = @json.from_json(
+    @json.parse(@fs.read_file(output).text()),
+  )
+  assert_eq(selection.scope, "all")
+  assert_false(selection.case_ids.is_empty())
+}

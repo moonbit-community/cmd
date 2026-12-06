@@ -217,6 +217,7 @@ async fn pull_request_baseline(
   @fs.write_file(
     required("GITHUB_OUTPUT"),
     "baseline_artifact=" + prefix + tree + "\n",
+    create_mode=OpenOrCreate,
     append=true,
   )
   if action != "synchronize" {
