@@ -54,7 +54,8 @@ It does not regenerate and compare the release candidate as another gate.
 | `run.mbtx` | Public dispatcher for checks, builds, tests and manual workflows. |
 | `ci.mbtx` | Select upstream cases, hand off prepared Linux artifacts from this run's producer, and summarize report size. Called by development CI. |
 | `metadata/` | Generate and check option tables, help, README sections and catalog metadata. Linux runs it through `check inputs`. |
-| `release/` | Generate candidate coordinates and launch exact-coordinate MoonX acceptance. Acceptance is a manual workflow. |
+| `release/` | Generate candidate coordinates and launch exact-coordinate MoonX acceptance manually or after a full publication. |
+| `publish.mbtx` | Plan exact-version uploads and publish from the manual Mooncakes workflow. Full runs start with `cli/core`. See the [release guide](../tests/release/README.md#publish). |
 | `oracle.mbtx` | Prepare the immutable reference-image profile, version inventory and PSL comparison for Linux differential or published acceptance. |
 | `public_suffix.mbtx` | Generate/check the pinned PSL table and compare it with the oracle. Called by `check` and `oracle.mbtx`. |
 | `idna.mbtx` | Generate/check pinned Unicode IDNA tables. Called by `check`. |

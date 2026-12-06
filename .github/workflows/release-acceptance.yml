@@ -1,6 +1,7 @@
 name: release acceptance
 
 on:
+  workflow_call:
   workflow_dispatch:
     inputs:
       manifest:
@@ -37,7 +38,7 @@ jobs:
       LC_ALL: C
       TZ: UTC
       DOCKER_BUILD_RECORD_RETENTION_DAYS: 30
-      CMD_RELEASE_MANIFEST: tests/release/${{ inputs.manifest }}.json
+      CMD_RELEASE_MANIFEST: tests/release/${{ inputs.manifest || 'generated' }}.json
       CMD_TEST_PROFILE: release
       CMD_TEST_PREPARED: '1'
     steps:
@@ -55,6 +56,9 @@ jobs:
           moon update
       - name: Prepare published execution tools once
         run: moon run tools/run.mbtx -- prepare published
+      - name: Select acceptance cases from the published commit
+        if: ${{ !inputs.manifest }}
+        run: moon run --target native --release tools/release -- --generate-candidate --output "$CMD_RELEASE_MANIFEST"
       - name: Linux listener and socket fixture tools
         if: runner.os == 'Linux'
         run: (command -v lsof && test -x /usr/bin/nc) || (sudo apt-get update && sudo apt-get install --yes lsof netcat-openbsd)

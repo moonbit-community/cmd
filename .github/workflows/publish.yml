@@ -1,0 +1,87 @@
+name: Publish to Mooncakes
+run-name: ${{ inputs.dry_run && 'Preview' || 'Publish' }} ${{ inputs.target }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: All releasable modules (all) or one module name (e.g. cli/du)
+        type: string
+        required: true
+        default: all
+      dry_run:
+        description: Preview the ordered release plan
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require a successful main CI run for the selected commit
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo 'Publication requires the main branch.' >&2
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" |
+            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha == $sha and .conclusion == "success"' > /dev/null || {
+              echo "The main check workflow must pass for $GITHUB_SHA before publication." >&2
+              exit 1
+            }
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-moonbit
+      - name: Bootstrap script dependencies
+        run: moon update
+      - name: Preview exact versions and dependency order
+        env:
+          TARGET: ${{ inputs.target }}
+        run: moon run tools/run.mbtx -- publish plan "$TARGET"
+
+  publish:
+    needs: plan
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    environment: mooncakes
+    concurrency:
+      group: mooncakes-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-moonbit
+      - name: Bootstrap script dependencies
+        run: moon update
+      - name: Publish with the cli account
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+          MOONCAKES_CREDENTIALS_JSON: ${{ secrets.MOONCAKES_CREDENTIALS_JSON }}
+        run: |
+          umask 077
+          : "${MOONCAKES_CREDENTIALS_JSON:?Missing Mooncakes environment secret}"
+          credentials="${MOON_HOME:-$HOME/.moon}/credentials.json"
+          trap 'rm -f -- "$credentials"' EXIT
+          jq -ce 'select(.username == "cli" and (.token | type == "string" and length > 0))' \
+            <<< "$MOONCAKES_CREDENTIALS_JSON" > "$credentials"
+          unset MOONCAKES_CREDENTIALS_JSON
+          moon run tools/run.mbtx -- publish apply "$TARGET"
+
+  acceptance:
+    needs: publish
+    if: ${{ inputs.target == 'all' }}
+    uses: ./.github/workflows/release-acceptance.yml
