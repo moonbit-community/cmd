@@ -1,0 +1,433 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/moon_config@0.4.6",
+}
+----
+
+///|
+struct ReleaseModule {
+  name : String
+  coordinate : String
+  directory : String
+  dependencies : Array[String]
+}
+
+///|
+enum ReleaseStep {
+  Skip(ReleaseModule)
+  Publish(ReleaseModule)
+}
+
+///|
+fn read_manifest(
+  expected : String,
+  directory : String,
+  source : String,
+) -> ReleaseModule raise {
+  let path = directory + "/moon.mod"
+  let parsed = @moon_config.parse_moon_mod(name=path, source)
+  if parsed.diagnostics.errors.get(0) is Some(error) {
+    fail(path + ": " + error.msg)
+  }
+  let mut name = ""
+  let mut version = ""
+  let dependencies = []
+  for statement in parsed.ast.0 {
+    match statement {
+      Assign({ key: "name", value: String(str~, ..), .. }) => name = str
+      Assign({ key: "version", value: String(str~, ..), .. }) => version = str
+      Import(items~, ..) =>
+        for item in items {
+          guard item.path.split_once("@") is Some((module_name, pin)) &&
+            !module_name.is_empty() &&
+            !pin.is_empty() else {
+            fail(path + " requires a registry version for " + item.path)
+          }
+          dependencies.push(item.path)
+        }
+      _ => ()
+    }
+  }
+  guard name == expected && !version.is_empty() else {
+    fail(path + " must declare the name " + expected + " and a version")
+  }
+  { name, coordinate: name + "@" + version, directory, dependencies, }
+}
+
+///|
+async fn select_modules(target : String) -> Array[ReleaseModule] {
+  let policy = @json.parse(@fs.read_file("tests/release/policy.json").text())
+  guard policy is { "commands": Array(commands), .. } else {
+    fail("invalid release policy")
+  }
+  let directories = { "cli/core": "core" }
+  for command in commands {
+    guard command
+      is {
+        "name": String(name),
+        "package_name": String(module_name),
+        "releasable": True
+        | False as releasable,
+        ..
+      } &&
+      module_name == "cli/" + name else {
+      fail("invalid command in release policy")
+    }
+    if releasable is True {
+      guard !directories.contains(module_name) else {
+        fail("duplicate release module: " + module_name)
+      }
+      directories[module_name] = "commands/" + name
+    }
+  }
+  let names = if target == "all" {
+    directories.keys().collect()
+  } else {
+    guard directories.contains(target) else {
+      fail("unknown or local-only release module: " + target)
+    }
+    [target]
+  }
+  names.sort_by((a, b) => a.lexical_compare(b))
+  let selected = []
+  for name in names {
+    let directory = directories[name]
+    selected.push(
+      read_manifest(
+        name,
+        directory,
+        @fs.read_file(directory + "/moon.mod").text(),
+      ),
+    )
+  }
+  selected
+}
+
+///|
+fn release_plan(
+  modules : Array[ReleaseModule],
+  existing : Set[String],
+) -> Array[ReleaseStep] raise {
+  let candidates = Map::from_iter(modules.iter().map(m => (m.coordinate, m)))
+  let ordered = []
+  let done : Set[String] = Set([])
+  let visiting : Set[String] = Set([])
+  fn visit(m : ReleaseModule) -> Unit raise {
+    if done.contains(m.coordinate) {
+      return
+    }
+    if existing.contains(m.coordinate) {
+      ordered.push(Skip(m))
+    } else {
+      guard !visiting.contains(m.coordinate) else {
+        fail("release dependency cycle at " + m.coordinate)
+      }
+      visiting.insert(m.coordinate)
+      for pin in m.dependencies {
+        if existing.contains(pin) {
+          continue
+        }
+        guard m.name != "cli/core" && candidates.get(pin) is Some(dependency) else {
+          fail(m.coordinate + " requires " + pin + " to be published first")
+        }
+        visit(dependency)
+      }
+      visiting.remove(m.coordinate)
+      ordered.push(Publish(m))
+    }
+    done.insert(m.coordinate)
+  }
+  // Core leads even independent commands that sort before it.
+  for m in modules {
+    if m.name == "cli/core" {
+      visit(m)
+    }
+  }
+  for m in modules {
+    visit(m)
+  }
+  ordered
+}
+
+///|
+async fn refresh_versions(names : Set[String]) -> Set[String] {
+  let home = match @env.get_env_var("MOON_HOME") {
+    Some(value) => value
+    None =>
+      @env.get_env_var("HOME").unwrap_or_error(Failure("missing Moon home")) +
+      "/.moon"
+  }
+  let index = home + "/registry/index"
+  @shell.Cmd(
+    "moon",
+    ["update"],
+    env={ "MOON_REGISTRY_API": "0" },
+    stdout=Inherit,
+    stderr=Inherit,
+  ).run()
+  // A successful tree lookup distinguishes a new module from a missing index.
+  let paths = names.iter().map(name => name + ".index").collect()
+  let listing = @shell.Cmd(
+    "git",
+    ["-C", index, "ls-tree", "-r", "--name-only", "HEAD:user", "--", ..paths],
+  ).output()
+  listing.check()
+  let versions : Set[String] = Set([])
+  for line in listing.stdout().trim().split("\n") {
+    if line.is_empty() {
+      continue
+    }
+    let path = line.trim().to_owned()
+    let records = @fs.read_file(index + "/user/" + path).text()
+    for record in records.trim().split("\n") {
+      guard @json.parse(record.to_owned())
+        is { "name": String(name), "version": String(version), .. } &&
+        name + ".index" == path else {
+        fail("invalid registry entry in " + path)
+      }
+      versions.insert(name + "@" + version)
+    }
+  }
+  versions
+}
+
+///|
+async fn wait_visible(m : ReleaseModule) -> Unit {
+  for attempt in 0..<24 {
+    if attempt > 0 {
+      @async.sleep(5000)
+    }
+    if refresh_versions(Set([m.name])).contains(m.coordinate) {
+      return
+    }
+  }
+  fail(
+    "registry index has not exposed " + m.coordinate + "; rerun the workflow",
+  )
+}
+
+///|
+async fn report(line : String) -> Unit {
+  println(line)
+  if @env.get_env_var("GITHUB_STEP_SUMMARY") is Some(path) {
+    @fs.write_file(path, line + "\n", append=true)
+  }
+}
+
+///|
+async fn submit(m : ReleaseModule) -> Unit {
+  let status = @shell.Cmd(
+    "moon",
+    ["publish"],
+    cwd=m.directory,
+    stdout=Inherit,
+    stderr=Inherit,
+  ).status()
+  if status == 0 {
+    report("- Published " + m.coordinate)
+    return
+  }
+  // A concurrent upload or a lost response can leave the exact release live.
+  let lookup = @shell.Cmd("moon", ["view", m.coordinate, "--json"]).output()
+  guard lookup.exit_code() == 0 &&
+    @json.parse(lookup.stdout())
+    is {
+      "status": "success",
+      "result": { "module": String(name), "version": String(version), .. },
+      ..
+    } &&
+    name + "@" + version == m.coordinate else {
+    fail("moon publish failed for " + m.coordinate + " (exit \{status})")
+  }
+  report("- Already published " + m.coordinate)
+}
+
+///|
+async fn execute(
+  steps : Array[ReleaseStep],
+  publish : async (ReleaseModule) -> Unit,
+  wait_for_index : async (ReleaseModule) -> Unit,
+  log : async (String) -> Unit,
+) -> Unit {
+  let required : Set[String] = Set([])
+  for step in steps {
+    if step is Publish(m) {
+      for dependency in m.dependencies {
+        required.insert(dependency)
+      }
+    }
+  }
+  for step in steps {
+    match step {
+      Skip(m) => log("- Already published " + m.coordinate)
+      Publish(m) => {
+        publish(m)
+        if m.name == "cli/core" || required.contains(m.coordinate) {
+          wait_for_index(m)
+          log("- Registry index contains " + m.coordinate)
+        }
+      }
+    }
+  }
+}
+
+///|
+async fn run() -> Unit {
+  guard @env.args()[1:] is ["plan" | "apply" as mode, target] else {
+    fail("usage: publish plan|apply all|cli/<module>")
+  }
+  let modules = select_modules(target)
+  let names : Set[String] = Set([])
+  for m in modules {
+    names.insert(m.name)
+    for pin in m.dependencies {
+      names.insert(pin.split_once("@").unwrap().0.to_owned())
+    }
+  }
+  let steps = release_plan(modules, refresh_versions(names))
+  if mode == "plan" {
+    let count = steps.filter(step => step is Publish(_)).length()
+    report("Publish \{count} module(s), skip \{steps.length() - count}.\n")
+    for step in steps {
+      match step {
+        Publish(m) => report("- Publish " + m.coordinate)
+        Skip(m) => report("- Skip " + m.coordinate)
+      }
+    }
+  } else {
+    let account = @shell.Cmd("moon", ["whoami"]).output()
+    account.check()
+    guard account.stdout().trim() == "Logged in as cli" else {
+      fail("publishing requires the cli Mooncakes account")
+    }
+    execute(steps, submit, wait_visible, report)
+  }
+}
+
+///|
+async fn main {
+  run() catch {
+    error => {
+      report("Publication failed: " + error.to_string())
+      @env.exit(1)
+    }
+  }
+}
+
+///|
+test "manifest parsing keeps declared pins and ignores commented imports" {
+  let source =
+    #|name = "cli/du"
+    #|version = "0.1.2"
+    #|// import { "cli/unused@0.1.0" }
+    #|import { "cli/core@0.11.3", "moonbitlang/x@0.5.9" }
+  let m = read_manifest("cli/du", "commands/du", source)
+  assert_eq(m.coordinate, "cli/du@0.1.2")
+  assert_eq(m.dependencies, ["cli/core@0.11.3", "moonbitlang/x@0.5.9"])
+}
+
+///|
+async test "core becomes visible before any other upload and jq becomes visible before jqlog" {
+  let core : ReleaseModule = {
+    name: "cli/core",
+    coordinate: "cli/core@2",
+    directory: "core",
+    dependencies: [],
+  }
+  let awk = { ..core, name: "cli/awk", coordinate: "cli/awk@1", }
+  let jq = {
+    ..core,
+    name: "cli/jq",
+    coordinate: "cli/jq@2",
+    dependencies: [core.coordinate],
+  }
+  let jqlog = {
+    ..core,
+    name: "cli/jqlog",
+    coordinate: "cli/jqlog@1",
+    dependencies: [jq.coordinate],
+  }
+  let modules = [awk, jqlog, jq, core]
+  let events = []
+  let publish : async (ReleaseModule) -> Unit = m => {
+    events.push("publish " + m.coordinate)
+  }
+  let visible : async (ReleaseModule) -> Unit = m => {
+    events.push("visible " + m.coordinate)
+  }
+  execute(release_plan(modules, Set([])), publish, visible, _ => ())
+  assert_eq(events, [
+    "publish cli/core@2", "visible cli/core@2", "publish cli/awk@1", "publish cli/jq@2",
+    "visible cli/jq@2", "publish cli/jqlog@1",
+  ])
+  events.clear()
+  let retry = release_plan(modules, Set([core.coordinate, awk.coordinate]))
+  guard retry[0] is Skip(m) && m.name == "cli/core" else {
+    fail("core must stay first")
+  }
+  execute(retry, publish, visible, _ => ())
+  assert_eq(events, [
+    "publish cli/jq@2", "visible cli/jq@2", "publish cli/jqlog@1",
+  ])
+}
+
+///|
+async test "a visibility failure stops the release before the next upload" {
+  let core : ReleaseModule = {
+    name: "cli/core",
+    coordinate: "cli/core@2",
+    directory: "core",
+    dependencies: [],
+  }
+  let du = {
+    ..core,
+    name: "cli/du",
+    coordinate: "cli/du@1",
+    dependencies: [core.coordinate],
+  }
+  let uploads = []
+  try
+    execute(
+      release_plan([du, core], Set([])),
+      m => uploads.push(m.name),
+      _ => fail("registry unavailable"),
+      _ => (),
+    )
+  catch {
+    error => assert_true(error.to_string().contains("registry unavailable"))
+  } noraise {
+    _ => fail("publication continued after a registry error")
+  }
+  assert_eq(uploads, ["cli/core"])
+}
+
+///|
+test "single releases and historical pins require the exact published dependency" {
+  let core : ReleaseModule = {
+    name: "cli/core",
+    coordinate: "cli/core@2",
+    directory: "core",
+    dependencies: [],
+  }
+  let du = {
+    ..core,
+    name: "cli/du",
+    coordinate: "cli/du@1",
+    dependencies: ["cli/core@1"],
+  }
+  for modules in [[du], [core, du]] {
+    try release_plan(modules, Set([])) catch {
+      error =>
+        assert_true(error.to_string().contains("cli/du@1 requires cli/core@1"))
+    } noraise {
+      _ => fail("unpublished historical pin was accepted")
+    }
+  }
+  assert_true(release_plan([du], Set(["cli/core@1"])) is [Publish(_)])
+  assert_true(release_plan([du], Set([du.coordinate])) is [Skip(_)])
+}

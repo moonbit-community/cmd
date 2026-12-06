@@ -1,4 +1,27 @@
-# Exact-version MoonX acceptance
+# Mooncakes publication and exact-version MoonX acceptance
+
+## Publish
+
+Open [Publish to Mooncakes](https://github.com/moonbit-community/cmd/actions/workflows/publish.yml)
+and choose **Run workflow**. Enter `all` or one module such as `cli/du`.
+The default **dry_run** shows the upload order and skips versions already in
+the registry. Clear **dry_run** to publish from a `main` commit whose push CI
+passed. The `mooncakes` GitHub environment admits only `main`. Its
+`MOONCAKES_CREDENTIALS_JSON` secret holds the `cli` account's credentials.
+
+A full run processes `cli/core` first, then the releasable commands from
+`policy.json` in dependency order. Every upload uses `moon publish` in the
+module directory. After uploading core or another dependency, the workflow
+waits until its exact version appears in the refreshed registry index before
+continuing. A single-module run lists a missing dependency and stops. Rerun
+the workflow at the same commit to skip completed uploads. A successful full
+publication generates its acceptance manifest from that commit's release
+policy and runs the selected cases on Linux, macOS and Windows.
+
+Preview locally from the repository root with
+`MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- publish plan all`.
+
+## Acceptance
 
 `policy.json` owns release selection and support metadata. `candidate.json` is
 derived from that policy, current versions and `../cases/manifest.json` through

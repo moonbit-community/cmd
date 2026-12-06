@@ -64,6 +64,11 @@ Use `moonx cli/<command>` for published commands. `timeout` is local-only;
 its README shows the repository invocation. Module versions come from
 `moon.mod` and are reported by standalone `--version`.
 
+The [publication workflow](../tests/release/README.md#publish) accepts
+`all` or one releasable module. Full runs process `cli/core` first and wait for
+new dependency versions to become visible in the registry before continuing.
+Versions already published at the declared coordinate are skipped.
+
 Jq and jqlog use the shared `cli/jq/engine` value-filter API introduced in
 cli/jq 0.2.10. Unversioned MoonX examples use the local registry index;
 run `moon update` to refresh it, or append `@<version>` to pin a release.

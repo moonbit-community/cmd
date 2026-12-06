@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-06
 
+- Development tooling adds manual all-module and single-module Mooncakes publication with exact-version skipping and `cli/core` first.
+
 - Development `jq --seq` reads and writes JSON text sequences, including streaming events, slurp and recovery from malformed records.
 - Development `tar -C` preserves Windows drive and UNC paths and explicit relative native paths during listing and extraction.
 - Development `tar` recognizes GNU cache and custom directory markers during creation, including the `-under` and `-all` exclusion variants.

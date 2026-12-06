@@ -163,6 +163,7 @@ async fn main {
       #|  prepare [published]           Build workspace products/tools or published tools once
       #|  functional                    Run workspace correctness and validate complete results
       #|  published                     Run exact-coordinate published acceptance
+      #|  publish plan|apply TARGET     Preview or publish all modules or one cli/<name>
       #|  list|validate [DRIVER_ARGS]    Inspect the current functional selection
       #|  metadata check|update         Check or regenerate declarative option artifacts
       #|  oracle --image SHA256_ID      Prepare the pinned upstream identity
@@ -238,6 +239,9 @@ async fn main {
           ],
         )
         moon(root, ["run", "tools/ci.mbtx", "--", "self-test"])
+        moon(root, [
+          "test", "--target", "native", "--deny-warn", "tools/publish.mbtx",
+        ])
       }
     }
     "format" => {
@@ -311,6 +315,7 @@ async fn main {
     command => {
       let script = match command {
         "ci" => "tools/ci.mbtx"
+        "publish" => "tools/publish.mbtx"
         "oracle" => "tools/oracle.mbtx"
         "corpus" => "tools/corpus.mbtx"
         "benchmark" => "tools/benchmark.mbtx"
