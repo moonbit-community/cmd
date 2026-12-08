@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Support `find -newerat`, `-newerct` and `-newermt` time operands and match GNU diagnostics for missing operands and unavailable birth-time selectors.
+
 - Match the SELinux-disabled GNU `find` profile for `-context` and formatted `%Z` fields.
 
 - Add GNU `find -OLEVEL` expression ordering, including its effect on vanished entries and on pure comma expressions.

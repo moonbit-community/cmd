@@ -272,12 +272,12 @@ pub fn size_units(bytes : Int64, unit : UInt64) -> UInt64 {
 }
 
 ///|
-fn timestamp_kind(code : Char) -> @fsops.TimestampKind raise ParseError {
+fn timestamp_kind(code : Byte) -> @fsops.TimestampKind? {
   match code {
-    'a' => AccessTime
-    'c' => StatusChangeTime
-    'm' => ModificationTime
-    _ => raise ParseError("invalid timestamp selector: '\{code}'")
+    b'a' => Some(AccessTime)
+    b'c' => Some(StatusChangeTime)
+    b'm' => Some(ModificationTime)
+    _ => None
   }
 }
 
@@ -309,10 +309,35 @@ async fn Parser::newer(
 
 ///|
 async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
-  if token.has_prefix("-newer") && token.length() == 8 {
-    let source = timestamp_kind(token.get_char(6).unwrap())
-    let reference = timestamp_kind(token.get_char(7).unwrap())
-    return self.newer(source, reference, token)
+  if token.has_prefix("-newer") && token != "-newer" {
+    let name = @utf8.encode(token)
+    if name.length() != 8 {
+      raise ParseError("unknown predicate `\{token}'")
+    }
+    let invalid = "invalid predicate `\{token}'"
+    if name[6] == b'B' || name[7] == b'B' {
+      raise ParseError(
+        "This system does not provide a way to find the birth time of a file.\nfind: " +
+        invalid,
+      )
+    }
+    guard timestamp_kind(name[6]) is Some(field) else {
+      raise ParseError(invalid)
+    }
+    let reference = timestamp_kind(name[7])
+    guard reference is Some(_) || name[7] == b't' else {
+      raise ParseError(invalid)
+    }
+    guard self.peek() is Some(_) else {
+      raise ParseError(
+        "The " + @quoting.locale_word(token) + " test needs an argument",
+      )
+    }
+    if reference is Some(kind) {
+      return self.newer(field, kind, token)
+    }
+    let stamp = self.reference_time(self.operand(token))
+    return Newer(field, stamp, rate=self.timestamp_rate(stamp))
   }
   match token {
     "-regextype" => {
@@ -383,7 +408,7 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       Size(comparison, value, unit)
     }
     "-mtime" | "-mmin" | "-atime" | "-amin" | "-ctime" | "-cmin" => {
-      let field = timestamp_kind(token.get_char(1).unwrap())
+      let field = timestamp_kind(token[1].to_byte()).unwrap()
       let unit = if token.has_suffix("min") { 60L } else { 86400L }
       let query = parse_time_test(
         self.operand(token),
