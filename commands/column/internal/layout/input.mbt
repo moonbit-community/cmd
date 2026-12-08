@@ -4,12 +4,14 @@ pub struct Separator {
   priv wide : Set[Char]
   priv profile : @textwidth.Profile
   priv preserve_empty : Bool
+  priv limit : Int32
 }
 
 ///|
 pub fn Separator::new(
   separator : String?,
   profile~ : @textwidth.Profile = CBytes,
+  limit~ : Int32 = 0,
 ) -> Separator {
   let members = FixedArray::make(128, false)
   let wide = Set([])
@@ -20,7 +22,7 @@ pub fn Separator::new(
       wide.insert(char)
     }
   }
-  { members, wide, profile, preserve_empty: separator is Some(_), }
+  { members, wide, profile, preserve_empty: separator is Some(_), limit, }
 }
 
 ///|

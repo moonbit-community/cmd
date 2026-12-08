@@ -7,10 +7,11 @@ Arrange text into columns or a table through MoonX.
 ```sh
 moonx cli/column -t input.txt
 
-moonx cli/column -t -s : records.txt
+moonx cli/column -t -s : -N Name,Count -R Count records.txt
+moonx cli/column -J -s : -N Name,Count -n inventory records.txt
 ```
 
-Read files or stdin. Table mode splits fields; grid mode arranges entries using the selected output width.
+Read files or stdin. Grid mode arranges entries using the selected output width. In table mode, `-l 2` keeps the remainder of each line in the second field, including its original separators.
 
 ## Common options
 
@@ -22,9 +23,19 @@ Read files or stdin. Table mode splits fields; grid mode arranges entries using 
 | `-t`, `--table` | create a table |
 | `-s VALUE`, `--separator VALUE` | table delimiters (default: space and TAB) |
 | `-o VALUE`, `--output-separator VALUE` | Set the table column separator. Default: `"  "`. |
-| `-c VALUE`, `--output-width VALUE` | output width (default: COLUMNS or 80) |
+| `-c VALUE`, `--output-width VALUE`, `--columns VALUE` | output width (default: COLUMNS or 80) |
 | `-x`, `--fillrows` | fill rows before columns |
-| `--help` | Show help. |
+| `-J`, `--json` | Write the named columns as a JSON table. |
+| `-n VALUE`, `--table-name VALUE` | Set the JSON table name (default: table). |
+| `-N VALUE`, `--table-columns VALUE` | Name the table columns in input order. |
+| `-d`, `--table-noheadings` | Omit the heading row. |
+| `-l VALUE`, `--table-columns-limit VALUE` | Keep the rest of each line in the Nth field. |
+| `-H VALUE`, `--table-hide VALUE` | Hide selected columns. |
+| `-R VALUE`, `--table-right VALUE` | Right-align selected columns. |
+| `-O VALUE`, `--table-order VALUE` | Move the listed columns to the front. |
+| `-L`, `--keep-empty-lines`, `--table-empty-lines` | Keep blank input lines. |
+| `-h`, `--help` | Show help. |
+| `-V` | Show the util-linux compatibility version. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
@@ -35,6 +46,9 @@ Use `--help` for the complete option list.
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - UTF-8 locales display Unicode text and accept Unicode separators. Malformed bytes use hexadecimal escapes.
-- Automatic terminal-width detection and the complete util-linux table grammar are unavailable. Large input may use temporary spool files.
+- `-H`, `-R` and `-O` accept column names and one-based positions. For hiding and alignment, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
+- JSON lowercases ASCII letters in keys. Empty and missing fields are `null`. Supply a name for every input column or use `-H -` to hide extra fields.
+- `-V` prints the util-linux compatibility version. `--version` prints the package version.
+- Grid width defaults to `COLUMNS` or 80. Large inputs use temporary spool files. Tree display, column property definitions, header repetition and width-dependent table wrapping remain outside the supported profile.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

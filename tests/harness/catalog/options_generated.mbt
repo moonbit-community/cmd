@@ -27,7 +27,10 @@ fn command_options(name : String) -> Array[String] {
     "cmp" => ["bytes", "ignore-initial", "silent", "verbose", "print-bytes"]
     "column" =>
       [
-        "table", "separator", "output-separator", "output-width", "fillrows", "version",
+        "table", "separator", "output-separator", "output-width", "fillrows", "json",
+        "table-name", "table-columns", "table-noheadings", "table-columns-limit",
+        "table-hide", "table-right", "table-order", "keep-empty-lines", "upstream-version",
+        "version",
       ]
     "comm" =>
       [

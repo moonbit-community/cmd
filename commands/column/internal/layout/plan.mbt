@@ -12,9 +12,9 @@ pub fn Separator::observe_fields(
     None
   }
   let mut column = 0
-  for span = self.next_field(data, 0)
+  for span = self.next_field(data, 0, column)
       span.present
-      span = self.next_field(data, span.next) {
+      span = self.next_field(data, span.next, column) {
     plan = observe_field(
       widths,
       data,

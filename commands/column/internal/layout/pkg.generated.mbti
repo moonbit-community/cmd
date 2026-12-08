@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn column_list(String) -> Array[String]
+
 pub fn display_width(String, table? : Bool, profile? : @textwidth.Profile) -> Int32
 
 pub fn fields_from_plan(BytesView, Bytes) -> Array[Field]
@@ -18,22 +20,51 @@ pub fn input_line(BytesView, profile? : @textwidth.Profile) -> String?
 // Errors
 
 // Types and methods
+pub(all) enum ColumnSelection {
+  All
+  List(Array[String])
+}
+pub fn ColumnSelection::includes_unnamed(Self) -> Bool
+pub fn ColumnSelection::parse(String) -> Self
+
 pub struct Field {
   // private fields
 }
+
+pub struct JsonTable {
+  opening : String
+  // private fields
+}
+pub fn JsonTable::record(Self, Array[Field]) -> String
 
 pub struct Row {
   // private fields
 }
 pub fn Row::fill(Self, @buffer.Buffer, limit~ : Int32) -> Bool
-pub fn Row::new(Array[Field], Array[Int32], Bytes) -> Self
 
 pub struct Separator {
   // private fields
 }
-pub fn Separator::new(String?, profile? : @textwidth.Profile) -> Self
+pub fn Separator::new(String?, profile? : @textwidth.Profile, limit? : Int32) -> Self
 pub fn Separator::observe_fields(Self, BytesView, Array[Int32], Int32?) -> Bytes?
 pub fn Separator::table_fields(Self, BytesView) -> Array[Field]
+
+pub struct Table {
+  // private fields
+}
+pub fn Table::heading(Self, Bytes) -> Row?
+pub fn Table::json(Self, String, Array[String]) -> JsonTable
+pub fn Table::new(Array[Int32], TableOptions, profile~ : @textwidth.Profile) -> Self raise Failure
+pub fn Table::row(Self, Array[Field], Bytes) -> Row
+
+pub(all) struct TableOptions {
+  names : Array[String]?
+  noheadings : Bool
+  hide : ColumnSelection?
+  right : ColumnSelection?
+  order : Array[String]?
+}
+pub fn TableOptions::new() -> Self
 
 // Type aliases
 

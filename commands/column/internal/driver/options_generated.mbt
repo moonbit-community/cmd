@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n      --help                 display this help and exit\n      --version              display version and exit\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n"
+  "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n"
 }
 
 ///|
@@ -11,9 +11,23 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("table", short='t'),
     @cli.option("separator", short='s'),
     @cli.option("output-separator", short='o'),
-    @cli.option("output-width", short='c'),
+    @cli.option("output-width", short='c').with_spellings([
+      "-c", "--output-width", "--columns",
+    ]),
     @cli.flag("fillrows", short='x'),
-    @cli.flag("help"),
+    @cli.flag("json", short='J'),
+    @cli.option("table-name", short='n'),
+    @cli.option("table-columns", short='N'),
+    @cli.flag("table-noheadings", short='d'),
+    @cli.option("table-columns-limit", short='l'),
+    @cli.option("table-hide", short='H'),
+    @cli.option("table-right", short='R'),
+    @cli.option("table-order", short='O'),
+    @cli.flag("keep-empty-lines", short='L').with_spellings([
+      "-L", "--keep-empty-lines", "--table-empty-lines",
+    ]),
+    @cli.flag("help", short='h'),
+    @cli.flag("upstream-version", short='V').with_spellings(["-V"]),
     @cli.flag("version"),
   ]
 }

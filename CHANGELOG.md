@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Development `column` supports named text and JSON tables, column selection and alignment, limits on field splitting and preservation of blank lines.
 - Development `strings` expands nested Binutils response files with quoted arguments and line continuations.
 - Development `tar --hard-dereference` stores the contents of each hard-linked or repeated input file.
 

@@ -1,16 +1,26 @@
 {
   "schema": 1,
   "command": "column",
-  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:help:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
   "catalog_options": [
     "table",
     "separator",
     "output-separator",
     "output-width",
     "fillrows",
+    "json",
+    "table-name",
+    "table-columns",
+    "table-noheadings",
+    "table-columns-limit",
+    "table-hide",
+    "table-right",
+    "table-order",
+    "keep-empty-lines",
+    "upstream-version",
     "version"
   ],
-  "readme_options": ["table","separator","output-separator","output-width","fillrows","help","version"],
+  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","keep-empty-lines","help","upstream-version","version"],
   "options": [
     {
       "name": "table",
@@ -66,7 +76,8 @@
       "name": "output-width",
       "aliases": [
         "-c",
-        "--output-width"
+        "--output-width",
+        "--columns"
       ],
       "value": "required",
       "description": "output width (default: COLUMNS or 80)",
@@ -75,7 +86,8 @@
       "allow_attached": true,
       "help_lines": [
         "  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)"
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "fillrows",
@@ -93,8 +105,146 @@
       ]
     },
     {
+      "name": "json",
+      "aliases": [
+        "-J",
+        "--json"
+      ],
+      "value": "none",
+      "description": "Write the named columns as a JSON table.",
+      "short": "J",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -J, --json                     Write the named columns as a JSON table."
+      ]
+    },
+    {
+      "name": "table-name",
+      "aliases": [
+        "-n",
+        "--table-name"
+      ],
+      "value": "required",
+      "description": "Set the JSON table name (default: table).",
+      "short": "n",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -n, --table-name=NAME          Set the JSON table name (default: table)."
+      ]
+    },
+    {
+      "name": "table-columns",
+      "aliases": [
+        "-N",
+        "--table-columns"
+      ],
+      "value": "required",
+      "description": "Name the table columns in input order.",
+      "short": "N",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -N, --table-columns=NAMES      Name the table columns in input order."
+      ]
+    },
+    {
+      "name": "table-noheadings",
+      "aliases": [
+        "-d",
+        "--table-noheadings"
+      ],
+      "value": "none",
+      "description": "Omit the heading row.",
+      "short": "d",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --table-noheadings         Omit the heading row."
+      ]
+    },
+    {
+      "name": "table-columns-limit",
+      "aliases": [
+        "-l",
+        "--table-columns-limit"
+      ],
+      "value": "required",
+      "description": "Keep the rest of each line in the Nth field.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field."
+      ]
+    },
+    {
+      "name": "table-hide",
+      "aliases": [
+        "-H",
+        "--table-hide"
+      ],
+      "value": "required",
+      "description": "Hide selected columns.",
+      "short": "H",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -H, --table-hide=LIST          Hide selected columns."
+      ]
+    },
+    {
+      "name": "table-right",
+      "aliases": [
+        "-R",
+        "--table-right"
+      ],
+      "value": "required",
+      "description": "Right-align selected columns.",
+      "short": "R",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -R, --table-right=LIST         Right-align selected columns."
+      ]
+    },
+    {
+      "name": "table-order",
+      "aliases": [
+        "-O",
+        "--table-order"
+      ],
+      "value": "required",
+      "description": "Move the listed columns to the front.",
+      "short": "O",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -O, --table-order=LIST         Move the listed columns to the front."
+      ]
+    },
+    {
+      "name": "keep-empty-lines",
+      "aliases": [
+        "-L",
+        "--keep-empty-lines",
+        "--table-empty-lines"
+      ],
+      "value": "none",
+      "description": "Keep blank input lines.",
+      "short": "L",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -L, --keep-empty-lines         Keep blank input lines."
+      ],
+      "parser_spellings": true
+    },
+    {
       "name": "help",
       "aliases": [
+        "-h",
         "--help"
       ],
       "value": "none",
@@ -102,8 +252,24 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help                 display this help and exit"
-      ]
+        "  -h, --help                     Display this help and exit."
+      ],
+      "short": "h"
+    },
+    {
+      "name": "upstream-version",
+      "aliases": [
+        "-V"
+      ],
+      "value": "none",
+      "description": "Show the util-linux compatibility version.",
+      "short": "V",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -V                             Show the util-linux compatibility version."
+      ],
+      "parser_spellings": true
     },
     {
       "name": "version",
@@ -111,11 +277,11 @@
         "--version"
       ],
       "value": "none",
-      "description": "Show help / package version.",
+      "description": "Show the package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version              display version and exit"
+        "      --version                  Show the package version."
       ]
     }
   ],
@@ -129,7 +295,17 @@
         "output-separator",
         "output-width",
         "fillrows",
+        "json",
+        "table-name",
+        "table-columns",
+        "table-noheadings",
+        "table-columns-limit",
+        "table-hide",
+        "table-right",
+        "table-order",
+        "keep-empty-lines",
         "help",
+        "upstream-version",
         "version"
       ]
     }

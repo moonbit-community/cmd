@@ -10,7 +10,7 @@ async fn table(
         snapshot.append(line, separator~)
       }
       snapshot.finish()
-      snapshot.render_table(writer, output_separator)
+      snapshot.render_table(writer, output_separator) |> ignore
       false
     })
   })
@@ -153,7 +153,7 @@ async test "column formats the consumed snapshot after source mutation" {
       }
       snapshot.finish()
       @fs.write_text(path, "changed after the first pass\n")
-      snapshot.render_table(writer, "  ")
+      snapshot.render_table(writer, "  ") |> ignore
       false
     })
   })

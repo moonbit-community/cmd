@@ -100,3 +100,37 @@ async test "column ingest rejects offset overflow before modifying pending bytes
     false
   })
 }
+
+///|
+async test "column limits preserve the unsplit field in cached plans and retain blank records at a page boundary" {
+  let first = "x".repeat(65530)
+  let input = @io.MemoryReader(writer => {
+    @io.Utf8Writer(writer).write(first + ":ab:cd\n  \n")
+  })
+  defer input.close()
+  let _ = with_snapshot(
+    table=true,
+    separator=Some(":"),
+    limit=2,
+    keep_empty=true,
+    snapshot => {
+      snapshot.consume(input)
+      snapshot.finish()
+      assert_eq(snapshot.records, 2L)
+      assert_eq(snapshot.size, 65536L)
+      assert_eq(snapshot.widths, [65530, 5])
+      assert_true(snapshot.field_plans.contains(0L))
+      assert_eq(snapshot.record_bytes(1L), b""[:])
+      let output = @io.MemoryReader(writer => {
+        let options = {
+          ..@layout.TableOptions::new(),
+          hide: Some(@layout.ColumnSelection::parse("1")),
+        }
+        assert_true(snapshot.render_table(writer, "|", options~))
+      })
+      defer output.close()
+      assert_eq(@io.Utf8Reader(output).read_all(), "ab:cd\n\n")
+      false
+    },
+  )
+}
