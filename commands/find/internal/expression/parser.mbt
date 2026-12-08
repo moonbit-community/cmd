@@ -96,6 +96,7 @@ pub(all) struct Parser {
   mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
+  roots : Array[String]
   open_output : async (String) -> Output
   read_identity : async (String, Bool) -> @xfs.FileIdentity
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
@@ -339,19 +340,20 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     }
     "-path" | "-wholename" | "-ipath" | "-iwholename" => {
       let pattern = self.operand(token)
-      if self.warnings is Warn && pattern.has_suffix("/") {
+      let glob = glob_regex(
+        pattern,
+        insensitive=token == "-ipath" || token == "-iwholename",
+      )
+      if !(self.warnings is Posix) &&
+        pattern.has_suffix("/") &&
+        !self.roots.any(root => glob.matches(root)) {
         (self.warn)(
           @utf8.encode(
             "\{token} \{pattern} will not match anything because it ends with /.",
           ),
         )
       }
-      Path(
-        glob_regex(
-          pattern,
-          insensitive=token == "-ipath" || token == "-iwholename",
-        ),
-      )
+      Path(glob)
     }
     "-warn" | "-nowarn" => {
       if !(self.warnings is Posix) {

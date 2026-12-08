@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.22 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and misleading name or path patterns.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.23 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.22 metadata contract",
-      "expected_stdout_text": "find 0.2.22\n",
+      "source_version": "workspace cli/find@0.2.23 metadata contract",
+      "expected_stdout_text": "find 0.2.23\n",
       "expected_stderr_text": ""
     },
     {
@@ -28612,6 +28612,533 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "find: error: the format directive `%\u0000' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-path-root-default-warning",
+      "command": "find",
+      "args": [
+        "Dir",
+        "-path",
+        "other/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path other/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-nowarn-warning",
+      "command": "find",
+      "args": [
+        "Dir",
+        "-nowarn",
+        "-ipath",
+        "other/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "nowarn",
+        "ipath"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -ipath other/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-literal",
+      "command": "find",
+      "args": [
+        "Dir/",
+        "-warn",
+        "-path",
+        "Dir/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "path"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Dir/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-path-root-wildcard-all-roots",
+      "command": "find",
+      "args": [
+        "else",
+        "Dir/",
+        "-warn",
+        "-wholename",
+        "D[ai]?/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path",
+        "warn"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Dir/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-path-root-case-fold",
+      "command": "find",
+      "args": [
+        "Dir/",
+        "-ipath",
+        "dir/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ipath"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Dir/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-path-root-case-sensitive-miss",
+      "command": "find",
+      "args": [
+        "Dir/",
+        "-path",
+        "dir/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path dir/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-folded-alias",
+      "command": "find",
+      "args": [
+        "Dir/",
+        "-warn",
+        "-iwholename",
+        "d*/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ipath",
+        "warn"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Dir/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-path-root-no-trailing-root",
+      "command": "find",
+      "args": [
+        "Dir",
+        "-warn",
+        "-path",
+        "*/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path",
+        "warn"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path */ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-file-list",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "list",
+        "-path",
+        "Dir/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        },
+        {
+          "path": "list",
+          "content_text": "Dir/\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "files0-from",
+        "path"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Dir/\n",
+      "expected_stderr_text": "find: warning: -path Dir/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-stdin-list",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "-",
+        "-ipath",
+        "dir/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "files0-from",
+        "ipath"
+      ],
+      "stdin_text": "Dir/\u0000",
+      "expected_status": 0,
+      "expected_stdout_text": "Dir/\n",
+      "expected_stderr_text": "find: warning: -ipath dir/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-unset-root",
+      "command": "find",
+      "args": [
+        "-maxdepth",
+        "0",
+        "-path",
+        "./"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path",
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path ./ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-posix",
+      "command": "find",
+      "args": [
+        "Dir",
+        "-warn",
+        "-ipath",
+        "missing/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ipath",
+        "warn"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-path-root-unreachable",
+      "command": "find",
+      "args": [
+        "Dir",
+        "-true",
+        "-o",
+        "-path",
+        "miss/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path",
+        "true",
+        "or"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Dir\n",
+      "expected_stderr_text": "find: warning: -path miss/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-path-root-error-order",
+      "command": "find",
+      "args": [
+        "Dir",
+        "-path",
+        "bad/",
+        "-not-valid"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path bad/ will not match anything because it ends with /.\nfind: unknown predicate `-not-valid'\n"
+    },
+    {
+      "id": "upstream-find-path-root-missing-root",
+      "command": "find",
+      "args": [
+        "absent/",
+        "-warn",
+        "-path",
+        "ab*/"
+      ],
+      "files": [
+        {
+          "path": "Dir",
+          "kind": "directory"
+        },
+        {
+          "path": "else",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "path",
+        "warn"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'absent/': No such file or directory\n"
     }
   ]
 }

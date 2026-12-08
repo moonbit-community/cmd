@@ -76,7 +76,7 @@ Under `-L`, `-delete` can remove children through a link to a directory. Removin
 
 `-regex` and `-iregex` match the entire displayed path, including the starting path. `-regextype` selects a syntax for subsequent regular expressions. The initial Emacs syntax excludes newline from `.`. Explicit `findutils-default` includes it. C locales match bytes and UTF-8 locales match characters.
 
-`-warn` and `-nowarn` take effect from left to right. `-warn` reports global options placed after an expression, `-d`, and misleading name or path patterns. MoonX defaults to quiet output. Setting `POSIXLY_CORRECT` suppresses these warnings for the whole invocation.
+`-warn` and `-nowarn` take effect from left to right. `-warn` reports global options placed after an expression, `-d`, and name patterns containing a slash. MoonX defaults to quiet output for those warnings. A path pattern ending in `/` warns unless its glob matches a command-line starting point. This check also runs under `-nowarn` and when roots come from `-files0-from`. Setting `POSIXLY_CORRECT` suppresses these warnings for the whole invocation.
 
 A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 

@@ -240,9 +240,11 @@ fn find_parser(
   outputs : FindOutputs,
   pins : Array[@xfs.File],
   links~ : @expression.LinkMode = Physical,
+  roots~ : Array[String] = [],
 ) -> Parser {
   {
     tokens,
+    roots,
     links,
     dialect: Emacs,
     warnings: if @env.get_env_var("POSIXLY_CORRECT") is Some(_) {
@@ -311,7 +313,13 @@ async fn run_find(
   }
   let pins : Array[@xfs.File] = []
   defer pins.each(file => file.close())
-  let parser = find_parser(args[pos:].to_owned(), outputs, pins, links~)
+  let parser = find_parser(
+    args[pos:].to_owned(),
+    outputs,
+    pins,
+    links~,
+    roots=paths,
+  )
   let expression = parser.parse()
   if parser.actions.any(a => a is Delete) &&
     !parser.explicit_depth &&

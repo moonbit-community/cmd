@@ -103,6 +103,7 @@ pub(all) struct Parser {
   mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
+  roots : Array[String]
   open_output : async (String) -> Output
   read_identity : async (String, Bool) -> @fs.FileIdentity
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
