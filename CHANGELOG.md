@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Development `find -daystart` uses the local midnight boundary for subsequent time predicates.
+
 - Development `find` implements `-warn` and `-nowarn` and checks the decimal grammar and range for `-mindepth` and `-maxdepth`.
 
 - Development `find` supports `-ignore_readdir_race` and `-noignore_readdir_race` and observes metadata changes made by earlier actions on listed files.

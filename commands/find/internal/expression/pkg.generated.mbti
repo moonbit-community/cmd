@@ -94,6 +94,7 @@ pub(all) struct Parser {
   mut files_from : String?
   path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
+  mut daystart : @fsops.FileTimestamp?
   mut pos : Int32
   mut min_depth : Int32
   mut max_depth : Int32

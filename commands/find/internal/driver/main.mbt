@@ -245,6 +245,7 @@ fn find_parser(
     ignore_race: false,
     pos: 0,
     now: @fsops.current_timestamp(),
+    daystart: None,
     min_depth: 0,
     max_depth: 0x7FFFFFFF,
     depth_first: false,

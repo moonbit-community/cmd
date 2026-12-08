@@ -93,6 +93,7 @@ pub(all) struct Parser {
   mut files_from : String?
   path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
+  mut daystart : @fsops.FileTimestamp?
   mut pos : Int32
   mut min_depth : Int32
   mut max_depth : Int32
@@ -296,6 +297,7 @@ async fn Parser::newer(
 
 ///|
 async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
+  let time_origin = self.daystart.unwrap_or(self.now)
   if token.has_prefix("-newer") && token.length() == 8 {
     let source = timestamp_kind(token.get_char(6).unwrap())
     let reference = timestamp_kind(token.get_char(7).unwrap())
@@ -348,29 +350,32 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     "-mtime" =>
       TimeAge(
         ModificationTime,
-        parse_time_test(self.operand(token), self.now, 86400L),
+        parse_time_test(self.operand(token), time_origin, 86400L),
       )
     "-mmin" =>
       TimeAge(
         ModificationTime,
-        parse_time_test(self.operand(token), self.now, 60L),
+        parse_time_test(self.operand(token), time_origin, 60L),
       )
     "-atime" =>
       TimeAge(
         AccessTime,
-        parse_time_test(self.operand(token), self.now, 86400L),
+        parse_time_test(self.operand(token), time_origin, 86400L),
       )
     "-amin" =>
-      TimeAge(AccessTime, parse_time_test(self.operand(token), self.now, 60L))
+      TimeAge(
+        AccessTime,
+        parse_time_test(self.operand(token), time_origin, 60L),
+      )
     "-ctime" =>
       TimeAge(
         StatusChangeTime,
-        parse_time_test(self.operand(token), self.now, 86400L),
+        parse_time_test(self.operand(token), time_origin, 86400L),
       )
     "-cmin" =>
       TimeAge(
         StatusChangeTime,
-        parse_time_test(self.operand(token), self.now, 60L),
+        parse_time_test(self.operand(token), time_origin, 60L),
       )
     "-samefile" =>
       SameFile((self.read_identity)(self.operand(token), self.links.follows(0)))
@@ -487,7 +492,7 @@ pub async fn Parser::parse(self : Parser) -> Expression {
     }
     previous = token
     match token {
-      "-warn" | "-nowarn" | "-follow" => ()
+      "-warn" | "-nowarn" | "-follow" | "-daystart" => ()
       "-noleaf"
       | "-mindepth"
       | "-maxdepth"
@@ -504,10 +509,20 @@ pub async fn Parser::parse(self : Parser) -> Expression {
       _ => if first_argument is None { first_argument = Some(token) }
     }
     let kind : TermKind = match token {
-      "-files0-from" => {
-        self.files_from = Some(self.operand(token))
-        // This option adds no expression term. GNU uses its spelling when
-        // diagnosing the preceding operator.
+      "-files0-from" | "-daystart" => {
+        if token == "-files0-from" {
+          self.files_from = Some(self.operand(token))
+        } else if self.daystart is None {
+          let start = @time_zone.load(fallback_utc=true).at_unix(
+            self.now.seconds,
+          ) catch {
+            // GNU falls back to UTC when local time cannot be determined.
+            _ => @time.unix(self.now.seconds)
+          }
+          self.daystart = Some(daystart_origin(start))
+        }
+        // These options add no expression term. GNU uses the last spelling
+        // when diagnosing the preceding operator.
         if terms.last() is Some(last) {
           last.spelling = token
         }

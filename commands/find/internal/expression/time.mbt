@@ -6,6 +6,16 @@ pub(all) struct TimeTest {
 }
 
 ///|
+/// The offset in effect at startup determines GNU's midnight on DST change days.
+fn daystart_origin(start : @time.ZonedDateTime) -> @fsops.FileTimestamp {
+  let elapsed = start.hour() * 3600 + start.minute() * 60 + start.second()
+  {
+    seconds: start.to_unix_second() - elapsed.to_int64() + 86400L,
+    nanoseconds: 0,
+  }
+}
+
+///|
 fn parse_time_number(text : String) -> (Comparison, Double) raise ParseError {
   let (comparison, raw) = parse_comparison(text)
   let (parsed, consumed, range_error) = @numfmt.parse_prefix(raw, Binary64)

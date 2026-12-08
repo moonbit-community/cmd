@@ -50,6 +50,7 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-noignore_readdir_race` | Report entries that disappear before stat or deletion (default). |
 | `-warn` | Enable warnings for following arguments. |
 | `-nowarn` | Silence subsequent optional warnings. |
+| `-daystart` | Measure subsequent file ages from the current local day. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -79,6 +80,6 @@ A comma evaluates its left and right expressions in order for each entry. Its re
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, numeric inode and permission predicates require additional filesystem metadata.
-- Time predicates use the supported millisecond clock and bounded thresholds.
+- `-daystart` changes later access, modification and status-change age tests. Day zero starts at local midnight. Minute counts use the end of that 24-hour day. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
