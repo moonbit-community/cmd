@@ -314,6 +314,11 @@ async fn run_layout(
           settings.output_separator,
           options=settings.table,
           json_name?,
+          header_interval=if settings.repeat_header && settings.width > 0 {
+            terminal_dimension("LINES", 24)
+          } else {
+            0
+          },
         )
       } else if !table {
         snapshot.render_grid(output, settings.width, settings.mode is Rows)

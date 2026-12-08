@@ -13,6 +13,9 @@ priv struct TableRenderer {
   snapshot : Snapshot
   table : @layout.Table
   separator : Bytes
+  walk : @layout.TreeWalk?
+  header_interval : Int64
+  mut next_header : Int64
   mut record : Int64
   mut row : @layout.Row?
 }
@@ -28,26 +31,37 @@ fn TableRenderer::fill(
         if !row.fill(output, limit=TABLE_BATCH_SIZE) {
           return Full
         }
-        self.record += 1
         self.row = None
       }
       None => {
         if self.record == self.snapshot.records {
           return Finished
         }
-        guard self.snapshot.cached_record_bytes(self.record) is Some(data) else {
-          return MissingPage(self.record)
+        if self.record == self.next_header && self.header_interval > 0 {
+          self.next_header += self.header_interval
+          self.row = self.table.heading(self.separator)
+          continue
+        }
+        let record = if self.walk is Some(walk) {
+          walk.next().unwrap().to_int64()
+        } else {
+          self.record
+        }
+        self.record += 1
+        guard self.snapshot.cached_record_bytes(record) is Some(data) else {
+          return MissingPage(record)
         }
         self.row = Some(
           self.snapshot.table_row(
             self.table,
             data,
             self.separator,
-            if data.length() >= 1024 {
-              self.snapshot.field_plans.get(self.record)
+            if data.length() >= FIELD_PLAN_MIN_ROW_BYTES {
+              self.snapshot.field_plans.get(record)
             } else {
               None
             },
+            walk=self.walk,
           ),
         )
       }
@@ -63,6 +77,7 @@ async fn Snapshot::render_table(
   output_separator : String,
   options~ : @layout.TableOptions = @layout.TableOptions::new(),
   json_name? : String,
+  header_interval~ : Int32 = 0,
 ) -> Bool {
   if self.records == 0L {
     return true
@@ -71,31 +86,53 @@ async fn Snapshot::render_table(
   if self.widths.is_empty() && options.names.unwrap_or([]).is_empty() {
     return false
   }
+  let walk = if table.tree_builder(text=json_name is None) is Some(builder) {
+    for record = 0L; record < self.records; record = record + 1 {
+      builder.add(self.record_fields(record))
+    }
+    Some(builder.finish().walk())
+  } else {
+    None
+  }
   if json_name is Some(name) {
     let json = table.json(name, options.names.unwrap())
     output.write(@utf8.encode(json.opening))
+    let mut previous_depth = -1
     for record = 0L; record < self.records; record = record + 1 {
-      if record > 0 {
+      let (index, depth, children) = if walk is Some(walk) {
+        let index = walk.next().unwrap()
+        (index.to_int64(), walk.depth(), walk.has_children())
+      } else {
+        (record, 0, false)
+      }
+      if previous_depth >= depth {
+        close_json_parents(output, previous_depth, depth)
         output.write(b",{")
       }
-      let data = self.record_bytes(record)
-      let fields = self.table_fields(data, self.field_plans.get(record))
-      output.write(@utf8.encode(json.record(fields)))
+      output.write(
+        @utf8.encode(json.record(self.record_fields(index), depth~, children~)),
+      )
+      previous_depth = depth
     }
+    close_json_parents(output, previous_depth, 0)
     output.write(b"\n   ]\n}\n")
     return true
   }
   let separator = @utf8.encode(output_separator)
   let header = table.heading(separator)
+  let interval = if header is Some(_) && walk is None {
+    header_interval.to_int64()
+  } else {
+    0L
+  }
   let renderer : TableRenderer = {
     snapshot: self,
     table,
     separator,
-    record: if header is Some(_) {
-      -1L
-    } else {
-      0L
-    },
+    walk,
+    header_interval: interval,
+    next_header: interval,
+    record: 0L,
     row: header,
   }
   let batch = @buffer.Buffer(capacity=TABLE_BATCH_SIZE)
@@ -108,6 +145,7 @@ async fn Snapshot::render_table(
             self.record_bytes(record),
             renderer.separator,
             self.field_plans.get(record),
+            walk~,
           ),
         )
       Full => {
@@ -122,5 +160,17 @@ async fn Snapshot::render_table(
         break true
       }
     }
+  }
+}
+
+///|
+async fn close_json_parents(
+  output : &@io.BinaryWriter,
+  from : Int32,
+  to : Int32,
+) -> Unit {
+  for depth = from; depth > to; depth = depth - 1 {
+    let indent = "      ".repeat(depth)
+    output.write(@utf8.encode("\n" + indent + "   ]\n" + indent + "}"))
   }
 }

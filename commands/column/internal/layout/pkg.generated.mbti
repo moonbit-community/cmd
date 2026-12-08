@@ -35,12 +35,17 @@ pub struct JsonTable {
   opening : String
   // private fields
 }
-pub fn JsonTable::record(Self, Array[Field]) -> String
+pub fn JsonTable::record(Self, Array[Field], depth? : Int32, children? : Bool) -> String
 
 pub struct Row {
   // private fields
 }
 pub fn Row::fill(Self, @buffer.Buffer, limit~ : Int32) -> Bool
+
+pub struct RowTree {
+  // private fields
+}
+pub fn RowTree::walk(Self) -> TreeWalk
 
 pub struct Separator {
   // private fields
@@ -56,6 +61,7 @@ pub fn Table::heading(Self, Bytes) -> Row?
 pub fn Table::json(Self, String, Array[String]) -> JsonTable
 pub fn Table::new(Array[Int32], TableOptions, profile~ : @textwidth.Profile) -> Self raise Failure
 pub fn Table::row(Self, Array[Field], Bytes) -> Row
+pub fn Table::tree_builder(Self, text~ : Bool) -> TreeBuilder?
 
 pub(all) struct TableOptions {
   names : Array[String]?
@@ -63,8 +69,29 @@ pub(all) struct TableOptions {
   hide : ColumnSelection?
   right : ColumnSelection?
   order : Array[String]?
+  tree : TreeOptions?
 }
 pub fn TableOptions::new() -> Self
+
+pub struct TreeBuilder {
+  // private fields
+}
+pub fn TreeBuilder::add(Self, Array[Field]) -> Unit
+pub fn TreeBuilder::finish(Self) -> RowTree
+
+pub(all) struct TreeOptions {
+  column : String
+  id : String
+  parent : String
+}
+
+pub struct TreeWalk {
+  // private fields
+}
+pub fn TreeWalk::decorate(Self, Array[Field], profile~ : @textwidth.Profile) -> Unit
+pub fn TreeWalk::depth(Self) -> Int32
+pub fn TreeWalk::has_children(Self) -> Bool
+pub fn TreeWalk::next(Self) -> Int32?
 
 // Type aliases
 

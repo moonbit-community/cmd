@@ -1,18 +1,11 @@
 ///|
 pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
-  let width = @string.parse_int(@env.get_env_var("COLUMNS").unwrap_or("80")) catch {
-    _ => 80
-  }
   let profile = @textwidth.current()
   let (settings, operands) = match
     parse_request(
       args,
-      if width > 0 {
-        width
-      } else {
-        80
-      },
+      terminal_dimension("COLUMNS", 80),
       posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
       profile~,
     ) {
@@ -51,5 +44,21 @@ pub async fn run_main() -> Unit {
   }
   if failed {
     @env.exit(1)
+  }
+}
+
+///|
+fn terminal_dimension(name : String, fallback : Int32) -> Int32 {
+  guard @env.get_env_var(name) is Some(value) else { return fallback }
+  let text = value.trim_start(chars=" \t\r\n\u000b\u000c")
+  let digits = if text.has_prefix("+") { text[1:] } else { text }
+  guard !digits.is_empty() && digits.iter().all(c => c.is_ascii_digit()) else {
+    return fallback
+  }
+  let size = @string.parse_int(digits, radix=10) catch { _ => return fallback }
+  if size > 0 {
+    size
+  } else {
+    fallback
   }
 }

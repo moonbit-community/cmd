@@ -9,6 +9,7 @@ moonx cli/column -t input.txt
 
 moonx cli/column -t -s : -N Name,Count -R Count records.txt
 moonx cli/column -J -s : -N Name,Count -n inventory records.txt
+moonx cli/column -N ID,Parent,Name -r Name -i ID -p Parent -H ID,Parent nodes.txt
 ```
 
 Read files or stdin. Grid mode arranges entries using the selected output width. In table mode, `-l 2` keeps the remainder of each line in the second field, including its original separators.
@@ -33,6 +34,10 @@ Read files or stdin. Grid mode arranges entries using the selected output width.
 | `-H VALUE`, `--table-hide VALUE` | Hide selected columns. |
 | `-R VALUE`, `--table-right VALUE` | Right-align selected columns. |
 | `-O VALUE`, `--table-order VALUE` | Move the listed columns to the front. |
+| `-r VALUE`, `--tree VALUE` | Show the parent-child hierarchy in this column. |
+| `-i VALUE`, `--tree-id VALUE` | Use this column as the row identifier. |
+| `-p VALUE`, `--tree-parent VALUE` | Use this column as the parent identifier. |
+| `-e`, `--table-header-repeat` | Repeat the headings on each page of a text table. |
 | `-L`, `--keep-empty-lines`, `--table-empty-lines` | Keep blank input lines. |
 | `-h`, `--help` | Show help. |
 | `-V` | Show the util-linux compatibility version. |
@@ -49,6 +54,8 @@ Build from source with the MoonBit 1.0 RC1 toolchain.
 - `-H`, `-R` and `-O` accept column names and one-based positions. For hiding and alignment, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
 - JSON lowercases ASCII letters in keys. Empty and missing fields are `null`. Supply a name for every input column or use `-H -` to hide extra fields.
 - `-V` prints the util-linux compatibility version. `--version` prints the package version.
-- Grid width defaults to `COLUMNS` or 80. Large inputs use temporary spool files. Tree display, column property definitions, header repetition and width-dependent table wrapping remain outside the supported profile.
+- Trees match parent and row IDs across all input files. Roots and siblings retain input order. Unmatched parents produce roots, and links that would create a cycle are skipped. JSON nests descendants in a `children` array.
+- `-e` repeats headings in flat text tables every `LINES` data rows (default 24). `-c unlimited` disables repetition for redirected output.
+- Grid width defaults to `COLUMNS` or 80. Large inputs use temporary spool files. Column property definitions and width-dependent table wrapping remain outside the supported profile.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

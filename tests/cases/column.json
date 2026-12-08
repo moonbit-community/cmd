@@ -173,14 +173,14 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "column 0.1.13\n",
+      "expected_stdout_text": "column 0.1.14\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/column@0.1.13 metadata contract",
+      "source_version": "workspace cli/column@0.1.14 metadata contract",
       "aliases": [
         "release-metadata-column-version"
       ]
@@ -493,8 +493,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/column@0.1.13 metadata contract",
-      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+      "source_version": "workspace cli/column@0.1.14 metadata contract",
+      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1748,8 +1748,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/column@0.1.13 metadata contract",
-      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+      "source_version": "workspace cli/column@0.1.14 metadata contract",
+      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1836,6 +1836,1183 @@
       ],
       "source_version": "util-linux 2.40",
       "oracle": true
+    },
+    {
+      "id": "upstream-column-tree-forest-order",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": "4 2 twig\n1 0 root\n3 1 east\n2 1 west\n5 3 leaf\n6 9 loose\n7 2 limb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1  0  root\n3  1  |-east\n5  3  | `-leaf\n2  1  `-west\n4  2    |-twig\n7  2    `-limb\n6  9  loose\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-utf8",
+      "command": "column",
+      "args": [
+        "-r3",
+        "-i1",
+        "-p2"
+      ],
+      "stdin_text": "2 1 中\n1 0 城\n3 1 左\n4 2 右\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1  0  城\n2  1  ├─中\n4  2  │ └─右\n3  1  └─左\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-child-before-parent",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-O",
+        "Name,ID",
+        "-o",
+        "|",
+        "-R",
+        "Name"
+      ],
+      "stdin_text": "4 2 twig\n1 0 root\n3 1 east\n2 1 west\n5 3 leaf\n6 9 loose\n7 2 limb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "table-order",
+        "table-right"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "    Name|ID|Parent\n    root|1 |0\n  |-east|3 |1\n| `-leaf|5 |3\n  `-west|2 |1\n  |-twig|4 |2\n  `-limb|7 |2\n   loose|6 |9\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-hidden-keys",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-H",
+        "ID,Parent"
+      ],
+      "stdin_text": "4 2 twig\n1 0 root\n3 1 east\n2 1 west\n5 3 leaf\n6 9 loose\n7 2 limb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Name\nroot\n|-east\n| `-leaf\n`-west\n  |-twig\n  `-limb\nloose\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-hidden-display",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-H",
+        "Name"
+      ],
+      "stdin_text": "4 2 twig\n1 0 root\n3 1 east\n2 1 west\n5 3 leaf\n6 9 loose\n7 2 limb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ID  Parent\n1   0\n3   1\n5   3\n2   1\n4   2\n7   2\n6   9\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-duplicate-parent",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": "x 0 old\nc x child\nx 0 new\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x  0  old\nx  0  new\nc  x  `-child\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-cycle",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": "a b first\nb a second\nc a child\nd d self\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a  b  first\nb  a  |-second\nc  a  `-child\nd  d  self\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-duplicate-ancestor",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": "r 0 first\nc r child\nr c duplicate\no r other\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "r  0  first\nc  r  `-child\nr  c    `-duplicate\no  r      `-other\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-missing-field",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2",
+        "-o",
+        "|"
+      ],
+      "stdin_text": "1 0 R\n2 1\n3 1 X\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1|0|R\n2|1||-\n3|1|`-X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-empty-key",
+      "command": "column",
+      "args": [
+        "-s",
+        ":",
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": ":foo:empty\nx::C\n::D\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "   foo  empty\n        `-D\nx         `-C\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-kept-blank",
+      "command": "column",
+      "args": [
+        "-s",
+        ":",
+        "-L",
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": ":none:root\n\np::kid\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "   none  root\np        `-kid\n         \n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-relative-column",
+      "command": "column",
+      "args": [
+        "-s",
+        ":",
+        "-N",
+        "A,B,C",
+        "-r",
+        "-1",
+        "-i",
+        "1",
+        "-p",
+        "2",
+        "-H",
+        "-",
+        "-o",
+        "/"
+      ],
+      "stdin_text": "1::this:extra\n2:1:that:hidden\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A/B/C\n1/ /this\n2/1/`-that\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-last-argument",
+      "command": "column",
+      "args": [
+        "-r3",
+        "-p2",
+        "-ix",
+        "-i1",
+        "-r2",
+        "-r3"
+      ],
+      "stdin_text": "1 0 A\n2 1 B\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1  0  A\n2  1  `-B\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-override-fillrows",
+      "command": "column",
+      "args": [
+        "-x",
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2"
+      ],
+      "stdin_text": "4 2 twig\n1 0 root\n3 1 east\n2 1 west\n5 3 leaf\n6 9 loose\n7 2 limb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1  0  root\n3  1  |-east\n5  3  | `-leaf\n2  1  `-west\n4  2    |-twig\n7  2    `-limb\n6  9  loose\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-parent-only-grid",
+      "command": "column",
+      "args": [
+        "-p",
+        "unused",
+        "-i",
+        "also-unused",
+        "-c8"
+      ],
+      "stdin_text": "aa\nbb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aa\nbb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-missing-keys",
+      "command": "column",
+      "args": [
+        "-r",
+        "bad"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: options --tree-id and --tree-parent are required for tree formatting\n"
+    },
+    {
+      "id": "upstream-column-tree-bad-display",
+      "command": "column",
+      "args": [
+        "-r",
+        "invalid",
+        "-i",
+        "bad-id",
+        "-p",
+        "bad-parent"
+      ],
+      "stdin_text": "a b c\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: undefined column name 'invalid'\n"
+    },
+    {
+      "id": "upstream-column-tree-bad-parent",
+      "command": "column",
+      "args": [
+        "-r1",
+        "-i",
+        "bad-id",
+        "-p",
+        "bad-parent"
+      ],
+      "stdin_text": "a b c\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: undefined column name 'bad-parent'\n"
+    },
+    {
+      "id": "upstream-column-tree-undefined-id",
+      "command": "column",
+      "args": [
+        "-r2",
+        "-p1",
+        "-i0"
+      ],
+      "stdin_text": "a b\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: undefined column name '0'\n"
+    },
+    {
+      "id": "upstream-column-tree-validate-empty",
+      "command": "column",
+      "args": [
+        "-r",
+        "X",
+        "-i",
+        "Y",
+        "-p",
+        "Z"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-json",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-J",
+        "-n",
+        "Forest"
+      ],
+      "stdin_text": "2 1 c\n3 0 s\n1 0 r\n4 2 d\n5 1 b\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "json"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"forest\": [\n      {\n         \"id\": \"3\",\n         \"parent\": \"0\",\n         \"name\": \"s\"\n      },{\n         \"id\": \"1\",\n         \"parent\": \"0\",\n         \"name\": \"r\",\n         \"children\": [\n            {\n               \"id\": \"2\",\n               \"parent\": \"1\",\n               \"name\": \"c\",\n               \"children\": [\n                  {\n                     \"id\": \"4\",\n                     \"parent\": \"2\",\n                     \"name\": \"d\"\n                  }\n               ]\n            },{\n               \"id\": \"5\",\n               \"parent\": \"1\",\n               \"name\": \"b\"\n            }\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-json-hidden-display",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-J",
+        "-H",
+        "Name",
+        "-O",
+        "Parent,ID"
+      ],
+      "stdin_text": "1 0 r\n2 1 c\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "json"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"parent\": \"0\",\n         \"id\": \"1\",\n         \"children\": [\n            {\n               \"parent\": \"1\",\n               \"id\": \"2\"\n            }\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-json-hidden-fields",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-J",
+        "-H",
+        "0"
+      ],
+      "stdin_text": "1 0 a\n2 1 b\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "json"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"children\": [\n            {\n\n            }\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-json-input-order",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-J"
+      ],
+      "stdin_text": "c r child\nr 0 orig\nr 0 last\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "json"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"id\": \"r\",\n         \"parent\": \"0\",\n         \"name\": \"orig\"\n      },{\n         \"id\": \"r\",\n         \"parent\": \"0\",\n         \"name\": \"last\",\n         \"children\": [\n            {\n               \"id\": \"c\",\n               \"parent\": \"r\",\n               \"name\": \"child\"\n            }\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-json-requires-names",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2",
+        "-J"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "json"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: option --table-columns or --table-column required for --json\n"
+    },
+    {
+      "id": "upstream-column-tree-json-empty",
+      "command": "column",
+      "args": [
+        "-JN",
+        "A,B",
+        "-r1",
+        "-p2",
+        "-i1"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "json"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-pages",
+      "command": "column",
+      "args": [
+        "-t",
+        "--table-header-repeat",
+        "-N",
+        "A,B"
+      ],
+      "stdin_text": "1 one\n2 two\n3 three\n4 four\n5 five\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "2"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A  B\n1  one\n2  two\nA  B\n3  three\n4  four\nA  B\n5  five\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-one-row",
+      "command": "column",
+      "args": [
+        "-te",
+        "-N",
+        "A"
+      ],
+      "stdin_text": "x\ny\nz\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A\nx\nA\ny\nA\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-blank",
+      "command": "column",
+      "args": [
+        "-teL",
+        "-N",
+        "A"
+      ],
+      "stdin_text": "x\n\ny\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A\nx\nA\n\nA\ny\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-unlimited",
+      "command": "column",
+      "args": [
+        "-te",
+        "-N",
+        "A",
+        "-c",
+        "unlimited"
+      ],
+      "stdin_text": "x\ny\nz\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A\nx\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-noheadings",
+      "command": "column",
+      "args": [
+        "-tde",
+        "-N",
+        "A"
+      ],
+      "stdin_text": "x\ny\nz\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x\ny\nz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-json",
+      "command": "column",
+      "args": [
+        "-JeN",
+        "A"
+      ],
+      "stdin_text": "x\ny\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat",
+        "json"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"a\": \"x\"\n      },{\n         \"a\": \"y\"\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-tree",
+      "command": "column",
+      "args": [
+        "-N",
+        "ID,Parent,Name",
+        "-r",
+        "Name",
+        "-i",
+        "ID",
+        "-p",
+        "Parent",
+        "-e"
+      ],
+      "stdin_text": "4 2 twig\n1 0 root\n3 1 east\n2 1 west\n5 3 leaf\n6 9 loose\n7 2 limb\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat",
+        "tree"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ID  Parent  Name\n1   0       root\n3   1       |-east\n5   3       | `-leaf\n2   1       `-west\n4   2         |-twig\n7   2         `-limb\n6   9       loose\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-header-repeat-fallback",
+      "command": "column",
+      "args": [
+        "-teN",
+        "A"
+      ],
+      "stdin_text": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "0"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-header-repeat"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\nA\n25\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-tree-invalid-before-order",
+      "command": "column",
+      "args": [
+        "-t",
+        "-N",
+        "A,B",
+        "-r",
+        "missing-tree",
+        "-i1",
+        "-p2",
+        "-O",
+        "bad-order"
+      ],
+      "stdin_text": "r c\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: undefined column name 'missing-tree'\n"
+    },
+    {
+      "id": "upstream-column-tree-hide-error-first",
+      "command": "column",
+      "args": [
+        "-t",
+        "-H",
+        "absent",
+        "-r1",
+        "-i1",
+        "-p2",
+        "-O",
+        "bad-order"
+      ],
+      "stdin_text": "r c\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: undefined column name 'absent'\n"
+    },
+    {
+      "id": "upstream-column-tree-input-files",
+      "command": "column",
+      "args": [
+        "--tree",
+        "3",
+        "--tree-id",
+        "1",
+        "--tree-parent",
+        "2",
+        "children",
+        "roots"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "children",
+          "content_text": "2 1 branch\n3 2 leaf\n"
+        },
+        {
+          "path": "roots",
+          "content_text": "1 0 root\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "tree",
+        "tree-id",
+        "tree-parent"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1  0  root\n2  1  `-branch\n3  2    `-leaf\n",
+      "expected_stderr_text": ""
     }
   ]
 }

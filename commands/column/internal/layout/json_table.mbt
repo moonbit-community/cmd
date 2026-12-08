@@ -34,14 +34,21 @@ pub fn Table::json(
 }
 
 ///|
-pub fn JsonTable::record(self : JsonTable, fields : Array[Field]) -> String {
+pub fn JsonTable::record(
+  self : JsonTable,
+  fields : Array[Field],
+  depth~ : Int32 = 0,
+  children~ : Bool = false,
+) -> String {
   let row = StringBuilder()
+  let indent = "      ".repeat(depth)
   for i, (source, key) in self.members {
     if i == 0 {
       row.write_char('\n')
     } else {
       row.write_string(",\n")
     }
+    row.write_string(indent)
     row.write_string(key)
     if fields.get(source) is Some(field) && !field.data.is_empty() {
       let value = @utf8.decode_lossy(field.data)
@@ -50,9 +57,22 @@ pub fn JsonTable::record(self : JsonTable, fields : Array[Field]) -> String {
       row.write_string("null")
     }
   }
-  if self.members.is_empty() {
+  if children {
+    if !self.members.is_empty() {
+      row.write_char(',')
+    }
     row.write_char('\n')
+    row.write_string(indent)
+    row.write_string("         \"children\": [\n")
+    row.write_string(indent)
+    row.write_string("            {")
+  } else {
+    if self.members.is_empty() {
+      row.write_char('\n')
+    }
+    row.write_char('\n')
+    row.write_string(indent)
+    row.write_string("      }")
   }
-  row.write_string("\n      }")
   row.to_string()
 }

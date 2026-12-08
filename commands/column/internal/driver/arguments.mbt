@@ -16,6 +16,7 @@ priv struct Settings {
   mut keep_empty : Bool
   mut table : @layout.TableOptions
   mut table_name : String?
+  mut repeat_header : Bool
 }
 
 ///|
@@ -68,7 +69,11 @@ fn parse_request(
     keep_empty: false,
     table: @layout.TableOptions::new(),
     table_name: None,
+    repeat_header: false,
   }
+  let mut tree_column : String? = None
+  let mut tree_id : String? = None
+  let mut tree_parent : String? = None
   let mut immediate : Request? = None
   let operands = @cli.scan_gnu_options(args, option_specs(), posix~, (
     name,
@@ -131,6 +136,10 @@ fn parse_request(
         }
       }
       ("keep-empty-lines", _) => settings.keep_empty = true
+      ("tree", _) => tree_column = value
+      ("tree-id", _) => tree_id = value
+      ("tree-parent", _) => tree_parent = value
+      ("table-header-repeat", _) => settings.repeat_header = true
       ("table-columns", Some(list)) =>
         settings.table = {
           ..settings.table,
@@ -162,6 +171,17 @@ fn parse_request(
   }
   if immediate is Some(request) {
     return request
+  }
+  if tree_column is Some(column) {
+    guard tree_id is Some(id) && tree_parent is Some(parent) else {
+      return Invalid(
+        "options --tree-id and --tree-parent are required for tree formatting",
+      )
+    }
+    settings.table = { ..settings.table, tree: Some({ column, id, parent, }), }
+    if !(settings.mode is JsonTable) {
+      settings.mode = Table
+    }
   }
   let table = settings.table
   if settings.mode is (Columns | Rows) &&

@@ -29,8 +29,8 @@ fn command_options(name : String) -> Array[String] {
       [
         "table", "separator", "output-separator", "output-width", "fillrows", "json",
         "table-name", "table-columns", "table-noheadings", "table-columns-limit",
-        "table-hide", "table-right", "table-order", "keep-empty-lines", "upstream-version",
-        "version",
+        "table-hide", "table-right", "table-order", "tree", "tree-id", "tree-parent",
+        "table-header-repeat", "keep-empty-lines", "upstream-version", "version",
       ]
     "comm" =>
       [

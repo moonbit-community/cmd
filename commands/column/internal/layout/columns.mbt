@@ -5,11 +5,19 @@ pub(all) struct TableOptions {
   hide : ColumnSelection?
   right : ColumnSelection?
   order : Array[String]?
+  tree : TreeOptions?
 }
 
 ///|
 pub fn TableOptions::new() -> TableOptions {
-  { names: None, noheadings: false, hide: None, right: None, order: None, }
+  {
+    names: None,
+    noheadings: false,
+    hide: None,
+    right: None,
+    order: None,
+    tree: None,
+  }
 }
 
 ///|
@@ -52,6 +60,7 @@ priv struct DisplayColumn {
 pub struct Table {
   priv columns : Array[DisplayColumn]
   priv headings : Array[Field]?
+  priv tree : TreeColumns?
 }
 
 ///|
@@ -197,6 +206,12 @@ pub fn Table::new(
   if options.right is Some(list) {
     selection.apply(list, right)
   }
+  let tree = options.tree.map(options => {
+    let column = selection.resolve(options.column)
+    let parent = selection.resolve(options.parent)
+    let id = selection.resolve(options.id)
+    (column, parent, id)
+  })
   let (labels, sources) = selection.order(options.order.unwrap_or([]))
   let headings : Array[Field]? = if options.names is Some(_) &&
     !options.noheadings {
@@ -225,7 +240,15 @@ pub fn Table::new(
       })
     }
   }
-  { columns, headings, }
+  let tree = tree.map(keys => {
+    let (label, parent, id) = keys
+    let display = columns
+      .iter()
+      .find_first(c => c.label == label)
+      .map(c => c.source)
+    TreeColumns::{ parent, id, display, }
+  })
+  { columns, headings, tree, }
 }
 
 ///|

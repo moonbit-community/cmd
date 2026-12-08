@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "column",
-  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:tree:0}}\n{{help:tree-id:0}}\n{{help:tree-parent:0}}\n{{help:table-header-repeat:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
   "catalog_options": [
     "table",
     "separator",
@@ -16,11 +16,15 @@
     "table-hide",
     "table-right",
     "table-order",
+    "tree",
+    "tree-id",
+    "tree-parent",
+    "table-header-repeat",
     "keep-empty-lines",
     "upstream-version",
     "version"
   ],
-  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","keep-empty-lines","help","upstream-version","version"],
+  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","tree","tree-id","tree-parent","table-header-repeat","keep-empty-lines","help","upstream-version","version"],
   "options": [
     {
       "name": "table",
@@ -225,6 +229,66 @@
       ]
     },
     {
+      "name": "tree",
+      "aliases": [
+        "-r",
+        "--tree"
+      ],
+      "value": "required",
+      "description": "Show the parent-child hierarchy in this column.",
+      "short": "r",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -r, --tree=COLUMN              Show the parent-child hierarchy in this column."
+      ]
+    },
+    {
+      "name": "tree-id",
+      "aliases": [
+        "-i",
+        "--tree-id"
+      ],
+      "value": "required",
+      "description": "Use this column as the row identifier.",
+      "short": "i",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -i, --tree-id=COLUMN           Use this column as the row identifier."
+      ]
+    },
+    {
+      "name": "tree-parent",
+      "aliases": [
+        "-p",
+        "--tree-parent"
+      ],
+      "value": "required",
+      "description": "Use this column as the parent identifier.",
+      "short": "p",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -p, --tree-parent=COLUMN       Use this column as the parent identifier."
+      ]
+    },
+    {
+      "name": "table-header-repeat",
+      "aliases": [
+        "-e",
+        "--table-header-repeat"
+      ],
+      "value": "none",
+      "description": "Repeat the headings on each page of a text table.",
+      "short": "e",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -e, --table-header-repeat      Repeat the headings on each page of a text table."
+      ]
+    },
+    {
       "name": "keep-empty-lines",
       "aliases": [
         "-L",
@@ -303,6 +367,10 @@
         "table-hide",
         "table-right",
         "table-order",
+        "tree",
+        "tree-id",
+        "tree-parent",
+        "table-header-repeat",
         "keep-empty-lines",
         "help",
         "upstream-version",
