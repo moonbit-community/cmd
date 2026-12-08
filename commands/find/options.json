@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:samefile:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:samefile:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -30,7 +30,9 @@
     "arguments",
     "logical",
     "follow",
-    "noleaf"
+    "noleaf",
+    "ignore-readdir-race",
+    "noignore-readdir-race"
   ],
   "readme_options": [
     "name",
@@ -53,7 +55,9 @@
     "arguments",
     "logical",
     "follow",
-    "noleaf"
+    "noleaf",
+    "ignore-readdir-race",
+    "noignore-readdir-race"
   ],
   "options": [
     {
@@ -100,7 +104,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -xtype TYPES  Test the other side of a symbolic link; a dangling link matches l."
+        "  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l."
       ]
     },
     {
@@ -611,6 +615,32 @@
       "allow_attached": false,
       "help_lines": [
         "  -noleaf  Traverse directories without relying on link counts."
+      ]
+    },
+    {
+      "name": "ignore-readdir-race",
+      "aliases": [
+        "-ignore_readdir_race"
+      ],
+      "value": "none",
+      "description": "Ignore missing entries during deferred stat and treat a missing deletion as successful.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful."
+      ]
+    },
+    {
+      "name": "noignore-readdir-race",
+      "aliases": [
+        "-noignore_readdir_race"
+      ],
+      "value": "none",
+      "description": "Report entries that disappear before stat or deletion (default).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -noignore_readdir_race  Report entries that disappear before stat or deletion (default)."
       ]
     }
   ],

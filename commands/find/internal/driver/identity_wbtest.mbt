@@ -3,7 +3,7 @@ test "find reports an unavailable file identity" {
   try require_identity(None) catch {
     err =>
       assert_eq(
-        identity_error_message(err),
+        metadata_message(err, "file identity"),
         "unsupported capability: file identity metadata",
       )
   } noraise {

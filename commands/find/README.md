@@ -46,6 +46,8 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-L` | Follow symbolic links throughout traversal. |
 | `-follow` | Follow links during traversal and in subsequent reference operands. |
 | `-noleaf` | Traverse directories without relying on link counts. |
+| `-ignore_readdir_race` | Ignore missing entries during deferred stat and treat a missing deletion as successful. |
+| `-noignore_readdir_race` | Report entries that disappear before stat or deletion (default). |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -62,6 +64,8 @@ Under `-L`, `-delete` can remove children through a link to a directory. Removin
 
 `-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 
+`-ignore_readdir_race` allows a file to disappear between directory enumeration and a metadata test. The test then returns false. A `-delete` on an already removed entry succeeds. Missing starting points and failures to open a directory still produce errors. `-noignore_readdir_race` restores the default error handling. The last setting applies to the whole traversal.
+
 A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
@@ -70,7 +74,7 @@ A comma evaluates its left and right expressions in order for each entry. Its re
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, inode and permission predicates require additional filesystem metadata.
+- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, numeric inode and permission predicates require additional filesystem metadata.
 - Time predicates use the supported millisecond clock and bounded thresholds.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

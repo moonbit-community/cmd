@@ -84,10 +84,16 @@ async fn Action::execute(
             directory.state = Unread
           }
         } else {
-          @fs.remove(entry.path)
+          @fs.remove(entry.path) catch {
+            @os_error.OSError(21, ..) if !(@async.platform is Windows) =>
+              @fs.rmdir(entry.path)
+            err => raise err
+          }
         }
         true
       } catch {
+        @os_error.OSError(_) as error if entry.ignore_race && error.is_ENOENT() =>
+          true
         @os_error.OSError(_) as error => {
           entry.failed = true
           @stdio.stderr.write(

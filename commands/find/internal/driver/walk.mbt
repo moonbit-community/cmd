@@ -42,14 +42,57 @@ async fn DirectoryVisit::names(
 }
 
 ///|
-fn push_children(
-  stack : Array[(String, Int32, Entry?)],
+async fn Entry::is_empty(self : Entry) -> Bool {
+  if self.kind == Some(Regular) {
+    return self.byte_size() == Some(0L)
+  }
+  guard self.kind == Some(Directory) else { return false }
+  let directory : DirectoryVisit = match self.directory {
+    Some(visit) => visit
+    // An earlier action may have replaced a listed file with a directory.
+    None =>
+      {
+        path: self.path,
+        read: path => @fswalk.read_directory(path),
+        state: Unread,
+      }
+  }
+  match directory.names(fresh=true) {
+    Some(names) => names.is_empty()
+    None => {
+      self.failed = true
+      false
+    }
+  }
+}
+
+///|
+priv enum Visit {
+  New(@fs.FileKind?)
+  Post(Entry)
+}
+
+///|
+async fn push_children(
+  stack : Array[(String, Int32, Visit)],
   path : String,
   depth : Int32,
   entries : Array[String],
+  remember_kinds : Bool,
 ) -> Unit {
   for index = entries.length(); index > 0; index = index - 1 {
-    stack.push((join_path(path, entries[index - 1]), depth + 1, None))
+    let child = join_path(path, entries[index - 1])
+    // A child process can replace a sibling between visits. Preserve the
+    // directory-entry type before handing control to those actions.
+    let kind = if remember_kinds {
+      Some(@fs.kind(child, follow_symlink=false)) catch {
+        @os_error.OSError(_) => None
+        err => raise err
+      }
+    } else {
+      None
+    }
+    stack.push((child, depth + 1, New(kind)))
   }
 }
 
@@ -58,16 +101,20 @@ async fn Entry::read(
   path : String,
   root : String,
   depth : Int32,
-  links : @expression.LinkMode,
-  need_identity : Bool,
+  hint : @fs.FileKind?,
+  parser : Parser,
+  needs : MetadataNeeds?,
   read_directory : async (String) -> Array[String],
 ) -> Entry {
   let lookup = find_lookup_path(path)
-  let follows_links = links.follows(depth)
+  let follows_links = parser.links.follows(depth)
   let mut failed = false
   let mut followed_link = false
   let kind = try {
-    let physical = @fs.kind(lookup, follow_symlink=false)
+    let physical = match hint {
+      Some(kind) => kind
+      None => @fs.kind(lookup, follow_symlink=false)
+    }
     if follows_links && physical == SymLink {
       followed_link = true
       Some(@fs.kind(lookup)) catch {
@@ -80,10 +127,12 @@ async fn Entry::read(
     }
   } catch {
     @os_error.OSError(_) as err if depth > 0 && !is_link_loop(err) => {
-      @stdio.stderr.write(
-        "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
-      )
-      failed = true
+      if !(parser.ignore_race && err.is_ENOENT()) {
+        @stdio.stderr.write(
+          "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
+        )
+        failed = true
+      }
       // An enumerated name can still match pathname predicates. A link with
       // a non-directory target component also retains its own stat fields.
       if follows_links && err.is_ENOTDIR() {
@@ -105,11 +154,9 @@ async fn Entry::read(
     follows_links,
     kind,
     failed,
-    identity: if need_identity && kind is Some(_) {
-      Deferred
-    } else {
-      Unused
-    },
+    ignore_race: parser.ignore_race,
+    pending_stat: needs,
+    identity: Unloaded,
     size: Unloaded,
     atime: Unloaded,
     mtime: Unloaded,
@@ -120,9 +167,10 @@ async fn Entry::read(
       None
     },
   }
-  if entry.identity is Deferred &&
+  if needs is Some(fields) &&
     (depth == 0 || kind == Some(Directory) || followed_link) {
-    entry.capture_identity()
+    entry.pending_stat = None
+    entry.load_stat_fields(fields)
   }
   entry
 }
@@ -144,7 +192,10 @@ async fn walk_find(
   } else {
     expression
   }
-  let stack : Array[(String, Int32, Entry?)] = []
+  let remember_kinds = parser.actions.any(action => {
+    action is Exec(_, _) || (action is Delete && parser.links is Logical)
+  })
+  let stack : Array[(String, Int32, Visit)] = []
   let ancestors : Array[(DirectoryKey, String)] = []
   let mut failed = false
   let batches : Map[Int32, FindBatch] = Map([])
@@ -156,68 +207,72 @@ async fn walk_find(
   let evaluation : FindEvaluation = { outputs, batches, }
   let mut root = ""
   for ;; {
-    let (path, depth, previous) = if stack.pop() is Some(visit) {
+    let (path, depth, visit) = if stack.pop() is Some(visit) {
       visit
     } else {
       guard roots.next() is Some(path) else { break }
       root = path
-      (root, 0, None)
+      (root, 0, New(None))
     }
     let in_depth = depth >= parser.min_depth && depth <= parser.max_depth
-    let entry : Entry = if previous is Some(entry) {
-      entry
-    } else {
-      let entry = Entry::read(
-        path,
-        root,
-        depth,
-        parser.links,
-        in_depth && needs.identity,
-        read_directory,
-      ) catch {
-        @os_error.OSError(_) as err => {
-          @stdio.stderr.write(
-            "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
-          )
-          failed = true
-          continue
-        }
-        err => raise err
-      }
-      if parser.links is Logical && entry.kind == Some(Directory) {
-        if ancestors.length() > depth {
-          ancestors.truncate(depth)
-        }
-        let key = directory_key(entry.lookup) catch {
-          err => {
+    let entry : Entry = match visit {
+      Post(entry) => entry
+      New(hint) => {
+        let entry = Entry::read(
+          path,
+          root,
+          depth,
+          hint,
+          parser,
+          if in_depth {
+            Some(needs)
+          } else {
+            None
+          },
+          read_directory,
+        ) catch {
+          @os_error.OSError(_) as err => {
             @stdio.stderr.write(
-              "find: \{@quoting.locale_word(path)}: \{find_error_message(err)}\n",
+              "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
             )
             failed = true
             continue
           }
+          err => raise err
         }
-        if ancestors.iter().find_first(a => a.0 == key) is Some((_, ancestor)) {
-          @stdio.stderr.write(
-            "find: File system loop detected; \{@quoting.locale_word(path)} is part of the same file system loop as \{@quoting.locale_word(ancestor)}.\n",
-          )
-          failed = true
-          continue
+        if parser.links is Logical && entry.kind == Some(Directory) {
+          if ancestors.length() > depth {
+            ancestors.truncate(depth)
+          }
+          let key = directory_key(entry.lookup) catch {
+            err => {
+              @stdio.stderr.write(
+                "find: \{@quoting.locale_word(path)}: \{find_error_message(err)}\n",
+              )
+              failed = true
+              continue
+            }
+          }
+          if ancestors.iter().find_first(a => a.0 == key) is Some((_, ancestor)) {
+            @stdio.stderr.write(
+              "find: File system loop detected; \{@quoting.locale_word(path)} is part of the same file system loop as \{@quoting.locale_word(ancestor)}.\n",
+            )
+            failed = true
+            continue
+          }
+          ancestors.push((key, path))
         }
-        ancestors.push((key, path))
+        entry
       }
-      entry
-    }
-    if in_depth && previous is None {
-      entry.load_stat_fields(needs)
     }
     if parser.depth_first &&
-      previous is None &&
-      entry.kind == Some(Directory) &&
+      visit is New(_) &&
+      entry.directory is Some(directory) &&
       depth < parser.max_depth {
-      stack.push((path, depth, Some(entry)))
-      match entry.directory.unwrap().names() {
-        Some(entries) => push_children(stack, path, depth, entries)
+      stack.push((path, depth, Post(entry)))
+      match directory.names() {
+        Some(entries) =>
+          push_children(stack, path, depth, entries, remember_kinds)
         None => failed = true
       }
       continue
@@ -239,11 +294,12 @@ async fn walk_find(
       failed = true
     }
     if !parser.depth_first &&
-      entry.kind == Some(Directory) &&
+      entry.directory is Some(directory) &&
       depth < parser.max_depth &&
       !prune {
-      match entry.directory.unwrap().names() {
-        Some(entries) => push_children(stack, path, depth, entries)
+      match directory.names() {
+        Some(entries) =>
+          push_children(stack, path, depth, entries, remember_kinds)
         None => failed = true
       }
     }

@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.16 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link; a dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.17 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.16 metadata contract",
-      "expected_stdout_text": "find 0.2.16\n",
+      "source_version": "workspace cli/find@0.2.17 metadata contract",
+      "expected_stdout_text": "find 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -20475,6 +20475,2118 @@
       "stdin_text": "link\u0000alias\u0000copy\u0000",
       "expected_status": 0,
       "expected_stdout_text": "link\nalias\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-ignore-delete-twice",
+      "command": "find",
+      "args": [
+        "file",
+        "-ignore_readdir_race",
+        "-delete",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-report-delete-twice",
+      "command": "find",
+      "args": [
+        "file",
+        "-noignore_readdir_race",
+        "-delete",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: cannot delete 'file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-ignore-after-action",
+      "command": "find",
+      "args": [
+        "file",
+        "-delete",
+        "-delete",
+        "-ignore_readdir_race",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-last-ignore",
+      "command": "find",
+      "args": [
+        "file",
+        "-noignore_readdir_race",
+        "-delete",
+        "-ignore_readdir_race",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "ignore-readdir-race",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-last-report",
+      "command": "find",
+      "args": [
+        "file",
+        "-ignore_readdir_race",
+        "-delete",
+        "-noignore_readdir_race",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "noignore-readdir-race",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: cannot delete 'file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-skipped-switch",
+      "command": "find",
+      "args": [
+        "file",
+        "(",
+        "-false",
+        "-a",
+        "-ignore_readdir_race",
+        ")",
+        "-o",
+        "(",
+        "-delete",
+        "-delete",
+        "-print",
+        ")"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "false"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-root-missing-ignore",
+      "command": "find",
+      "args": [
+        "absent",
+        "file",
+        "-ignore_readdir_race",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": "find: 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-missing-reference-ignore",
+      "command": "find",
+      "args": [
+        "file",
+        "-ignore_readdir_race",
+        "-newer",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "newer"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-root-list-ignore",
+      "command": "find",
+      "args": [
+        "-ignore_readdir_race",
+        "-files0-from",
+        "-",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "files0-from"
+      ],
+      "stdin_text": "missing\u0000file\u0000",
+      "expected_status": 1,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-deferred-size-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-name-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-name",
+        "file",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-type-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "type"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-xtype-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-xtype",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "xtype"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-samefile-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "samefile"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-format-size-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-printf",
+        "%s",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-format-y-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-printf",
+        "%y",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ftree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-separate-branch-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-delete",
+        "-size",
+        "1c",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "size",
+        "or"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-stat-before-delete-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-size",
+        "1c",
+        "-delete",
+        "-printf",
+        "%s\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "size",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-directory-not-empty-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-ignore_readdir_race",
+        "-maxdepth",
+        "0",
+        "-delete"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "maxdepth"
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "content_text": "x"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: cannot delete 'tree': Directory not empty\n"
+    },
+    {
+      "id": "upstream-find-race-broken-link-ignore",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-ignore_readdir_race",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "no"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "logical",
+        "delete"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-non-directory-target-ignore",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-ignore_readdir_race",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "plain",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "plain/tail"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "logical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'link': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-race-sibling-type-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "tree/a",
+        "tree/b",
+        ";",
+        "-type",
+        "f",
+        "-printf",
+        "%y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "type",
+        "printf"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/a",
+          "exists": false
+        },
+        {
+          "path": "tree/b",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "f\nf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-removed-before-descending-ignore",
+      "command": "find",
+      "args": [
+        "dir",
+        "-ignore_readdir_race",
+        "-exec",
+        "rmdir",
+        "dir",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "dir\n",
+      "expected_stderr_text": "find: 'dir': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-root-cached-size-ignore",
+      "command": "find",
+      "args": [
+        "file",
+        "-ignore_readdir_race",
+        "-delete",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "delete",
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-root-missing-report",
+      "command": "find",
+      "args": [
+        "absent",
+        "file",
+        "-noignore_readdir_race",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": "find: 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-missing-reference-report",
+      "command": "find",
+      "args": [
+        "file",
+        "-noignore_readdir_race",
+        "-newer",
+        "absent"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "newer"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'absent': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-root-list-report",
+      "command": "find",
+      "args": [
+        "-noignore_readdir_race",
+        "-files0-from",
+        "-",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "files0-from"
+      ],
+      "stdin_text": "missing\u0000file\u0000",
+      "expected_status": 1,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-deferred-size-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-deferred-name-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-name",
+        "file",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "name"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-type-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "type"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-deferred-xtype-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-xtype",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "xtype"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-deferred-samefile-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "samefile"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-deferred-format-size-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-printf",
+        "%s",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-deferred-format-y-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-printf",
+        "%y",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ftree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-separate-branch-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-delete",
+        "-size",
+        "1c",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "size",
+        "or"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-stat-before-delete-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-size",
+        "1c",
+        "-delete",
+        "-printf",
+        "%s\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "size",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-directory-not-empty-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-noignore_readdir_race",
+        "-maxdepth",
+        "0",
+        "-delete"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "ref",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "maxdepth"
+      ],
+      "expected_files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "content_text": "x"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: cannot delete 'tree': Directory not empty\n"
+    },
+    {
+      "id": "upstream-find-race-broken-link-report",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-noignore_readdir_race",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "no"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "logical",
+        "delete"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-non-directory-target-report",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-noignore_readdir_race",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "plain",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "plain/tail"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "logical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'link': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-race-sibling-type-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "tree/a",
+        "tree/b",
+        ";",
+        "-type",
+        "f",
+        "-printf",
+        "%y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "x"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "exec",
+        "type",
+        "printf"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/a",
+          "exists": false
+        },
+        {
+          "path": "tree/b",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "f\nf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-removed-before-descending-report",
+      "command": "find",
+      "args": [
+        "dir",
+        "-noignore_readdir_race",
+        "-exec",
+        "rmdir",
+        "dir",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "exec",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "dir\n",
+      "expected_stderr_text": "find: 'dir': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-race-root-cached-size-report",
+      "command": "find",
+      "args": [
+        "file",
+        "-noignore_readdir_race",
+        "-delete",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "noignore-readdir-race",
+        "delete",
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-literal-operand",
+      "command": "find",
+      "args": [
+        "tree",
+        "-name",
+        "-ignore_readdir_race"
+      ],
+      "files": [
+        {
+          "path": "tree/-ignore_readdir_race",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "name",
+        "ignore-readdir-race"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/-ignore_readdir_race\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-stat-refresh-after-replacement",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "mv",
+        "replacement",
+        "{}",
+        ";",
+        "-size",
+        "2c",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "replacement",
+          "content_text": "xx"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "size",
+        "type"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "kind": "file",
+          "content_text": "xx"
+        },
+        {
+          "path": "replacement",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-stat-before-replacement",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-size",
+        "1c",
+        "-exec",
+        "mv",
+        "replacement",
+        "{}",
+        ";",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        },
+        {
+          "path": "replacement",
+          "content_text": "xx"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "size"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-listed-type-before-stat",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-exec",
+        "mkdir",
+        "{}",
+        ";",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "type"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-new-directory-empty",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-exec",
+        "mkdir",
+        "{}",
+        ";",
+        "-empty",
+        "-type",
+        "d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "empty",
+        "type"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "kind": "directory"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-race-new-directory-delete",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-exec",
+        "mkdir",
+        "{}",
+        ";",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "ignore-readdir-race",
+        "exec",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
       "expected_stderr_text": ""
     }
   ]

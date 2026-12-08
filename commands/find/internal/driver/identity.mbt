@@ -1,26 +1,9 @@
 ///|
-priv enum IdentityState {
-  Unused
-  Deferred
-  Identified(@xfs.FileIdentity)
-  LookupError(Error)
-}
-
-///|
 fn require_identity(id : @xfs.FileIdentity?) -> @xfs.FileIdentity raise {
   guard id is Some(identity) else {
     raise @os_error.OSError(@os_error.errno_ENOTSUP, context="file identity")
   }
   identity
-}
-
-///|
-fn identity_error_message(error : Error) -> String {
-  match error {
-    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP =>
-      "unsupported capability: file identity metadata"
-    _ => find_error_message(error)
-  }
 }
 
 ///|
@@ -66,51 +49,4 @@ async fn reference_identity(
     file.close()
   }
   current
-}
-
-///|
-// A directory listing can supply its children's types without a full stat.
-// The first evaluated primary needing stat captures the identity. A root,
-// a directory or a followed link has already been statted during traversal.
-fn Expression::requires_stat(self : Expression) -> Bool {
-  match self {
-    Empty
-    | XKind(_)
-    | SameFile(_)
-    | Size(_, _, _)
-    | TimeAge(_, _)
-    | Newer(_, _)
-    | Used(_) => true
-    Action(Write(_, Formatted(parts))) =>
-      parts.any(p => p is Field('s' | 'Y', _, _, _, _, _))
-    _ => false
-  }
-}
-
-///|
-async fn Entry::capture_identity(self : Entry) -> Unit {
-  self.identity = Identified(
-    stat_reference(self.follows_links, follow => {
-      path_identity(self.lookup, follow)
-    }),
-  ) catch {
-    err => LookupError(err)
-  }
-}
-
-///|
-async fn Entry::same_file(self : Entry, reference : @xfs.FileIdentity) -> Bool {
-  match self.identity {
-    Identified(id) => id == reference
-    LookupError(error) => {
-      self.identity = Deferred
-      self.failed = true
-      @stdio.stderr.write(
-        "find: \{@quoting.locale_word(self.path)}: \{identity_error_message(error)}\n",
-      )
-      false
-    }
-    Unused => false
-    Deferred => abort("identity was not loaded for -samefile")
-  }
 }

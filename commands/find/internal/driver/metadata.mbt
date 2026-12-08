@@ -2,7 +2,7 @@
 priv enum FindMetadata[T] {
   Unloaded
   Available(T)
-  Unavailable(@os_error.OSError)
+  Unavailable(Error)
 }
 
 ///|
@@ -64,19 +64,24 @@ fn find_os_message(error : @os_error.OSError) -> String {
 }
 
 ///|
+fn metadata_message(error : Error, dimension : String) -> String {
+  match error {
+    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP =>
+      "unsupported capability: " + dimension + " metadata"
+    _ => find_error_message(error)
+  }
+}
+
+///|
 async fn Entry::metadata_error(
   self : Entry,
-  error : @os_error.OSError,
+  error : Error,
   dimension : String,
 ) -> Unit {
   self.failed = true
-  let @os_error.OSError(code, ..) = error
-  let message = if code == @os_error.errno_ENOTSUP {
-    "unsupported capability: " + dimension + " metadata"
-  } else {
-    find_os_message(error)
-  }
-  @stdio.stderr.write("find: \{@quoting.locale_word(self.path)}: \{message}\n")
+  @stdio.stderr.write(
+    "find: \{@quoting.locale_word(self.path)}: \{metadata_message(error, dimension)}\n",
+  )
 }
 
 ///|
@@ -169,13 +174,59 @@ async fn Entry::timestamp(
 }
 
 ///|
-// GNU stat fields precede directory reads and survive descendant processing
-// and deletion. Collect only fields named by the expression, and report a
-// capability failure only when its predicate is evaluated. Access and names
-// remain separate live observations.
+// A directory listing can supply its children's types without a full stat.
+// The first evaluated primary needing stat captures the requested fields. A root,
+// a directory or a followed link has already been statted during traversal.
+fn Expression::requires_stat(self : Expression) -> Bool {
+  match self {
+    Empty
+    | XKind(_)
+    | SameFile(_)
+    | Size(_, _, _)
+    | TimeAge(_, _)
+    | Newer(_, _)
+    | Used(_) => true
+    Action(Write(_, Formatted(parts))) =>
+      parts.any(p => p is Field('s' | 'Y', _, _, _, _, _))
+    _ => false
+  }
+}
+
+///|
+async fn Entry::ensure_stat(self : Entry) -> Bool {
+  guard self.kind is Some(_) else { return false }
+  guard self.pending_stat is Some(needs) else { return true }
+  self.kind = Some(
+    stat_reference(self.follows_links, follow => {
+      @fs.kind(self.lookup, follow_symlink=follow)
+    }),
+  ) catch {
+    @os_error.OSError(_) as err => {
+      if !(self.ignore_race && err.is_ENOENT()) {
+        self.metadata_error(err, "file")
+      }
+      return false
+    }
+    err => raise err
+  }
+  self.pending_stat = None
+  self.load_stat_fields(needs)
+  true
+}
+
+///|
 async fn Entry::load_stat_fields(self : Entry, needs : MetadataNeeds) -> Unit {
   if self.kind is None {
     return
+  }
+  if needs.identity {
+    self.identity = Available(
+      stat_reference(self.follows_links, follow => {
+        path_identity(self.lookup, follow)
+      }),
+    ) catch {
+      err => Unavailable(err)
+    }
   }
   if needs.size || (needs.regular_size && self.kind == Some(Regular)) {
     self.load_size()

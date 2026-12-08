@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Development `find` supports `-ignore_readdir_race` and `-noignore_readdir_race` and observes metadata changes made by earlier actions on listed files.
+
 - Development `find -samefile` compares filesystem identities, including hard links, and honors the selected link mode for its reference file.
 
 - Development `find` supports `-H`, `-L`, `-follow` and the `%Y` target type. Traversal preserves directory enumeration order and diagnoses ancestor cycles.

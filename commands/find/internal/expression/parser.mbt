@@ -75,6 +75,7 @@ pub fn LinkMode::follows(self : LinkMode, depth : Int32) -> Bool {
 
 ///|
 pub(all) struct Parser {
+  mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
   open_output : async (String) -> Output
@@ -346,6 +347,10 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     }
     // Traversal always reads directory entries, independently of link counts.
     "-noleaf" => Always(true)
+    "-ignore_readdir_race" | "-noignore_readdir_race" => {
+      self.ignore_race = token == "-ignore_readdir_race"
+      Always(true)
+    }
     "-follow" => {
       self.links = Logical
       Always(true)

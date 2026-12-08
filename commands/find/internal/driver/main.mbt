@@ -5,8 +5,10 @@ priv struct Entry {
   depth : Int32
   lookup : String
   follows_links : Bool
-  kind : @fs.FileKind?
-  mut identity : IdentityState
+  mut kind : @fs.FileKind?
+  ignore_race : Bool
+  mut pending_stat : MetadataNeeds?
+  mut identity : FindMetadata[@xfs.FileIdentity]
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
   mut mtime : FindMetadata[@fsops.FileTimestamp]
@@ -114,31 +116,25 @@ async fn Expression::evaluate(
   entry : Entry,
   context : FindEvaluation,
 ) -> (Bool, Bool) {
-  if entry.identity is Deferred && self.requires_stat() {
-    entry.capture_identity()
+  if self.requires_stat() && !entry.ensure_stat() {
+    return (false, false)
   }
   match self {
-    SameFile(reference) => (entry.same_file(reference), false)
+    SameFile(reference) =>
+      match entry.identity {
+        Available(id) => (id == reference, false)
+        Unavailable(err) => {
+          entry.metadata_error(err, "file identity")
+          (false, false)
+        }
+        Unloaded => abort("identity was not loaded for -samefile")
+      }
     Always(value) => (value, false)
     Name(glob) => (glob.matches(base_name(entry.path)), false)
     Path(glob) => (glob.matches(entry.path), false)
     Kind(wanted) =>
       (entry.kind is Some(kind) && wanted.contains(kind_code(kind)), false)
-    Empty =>
-      (
-        match entry.directory {
-          Some(directory) =>
-            match directory.names(fresh=true) {
-              Some(names) => names.is_empty()
-              None => {
-                entry.failed = true
-                false
-              }
-            }
-          None => entry.kind == Some(Regular) && entry.byte_size() == Some(0L)
-        },
-        false,
-      )
+    Empty => (entry.is_empty(), false)
     Size(comparison, value, unit) => {
       guard entry.byte_size() is Some(actual_bytes) else {
         return (false, false)
@@ -238,6 +234,7 @@ fn find_parser(
   {
     tokens,
     links,
+    ignore_race: false,
     pos: 0,
     now: @fsops.current_timestamp(),
     min_depth: 0,
@@ -257,7 +254,9 @@ fn find_parser(
       reference_identity(path, follow, pins) catch {
         err =>
           raise @expression.ParseError(
-            @quoting.locale_word(path) + ": " + identity_error_message(err),
+            @quoting.locale_word(path) +
+            ": " +
+            metadata_message(err, "file identity"),
           )
       }
     },

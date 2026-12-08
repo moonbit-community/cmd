@@ -221,9 +221,13 @@ prevents ID reuse after deletion. Physical links, special files and unreadable
 references use their path identity. A missing identity reports a capability
 error. On Windows the public identity API supports NTFS.
 
-Find retains the stat fields needed by its expression before directory reads,
-actions or child processing, while each evaluated empty-directory query reads
-names again. An observed enumeration error remains a final failure even if a
+Find retains the requested stat fields on the first full metadata lookup.
+Starting points, directories and followed links reach that point during the
+visit. Listed non-directory entries can use their type until an evaluated
+predicate needs full metadata. A disappearing entry then fails its stat test.
+With `-ignore_readdir_race`, ENOENT at that lookup is silent and ENOENT during
+`-delete` counts as success. Directory enumeration retains its own error path.
+Each evaluated empty-directory query reads names again. An observed enumeration error remains a final failure even if a
 later action deletes the directory or resets its listing cache. Actions obey
 short circuits and expression order. Postorder cannot
 reclassify a parent as newer merely because deleting its child changed mtime.

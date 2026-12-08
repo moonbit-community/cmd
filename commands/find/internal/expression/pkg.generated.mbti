@@ -83,6 +83,7 @@ pub(all) enum Output {
 }
 
 pub(all) struct Parser {
+  mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
   open_output : async (String) -> Output
