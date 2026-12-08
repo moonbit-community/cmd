@@ -45,14 +45,14 @@ pub(all) enum ExecMode {
 
 pub(all) enum Expression {
   Always(Bool)
-  Name(@fswalk.Glob)
-  Path(@fswalk.Glob)
-  Regex(@bytere.WholeRegex)
+  Name(@fswalk.Glob, rate~ : Float)
+  Path(@fswalk.Glob, rate~ : Float)
+  Regex(@bytere.WholeRegex, rate~ : Float)
   Kind(@set.Set[Byte])
   Empty
   Size(Comparison, UInt64, UInt64)
-  TimeAge(@fsops.TimestampKind, TimeTest)
-  Newer(@fsops.TimestampKind, @fsops.FileTimestamp)
+  TimeAge(@fsops.TimestampKind, TimeTest, rate~ : Float)
+  Newer(@fsops.TimestampKind, @fsops.FileTimestamp, rate~ : Float)
   Used(TimeTest)
   Readable
   Writable
@@ -67,7 +67,7 @@ pub(all) enum Expression {
   Comma(Expression, Expression)
 }
 pub fn Expression::contains_prune(Self) -> Bool
-pub fn Expression::optimize(Self) -> Self
+pub fn Expression::optimize(Self, Optimization) -> Self
 
 pub(all) enum FormatField {
   PathPart(Char)
@@ -90,6 +90,15 @@ pub(all) enum LinkMode {
 }
 pub fn LinkMode::follows(Self, Int32) -> Bool
 
+#derive(Compare, Eq)
+pub(all) enum Optimization {
+  Traditional
+  Basic
+  TypeFirst
+  ByCost
+}
+pub fn Optimization::parse(StringView) -> Self raise ParseError
+
 pub(all) enum Output {
   Stdout
   Stderr
@@ -101,6 +110,7 @@ pub(all) struct Parser {
   mut warnings : WarningMode
   warn : async (Bytes) -> Unit
   mut ignore_race : Bool
+  optimization : Optimization
   mut links : LinkMode
   tokens : Array[String]
   roots : Array[String]

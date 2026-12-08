@@ -183,8 +183,8 @@ fn Expression::requires_stat(self : Expression) -> Bool {
     | XKind(_)
     | SameFile(_)
     | Size(_, _, _)
-    | TimeAge(_, _)
-    | Newer(_, _)
+    | TimeAge(_, _, ..)
+    | Newer(_, _, ..)
     | Used(_) => true
     Action(Write(_, Formatted(parts))) =>
       parts.any(p => p is Field(Size | Kind(true) | Timestamp(_, _), ..))

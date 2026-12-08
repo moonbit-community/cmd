@@ -7,7 +7,7 @@ Select filesystem entries and run a supported action through MoonX.
 ```sh
 moonx cli/find . -name '*.mbt' -print
 
-moonx cli/find source-dir -type f -print0
+moonx cli/find -O2 source-dir -type f -print0
 moonx cli/find source-dir -iname '*.md' -print -quit
 moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
 moonx cli/find src -regextype posix-extended -iregex '.*\.(mbt|md)'
@@ -56,6 +56,7 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-regex VALUE` | Match the complete path with a regular expression. |
 | `-iregex VALUE` | Match the complete path with a case-insensitive regular expression. |
 | `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
+| `-O` | Set the optimization level with -OLEVEL before any starting paths. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -78,7 +79,9 @@ Under `-L`, `-delete` can remove children through a link to a directory. Removin
 
 `-warn` and `-nowarn` take effect from left to right. `-warn` reports global options placed after an expression, `-d`, and name patterns containing a slash. MoonX defaults to quiet output for those warnings. A path pattern ending in `/` warns unless its glob matches a command-line starting point. This check also runs under `-nowarn` and when roots come from `-files0-from`. Setting `POSIXLY_CORRECT` suppresses these warnings for the whole invocation.
 
-A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
+Put `-OLEVEL` before the starting paths. Level 0 promotes name, path and regex tests. The default level 1 also promotes other tests that need no filesystem access. Level 2 prioritizes file type checks. Level 3 and higher also order tests by metadata cost and estimated success. The last level supplied wins. Actions and `-prune` keep their relative positions. A short-circuited metadata test can suppress a diagnostic when another process has removed an entry.
+
+A comma evaluates both expressions and returns the result of the last one evaluated. At level 2 or higher GNU can exchange pure comma operands of different costs. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
 

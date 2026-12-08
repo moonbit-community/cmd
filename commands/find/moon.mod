@@ -1,6 +1,6 @@
 name = "cli/find"
 
-version = "0.2.23"
+version = "0.2.24"
 
 readme = "README.md"
 

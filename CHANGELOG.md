@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Add GNU `find -OLEVEL` expression ordering, including its effect on vanished entries and on pure comma expressions.
+
 - Development `find` checks trailing-slash path patterns against command-line roots using the selected case sensitivity.
 
 - Development `find` implements the access, status-change and modification time directives in `-printf` and `-fprintf`, including GNU format warnings.

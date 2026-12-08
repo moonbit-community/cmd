@@ -24,8 +24,8 @@ async test "daystart preserves time predicates parsed before the switch" {
   }
   guard parser.parse()
     is Comma(
-      TimeAge(ModificationTime, rolling),
-      TimeAge(ModificationTime, calendar),
+      TimeAge(ModificationTime, rolling, ..),
+      TimeAge(ModificationTime, calendar, ..),
     ) else {
     fail("expected a day test before the switch and a minute test after it")
   }

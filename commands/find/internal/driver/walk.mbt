@@ -185,13 +185,13 @@ async fn walk_find(
     @fswalk.read_directory(path)
   },
 ) -> Bool {
-  let expression = expression.optimize()
-  let needs = expression.metadata_needs()
   let expression : Expression = if parser.implicit_print() {
     And(expression, Action(Write(Stdout, Path(zero=false))))
   } else {
     expression
   }
+  let expression = expression.optimize(parser.optimization)
+  let needs = expression.metadata_needs()
   let remember_kinds = parser.actions.any(action => {
     action is Exec(_, _) || (action is Delete && parser.links is Logical)
   })

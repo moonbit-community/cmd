@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.23 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.24 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.23 metadata contract",
-      "expected_stdout_text": "find 0.2.23\n",
+      "source_version": "workspace cli/find@0.2.24 metadata contract",
+      "expected_stdout_text": "find 0.2.24\n",
       "expected_stderr_text": ""
     },
     {
@@ -29139,6 +29139,1607 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "find: 'absent/': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-optimization-missing",
+      "command": "find",
+      "args": [
+        "-O",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The -O option must be immediately followed by a decimal integer\n"
+    },
+    {
+      "id": "upstream-find-optimization-sign",
+      "command": "find",
+      "args": [
+        "-O+2",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Please specify a decimal number immediately after -O\n"
+    },
+    {
+      "id": "upstream-find-optimization-space",
+      "command": "find",
+      "args": [
+        "-O 3",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Please specify a decimal number immediately after -O\n"
+    },
+    {
+      "id": "upstream-find-optimization-unicode",
+      "command": "find",
+      "args": [
+        "-O３",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Please specify a decimal number immediately after -O\n"
+    },
+    {
+      "id": "upstream-find-optimization-suffix",
+      "command": "find",
+      "args": [
+        "-O2x",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Invalid optimisation level 2x\n"
+    },
+    {
+      "id": "upstream-find-optimization-overflow-suffix",
+      "command": "find",
+      "args": [
+        "-O999999999999999999999x",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Invalid optimisation level 999999999999999999999x\n"
+    },
+    {
+      "id": "upstream-find-optimization-above-limit",
+      "command": "find",
+      "args": [
+        "-O00065536",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Optimisation level 65536 is too high.  If you want to find files very quickly, consider using GNU locate.\n"
+    },
+    {
+      "id": "upstream-find-optimization-ulong-max",
+      "command": "find",
+      "args": [
+        "-O18446744073709551615",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Optimisation level 18446744073709551615 is too high.  If you want to find files very quickly, consider using GNU locate.\n"
+    },
+    {
+      "id": "upstream-find-optimization-overflow",
+      "command": "find",
+      "args": [
+        "-O18446744073709551616",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Invalid optimisation level 18446744073709551616: Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-find-optimization-separate-number",
+      "command": "find",
+      "args": [
+        "-O",
+        "3",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The -O option must be immediately followed by a decimal integer\n"
+    },
+    {
+      "id": "upstream-find-optimization-after-path",
+      "command": "find",
+      "args": [
+        "a",
+        "-O3"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-O3'\n"
+    },
+    {
+      "id": "upstream-find-optimization-after-delimiter",
+      "command": "find",
+      "args": [
+        "-O1",
+        "--",
+        "-O2",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-O2'\n"
+    },
+    {
+      "id": "upstream-find-optimization-first-invalid",
+      "command": "find",
+      "args": [
+        "-O3",
+        "-O-1",
+        "-O0",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Please specify a decimal number immediately after -O\n"
+    },
+    {
+      "id": "upstream-find-optimization-later-invalid-expression",
+      "command": "find",
+      "args": [
+        "-O65535",
+        "a",
+        "-unknown"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-unknown'\n"
+    },
+    {
+      "id": "upstream-find-optimization-empty-roots",
+      "command": "find",
+      "args": [
+        "-O2",
+        "-files0-from",
+        "-",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "files0-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-traditional",
+      "command": "find",
+      "args": [
+        "-O0",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-basic",
+      "command": "find",
+      "args": [
+        "-O1",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-type-first",
+      "command": "find",
+      "args": [
+        "-O2",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-cost",
+      "command": "find",
+      "args": [
+        "-O3",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-greater-than-three",
+      "command": "find",
+      "args": [
+        "-O4",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-ushort-limit",
+      "command": "find",
+      "args": [
+        "-O65535",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-leading-zeros",
+      "command": "find",
+      "args": [
+        "-O00000000000000000000000002",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-last-basic",
+      "command": "find",
+      "args": [
+        "-O3",
+        "-P",
+        "-O1",
+        "--",
+        "a",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "false",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-link-before-level",
+      "command": "find",
+      "args": [
+        "-L",
+        "-O2",
+        "link",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "logical",
+        "type",
+        "expression-language"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-link-after-level",
+      "command": "find",
+      "args": [
+        "-L",
+        "-O2",
+        "-P",
+        "link",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "physical",
+        "type",
+        "expression-language"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-action",
+      "command": "find",
+      "args": [
+        "-O3",
+        "a",
+        "-print",
+        ",",
+        "-false",
+        ",",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "print",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-nested-comma",
+      "command": "find",
+      "args": [
+        "-O3",
+        "a",
+        "(",
+        "-size",
+        "1c",
+        ",",
+        "-false",
+        ")",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "size",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-prune",
+      "command": "find",
+      "args": [
+        "-O3",
+        "a",
+        "-prune",
+        ",",
+        "-type",
+        "f",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "prune",
+        "type",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-comma-stat-access",
+      "command": "find",
+      "args": [
+        "-O3",
+        "a",
+        "-executable",
+        ",",
+        "-size",
+        "1c"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "executable",
+        "size",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-negated-comma",
+      "command": "find",
+      "args": [
+        "-O3",
+        "a",
+        "!",
+        "(",
+        "-type",
+        "f",
+        ",",
+        "-false",
+        ")"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "type",
+        "expression-language"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-traditional-stat-before-false",
+      "command": "find",
+      "args": [
+        "-O0",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-empty",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "empty",
+        "false"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-optimization-basic-false-before-stat",
+      "command": "find",
+      "args": [
+        "-O1",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-empty",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "empty",
+        "false"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-basic-stat-before-type",
+      "command": "find",
+      "args": [
+        "-O1",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-empty",
+        "-type",
+        "d"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "type",
+        "empty"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-optimization-type-before-stat",
+      "command": "find",
+      "args": [
+        "-O2",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-empty",
+        "-type",
+        "d"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "type",
+        "empty"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-type-fallback",
+      "command": "find",
+      "args": [
+        "-O2",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-empty",
+        "-type",
+        "f"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "type",
+        "empty"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-optimization-basic-stat-after-access",
+      "command": "find",
+      "args": [
+        "-O1",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-readable",
+        "-empty"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "readable",
+        "empty"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-cost-stat-before-access",
+      "command": "find",
+      "args": [
+        "-O3",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-readable",
+        "-empty"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "readable",
+        "empty"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/file': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-optimization-or-short-circuit",
+      "command": "find",
+      "args": [
+        "-O2",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "(",
+        "-empty",
+        "-o",
+        "-type",
+        "f",
+        ")",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "type",
+        "empty",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-barrier",
+      "command": "find",
+      "args": [
+        "-O3",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-print",
+        "-empty",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "empty",
+        "false",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-nested-effect",
+      "command": "find",
+      "args": [
+        "-O3",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "(",
+        "-true",
+        "-print",
+        ")",
+        ",",
+        "-empty",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "empty",
+        "false",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-regex-before-stat",
+      "command": "find",
+      "args": [
+        "-O0",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-empty",
+        "-regex",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "regex",
+        "empty"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-optimization-race-ignored",
+      "command": "find",
+      "args": [
+        "-O3",
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-ignore_readdir_race",
+        "-empty",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "optimization",
+        "exec",
+        "ignore-readdir-race",
+        "empty",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/file",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
     }
   ]
 }

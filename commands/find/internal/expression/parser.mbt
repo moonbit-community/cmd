@@ -47,14 +47,14 @@ pub(all) enum Action {
 ///|
 pub(all) enum Expression {
   Always(Bool)
-  Name(@fswalk.Glob)
-  Path(@fswalk.Glob)
-  Regex(@bytere.WholeRegex)
+  Name(@fswalk.Glob, rate~ : Float)
+  Path(@fswalk.Glob, rate~ : Float)
+  Regex(@bytere.WholeRegex, rate~ : Float)
   Kind(Set[Byte])
   Empty
   Size(Comparison, UInt64, UInt64)
-  TimeAge(@fsops.TimestampKind, TimeTest)
-  Newer(@fsops.TimestampKind, @fsops.FileTimestamp)
+  TimeAge(@fsops.TimestampKind, TimeTest, rate~ : Float)
+  Newer(@fsops.TimestampKind, @fsops.FileTimestamp, rate~ : Float)
   Used(TimeTest)
   Readable
   Writable
@@ -94,6 +94,7 @@ pub(all) struct Parser {
   mut warnings : WarningMode
   warn : async (Bytes) -> Unit
   mut ignore_race : Bool
+  optimization : Optimization
   mut links : LinkMode
   tokens : Array[String]
   roots : Array[String]
@@ -302,12 +303,12 @@ async fn Parser::newer(
   option : String,
 ) -> Expression {
   let path = self.operand(option)
-  Newer(field, (self.read_reference)(reference, path, self.links.follows(0)))
+  let stamp = (self.read_reference)(reference, path, self.links.follows(0))
+  Newer(field, stamp, rate=self.timestamp_rate(stamp))
 }
 
 ///|
 async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
-  let time_origin = self.daystart.unwrap_or(self.now)
   if token.has_prefix("-newer") && token.length() == 8 {
     let source = timestamp_kind(token.get_char(6).unwrap())
     let reference = timestamp_kind(token.get_char(7).unwrap())
@@ -318,14 +319,13 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       self.dialect = parse_regex_type(self.operand(token))
       Always(true)
     }
-    "-regex" | "-iregex" =>
+    "-regex" | "-iregex" => {
+      let pattern = self.operand(token)
       Regex(
-        parse_regex(
-          self.operand(token),
-          self.dialect,
-          insensitive=token == "-iregex",
-        ),
+        parse_regex(pattern, self.dialect, insensitive=token == "-iregex"),
+        rate=pattern_rate(pattern, regex=true),
       )
+    }
     "-name" | "-iname" => {
       let pattern = self.operand(token)
       if self.warnings is Warn && pattern != "/" && pattern.contains("/") {
@@ -336,7 +336,10 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
           ),
         )
       }
-      Name(glob_regex(pattern, insensitive=token == "-iname"))
+      Name(
+        glob_regex(pattern, insensitive=token == "-iname"),
+        rate=pattern_rate(pattern),
+      )
     }
     "-path" | "-wholename" | "-ipath" | "-iwholename" => {
       let pattern = self.operand(token)
@@ -344,16 +347,17 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
         pattern,
         insensitive=token == "-ipath" || token == "-iwholename",
       )
-      if !(self.warnings is Posix) &&
+      let infeasible = !(self.warnings is Posix) &&
         pattern.has_suffix("/") &&
-        !self.roots.any(root => glob.matches(root)) {
+        !self.roots.any(root => glob.matches(root))
+      if infeasible {
         (self.warn)(
           @utf8.encode(
             "\{token} \{pattern} will not match anything because it ends with /.",
           ),
         )
       }
-      Path(glob)
+      Path(glob, rate=if infeasible { 1.0e-8 } else { pattern_rate(pattern) })
     }
     "-warn" | "-nowarn" => {
       if !(self.warnings is Posix) {
@@ -374,36 +378,16 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       let (comparison, value, unit) = parse_size(self.operand(token))
       Size(comparison, value, unit)
     }
-    "-mtime" =>
-      TimeAge(
-        ModificationTime,
-        parse_time_test(self.operand(token), time_origin, 86400L),
+    "-mtime" | "-mmin" | "-atime" | "-amin" | "-ctime" | "-cmin" => {
+      let field = timestamp_kind(token.get_char(1).unwrap())
+      let unit = if token.has_suffix("min") { 60L } else { 86400L }
+      let query = parse_time_test(
+        self.operand(token),
+        self.daystart.unwrap_or(self.now),
+        unit,
       )
-    "-mmin" =>
-      TimeAge(
-        ModificationTime,
-        parse_time_test(self.operand(token), time_origin, 60L),
-      )
-    "-atime" =>
-      TimeAge(
-        AccessTime,
-        parse_time_test(self.operand(token), time_origin, 86400L),
-      )
-    "-amin" =>
-      TimeAge(
-        AccessTime,
-        parse_time_test(self.operand(token), time_origin, 60L),
-      )
-    "-ctime" =>
-      TimeAge(
-        StatusChangeTime,
-        parse_time_test(self.operand(token), time_origin, 86400L),
-      )
-    "-cmin" =>
-      TimeAge(
-        StatusChangeTime,
-        parse_time_test(self.operand(token), time_origin, 60L),
-      )
+      TimeAge(field, query, rate=self.timestamp_rate(query.reference))
+    }
     "-samefile" =>
       SameFile((self.read_identity)(self.operand(token), self.links.follows(0)))
     "-newer" => self.newer(ModificationTime, ModificationTime, token)

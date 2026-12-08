@@ -231,9 +231,7 @@ Each evaluated empty-directory query reads names again. An observed enumeration 
 later action deletes the directory or resets its listing cache. Actions obey
 short circuits and expression order. Postorder cannot
 reclassify a parent as newer merely because deleting its child changed mtime.
-Prune/delete combinations require explicit depth. The default GNU optimization
-profile promotes names, paths and constants, then regular expressions, within its left operator chain, preserving
-right compound groups and action barriers. These are command-private rules.
+Prune/delete combinations require explicit depth. Leading `-OLEVEL` selects GNU predicate ordering. Level 0 promotes name, path and regex tests. Level 1 also promotes other cost-free tests. Higher levels consider file type, metadata cost and estimated match rates. The optimizer keeps right-hand compound groups and action boundaries. At levels 2 and higher GNU can exchange unequal-cost pure operands even in a comma expression.
 
 The public timestamp API exposes access, status-change and modification time as seconds and nanoseconds. Formatted find output reads these fields from the entry's stat snapshot. `%B` with a selector requires a birth-time getter for the selected link mode and reports an unsupported directive until that API is available.
 

@@ -105,7 +105,7 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
           _ => acc
         }
       })
-    TimeAge(kind, _) | Newer(kind, _) =>
+    TimeAge(kind, _, ..) | Newer(kind, _, ..) =>
       match kind {
         AccessTime => { ..needs, atime: true, }
         ModificationTime => { ..needs, mtime: true, }
@@ -139,9 +139,9 @@ async fn Expression::evaluate(
         Unloaded => abort("identity was not loaded for -samefile")
       }
     Always(value) => (value, false)
-    Name(glob) => (glob.matches(base_name(entry.path)), false)
-    Path(glob) => (glob.matches(entry.path), false)
-    Regex(pattern) => (pattern.matches(entry.path), false)
+    Name(glob, ..) => (glob.matches(base_name(entry.path)), false)
+    Path(glob, ..) => (glob.matches(entry.path), false)
+    Regex(pattern, ..) => (pattern.matches(entry.path), false)
     Kind(wanted) =>
       (entry.kind is Some(kind) && wanted.contains(kind_code(kind)), false)
     Empty => (entry.is_empty(), false)
@@ -157,13 +157,13 @@ async fn Expression::evaluate(
       }
       (matched, false)
     }
-    TimeAge(kind, query) => {
+    TimeAge(kind, query, ..) => {
       guard entry.timestamp(kind) is Some(timestamp) else {
         return (false, false)
       }
       (query.matches(timestamp), false)
     }
-    Newer(source_kind, reference) => {
+    Newer(source_kind, reference, ..) => {
       guard entry.timestamp(source_kind) is Some(source) else {
         return (false, false)
       }
@@ -241,11 +241,13 @@ fn find_parser(
   pins : Array[@xfs.File],
   links~ : @expression.LinkMode = Physical,
   roots~ : Array[String] = [],
+  optimization~ : @expression.Optimization = Basic,
 ) -> Parser {
   {
     tokens,
     roots,
     links,
+    optimization,
     dialect: Emacs,
     warnings: if @env.get_env_var("POSIXLY_CORRECT") is Some(_) {
       Posix
@@ -299,11 +301,33 @@ fn find_parser(
 }
 
 ///|
-async fn run_find(
-  args : ArrayView[String],
-  links : @expression.LinkMode,
-  outputs : FindOutputs,
-) -> Bool {
+async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
+  let mut offset = 0
+  let mut links : @expression.LinkMode = Physical
+  let mut optimization : @expression.Optimization = Basic
+  while argv.get(offset) is Some(arg) {
+    match arg {
+      "-P" => links = Physical
+      "-H" => links = Arguments
+      "-L" => links = Logical
+      _ if arg.has_prefix("-O") =>
+        optimization = @expression.Optimization::parse(arg[2:])
+      _ => break
+    }
+    offset += 1
+  }
+  if argv.get(offset) == Some("--") {
+    offset += 1
+  }
+  let args = argv[offset:]
+  if args is ["--version" | "-version"] {
+    @stdio.stdout.write("find \{MODULE_VERSION}\n")
+    return false
+  }
+  if args is ["--help" | "-help"] {
+    @stdio.stdout.write(metadata_help())
+    return false
+  }
   let paths : Array[String] = []
   let mut pos = 0
   while pos < args.length() &&
@@ -319,6 +343,7 @@ async fn run_find(
     pins,
     links~,
     roots=paths,
+    optimization~,
   )
   let expression = parser.parse()
   if parser.actions.any(a => a is Delete) &&
@@ -382,32 +407,8 @@ async fn run_find(
 
 ///|
 pub async fn run_main() -> Unit {
-  let argv = @env.args()
-  let mut pos = 1
-  let mut links : @expression.LinkMode = Physical
-  while argv.get(pos) is Some(arg) {
-    links = match arg {
-      "-P" => Physical
-      "-H" => Arguments
-      "-L" => Logical
-      _ => break
-    }
-    pos += 1
-  }
-  if argv.get(pos) == Some("--") {
-    pos += 1
-  }
-  let args = argv[pos:]
-  if args is ["--version" | "-version"] {
-    @stdio.stdout.write("find \{MODULE_VERSION}\n")
-    return
-  }
-  if args is ["--help" | "-help"] {
-    @stdio.stdout.write(metadata_help())
-    return
-  }
   let outputs : FindOutputs = { files: [], }
-  let failed = run_find(args, links, outputs) catch {
+  let failed = run_find(@env.args()[1:], outputs) catch {
     @expression.UnknownType(option, byte) => {
       @stdio.stderr.write("find: Unknown argument to \{option}: ")
       @stdio.stderr.write(Bytes::make(1, byte))
