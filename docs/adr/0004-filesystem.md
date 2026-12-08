@@ -204,11 +204,17 @@ Tree uses the path-size query's no-follow metadata for regular, dangling and cyc
 The pinned GNU Coreutils build lacks SELinux and SMACK support. `mkdir -Z` uses the normal creation label. Each explicit `--context=CTX` warns and creation proceeds. `install` likewise uses default labeling and warns on explicit or preserved contexts. The same GNU build accepts default labeling for `cp` and `mv`. An explicit `cp --context=CTX` warns, and an explicit request to preserve a security context or extended attributes fails. `mv --context` takes no argument. `ls -Z` renders the pinned build's unknown-context marker in each short layout. Reading active labels needs a public context getter. Setting or preserving labels on a security-enabled host requires a public MoonBit labeling API.
 
 Find and standalone test inspect file sizes through metadata, never by opening
-the file or inventing a fallback size. Find uses no-follow entry size, UInt64
-thresholds and upward unit rounding; test follows the validated target. Public
+the file or inventing a fallback size. Find reads link or target size according
+to the traversal mode and rounds up using UInt64 thresholds. Standalone test
+follows the validated target. Public
 ENOTSUP produces an explicit error (find 1, test 2). macOS directory size remains
 such a boundary. POSIX trailing separators require a directory before physical
 resolution, including the macOS Wasm file-link case.
+
+When following directory links, find compares each directory with its active
+ancestors by filesystem identity. Hosts that lack a stable identity use the
+resolved directory path. A directory reached through another branch is visited
+again. Reference operands use the link mode active where the operand appears.
 
 Find retains the stat fields needed by its expression before directory reads,
 actions or child processing, while each evaluated empty-directory query reads

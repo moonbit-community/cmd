@@ -18,6 +18,21 @@ async fn find_lookup_path(path : String) -> String {
 }
 
 ///|
+#derive(Eq)
+priv enum DirectoryKey {
+  Identity(@xfs.FileIdentity)
+  Canonical(String)
+}
+
+///|
+async fn directory_key(path : String) -> DirectoryKey {
+  match @xfs.identity(path) {
+    Some(id) => Identity(id)
+    None => Canonical(@fs.realpath(path))
+  }
+}
+
+///|
 fn is_link_loop(error : @os_error.OSError) -> Bool {
   let @os_error.OSError(code, ..) = error
   match @async.platform {
@@ -68,7 +83,13 @@ async fn Entry::metadata_error(
 async fn Entry::load_size(self : Entry) -> Unit {
   if self.size is Unloaded {
     self.size = try {
-      let size = @fs.file_size(find_lookup_path(self.path))
+      let size = @fs.file_size(
+        if self.follows_links && self.kind != Some(SymLink) {
+          @fs.realpath(self.lookup)
+        } else {
+          self.lookup
+        },
+      )
       if size < 0L {
         raise @expression.ParseError(
           "negative entry size: \{@quoting.locale_word(self.path)}",
@@ -84,6 +105,9 @@ async fn Entry::load_size(self : Entry) -> Unit {
 
 ///|
 async fn Entry::byte_size(self : Entry) -> Int64? {
+  if self.kind is None {
+    return None
+  }
   self.load_size()
   match self.size {
     Available(value) => Some(value)
@@ -110,9 +134,9 @@ async fn Entry::load_timestamp(
   }
   let value = Available(
     @fsops.read_file_timestamp(
-      find_lookup_path(self.path),
+      self.lookup,
       kind,
-      follow_symlink=false,
+      follow_symlink=self.follows_links && self.kind != Some(SymLink),
     ),
   ) catch {
     @os_error.OSError(_) as error => Unavailable(error)
@@ -131,6 +155,9 @@ async fn Entry::timestamp(
   self : Entry,
   kind : @fsops.TimestampKind,
 ) -> @fsops.FileTimestamp? {
+  if self.kind is None {
+    return None
+  }
   match self.load_timestamp(kind) {
     Available(value) => Some(value)
     Unavailable(error) => {
@@ -147,7 +174,10 @@ async fn Entry::timestamp(
 // capability failure only when its predicate is evaluated. Access and names
 // remain separate live observations.
 async fn Entry::load_stat_fields(self : Entry, needs : MetadataNeeds) -> Unit {
-  if needs.size || (needs.regular_size && self.kind == Regular) {
+  if self.kind is None {
+    return
+  }
+  if needs.size || (needs.regular_size && self.kind == Some(Regular)) {
     self.load_size()
   }
   if needs.atime {
@@ -177,19 +207,29 @@ async fn find_access(path : String, mode : Char) -> Bool {
 
 ///|
 async fn Entry::followed_kind_matches(self : Entry, wanted : Set[Byte]) -> Bool {
-  if self.kind != SymLink {
-    return kind_matches(self.kind, wanted)
-  }
-  kind_matches(@fs.kind(self.path), wanted) catch {
-    // GNU optionl_stat first falls back to lstat for ENOENT/ENOTDIR;
-    // pred_xtype additionally falls back for ELOOP.
-    @os_error.OSError(_) as error if error.is_ENOENT() ||
-      error.is_ENOTDIR() ||
-      is_link_loop(error) => kind_matches(SymLink, wanted)
-    @os_error.OSError(_) as error => {
-      self.metadata_error(error, "target type")
-      false
+  guard self.kind is Some(kind) else { return false }
+  let follow = !self.follows_links
+  let other = stat_reference(follow, dereference => {
+    @fs.kind(self.lookup, follow_symlink=dereference)
+  }) catch {
+    @os_error.OSError(_) as err if follow &&
+      (err.is_ENOENT() || is_link_loop(err)) => kind
+    @os_error.OSError(_) as err => {
+      self.metadata_error(err, "target type")
+      return false
     }
-    error => raise error
+    err => raise err
+  }
+  wanted.contains(kind_code(other))
+}
+
+///|
+// Reference operands and -xtype retry a missing or non-directory target
+// with lstat. Traversal reports ENOTDIR on the entry itself.
+async fn[T] stat_reference(follow : Bool, read : async (Bool) -> T) -> T {
+  read(follow) catch {
+    @os_error.OSError(_) as err if follow &&
+      (err.is_ENOENT() || err.is_ENOTDIR()) => read(false)
+    err => raise err
   }
 }

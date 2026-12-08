@@ -67,6 +67,13 @@ pub(all) enum FormatPart {
   Field(Char, Int32, Int32?, Bool, Bool, String)
 }
 
+pub(all) enum LinkMode {
+  Physical
+  Arguments
+  Logical
+}
+pub fn LinkMode::follows(Self, Int32) -> Bool
+
 pub(all) enum Output {
   Stdout
   Stderr
@@ -74,9 +81,10 @@ pub(all) enum Output {
 }
 
 pub(all) struct Parser {
+  mut links : LinkMode
   tokens : Array[String]
   open_output : async (String) -> Output
-  read_reference : async (@fsops.TimestampKind, String) -> @fsops.FileTimestamp
+  read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp

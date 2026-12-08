@@ -78,7 +78,7 @@ async fn Action::execute(
         return true
       }
       try {
-        if entry.kind == Directory {
+        if entry.kind == Some(Directory) {
           @fs.rmdir(entry.path)
           if entry.directory is Some(directory) {
             directory.state = Unread

@@ -39,17 +39,6 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
       }
       "."
     }
-    'y' =>
-      match self.kind {
-        Regular => "f"
-        Directory => "d"
-        SymLink => "l"
-        Pipe => "p"
-        Socket => "s"
-        BlockDevice => "b"
-        CharDevice => "c"
-        _ => "U"
-      }
     _ => abort("unexpected pathname directive")
   }
 }
@@ -76,6 +65,10 @@ async fn Entry::print_format(
   out : &@io.Writer,
   buffered : @stream.BlockWriter?,
 ) -> Bool {
+  if self.kind is None &&
+    parts.any(p => p is Field('y' | 'Y' | 's', _, _, _, _, _)) {
+    return false
+  }
   for part in parts {
     match part {
       Literal(bytes) => out.write(bytes)
@@ -83,6 +76,7 @@ async fn Entry::print_format(
       Field(field, width, precision, left, zero, sign) => {
         let text = match field {
           'd' => self.depth.to_string()
+          'y' | 'Y' => self.format_kind(field == 'Y')
           's' => {
             guard self.byte_size() is Some(n) else { return false }
             n.to_string()
@@ -126,4 +120,25 @@ async fn Entry::print_format(
     }
   }
   true
+}
+
+///|
+async fn Entry::format_kind(self : Entry, target : Bool) -> String {
+  let kind = self.kind.unwrap()
+  let code = if target && kind == SymLink {
+    kind_code(@fs.kind(self.lookup)) catch {
+      @os_error.OSError(_) as err if err.is_ENOENT() || err.is_ENOTDIR() => b'N'
+      @os_error.OSError(_) as err if is_link_loop(err) => b'L'
+      @os_error.OSError(_) as err => {
+        @stdio.stderr.write(
+          "find: \{@quoting.locale_word(self.path)}: \{find_os_message(err)}\n",
+        )
+        b'?'
+      }
+      err => raise err
+    }
+  } else {
+    kind_code(kind)
+  }
+  code.to_int().to_char().unwrap().to_string()
 }

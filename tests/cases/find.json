@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.14 metadata contract",
-      "expected_stdout_text": "Usage: find [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -noleaf  Traverse directories without relying on link counts.\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the target type of a symbolic link, or l if its target is missing or cyclic.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.15 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link; a dangling link matches l.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.14 metadata contract",
-      "expected_stdout_text": "find 0.2.14\n",
+      "source_version": "workspace cli/find@0.2.15 metadata contract",
+      "expected_stdout_text": "find 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -16959,6 +16959,2090 @@
           "content_text": ""
         }
       ]
+    },
+    {
+      "id": "upstream-find-links-H-regular",
+      "command": "find",
+      "args": [
+        "-H",
+        "tree",
+        "-type",
+        "f",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "arguments",
+        "type",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/sub/item:f:f\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-postorder",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-depth",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "logical",
+        "depth",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/sub/item:f:f\ntree/sub:d:d\ntree:d:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-root-file",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "-xtype",
+        "l",
+        "-printf",
+        "%p:%y:%Y:%s\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "xtype",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link:f:f:7\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-P-root-file",
+      "command": "find",
+      "args": [
+        "-P",
+        "link",
+        "-xtype",
+        "f",
+        "-printf",
+        "%p:%y:%Y:%s\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "physical",
+        "xtype",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link:l:f:4\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-root-directory",
+      "command": "find",
+      "args": [
+        "-H",
+        "root",
+        "-name",
+        "item",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "name",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/sub/item:f:f\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-child-remains-link",
+      "command": "find",
+      "args": [
+        "-H",
+        "root",
+        "-type",
+        "l",
+        "-xtype",
+        "d",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "type",
+        "xtype"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/alias:l:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-visit-both-aliases",
+      "command": "find",
+      "args": [
+        "-L",
+        "root",
+        "-name",
+        "item",
+        "-printf",
+        "%f\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "name",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "item\nitem\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-child-link-kind",
+      "command": "find",
+      "args": [
+        "-L",
+        "root",
+        "-type",
+        "d",
+        "-xtype",
+        "l",
+        "-name",
+        "alias",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "type",
+        "xtype"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/alias:d:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-L-P-rightmost",
+      "command": "find",
+      "args": [
+        "-H",
+        "-L",
+        "-P",
+        "root",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "logical",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root:l:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-P-L-H-rightmost",
+      "command": "find",
+      "args": [
+        "-P",
+        "-L",
+        "-H",
+        "root",
+        "-name",
+        "alias",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "physical",
+        "logical",
+        "arguments"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/alias:l:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-P-H-L-rightmost",
+      "command": "find",
+      "args": [
+        "-P",
+        "-H",
+        "-L",
+        "root",
+        "-name",
+        "alias",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "physical",
+        "arguments",
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/alias:d:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-end-options",
+      "command": "find",
+      "args": [
+        "-H",
+        "--",
+        "link",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link:f:f\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-misplaced-H",
+      "command": "find",
+      "args": [
+        "file",
+        "-H"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "arguments"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-H'\n"
+    },
+    {
+      "id": "upstream-find-links-misplaced-L",
+      "command": "find",
+      "args": [
+        "-P",
+        "--",
+        "-L"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "physical",
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-L'\n"
+    },
+    {
+      "id": "upstream-find-links-flag-cluster",
+      "command": "find",
+      "args": [
+        "-HL",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "arguments",
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-HL'\n"
+    },
+    {
+      "id": "upstream-find-links-H-trailing-slash",
+      "command": "find",
+      "args": [
+        "-H",
+        "root/",
+        "-name",
+        "item",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-missing-target",
+      "command": "find",
+      "args": [
+        "-L",
+        "absent",
+        "-type",
+        "l",
+        "-xtype",
+        "l",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "valid",
+          "kind": "symlink",
+          "target": "file"
+        },
+        {
+          "path": "dlink",
+          "kind": "symlink",
+          "target": "dir"
+        },
+        {
+          "path": "absent",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "cycle",
+          "kind": "symlink",
+          "target": "cycle"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "type",
+        "xtype",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "absent:l:N\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-P-target-codes",
+      "command": "find",
+      "args": [
+        "-P",
+        "file",
+        "dir",
+        "valid",
+        "dlink",
+        "absent",
+        "cycle",
+        "-maxdepth",
+        "0",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "valid",
+          "kind": "symlink",
+          "target": "file"
+        },
+        {
+          "path": "dlink",
+          "kind": "symlink",
+          "target": "dir"
+        },
+        {
+          "path": "absent",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "cycle",
+          "kind": "symlink",
+          "target": "cycle"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "printf",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file:f:f\ndir:d:d\nvalid:l:f\ndlink:l:d\nabsent:l:N\ncycle:l:L\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-Y-width",
+      "command": "find",
+      "args": [
+        "cycle",
+        "absent",
+        "-printf",
+        "<%3Y><%-2.1Y><%.0Y>\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "valid",
+          "kind": "symlink",
+          "target": "file"
+        },
+        {
+          "path": "dlink",
+          "kind": "symlink",
+          "target": "dir"
+        },
+        {
+          "path": "absent",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "cycle",
+          "kind": "symlink",
+          "target": "cycle"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<  L><L ><>\n<  N><N ><>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-target-loop",
+      "command": "find",
+      "args": [
+        "-L",
+        "a",
+        "later",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "kind": "symlink",
+          "target": "b"
+        },
+        {
+          "path": "b",
+          "kind": "symlink",
+          "target": "a"
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "later:f:f\n",
+      "expected_stderr_text": "find: 'a': Too many levels of symbolic links\n"
+    },
+    {
+      "id": "upstream-find-links-H-target-loop",
+      "command": "find",
+      "args": [
+        "-H",
+        "a",
+        "later",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "kind": "symlink",
+          "target": "b"
+        },
+        {
+          "path": "b",
+          "kind": "symlink",
+          "target": "a"
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "later:f:f\n",
+      "expected_stderr_text": "find: 'a': Too many levels of symbolic links\n"
+    },
+    {
+      "id": "upstream-find-links-L-ancestor-continues",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "later",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/me",
+          "kind": "symlink",
+          "target": "."
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree:d:d\nlater:f:f\n",
+      "expected_stderr_text": "find: File system loop detected; 'tree/me' is part of the same file system loop as 'tree'.\n"
+    },
+    {
+      "id": "upstream-find-links-L-ancestor-maxdepth",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-maxdepth",
+        "1",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/me",
+          "kind": "symlink",
+          "target": "."
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree\n",
+      "expected_stderr_text": "find: File system loop detected; 'tree/me' is part of the same file system loop as 'tree'.\n"
+    },
+    {
+      "id": "upstream-find-links-L-ancestor-postorder",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-depth",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/me",
+          "kind": "symlink",
+          "target": "."
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "depth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree\n",
+      "expected_stderr_text": "find: File system loop detected; 'tree/me' is part of the same file system loop as 'tree'.\n"
+    },
+    {
+      "id": "upstream-find-links-L-ancestor-pruned",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-prune",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/me",
+          "kind": "symlink",
+          "target": "."
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "prune"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-quit-before-cycle",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-print",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        },
+        {
+          "path": "tree/me",
+          "kind": "symlink",
+          "target": "."
+        },
+        {
+          "path": "later",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "quit"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-notdir-root",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree/link",
+        "tree/data",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/data",
+          "content_text": "payload"
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "data/missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree/data:f:f\n",
+      "expected_stderr_text": "find: 'tree/link': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-links-L-notdir-child",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-name",
+        "link",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/data",
+          "content_text": "payload"
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "data/missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "name",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree/link:l:N\n",
+      "expected_stderr_text": "find: 'tree/link': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-links-L-prune-alias",
+      "command": "find",
+      "args": [
+        "-L",
+        "root",
+        "-name",
+        "alias",
+        "-prune",
+        "-o",
+        "-name",
+        "item",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "prune"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-positional-follow",
+      "command": "find",
+      "args": [
+        "-P",
+        "root",
+        "-false",
+        "-a",
+        "-follow",
+        "-o",
+        "-name",
+        "item",
+        "-printf",
+        "%f\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "physical",
+        "follow",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "item\nitem\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-follow-as-pattern",
+      "command": "find",
+      "args": [
+        "tree",
+        "-name",
+        "-follow"
+      ],
+      "files": [
+        {
+          "path": "tree/-follow",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "name",
+        "follow"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/-follow\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-reference-before",
+      "command": "find",
+      "args": [
+        "candidate",
+        "-follow",
+        "-newer",
+        "ref"
+      ],
+      "files": [
+        {
+          "path": "target",
+          "content_text": "old",
+          "mtime": "200001010000.00"
+        },
+        {
+          "path": "candidate",
+          "content_text": "between",
+          "mtime": "201001010000.00"
+        },
+        {
+          "path": "ref",
+          "kind": "symlink",
+          "target": "target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "follow",
+        "newer"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "candidate\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-reference-after",
+      "command": "find",
+      "args": [
+        "candidate",
+        "-newer",
+        "ref",
+        "-follow"
+      ],
+      "files": [
+        {
+          "path": "target",
+          "content_text": "old",
+          "mtime": "200001010000.00"
+        },
+        {
+          "path": "candidate",
+          "content_text": "between",
+          "mtime": "201001010000.00"
+        },
+        {
+          "path": "ref",
+          "kind": "symlink",
+          "target": "target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "follow",
+        "newer"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-reference-root-H",
+      "command": "find",
+      "args": [
+        "-H",
+        "candidate",
+        "-newermm",
+        "ref"
+      ],
+      "files": [
+        {
+          "path": "target",
+          "content_text": "old",
+          "mtime": "200001010000.00"
+        },
+        {
+          "path": "candidate",
+          "content_text": "between",
+          "mtime": "201001010000.00"
+        },
+        {
+          "path": "ref",
+          "kind": "symlink",
+          "target": "target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "newerXY"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "candidate\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-reference-root-L-P",
+      "command": "find",
+      "args": [
+        "-L",
+        "-P",
+        "candidate",
+        "-newer",
+        "ref"
+      ],
+      "files": [
+        {
+          "path": "target",
+          "content_text": "old",
+          "mtime": "200001010000.00"
+        },
+        {
+          "path": "candidate",
+          "content_text": "between",
+          "mtime": "201001010000.00"
+        },
+        {
+          "path": "ref",
+          "kind": "symlink",
+          "target": "target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "physical",
+        "newer"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-stdin-roots",
+      "command": "find",
+      "args": [
+        "-H",
+        "-files0-from",
+        "-",
+        "-maxdepth",
+        "0",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "tree"
+        },
+        {
+          "path": "tree/alias",
+          "kind": "symlink",
+          "target": "sub"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "files0-from"
+      ],
+      "stdin_text": "root\u0000tree/alias\u0000",
+      "expected_status": 0,
+      "expected_stdout_text": "root:d:d\ntree/alias:d:d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-size-target",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-size",
+        "7c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "size"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-empty-target",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "-empty",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": ""
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "empty"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-P-delete-dir-link",
+      "command": "find",
+      "args": [
+        "-P",
+        "root",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "dir/child",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "physical",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "root",
+          "exists": false
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/child",
+          "kind": "file",
+          "content_text": "payload"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "root\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-L-delete-dir-link",
+      "command": "find",
+      "args": [
+        "-L",
+        "root",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "dir/child",
+          "content_text": "payload"
+        },
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "root",
+          "kind": "symlink",
+          "target": "dir"
+        },
+        {
+          "path": "dir",
+          "kind": "directory"
+        },
+        {
+          "path": "dir/child",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "root/child\n",
+      "expected_stderr_text": "find: cannot delete 'root': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-links-H-delete-file-link",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "exists": false
+        },
+        {
+          "path": "file",
+          "kind": "file",
+          "content_text": "payload"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-H-delete-broken",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "-delete",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "link",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-formatted-file",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "-fprintf",
+        "out",
+        "%Y/%y %p\\n"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "arguments",
+        "fprintf"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "f/f link\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-links-P-inaccessible-target",
+      "command": "find",
+      "args": [
+        "-P",
+        "tree/link",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/locked",
+          "kind": "directory",
+          "mode": 256
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "locked/child"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "physical",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/link:l:?\n",
+      "expected_stderr_text": "find: 'tree/link': Permission denied\n"
+    },
+    {
+      "id": "upstream-find-links-L-inaccessible-name",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-maxdepth",
+        "1",
+        "-name",
+        "link",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/locked",
+          "kind": "directory",
+          "mode": 256
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "locked/child"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "name"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree/link\n",
+      "expected_stderr_text": "find: 'tree/link': Permission denied\n"
+    },
+    {
+      "id": "upstream-find-links-L-inaccessible-stat",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-maxdepth",
+        "1",
+        "-name",
+        "link",
+        "-printf",
+        "prefix%y"
+      ],
+      "files": [
+        {
+          "path": "tree/locked",
+          "kind": "directory",
+          "mode": 256
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "locked/child"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/link': Permission denied\n"
+    },
+    {
+      "id": "upstream-find-links-L-inaccessible-root",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree/link",
+        "-printf",
+        "%p:%y:%Y\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/locked",
+          "kind": "directory",
+          "mode": 256
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "locked/child"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "logical",
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/link': Permission denied\n"
     }
   ]
 }

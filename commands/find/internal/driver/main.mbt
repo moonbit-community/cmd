@@ -3,7 +3,9 @@ priv struct Entry {
   path : String
   root : String
   depth : Int32
-  kind : @fs.FileKind
+  lookup : String
+  follows_links : Bool
+  kind : @fs.FileKind?
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
   mut mtime : FindMetadata[@fsops.FileTimestamp]
@@ -44,8 +46,8 @@ fn base_name(path : String) -> String {
 }
 
 ///|
-fn kind_matches(kind : @fs.FileKind, wanted : Set[Byte]) -> Bool {
-  let code = match kind {
+fn kind_code(kind : @fs.FileKind) -> Byte {
+  match kind {
     Regular => b'f'
     Directory => b'd'
     SymLink => b'l'
@@ -53,9 +55,8 @@ fn kind_matches(kind : @fs.FileKind, wanted : Set[Byte]) -> Bool {
     Socket => b's'
     BlockDevice => b'b'
     CharDevice => b'c'
-    _ => return false
+    _ => b'U'
   }
-  wanted.contains(code)
 }
 
 ///|
@@ -112,7 +113,8 @@ async fn Expression::evaluate(
     Always(value) => (value, false)
     Name(glob) => (glob.matches(base_name(entry.path)), false)
     Path(glob) => (glob.matches(entry.path), false)
-    Kind(wanted) => (kind_matches(entry.kind, wanted), false)
+    Kind(wanted) =>
+      (entry.kind is Some(kind) && wanted.contains(kind_code(kind)), false)
     Empty =>
       (
         match entry.directory {
@@ -124,7 +126,7 @@ async fn Expression::evaluate(
                 false
               }
             }
-          None => entry.kind == Regular && entry.byte_size() == Some(0L)
+          None => entry.kind == Some(Regular) && entry.byte_size() == Some(0L)
         },
         false,
       )
@@ -218,9 +220,14 @@ fn join_path(parent : String, name : String) -> String {
 }
 
 ///|
-fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
+fn find_parser(
+  tokens : Array[String],
+  outputs : FindOutputs,
+  links~ : @expression.LinkMode = Physical,
+) -> Parser {
   {
     tokens,
+    links,
     pos: 0,
     now: @fsops.current_timestamp(),
     min_depth: 0,
@@ -236,12 +243,13 @@ fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
       }
     },
     open_output: path => outputs.open(path),
-    read_reference: (kind, path) => {
-      @fsops.read_file_timestamp(
-        find_lookup_path(path),
-        kind,
-        follow_symlink=false,
-      ) catch {
+    read_reference: (kind, path, follow) => {
+      try {
+        let lookup = find_lookup_path(path)
+        stat_reference(follow, dereference => {
+          @fsops.read_file_timestamp(lookup, kind, follow_symlink=dereference)
+        })
+      } catch {
         err =>
           raise @expression.ParseError(
             @quoting.locale_word(path) + ": " + find_error_message(err),
@@ -252,7 +260,11 @@ fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
 }
 
 ///|
-async fn run_find(args : ArrayView[String], outputs : FindOutputs) -> Bool {
+async fn run_find(
+  args : ArrayView[String],
+  links : @expression.LinkMode,
+  outputs : FindOutputs,
+) -> Bool {
   let paths : Array[String] = []
   let mut pos = 0
   while pos < args.length() &&
@@ -260,7 +272,7 @@ async fn run_find(args : ArrayView[String], outputs : FindOutputs) -> Bool {
     paths.push(args[pos])
     pos += 1
   }
-  let parser = find_parser(args[pos:].to_owned(), outputs)
+  let parser = find_parser(args[pos:].to_owned(), outputs, links~)
   let expression = parser.parse()
   if parser.actions.any(a => a is Delete) &&
     !parser.explicit_depth &&
@@ -313,8 +325,14 @@ async fn run_find(args : ArrayView[String], outputs : FindOutputs) -> Bool {
 pub async fn run_main() -> Unit {
   let argv = @env.args()
   let mut pos = 1
-  // Physical traversal is the default. -P is only a leading option.
-  while argv.get(pos) == Some("-P") {
+  let mut links : @expression.LinkMode = Physical
+  while argv.get(pos) is Some(arg) {
+    links = match arg {
+      "-P" => Physical
+      "-H" => Arguments
+      "-L" => Logical
+      _ => break
+    }
     pos += 1
   }
   if argv.get(pos) == Some("--") {
@@ -330,7 +348,7 @@ pub async fn run_main() -> Unit {
     return
   }
   let outputs : FindOutputs = { files: [], }
-  let failed = run_find(args, outputs) catch {
+  let failed = run_find(args, links, outputs) catch {
     @expression.UnknownType(option, byte) => {
       @stdio.stderr.write("find: Unknown argument to \{option}: ")
       @stdio.stderr.write(Bytes::make(1, byte))

@@ -61,10 +61,23 @@ pub(all) enum Expression {
 }
 
 ///|
+pub(all) enum LinkMode {
+  Physical
+  Arguments
+  Logical
+}
+
+///|
+pub fn LinkMode::follows(self : LinkMode, depth : Int32) -> Bool {
+  self is Logical || (self is Arguments && depth == 0)
+}
+
+///|
 pub(all) struct Parser {
+  mut links : LinkMode
   tokens : Array[String]
   open_output : async (String) -> Output
-  read_reference : async (@fsops.TimestampKind, String) -> @fsops.FileTimestamp
+  read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
@@ -254,7 +267,7 @@ async fn Parser::newer(
   option : String,
 ) -> Expression {
   let path = self.operand(option)
-  Newer(field, (self.read_reference)(reference, path))
+  Newer(field, (self.read_reference)(reference, path, self.links.follows(0)))
 }
 
 ///|
@@ -329,6 +342,10 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     }
     // Traversal always reads directory entries, independently of link counts.
     "-noleaf" => Always(true)
+    "-follow" => {
+      self.links = Logical
+      Always(true)
+    }
     "-prune" => Prune
     "-maxdepth" => {
       self.max_depth = parse_depth(self.operand(token), "maximum depth")

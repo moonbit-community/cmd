@@ -95,7 +95,7 @@ pub fn parse_format(format : String) -> Array[FormatPart] raise ParseError {
         guard chars.get(i) is Some(field) else {
           raise ParseError("error: % at end of format string")
         }
-        guard field is ('d' | 'p' | 'P' | 'h' | 'H' | 'f' | 's' | 'y') else {
+        guard field is ('d' | 'p' | 'P' | 'h' | 'H' | 'f' | 's' | 'y' | 'Y') else {
           raise ParseError("unsupported -printf directive: %\{field}")
         }
         parts.push(Field(field, width, precision, left, zero, sign))

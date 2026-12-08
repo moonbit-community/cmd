@@ -65,3 +65,25 @@ async test "find postorder enumerates only to descend or evaluate empty" {
   )
   assert_eq(calls, [root])
 }
+
+///|
+async test "find evaluates children in filesystem enumeration order" {
+  let root = @fs.tmpdir(prefix="mooncmd-find-order")
+  defer @fs.rmdir(root, recursive=true)
+  for name in ["z", "a", "m"] {
+    @fs.mkdir(root + "/" + name)
+  }
+  let calls = []
+  let outputs : FindOutputs = { files: [], }
+  assert_false(
+    walk_find(Paths([root].iter()), walk_parser(), Always(false), outputs, read_directory=path => {
+      calls.push(path)
+      if path == root {
+        ["z", "a", "m"]
+      } else {
+        []
+      }
+    }),
+  )
+  assert_eq(calls, [root, root + "/z", root + "/a", root + "/m"])
+}
