@@ -10,6 +10,7 @@ moonx cli/find . -name '*.mbt' -print
 moonx cli/find source-dir -type f -print0
 moonx cli/find source-dir -iname '*.md' -print -quit
 moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
+moonx cli/find src -regextype posix-extended -iregex '.*\.(mbt|md)'
 moonx cli/find src -samefile src/config -print
 moonx cli/find -H linked-src -type f -print
 moonx cli/find -L src -type l -printf '%p %Y\n'
@@ -52,6 +53,9 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-nowarn` | Silence subsequent optional warnings. |
 | `-daystart` | Measure subsequent file ages from the current local day. |
 | `-ok` | Prompt for confirmation before running a command for each match. |
+| `-regex VALUE` | Match the complete path with a regular expression. |
+| `-iregex VALUE` | Match the complete path with a case-insensitive regular expression. |
+| `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -69,6 +73,8 @@ Under `-L`, `-delete` can remove children through a link to a directory. Removin
 `-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 
 `-ignore_readdir_race` allows a file to disappear between directory enumeration and a metadata test. The test then returns false. A `-delete` on an already removed entry succeeds. Missing starting points and failures to open a directory still produce errors. `-noignore_readdir_race` restores the default error handling. The last setting applies to the whole traversal.
+
+`-regex` and `-iregex` match the entire displayed path, including the starting path. `-regextype` selects a syntax for subsequent regular expressions. The initial Emacs syntax excludes newline from `.`. Explicit `findutils-default` includes it. C locales match bytes and UTF-8 locales match characters.
 
 `-warn` and `-nowarn` take effect from left to right. `-warn` reports global options placed after an expression, `-d`, and misleading name or path patterns. MoonX defaults to quiet output. Setting `POSIXLY_CORRECT` suppresses these warnings for the whole invocation.
 

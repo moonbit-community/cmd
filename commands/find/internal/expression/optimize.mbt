@@ -40,7 +40,7 @@ fn Expression::collect_chain(
 }
 
 ///|
-// GNU's default optimization promotes name/path and constant primaries inside
+// GNU's default optimization promotes names and paths, then regexes, inside
 // effect-free AND/OR groups. Do not move queries across actions or prune, or
 // treat negation and compound subexpressions as cost-free primaries. The left
 // operator chain is flattened; a right compound term retains its own group.
@@ -54,7 +54,12 @@ fn order_find_group(
     }
   }
   for expression in group {
-    if !(expression is (Name(_) | Path(_) | Always(_))) {
+    if expression is Regex(_) {
+      ordered.push(expression)
+    }
+  }
+  for expression in group {
+    if !(expression is (Name(_) | Path(_) | Always(_) | Regex(_))) {
       ordered.push(expression)
     }
   }

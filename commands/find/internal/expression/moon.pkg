@@ -1,5 +1,7 @@
 import {
   "cli/core/fsops",
+  "cli/core/bytere",
+  "cli/core/textwidth",
   "cli/core/quoting",
   "cli/core/time_zone",
   "moonbitlang/x/time",

@@ -2,6 +2,7 @@
 package "cli/find/internal/expression"
 
 import {
+  "cli/core/bytere",
   "cli/core/fsops",
   "cli/core/fswalk",
   "moonbitlang/core/set",
@@ -48,6 +49,7 @@ pub(all) enum Expression {
   Always(Bool)
   Name(@fswalk.Glob)
   Path(@fswalk.Glob)
+  Regex(@bytere.WholeRegex)
   Kind(@set.Set[Byte])
   Empty
   Size(Comparison, UInt64, UInt64)
@@ -89,6 +91,7 @@ pub(all) enum Output {
 }
 
 pub(all) struct Parser {
+  mut dialect : @bytere.RegexDialect
   mut warnings : WarningMode
   warn : async (String) -> Unit
   mut ignore_race : Bool

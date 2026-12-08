@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.20 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and misleading name or path patterns.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.21 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and misleading name or path patterns.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.20 metadata contract",
-      "expected_stdout_text": "find 0.2.20\n",
+      "source_version": "workspace cli/find@0.2.21 metadata contract",
+      "expected_stdout_text": "find 0.2.21\n",
       "expected_stderr_text": ""
     },
     {
@@ -26037,6 +26037,1484 @@
       "expected_status": 0,
       "expected_stdout_text": "a\n",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-positional",
+      "command": "find",
+      "args": [
+        "a",
+        "-regex",
+        "a+",
+        "-printf",
+        "first\\n",
+        ",",
+        "-regextype",
+        "posix-basic",
+        "-regex",
+        "a+",
+        "-print",
+        ",",
+        "-regextype",
+        "posix-extended",
+        "-iregex",
+        "A+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype",
+        "print",
+        "iregex"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-true-node",
+      "command": "find",
+      "args": [
+        "a",
+        "!",
+        "-regextype",
+        "ed",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-in-parens",
+      "command": "find",
+      "args": [
+        "a",
+        "(",
+        "-regextype",
+        "awk",
+        ")"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-global-after-syntax",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-regextype",
+        "ed",
+        "-maxdepth",
+        "0",
+        "-iregex",
+        "A"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "regextype",
+        "maxdepth",
+        "iregex"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-global-after-predicate",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-regex",
+        ".",
+        "-regextype",
+        "ed",
+        "-maxdepth",
+        "0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "regex",
+        "regextype",
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: warning: you have specified the global option -maxdepth after the argument -regex, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+    },
+    {
+      "id": "upstream-find-regex-invalid-type",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "Emacs"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown regular expression type 'Emacs'; valid types are 'findutils-default', 'ed', 'emacs', 'gnu-awk', 'grep', 'posix-awk', 'awk', 'posix-basic', 'posix-egrep', 'egrep', 'posix-extended', 'posix-minimal-basic', 'sed'.\n"
+    },
+    {
+      "id": "upstream-find-regex-invalid-type-empty",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        ""
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown regular expression type ''; valid types are 'findutils-default', 'ed', 'emacs', 'gnu-awk', 'grep', 'posix-awk', 'awk', 'posix-basic', 'posix-egrep', 'egrep', 'posix-extended', 'posix-minimal-basic', 'sed'.\n"
+    },
+    {
+      "id": "upstream-find-regex-no-type",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-regextype'\n"
+    },
+    {
+      "id": "upstream-find-regex-missing-regex",
+      "command": "find",
+      "args": [
+        "a",
+        "-regex"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-regex'\n"
+    },
+    {
+      "id": "upstream-find-regex-missing-iregex",
+      "command": "find",
+      "args": [
+        "a",
+        "-iregex"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-iregex'\n"
+    },
+    {
+      "id": "upstream-find-regex-unreachable-invalid",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        "-o",
+        "-regex",
+        "["
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '[': Invalid regular expression\n"
+    },
+    {
+      "id": "upstream-find-regex-compile-after-opening-output",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprint",
+        "out",
+        "-iregex",
+        "\\"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "previous"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "fprint"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '\\': Trailing backslash\n"
+    },
+    {
+      "id": "upstream-find-regex-root-spelling",
+      "command": "find",
+      "args": [
+        "tree/sub/file",
+        "./tree/sub/file",
+        "tree/sub/File2",
+        "-regex",
+        "file",
+        "-printf",
+        "1 ",
+        ",",
+        "-regex",
+        ".*file",
+        "-printf",
+        "2 ",
+        ",",
+        "-regex",
+        "./tree/.*",
+        "-printf",
+        "3 ",
+        ",",
+        "-regex",
+        "tree/.*/file",
+        "-printf",
+        "4 ",
+        ",",
+        "-regex",
+        "tree/sub/[^/]+",
+        "-printf",
+        "5 ",
+        ",",
+        "-iregex",
+        "tree/.*/FILE",
+        "-printf",
+        "6 ",
+        ",",
+        "-printf",
+        "%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/file",
+          "content_text": ""
+        },
+        {
+          "path": "tree/sub/File2",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "iregex",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2 4 5 6 tree/sub/file\n2 3 ./tree/sub/file\n5 tree/sub/File2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-grammar-interval-missing-close",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "posix-extended",
+        "-regex",
+        "a{33",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression 'a{33': Unmatched \\{\n"
+    },
+    {
+      "id": "upstream-find-regex-grammar-leading-interval",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "posix-basic",
+        "-regex",
+        "\\{1\\}a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '\\{1\\}a': Invalid preceding regular expression\n"
+    },
+    {
+      "id": "upstream-find-regex-grammar-range",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "posix-basic",
+        "-regex",
+        "[z-a]",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '[z-a]': Invalid range end\n"
+    },
+    {
+      "id": "upstream-find-regex-grammar-invalid-class",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "awk",
+        "-regex",
+        "[[:word:]]",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '[[:word:]]': Invalid character class name\n"
+    },
+    {
+      "id": "upstream-find-regex-grammar-branch-reference",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "posix-extended",
+        "-regex",
+        "(a)|\\1",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '(a)|\\1': Invalid back reference\n"
+    },
+    {
+      "id": "upstream-find-regex-grammar-egrep-literal-brace",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "egrep",
+        "-regex",
+        "a{z",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-all-syntax-names",
+      "command": "find",
+      "args": [
+        "aa",
+        "-regextype",
+        "findutils-default",
+        "-regex",
+        "a+",
+        "-printf",
+        "findutils-default\\n",
+        ",",
+        "-regextype",
+        "ed",
+        "-regex",
+        "a\\{2\\}",
+        "-printf",
+        "ed\\n",
+        ",",
+        "-regextype",
+        "emacs",
+        "-regex",
+        "a+",
+        "-printf",
+        "emacs\\n",
+        ",",
+        "-regextype",
+        "gnu-awk",
+        "-regex",
+        "a{2}",
+        "-printf",
+        "gnu-awk\\n",
+        ",",
+        "-regextype",
+        "grep",
+        "-regex",
+        "a\\{2\\}",
+        "-printf",
+        "grep\\n",
+        ",",
+        "-regextype",
+        "posix-awk",
+        "-regex",
+        "a{2}",
+        "-printf",
+        "posix-awk\\n",
+        ",",
+        "-regextype",
+        "awk",
+        "-regex",
+        "a+",
+        "-printf",
+        "awk\\n",
+        ",",
+        "-regextype",
+        "posix-basic",
+        "-regex",
+        "a\\{2\\}",
+        "-printf",
+        "posix-basic\\n",
+        ",",
+        "-regextype",
+        "posix-egrep",
+        "-regex",
+        "a{2}",
+        "-printf",
+        "posix-egrep\\n",
+        ",",
+        "-regextype",
+        "egrep",
+        "-regex",
+        "a{2}",
+        "-printf",
+        "egrep\\n",
+        ",",
+        "-regextype",
+        "posix-extended",
+        "-regex",
+        "a{2}",
+        "-printf",
+        "posix-extended\\n",
+        ",",
+        "-regextype",
+        "posix-minimal-basic",
+        "-regex",
+        "a\\{2\\}",
+        "-printf",
+        "posix-minimal-basic\\n",
+        ",",
+        "-regextype",
+        "sed",
+        "-regex",
+        "a\\{2\\}",
+        "-printf",
+        "sed\\n",
+        ",",
+        "-false"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype",
+        "regex",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "findutils-default\ned\nemacs\ngnu-awk\ngrep\nposix-awk\nawk\nposix-basic\nposix-egrep\negrep\nposix-extended\nposix-minimal-basic\nsed\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-newline-switch",
+      "command": "find",
+      "args": [
+        "a\nb",
+        "-regex",
+        "a.b",
+        "-printf",
+        "startup\\n",
+        ",",
+        "-regextype",
+        "findutils-default",
+        "-regex",
+        "a.b",
+        "-printf",
+        "explicit default\\n",
+        ",",
+        "-regextype",
+        "emacs",
+        "-regex",
+        "a.b",
+        "-printf",
+        "emacs\\n"
+      ],
+      "files": [
+        {
+          "path": "a\nb",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype",
+        "regex",
+        "printf"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "explicit default\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-scalar-byte-width",
+      "command": "find",
+      "args": [
+        "é",
+        "aa",
+        "-regex",
+        "..",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "é",
+          "content_text": ""
+        },
+        {
+          "path": "aa",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "é\naa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-scalar-utf8-width",
+      "command": "find",
+      "args": [
+        "é",
+        "aa",
+        "-regex",
+        "..",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "é",
+          "content_text": ""
+        },
+        {
+          "path": "aa",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-fold-unicode",
+      "command": "find",
+      "args": [
+        "δ",
+        "A",
+        "z",
+        "-iregex",
+        "Δ\\|a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "δ",
+          "content_text": ""
+        },
+        {
+          "path": "A",
+          "content_text": ""
+        },
+        {
+          "path": "z",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "δ\nA\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-no-capture-registers",
+      "command": "find",
+      "args": [
+        "aaa",
+        "aaaa",
+        "aa",
+        "-regextype",
+        "posix-extended",
+        "-regex",
+        "(a?)((a?)\\2){2}",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "aaa",
+          "content_text": ""
+        },
+        {
+          "path": "aaaa",
+          "content_text": ""
+        },
+        {
+          "path": "aa",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "regextype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: failed to compile regular expression '(a?)((a?)\\2){2}': Invalid back reference\n"
+    },
+    {
+      "id": "upstream-find-regex-promote-before-stat-sensitive",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        "-size",
+        "1c",
+        "-regex",
+        "never",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/path",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "size",
+        "exec",
+        "mindepth"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/path",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-promote-before-stat-folded",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        "-size",
+        "1c",
+        "-iregex",
+        "never",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/path",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "iregex",
+        "size",
+        "exec",
+        "mindepth"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/path",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-after-exec",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        ",",
+        "-regex",
+        "tree/child",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/child",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "exec",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/child",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/child\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-folding-backref-bytes",
+      "command": "find",
+      "args": [
+        "aa",
+        "a+",
+        "aaBB",
+        "DD",
+        "Σς",
+        "-regextype",
+        "posix-extended",
+        "-iregex",
+        "([a-z]+)\\1",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": ""
+        },
+        {
+          "path": "a+",
+          "content_text": ""
+        },
+        {
+          "path": "aaBB",
+          "content_text": ""
+        },
+        {
+          "path": "DD",
+          "content_text": ""
+        },
+        {
+          "path": "Σς",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "regextype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aa\nDD\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-group-number-alternatives",
+      "command": "find",
+      "args": [
+        "aa",
+        "a+",
+        "aaBB",
+        "DD",
+        "Σς",
+        "-regextype",
+        "emacs",
+        "-iregex",
+        "\\(a\\)\\(b\\|a\\)\\2",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": ""
+        },
+        {
+          "path": "a+",
+          "content_text": ""
+        },
+        {
+          "path": "aaBB",
+          "content_text": ""
+        },
+        {
+          "path": "DD",
+          "content_text": ""
+        },
+        {
+          "path": "Σς",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "regextype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-unicode-backref",
+      "command": "find",
+      "args": [
+        "aa",
+        "a+",
+        "aaBB",
+        "DD",
+        "Σς",
+        "-regextype",
+        "posix-extended",
+        "-iregex",
+        "(.)\\1",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": ""
+        },
+        {
+          "path": "a+",
+          "content_text": ""
+        },
+        {
+          "path": "aaBB",
+          "content_text": ""
+        },
+        {
+          "path": "DD",
+          "content_text": ""
+        },
+        {
+          "path": "Σς",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "regextype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aa\nDD\nΣς\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-literal-minimal-plus",
+      "command": "find",
+      "args": [
+        "aa",
+        "a+",
+        "aaBB",
+        "DD",
+        "Σς",
+        "-regextype",
+        "posix-minimal-basic",
+        "-iregex",
+        "a\\+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": ""
+        },
+        {
+          "path": "a+",
+          "content_text": ""
+        },
+        {
+          "path": "aaBB",
+          "content_text": ""
+        },
+        {
+          "path": "DD",
+          "content_text": ""
+        },
+        {
+          "path": "Σς",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "regextype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a+\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-gnu-awk-bracket",
+      "command": "find",
+      "args": [
+        "aa",
+        "a+",
+        "aaBB",
+        "DD",
+        "Σς",
+        "-regextype",
+        "gnu-awk",
+        "-iregex",
+        "[a\\-]+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "aa",
+          "content_text": ""
+        },
+        {
+          "path": "a+",
+          "content_text": ""
+        },
+        {
+          "path": "aaBB",
+          "content_text": ""
+        },
+        {
+          "path": "DD",
+          "content_text": ""
+        },
+        {
+          "path": "Σς",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "iregex",
+        "regextype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-roots-from-list",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "list",
+        "-regex",
+        "\\./.*/file",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": ""
+        },
+        {
+          "path": "list",
+          "content_text": "tree/file\u0000./tree/file\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regex",
+        "files0-from",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "./tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-regex-unicode-type-diagnostic",
+      "command": "find",
+      "args": [
+        "a",
+        "-regextype",
+        "can't"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "regextype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown regular expression type ‘can't’; valid types are ‘findutils-default’, ‘ed’, ‘emacs’, ‘gnu-awk’, ‘grep’, ‘posix-awk’, ‘awk’, ‘posix-basic’, ‘posix-egrep’, ‘egrep’, ‘posix-extended’, ‘posix-minimal-basic’, ‘sed’.\n"
     }
   ]
 }

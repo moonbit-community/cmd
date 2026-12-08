@@ -132,6 +132,7 @@ async fn Expression::evaluate(
     Always(value) => (value, false)
     Name(glob) => (glob.matches(base_name(entry.path)), false)
     Path(glob) => (glob.matches(entry.path), false)
+    Regex(pattern) => (pattern.matches(entry.path), false)
     Kind(wanted) =>
       (entry.kind is Some(kind) && wanted.contains(kind_code(kind)), false)
     Empty => (entry.is_empty(), false)
@@ -234,6 +235,7 @@ fn find_parser(
   {
     tokens,
     links,
+    dialect: Emacs,
     warnings: if @env.get_env_var("POSIXLY_CORRECT") is Some(_) {
       Posix
     } else if @platform.terminal_output_enabled(IfTerminal, Stdin) {

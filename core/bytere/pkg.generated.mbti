@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/core/bytere"
 
+import {
+  "cli/core/textwidth",
+}
+
 // Values
 pub fn argument(String) -> String
 
@@ -51,6 +55,19 @@ pub fn RecordMatcher::search_bytes(Self, BytesView, whole? : Bool, word? : Bool)
 type RecordSearch
 pub fn RecordSearch::find_span(Self, start? : Int32) -> (Int32, Int32)?
 
+pub(all) enum RegexDialect {
+  Emacs
+  FindutilsDefault
+  PosixBasic
+  PosixMinimalBasic
+  PosixExtended
+  Grep
+  Egrep
+  Awk
+  GnuAwk
+  PosixAwk
+}
+
 pub struct Utf8Pattern {
   // private fields
 }
@@ -60,6 +77,10 @@ pub struct Utf8Record {
   // private fields
 }
 pub fn Utf8Record::new(BytesView) -> Self
+
+type WholeRegex
+pub fn WholeRegex::compile(String, RegexDialect, @textwidth.Profile, ignore_case? : Bool) -> Self raise PatternError
+pub fn WholeRegex::matches(Self, String) -> Bool
 
 // Type aliases
 

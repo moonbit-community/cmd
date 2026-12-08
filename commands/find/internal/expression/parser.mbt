@@ -49,6 +49,7 @@ pub(all) enum Expression {
   Always(Bool)
   Name(@fswalk.Glob)
   Path(@fswalk.Glob)
+  Regex(@bytere.WholeRegex)
   Kind(Set[Byte])
   Empty
   Size(Comparison, UInt64, UInt64)
@@ -89,6 +90,7 @@ pub(all) enum WarningMode {
 
 ///|
 pub(all) struct Parser {
+  mut dialect : @bytere.RegexDialect
   mut warnings : WarningMode
   warn : async (String) -> Unit
   mut ignore_race : Bool
@@ -311,6 +313,18 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     return self.newer(source, reference, token)
   }
   match token {
+    "-regextype" => {
+      self.dialect = parse_regex_type(self.operand(token))
+      Always(true)
+    }
+    "-regex" | "-iregex" =>
+      Regex(
+        parse_regex(
+          self.operand(token),
+          self.dialect,
+          insensitive=token == "-iregex",
+        ),
+      )
     "-name" | "-iname" => {
       let pattern = self.operand(token)
       if self.warnings is Warn && pattern != "/" && pattern.contains("/") {
@@ -507,7 +521,7 @@ pub async fn Parser::parse(self : Parser) -> Expression {
     }
     previous = token
     match token {
-      "-warn" | "-nowarn" | "-follow" | "-daystart" => ()
+      "-warn" | "-nowarn" | "-follow" | "-daystart" | "-regextype" => ()
       "-noleaf"
       | "-mindepth"
       | "-maxdepth"

@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "Create, list and extract uncompressed or gzip-compressed ustar archives."
 
 import {
-  "cli/core@0.11.61",
+  "cli/core@0.11.62",
   "moonbitlang/x@0.5.9",
 }
