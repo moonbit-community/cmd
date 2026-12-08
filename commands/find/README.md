@@ -48,6 +48,8 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-noleaf` | Traverse directories without relying on link counts. |
 | `-ignore_readdir_race` | Ignore missing entries during deferred stat and treat a missing deletion as successful. |
 | `-noignore_readdir_race` | Report entries that disappear before stat or deletion (default). |
+| `-warn` | Enable warnings for following arguments. |
+| `-nowarn` | Silence subsequent optional warnings. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -65,6 +67,8 @@ Under `-L`, `-delete` can remove children through a link to a directory. Removin
 `-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 
 `-ignore_readdir_race` allows a file to disappear between directory enumeration and a metadata test. The test then returns false. A `-delete` on an already removed entry succeeds. Missing starting points and failures to open a directory still produce errors. `-noignore_readdir_race` restores the default error handling. The last setting applies to the whole traversal.
+
+`-warn` and `-nowarn` take effect from left to right. `-warn` reports global options placed after an expression, `-d`, and misleading name or path patterns. MoonX defaults to quiet output. Setting `POSIXLY_CORRECT` suppresses these warnings for the whole invocation.
 
 A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 

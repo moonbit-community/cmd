@@ -1,5 +1,6 @@
 import {
   "cli/core/fsops",
+  "cli/core/quoting",
   "cli/core/fswalk",
   "moonbitlang/x/fs" @xfs,
   "cli/core/numfmt",

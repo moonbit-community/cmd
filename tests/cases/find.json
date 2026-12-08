@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.17 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.18 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -warn  Warn about later global options and misleading name or path patterns.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.17 metadata contract",
-      "expected_stdout_text": "find 0.2.17\n",
+      "source_version": "workspace cli/find@0.2.18 metadata contract",
+      "expected_stdout_text": "find 0.2.18\n",
       "expected_stderr_text": ""
     },
     {
@@ -22587,6 +22587,1211 @@
       ],
       "expected_status": 0,
       "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-flags-default",
+      "command": "find",
+      "args": [
+        "a",
+        "-name",
+        "dir/a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-basename",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-name",
+        "dir/a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: '-name' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-wholename'?\n"
+    },
+    {
+      "id": "upstream-find-warnings-basename-insensitive",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-iname",
+        "dir/A"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "iname"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: '-iname' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-iwholename'?\n"
+    },
+    {
+      "id": "upstream-find-warnings-root-basename",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-name",
+        "/",
+        "-o",
+        "-iname",
+        "/"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "name",
+        "iname"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-trailing-path",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-path",
+        "a/",
+        "-o",
+        "-wholename",
+        "./"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "path"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path a/ will not match anything because it ends with /.\nfind: warning: -wholename ./ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-warnings-trailing-ipath",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-ipath",
+        "/",
+        "-o",
+        "-iwholename",
+        "a/"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "ipath"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -ipath / will not match anything because it ends with /.\nfind: warning: -iwholename a/ will not match anything because it ends with /.\n"
+    },
+    {
+      "id": "upstream-find-warnings-switch-order",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-name",
+        "w/a",
+        ",",
+        "-nowarn",
+        "-name",
+        "q/a",
+        ",",
+        "-warn",
+        "-iname",
+        "w/A"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "nowarn",
+        "name",
+        "iname"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: '-name' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-wholename'?\nfind: warning: '-iname' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-iwholename'?\n"
+    },
+    {
+      "id": "upstream-find-warnings-option-order",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        "-warn",
+        "-maxdepth",
+        "0",
+        "-mindepth",
+        "0",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "maxdepth",
+        "mindepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: warning: you have specified the global option -maxdepth after the argument -true, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -mindepth after the argument -true, but global options are not positional, i.e., -mindepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+    },
+    {
+      "id": "upstream-find-warnings-global-first",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-mindepth",
+        "0",
+        "-follow",
+        "-noleaf",
+        "-name",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "mindepth",
+        "follow",
+        "noleaf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-not-first",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "!",
+        "-false",
+        "-depth"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: warning: you have specified the global option -depth after the argument !, but global options are not positional, i.e., -depth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+    },
+    {
+      "id": "upstream-find-warnings-bracket-first",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "(",
+        "-true",
+        ")",
+        "-ignore_readdir_race",
+        "-noignore_readdir_race"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "ignore-readdir-race",
+        "noignore-readdir-race"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: warning: you have specified the global option -ignore_readdir_race after the argument (, but global options are not positional, i.e., -ignore_readdir_race affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -noignore_readdir_race after the argument (, but global options are not positional, i.e., -noignore_readdir_race affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+    },
+    {
+      "id": "upstream-find-warnings-files-from",
+      "command": "find",
+      "args": [
+        "-warn",
+        "-true",
+        "-files0-from",
+        "list"
+      ],
+      "files": [
+        {
+          "path": "list",
+          "content_text": "a\u0000"
+        },
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "files0-from"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: warning: you have specified the global option -files0-from after the argument -true, but global options are not positional, i.e., -files0-from affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+    },
+    {
+      "id": "upstream-find-warnings-deprecated-depth",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-true",
+        "-d"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: warning: you have specified the global option -d after the argument -true, but global options are not positional, i.e., -d affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.\n"
+    },
+    {
+      "id": "upstream-find-warnings-quiet-after-on",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-nowarn",
+        "-name",
+        "sub/a",
+        "-d",
+        "-maxdepth",
+        "0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "nowarn",
+        "depth",
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-posix",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-name",
+        "dir/a",
+        "-d",
+        "-maxdepth",
+        "0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "name",
+        "depth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-posix-empty",
+      "command": "find",
+      "args": [
+        "a",
+        "-nowarn",
+        "-warn",
+        "-path",
+        "a/"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "POSIXLY_CORRECT": ""
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "nowarn",
+        "warn",
+        "path"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-operands",
+      "command": "find",
+      "args": [
+        "a",
+        "-name",
+        "-warn",
+        "-o",
+        "-name",
+        "a/"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-warnings-warning-before-error",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-name",
+        "dir/a",
+        "-maxdepth",
+        "bad"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "name",
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: '-name' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-wholename'?\nfind: warning: you have specified the global option -maxdepth after the argument -name, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: Expected a positive decimal integer argument to -maxdepth, but got 'bad'\n"
+    },
+    {
+      "id": "upstream-find-warnings-action-before-error",
+      "command": "find",
+      "args": [
+        "a",
+        "-warn",
+        "-fprint",
+        "out",
+        "-path",
+        "a/",
+        "-mindepth"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "fprint",
+        "mindepth"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: -path a/ will not match anything because it ends with /.\nfind: warning: you have specified the global option -mindepth after the argument -fprint, but global options are not positional, i.e., -mindepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: missing argument to `-mindepth'\n"
+    },
+    {
+      "id": "upstream-find-warnings-explicit-true",
+      "command": "find",
+      "args": [
+        "a",
+        "!",
+        "-warn",
+        "-o",
+        "-nowarn",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "warn",
+        "nowarn"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-depth-decimal-zero",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "000",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-depth-decimal-leading-zeroes",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "00000000000000000001",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-depth-decimal-negative",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "-1",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -maxdepth, but got '-1'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-positive-sign",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "+0",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -mindepth, but got '+0'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-prefix",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "0x2",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -mindepth, but got '0x2'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-space-prefix",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        " 1",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -maxdepth, but got ' 1'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-space-suffix",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "2 ",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -maxdepth, but got '2 '\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-separator",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "2_0",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -mindepth, but got '2_0'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-empty",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -maxdepth, but got ''\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-quoted",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "x'y",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -maxdepth, but got 'x\\'y'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-nonascii",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "１",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Expected a positive decimal integer argument to -mindepth, but got '\\357\\274\\221'\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-int-max",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "2147483647",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-depth-decimal-int-overflow",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "2147483648",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 2147483648: Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-long-max",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "9223372036854775807",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 9223372036854775807\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-long-overflow",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "9223372036854775808",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 9223372036854775808: Numerical result out of range\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-long-leading-zeroes",
+      "command": "find",
+      "args": [
+        "a",
+        "-mindepth",
+        "0009223372036854775807",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "mindepth"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 0009223372036854775807\n"
+    },
+    {
+      "id": "upstream-find-depth-decimal-many-zeroes",
+      "command": "find",
+      "args": [
+        "a",
+        "-maxdepth",
+        "0000000000000000000000000000",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
       "expected_stderr_text": ""
     }
   ]

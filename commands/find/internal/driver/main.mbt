@@ -234,6 +234,14 @@ fn find_parser(
   {
     tokens,
     links,
+    warnings: if @env.get_env_var("POSIXLY_CORRECT") is Some(_) {
+      Posix
+    } else if @platform.terminal_output_enabled(IfTerminal, Stdin) {
+      Warn
+    } else {
+      Quiet
+    },
+    warn: message => @stdio.stderr.write("find: warning: \{message}\n"),
     ignore_race: false,
     pos: 0,
     now: @fsops.current_timestamp(),

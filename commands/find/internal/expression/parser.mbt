@@ -74,7 +74,16 @@ pub fn LinkMode::follows(self : LinkMode, depth : Int32) -> Bool {
 }
 
 ///|
+pub(all) enum WarningMode {
+  Quiet
+  Warn
+  Posix
+}
+
+///|
 pub(all) struct Parser {
+  mut warnings : WarningMode
+  warn : async (String) -> Unit
   mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
@@ -127,13 +136,25 @@ fn glob_regex(source : String, insensitive~ : Bool = false) -> @fswalk.Glob {
 
 ///|
 fn parse_depth(text : String, option : String) -> Int32 raise ParseError {
-  let value = @string.parse_int(text) catch {
-    _ => raise ParseError("invalid \{option}: '\{text}'")
+  guard !text.is_empty() && text.iter().all(c => c is ('0'..<='9')) else {
+    raise ParseError(
+      "Expected a positive decimal integer argument to \{option}, but got \{@quoting.locale_word(text)}",
+    )
   }
-  if value < 0 {
-    raise ParseError("invalid \{option}: '\{text}'")
+  let number = text.trim_start(chars="0")
+  if number.is_empty() {
+    return 0
   }
-  value
+  let value = @string.parse_int64(number, radix=10) catch {
+    _ => raise ParseError(text + ": Numerical result out of range")
+  }
+  if value == 0x7fffffffffffffffL {
+    raise ParseError(text)
+  }
+  guard value <= 0x7fffffffL else {
+    raise ParseError(text + ": Numerical result out of range")
+  }
+  value.to_int()
 }
 
 ///|
@@ -281,15 +302,36 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     return self.newer(source, reference, token)
   }
   match token {
-    "-name" | "-iname" =>
-      Name(glob_regex(self.operand(token), insensitive=token == "-iname"))
-    "-path" | "-wholename" | "-ipath" | "-iwholename" =>
+    "-name" | "-iname" => {
+      let pattern = self.operand(token)
+      if self.warnings is Warn && pattern != "/" && pattern.contains("/") {
+        let option = if token == "-name" { "-wholename" } else { "-iwholename" }
+        (self.warn)(
+          "'\{token}' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '\{option}'?",
+        )
+      }
+      Name(glob_regex(pattern, insensitive=token == "-iname"))
+    }
+    "-path" | "-wholename" | "-ipath" | "-iwholename" => {
+      let pattern = self.operand(token)
+      if self.warnings is Warn && pattern.has_suffix("/") {
+        (self.warn)(
+          "\{token} \{pattern} will not match anything because it ends with /.",
+        )
+      }
       Path(
         glob_regex(
-          self.operand(token),
+          pattern,
           insensitive=token == "-ipath" || token == "-iwholename",
         ),
       )
+    }
+    "-warn" | "-nowarn" => {
+      if !(self.warnings is Posix) {
+        self.warnings = if token == "-warn" { Warn } else { Quiet }
+      }
+      Always(true)
+    }
     "-type" | "-xtype" => {
       let types = parse_file_types(self.operand(token), token)
       if token == "-type" {
@@ -341,6 +383,11 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     "-writable" => Writable
     "-executable" => Executable
     "-depth" | "-d" => {
+      if token == "-d" && self.warnings is Warn {
+        (self.warn)(
+          "the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.",
+        )
+      }
       self.depth_first = true
       self.explicit_depth = true
       Always(true)
@@ -357,11 +404,11 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     }
     "-prune" => Prune
     "-maxdepth" => {
-      self.max_depth = parse_depth(self.operand(token), "maximum depth")
+      self.max_depth = parse_depth(self.operand(token), token)
       Always(true)
     }
     "-mindepth" => {
-      self.min_depth = parse_depth(self.operand(token), "minimum depth")
+      self.min_depth = parse_depth(self.operand(token), token)
       Always(true)
     }
     "-print" | "-print0" =>
@@ -427,6 +474,7 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
 pub async fn Parser::parse(self : Parser) -> Expression {
   let terms : Array[Term] = []
   let mut previous = "("
+  let mut first_argument : String? = None
   while self.peek() is Some(token) {
     self.pos += 1
     if !looks_like_expression(token, leading=false) {
@@ -438,6 +486,23 @@ pub async fn Parser::parse(self : Parser) -> Expression {
       raise ParseError("paths must precede expression: `\{token}'" + hint)
     }
     previous = token
+    match token {
+      "-warn" | "-nowarn" | "-follow" => ()
+      "-noleaf"
+      | "-mindepth"
+      | "-maxdepth"
+      | "-d"
+      | "-depth"
+      | "-ignore_readdir_race"
+      | "-noignore_readdir_race"
+      | "-files0-from" =>
+        if self.warnings is Warn && first_argument is Some(first) {
+          (self.warn)(
+            "you have specified the global option \{token} after the argument \{first}, but global options are not positional, i.e., \{token} affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.",
+          )
+        }
+      _ => if first_argument is None { first_argument = Some(token) }
+    }
     let kind : TermKind = match token {
       "-files0-from" => {
         self.files_from = Some(self.operand(token))

@@ -4,6 +4,7 @@ import {
 
 import {
   "cli/core/fswalk",
+  "cli/core/platform",
   "cli/core/stream",
   "cli/core/quoting",
   "moonbitlang/async/io",

@@ -83,6 +83,8 @@ pub(all) enum Output {
 }
 
 pub(all) struct Parser {
+  mut warnings : WarningMode
+  warn : async (String) -> Unit
   mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
@@ -114,6 +116,12 @@ pub(all) struct TimeTest {
 }
 pub fn TimeTest::matches(Self, @fsops.FileTimestamp) -> Bool
 pub fn TimeTest::matches_used(Self, @fsops.FileTimestamp, @fsops.FileTimestamp) -> Bool raise ParseError
+
+pub(all) enum WarningMode {
+  Quiet
+  Warn
+  Posix
+}
 
 // Type aliases
 
