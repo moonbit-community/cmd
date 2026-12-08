@@ -89,7 +89,10 @@ async fn Action::execute(
         true
       } catch {
         @os_error.OSError(_) as error => {
-          entry.metadata_error(error, "deletion")
+          entry.failed = true
+          @stdio.stderr.write(
+            "find: cannot delete \{@quoting.locale_word(entry.path)}: \{find_os_message(error)}\n",
+          )
           false
         }
         error => raise error

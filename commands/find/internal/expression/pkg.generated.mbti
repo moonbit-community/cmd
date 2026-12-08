@@ -4,6 +4,7 @@ package "cli/find/internal/expression"
 import {
   "cli/core/fsops",
   "cli/core/fswalk",
+  "moonbitlang/core/set",
 }
 
 // Values
@@ -16,6 +17,10 @@ pub fn size_units(Int64, UInt64) -> UInt64
 // Errors
 pub(all) suberror ParseError {
   ParseError(String)
+}
+
+pub(all) suberror UnknownType {
+  UnknownType(String, Byte)
 }
 
 // Types and methods
@@ -36,7 +41,7 @@ pub(all) enum Expression {
   Always(Bool)
   Name(@fswalk.Glob)
   Path(@fswalk.Glob)
-  Kind(Char)
+  Kind(@set.Set[Byte])
   Empty
   Size(Comparison, UInt64, UInt64)
   TimeAge(@fsops.TimestampKind, TimeTest)
@@ -45,7 +50,7 @@ pub(all) enum Expression {
   Readable
   Writable
   Executable
-  XKind(Char)
+  XKind(@set.Set[Byte])
   Action(Action)
   Prune
   Not(Expression)

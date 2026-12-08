@@ -44,17 +44,18 @@ fn base_name(path : String) -> String {
 }
 
 ///|
-fn kind_matches(kind : @fs.FileKind, wanted : Char) -> Bool {
-  match wanted {
-    'f' => kind == Regular
-    'd' => kind == Directory
-    'l' => kind == SymLink
-    'p' => kind == Pipe
-    's' => kind == Socket
-    'b' => kind == BlockDevice
-    'c' => kind == CharDevice
-    _ => false
+fn kind_matches(kind : @fs.FileKind, wanted : Set[Byte]) -> Bool {
+  let code = match kind {
+    Regular => b'f'
+    Directory => b'd'
+    SymLink => b'l'
+    Pipe => b'p'
+    Socket => b's'
+    BlockDevice => b'b'
+    CharDevice => b'c'
+    _ => return false
   }
+  wanted.contains(code)
 }
 
 ///|
@@ -330,6 +331,12 @@ pub async fn run_main() -> Unit {
   }
   let outputs : FindOutputs = { files: [], }
   let failed = run_find(args, outputs) catch {
+    @expression.UnknownType(option, byte) => {
+      @stdio.stderr.write("find: Unknown argument to \{option}: ")
+      @stdio.stderr.write(Bytes::make(1, byte))
+      @stdio.stderr.write(b"\n")
+      true
+    }
     @expression.ParseError(message) => {
       @stdio.stderr.write("find: \{message}\n")
       true

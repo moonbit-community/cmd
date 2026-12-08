@@ -23,7 +23,8 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | Option | Description |
 | --- | --- |
 | `-name VALUE` | Match entry names with a shell pattern. |
-| `-type VALUE` | Test entry type, emptiness or size. |
+| `-type VALUE` | Match any listed entry type (b,c,d,f,l,p,s). |
+| `-xtype VALUE` | Match any listed target type, using l for broken or looping symbolic links. |
 | `-maxdepth VALUE` | Control traversal. |
 | `-print` | Print paths followed by a newline. |
 | `-print0` | Print paths followed by a NUL byte. |
@@ -46,6 +47,8 @@ Use `--help` for the complete option list.
 
 Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
 
+`-type f,d` selects both regular files and directories. `-xtype f,d` also selects symbolic links pointing to either kind. With `-xtype l`, a dangling link or a link loop matches.
+
 A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
@@ -54,7 +57,7 @@ A comma evaluates its left and right expressions in order for each entry. Its re
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. Owner, inode and permission predicates require additional filesystem metadata.
+- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, inode and permission predicates require additional filesystem metadata.
 - Time predicates use the supported millisecond clock and bounded thresholds.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

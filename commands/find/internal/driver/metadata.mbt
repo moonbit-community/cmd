@@ -40,6 +40,7 @@ fn find_os_message(error : @os_error.OSError) -> String {
   } else {
     let @os_error.OSError(code, ..) = error
     match (@async.platform, code) {
+      (Linux, 39) | (MacOS, 66) | (Windows, 145) => "Directory not empty"
       (Linux | MacOS, 21) => "Is a directory"
       (Linux | MacOS, 28) | (Windows, 112) => "No space left on device"
       _ => error.to_string()
@@ -175,7 +176,7 @@ async fn find_access(path : String, mode : Char) -> Bool {
 }
 
 ///|
-async fn Entry::followed_kind_matches(self : Entry, wanted : Char) -> Bool {
+async fn Entry::followed_kind_matches(self : Entry, wanted : Set[Byte]) -> Bool {
   if self.kind != SymLink {
     return kind_matches(self.kind, wanted)
   }

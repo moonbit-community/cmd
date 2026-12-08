@@ -3,6 +3,7 @@ import {
   "cli/core/fswalk",
   "cli/core/numfmt",
   "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
 }
 

@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.13 metadata contract",
-      "expected_stdout_text": "Usage: find [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -noleaf  Traverse directories without relying on link counts.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.14 metadata contract",
+      "expected_stdout_text": "Usage: find [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -noleaf  Traverse directories without relying on link counts.\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the target type of a symbolic link, or l if its target is missing or cyclic.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.13 metadata contract",
-      "expected_stdout_text": "find 0.2.13\n",
+      "source_version": "workspace cli/find@0.2.14 metadata contract",
+      "expected_stdout_text": "find 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -11014,8 +11014,7 @@
         "posix"
       ],
       "source_version": "Issue 29 independently audited cumulative failure and actual deletion effects; immutable GNU comparison is separately executed.",
-      "expected_stderr_contains": "Directory not empty",
-      "diagnostic_reason": "GNU names the deleting action while the candidate names the failed entry; the actual nonempty-directory reason, final status, retained sentinel and deletion of the later root are independently required."
+      "expected_stderr_text": "find: cannot delete 'nonempty': Directory not empty\n"
     },
     {
       "id": "upstream-find-iname",
@@ -15493,6 +15492,1471 @@
           "path": "out",
           "kind": "file",
           "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-types-type-file-directory",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "f,d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/sub\ntree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-directory-file",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "d,f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/sub\ntree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-all",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "s,l,f,p,c,b,d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/sub\ntree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-one-file",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-no-match",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "s,p",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-empty",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Arguments to -type should contain at least one letter\n"
+    },
+    {
+      "id": "upstream-find-types-type-double-comma",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "d,,f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -type: ,\n"
+    },
+    {
+      "id": "upstream-find-types-type-leading-comma",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        ",f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -type: ,\n"
+    },
+    {
+      "id": "upstream-find-types-type-trailing-comma",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "d,",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Last file type in list argument to -type is missing, i.e., list is ending on: ','\n"
+    },
+    {
+      "id": "upstream-find-types-type-adjacent",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "fd",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Must separate multiple arguments to -type using: ','\n"
+    },
+    {
+      "id": "upstream-find-types-type-duplicate",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "d,f,d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Duplicate file type 'd' in the argument list to -type.\n"
+    },
+    {
+      "id": "upstream-find-types-type-unknown",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -type: a\n"
+    },
+    {
+      "id": "upstream-find-types-type-door",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "d,D",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: -type D is not supported because Solaris doors are not supported on the platform find was compiled on.\n"
+    },
+    {
+      "id": "upstream-find-types-type-nonascii",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "f,字",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_hex": "66696e643a20556e6b6e6f776e20617267756d656e7420746f202d747970653a20e50a"
+    },
+    {
+      "id": "upstream-find-types-type-space",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "f, d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -type:  \n"
+    },
+    {
+      "id": "upstream-find-types-type-separator-precedes-duplicate",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "ff",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Must separate multiple arguments to -type using: ','\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-file-directory",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "f,d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/sub\ntree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-directory-file",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "d,f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/sub\ntree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-all",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "s,l,f,p,c,b,d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/sub\ntree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-one-file",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/sub/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-no-match",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "s,p",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-empty",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Arguments to -xtype should contain at least one letter\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-double-comma",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "d,,f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -xtype: ,\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-leading-comma",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        ",f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -xtype: ,\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-trailing-comma",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "d,",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Last file type in list argument to -xtype is missing, i.e., list is ending on: ','\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-adjacent",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "fd",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Must separate multiple arguments to -xtype using: ','\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-duplicate",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "d,f,d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Duplicate file type 'd' in the argument list to -xtype.\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-unknown",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -xtype: a\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-door",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "d,D",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: -xtype D is not supported because Solaris doors are not supported on the platform find was compiled on.\n"
+    },
+    {
+      "id": "upstream-find-types-xtype-nonascii",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "f,字",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_hex": "66696e643a20556e6b6e6f776e20617267756d656e7420746f202d78747970653a20e50a"
+    },
+    {
+      "id": "upstream-find-types-xtype-space",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "f, d",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Unknown argument to -xtype:  \n"
+    },
+    {
+      "id": "upstream-find-types-xtype-separator-precedes-duplicate",
+      "command": "find",
+      "args": [
+        "tree",
+        "-xtype",
+        "ff",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "xtype",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Must separate multiple arguments to -xtype using: ','\n"
+    },
+    {
+      "id": "upstream-find-types-type-links-f-d",
+      "command": "find",
+      "args": [
+        "filelink",
+        "dirlink",
+        "missinglink",
+        "loop",
+        "-type",
+        "f,d",
+        "-printf",
+        "%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "filelink",
+          "kind": "symlink",
+          "target": "tree/sub/item"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "tree/sub"
+        },
+        {
+          "path": "missinglink",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "type",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-links-f-l",
+      "command": "find",
+      "args": [
+        "filelink",
+        "dirlink",
+        "missinglink",
+        "loop",
+        "-type",
+        "f,l",
+        "-printf",
+        "%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "filelink",
+          "kind": "symlink",
+          "target": "tree/sub/item"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "tree/sub"
+        },
+        {
+          "path": "missinglink",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "type",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "l:filelink\nl:dirlink\nl:missinglink\nl:loop\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-type-links-l-p",
+      "command": "find",
+      "args": [
+        "filelink",
+        "dirlink",
+        "missinglink",
+        "loop",
+        "-type",
+        "l,p",
+        "-printf",
+        "%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "filelink",
+          "kind": "symlink",
+          "target": "tree/sub/item"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "tree/sub"
+        },
+        {
+          "path": "missinglink",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "type",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "l:filelink\nl:dirlink\nl:missinglink\nl:loop\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-links-f-d",
+      "command": "find",
+      "args": [
+        "filelink",
+        "dirlink",
+        "missinglink",
+        "loop",
+        "-xtype",
+        "f,d",
+        "-printf",
+        "%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "filelink",
+          "kind": "symlink",
+          "target": "tree/sub/item"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "tree/sub"
+        },
+        {
+          "path": "missinglink",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "xtype",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "l:filelink\nl:dirlink\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-links-f-l",
+      "command": "find",
+      "args": [
+        "filelink",
+        "dirlink",
+        "missinglink",
+        "loop",
+        "-xtype",
+        "f,l",
+        "-printf",
+        "%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "filelink",
+          "kind": "symlink",
+          "target": "tree/sub/item"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "tree/sub"
+        },
+        {
+          "path": "missinglink",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "xtype",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "l:filelink\nl:missinglink\nl:loop\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-xtype-links-l-p",
+      "command": "find",
+      "args": [
+        "filelink",
+        "dirlink",
+        "missinglink",
+        "loop",
+        "-xtype",
+        "l,p",
+        "-printf",
+        "%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "filelink",
+          "kind": "symlink",
+          "target": "tree/sub/item"
+        },
+        {
+          "path": "dirlink",
+          "kind": "symlink",
+          "target": "tree/sub"
+        },
+        {
+          "path": "missinglink",
+          "kind": "symlink",
+          "target": "nowhere"
+        },
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "xtype",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "l:missinglink\nl:loop\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-fifo",
+      "command": "find",
+      "args": [
+        "pipe",
+        "tree",
+        "-type",
+        "f,p",
+        "-print0"
+      ],
+      "files": [
+        {
+          "path": "pipe",
+          "kind": "pipe"
+        },
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "type",
+        "print0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "pipe\u0000tree/sub/item\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-types-before-output",
+      "command": "find",
+      "args": [
+        "tree",
+        "-type",
+        "f,f",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Duplicate file type 'f' in the argument list to -type.\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "old"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-types-after-output",
+      "command": "find",
+      "args": [
+        "tree",
+        "-fprint",
+        "out",
+        "-xtype",
+        "c,c"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "fprint",
+        "xtype"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Duplicate file type 'c' in the argument list to -xtype.\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
         }
       ]
     }

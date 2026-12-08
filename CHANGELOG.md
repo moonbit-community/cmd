@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Development `find -type` and `-xtype` accept comma-separated file types and diagnose invalid or repeated entries. Failed deletions report the path and filesystem reason.
+
 - Development `find` supports comma-separated expressions, `-P` and `-noleaf`, and prints matching entries when `-quit` is skipped and no output action is present.
 
 - Development `find` reads NUL-separated starting points with `-files0-from` and writes matches to named files with `-fprint`, `-fprint0` and `-fprintf`.

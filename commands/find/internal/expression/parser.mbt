@@ -4,6 +4,12 @@ pub(all) suberror ParseError {
 }
 
 ///|
+// GNU reports an unknown type using the first offending byte, even in UTF-8.
+pub(all) suberror UnknownType {
+  UnknownType(String, Byte)
+}
+
+///|
 pub(all) enum Comparison {
   Exact
   Less
@@ -36,7 +42,7 @@ pub(all) enum Expression {
   Always(Bool)
   Name(@fswalk.Glob)
   Path(@fswalk.Glob)
-  Kind(Char)
+  Kind(Set[Byte])
   Empty
   Size(Comparison, UInt64, UInt64)
   TimeAge(@fsops.TimestampKind, TimeTest)
@@ -45,7 +51,7 @@ pub(all) enum Expression {
   Readable
   Writable
   Executable
-  XKind(Char)
+  XKind(Set[Byte])
   Action(Action)
   Prune
   Not(Expression)
@@ -112,6 +118,47 @@ fn parse_depth(text : String, option : String) -> Int32 raise ParseError {
     raise ParseError("invalid \{option}: '\{text}'")
   }
   value
+}
+
+///|
+fn parse_file_types(text : String, option : String) -> Set[Byte] raise {
+  let bytes = @utf8.encode(text)
+  guard !bytes.is_empty() else {
+    raise ParseError(
+      "Arguments to \{option} should contain at least one letter",
+    )
+  }
+  let types : Set[Byte] = Set([])
+  for i = 0; i < bytes.length(); i = i + 2 {
+    let kind = bytes[i]
+    match kind {
+      b'b' | b'c' | b'd' | b'f' | b'l' | b'p' | b's' => ()
+      b'D' =>
+        raise ParseError(
+          "\{option} D is not supported because Solaris doors are not supported on the platform find was compiled on.",
+        )
+      _ => raise UnknownType(option, kind)
+    }
+    if types.contains(kind) {
+      raise ParseError(
+        "Duplicate file type '\{kind.to_int().to_char().unwrap()}' in the argument list to \{option}.",
+      )
+    }
+    types.insert(kind)
+    if i + 1 < bytes.length() {
+      if bytes[i + 1] != b',' {
+        raise ParseError(
+          "Must separate multiple arguments to \{option} using: ','",
+        )
+      }
+      if i + 2 == bytes.length() {
+        raise ParseError(
+          "Last file type in list argument to \{option} is missing, i.e., list is ending on: ','",
+        )
+      }
+    }
+  }
+  types
 }
 
 ///|
@@ -227,13 +274,13 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
           insensitive=token == "-ipath" || token == "-iwholename",
         ),
       )
-    "-type" => {
-      let kind = self.operand(token)
-      if kind.length() != 1 ||
-        !(kind[0] is ('f' | 'd' | 'l' | 'p' | 's' | 'b' | 'c')) {
-        raise ParseError("invalid file type: '\{kind}'")
+    "-type" | "-xtype" => {
+      let types = parse_file_types(self.operand(token), token)
+      if token == "-type" {
+        Kind(types)
+      } else {
+        XKind(types)
       }
-      Kind(kind.get_char(0).unwrap())
     }
     "-empty" => Empty
     "-size" => {
@@ -275,14 +322,6 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     "-readable" => Readable
     "-writable" => Writable
     "-executable" => Executable
-    "-xtype" => {
-      let kind = self.operand(token)
-      if kind.length() != 1 ||
-        !(kind[0] is ('f' | 'd' | 'l' | 'p' | 's' | 'b' | 'c')) {
-        raise ParseError("invalid file type: '\{kind}'")
-      }
-      XKind(kind.get_char(0).unwrap())
-    }
     "-depth" | "-d" => {
       self.depth_first = true
       self.explicit_depth = true

@@ -55,7 +55,7 @@ async test "find postorder enumerates only to descend or evaluate empty" {
       walk_parser(max_depth=0),
       // A constant false can move ahead of -empty; -type keeps this an
       // evaluated directory read under the default GNU optimization profile.
-      And(Empty, Kind('f')),
+      And(Empty, Kind(Set([b'f']))),
       outputs,
       read_directory=path => {
         calls.push(path)
