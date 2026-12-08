@@ -1,6 +1,6 @@
 ///|
 pub(all) struct TableOptions {
-  names : Array[String]?
+  definitions : ColumnDefinitions?
   noheadings : Bool
   hide : ColumnSelection?
   right : ColumnSelection?
@@ -15,7 +15,7 @@ pub(all) struct TableOptions {
 ///|
 pub fn TableOptions::new() -> TableOptions {
   {
-    names: None,
+    definitions: None,
     noheadings: false,
     hide: None,
     right: None,
@@ -65,7 +65,12 @@ priv enum Overflow {
 
 ///|
 priv struct DisplayColumn {
-  label : Int32
+  name : String?
+  json : JsonKind
+  custom_wrap : Bool
+  hint : Double
+  strict : Bool
+  tree : Bool
   position : Int32
   source : Int32
   mut width : Int32
@@ -87,7 +92,7 @@ pub struct Table {
 ///|
 priv struct Selection {
   names : Map[String, Int32]
-  named : Int32
+  unnamed : Array[Int32]
   hidden : FixedArray[Bool]
 }
 
@@ -180,9 +185,7 @@ fn Selection::apply(
   }
   for word in words {
     if word == "-" {
-      for i in self.named..<flags.length() {
-        flags[i] = true
-      }
+      continue
     } else if selector_range(word) is Some((low, high)) {
       // Values outside the table select nothing. Negative positions count visible columns.
       let count = flags.length()
@@ -197,6 +200,11 @@ fn Selection::apply(
       flags[self.resolve(word)] = true
     }
   }
+  if selectors.includes_unnamed() {
+    for i in self.unnamed {
+      flags[i] = true
+    }
+  }
 }
 
 ///|
@@ -204,40 +212,63 @@ pub fn Table::new(
   widths : Array[Int32],
   options : TableOptions,
   profile~ : @textwidth.Profile,
+  width~ : Int32 = 0,
 ) -> Table raise Failure {
-  let names = options.names.unwrap_or([])
-  let count = names.length().max(widths.length())
-  let hidden = FixedArray::make(count, false)
-  let selection : Selection = { names: Map([]), named: names.length(), hidden, }
-  for i, name in names {
-    if !selection.names.contains(name) {
-      selection.names[name] = i
+  let declared = options.definitions.map(defs => defs.columns()).unwrap_or([])
+  let count = declared.length().max(widths.length())
+  let unnamed = ColumnProperty::named(None)
+  let properties = FixedArray::makei(count, i => {
+    declared.get(i).unwrap_or(unnamed)
+  })
+  let hidden = FixedArray::makei(count, i => {
+    properties[i].flags.contains(Hidden)
+  })
+  let selection : Selection = { names: Map([]), unnamed: [], hidden, }
+  for i, prop in properties {
+    if prop.name is Some(name) {
+      if !selection.names.contains(name) {
+        selection.names[name] = i
+      }
+    } else {
+      selection.unnamed.push(i)
+    }
+  }
+  for i, prop in declared {
+    if prop.name is Some(name) && !name.is_empty() {
+      let shell_key = shell_name(name)
+      if !selection.names.contains(shell_key) {
+        selection.names[shell_key] = i
+      }
     }
   }
   if options.hide is Some(list) {
     // New unnamed columns are already hidden when relative positions are resolved.
     if list.includes_unnamed() {
-      for i in names.length()..<count {
+      for i in declared.length()..<count {
         hidden[i] = true
       }
     }
     selection.apply(list, hidden)
   }
-  let right = FixedArray::make(count, false)
+  let right = FixedArray::makei(count, i => properties[i].flags.contains(Right))
   if options.right is Some(list) {
     selection.apply(list, right)
   }
-  let truncate = FixedArray::make(count, false)
+  let truncate = FixedArray::makei(count, i => {
+    properties[i].flags.contains(Clipped)
+  })
   if options.truncate is Some(list) {
     selection.apply(list, truncate)
   }
-  let noextreme = FixedArray::make(count, false)
+  let noextreme = FixedArray::makei(count, i => {
+    properties[i].flags.contains(NoExtremes)
+  })
   if options.noextreme is Some(list) {
     selection.apply(list, noextreme)
   } else if selection.from_end(1) is Some(last) {
     noextreme[last] = true
   }
-  let wrap = FixedArray::make(count, false)
+  let wrap = FixedArray::makei(count, i => properties[i].flags.contains(Wrapped))
   if options.wrap is Some(list) {
     selection.apply(list, wrap)
   }
@@ -248,18 +279,19 @@ pub fn Table::new(
     (column, parent, id)
   })
   let (labels, sources) = selection.order(options.order.unwrap_or([]))
-  let headings : Array[Field]? = if options.names is Some(_) &&
+  let headings : Array[Field]? = if options.definitions is Some(_) &&
     !options.noheadings {
     Some(Array::make(count, { data: b""[:], width: 0, }))
   } else {
     None
   }
   let columns : Array[DisplayColumn] = []
+  let last_visible = labels.iter().filter(label => !hidden[label]).last()
   for pos, label in labels {
     if !hidden[label] {
       let source = sources[pos]
-      let header_width = if headings is Some(fields) &&
-        names.get(label) is Some(name) {
+      let prop = properties[label]
+      let header_width = if headings is Some(fields) && prop.name is Some(name) {
         let data = @utf8.encode(name)[:]
         let width = table_width(data, profile)
         fields[source] = { data, width, }
@@ -267,22 +299,47 @@ pub fn Table::new(
       } else {
         0
       }
+      let data_width = widths.get(source).unwrap_or(0)
+      let relative = if options.maxout &&
+        width > 0 &&
+        prop.hint > 0.0 &&
+        prop.hint < 1.0 {
+        (prop.hint * width.to_double()).to_int() -
+        (if last_visible == Some(label) { 0 } else { 1 })
+      } else {
+        0
+      }
+      let minimum = relative.max(header_width).max(1)
+      let strict = prop.flags.contains(Strict)
+      let natural = sized_width(data_width, minimum, prop.hint, strict)
+      let empty = natural <= 1 &&
+        minimum == 1 &&
+        data_width == 0 &&
+        (headings is None || prop.name is None)
       columns.push({
-        label,
+        name: prop.name,
+        json: prop.json,
+        custom_wrap: prop.custom_wrap,
+        hint: prop.hint,
+        strict,
+        tree: prop.flags.contains(Tree) ||
+        (tree is Some((column, _, _)) && column == label),
         position: pos,
         source,
-        width: widths.get(source).unwrap_or(0).max(header_width),
-        minimum: if header_width > 0 {
-          header_width
-        } else if widths.get(source).unwrap_or(0) > 0 {
-          1
-        } else {
+        width: if empty {
           0
+        } else {
+          natural
+        },
+        minimum: if empty {
+          0
+        } else {
+          minimum
         },
         right: right[label],
         overflow: if truncate[label] {
           Truncate
-        } else if wrap[label] {
+        } else if wrap[label] && !prop.custom_wrap {
           Wrap
         } else {
           Whole
@@ -292,12 +349,8 @@ pub fn Table::new(
     }
   }
   let tree = tree.map(keys => {
-    let (label, parent, id) = keys
-    let display = columns
-      .iter()
-      .find_first(c => c.label == label)
-      .map(c => c.source)
-    TreeColumns::{ parent, id, display, }
+    let (_, parent, id) = keys
+    TreeColumns::{ parent, id, }
   })
   { columns, headings, tree, maxout: options.maxout, profile, }
 }

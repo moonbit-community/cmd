@@ -1,7 +1,9 @@
 import {
   "cli/core/textwidth",
+  "cli/core/numfmt",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
+  "moonbitlang/core/math",
   "moonbitlang/core/string",
 }
 

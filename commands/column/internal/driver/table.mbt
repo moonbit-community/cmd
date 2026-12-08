@@ -90,8 +90,14 @@ async fn Snapshot::render_table(
   if self.records == 0L {
     return true
   }
-  let table = @layout.Table::new(self.widths, options, profile=self.profile)
-  if self.widths.is_empty() && options.names.unwrap_or([]).is_empty() {
+  let table = @layout.Table::new(
+    self.widths,
+    options,
+    profile=self.profile,
+    width~,
+  )
+  if self.widths.is_empty() &&
+    options.definitions.map(d => d.count()).unwrap_or(0) == 0 {
     return false
   }
   let tree = if table.tree_builder(text=json_name is None) is Some(builder) {
@@ -104,7 +110,7 @@ async fn Snapshot::render_table(
   }
   let walk = tree.map(t => t.walk())
   if json_name is Some(name) {
-    let json = table.json(name, options.names.unwrap())
+    let json = table.json(name)
     output.write(@utf8.encode(json.opening))
     let mut previous_depth = -1
     for record = 0L; record < self.records; record = record + 1 {
@@ -141,7 +147,7 @@ async fn Snapshot::render_table(
     sizer.finish()
   }
   let header = table.heading(separator)
-  let interval = if header is Some(_) && walk is None {
+  let interval = if header is Some(_) && !table.has_tree() {
     header_interval.to_int64()
   } else {
     0L

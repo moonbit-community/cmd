@@ -274,7 +274,7 @@ async fn run_layout(
   }
   let required_names = if settings.mode is JsonTable &&
     !(settings.table.hide is Some(hide) && hide.includes_unnamed()) {
-    Some(settings.table.names.unwrap().length())
+    Some(settings.table.definitions.unwrap().count())
   } else {
     None
   }

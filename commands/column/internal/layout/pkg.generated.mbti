@@ -20,6 +20,17 @@ pub fn input_line(BytesView, profile? : @textwidth.Profile) -> String?
 // Errors
 
 // Types and methods
+pub(all) enum ColumnDefinitions {
+  Names(Array[String])
+  Properties(Array[ColumnProperty])
+}
+pub fn ColumnDefinitions::count(Self) -> Int32
+
+pub struct ColumnProperty {
+  // private fields
+}
+pub fn ColumnProperty::parse(String) -> Self
+
 pub(all) enum ColumnSelection {
   All
   List(Array[String])
@@ -58,15 +69,16 @@ pub fn Separator::table_fields(Self, BytesView) -> Array[Field]
 pub struct Table {
   // private fields
 }
+pub fn Table::has_tree(Self) -> Bool
 pub fn Table::heading(Self, Bytes) -> Row?
-pub fn Table::json(Self, String, Array[String]) -> JsonTable
-pub fn Table::new(Array[Int32], TableOptions, profile~ : @textwidth.Profile) -> Self raise Failure
+pub fn Table::json(Self, String) -> JsonTable
+pub fn Table::new(Array[Int32], TableOptions, profile~ : @textwidth.Profile, width? : Int32) -> Self raise Failure
 pub fn Table::row(Self, Array[Field], Bytes, walk? : TreeWalk?) -> Row
 pub fn Table::sizer(Self, Int32, Bytes) -> TableSizer?
 pub fn Table::tree_builder(Self, text~ : Bool) -> TreeBuilder?
 
 pub(all) struct TableOptions {
-  names : Array[String]?
+  definitions : ColumnDefinitions?
   noheadings : Bool
   hide : ColumnSelection?
   right : ColumnSelection?

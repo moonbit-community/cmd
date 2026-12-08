@@ -1,4 +1,20 @@
 ///|
+fn sized_width(
+  observed : Int32,
+  minimum : Int32,
+  hint : Double,
+  strict : Bool,
+) -> Int32 {
+  if observed < minimum && !strict {
+    minimum
+  } else if hint >= 1.0 && minimum.to_double() < hint {
+    observed.max(hint.min(2147483647.0).to_int())
+  } else {
+    observed
+  }
+}
+
+///|
 priv struct WidthSample {
   mut sum : Double
   mut squares : Double
@@ -66,17 +82,9 @@ pub fn TableSizer::observe(
   depth~ : Int32,
 ) -> Unit {
   self.records += 1
-  let tree_source = match self.table.tree {
-    Some(tree) => tree.display
-    None => None
-  }
   for i, column in self.table.columns {
     let cell = fields.get(column.source).map(field => field.width).unwrap_or(0)
-    let width = if tree_source == Some(column.source) {
-      cell + 2 * depth
-    } else {
-      cell
-    }
+    let width = if column.tree { cell + 2 * depth } else { cell }
     let sample = self.samples[i]
     sample.longest = sample.longest.max(width)
     let value = width.to_double()
@@ -132,7 +140,7 @@ pub fn TableSizer::finish(self : TableSizer) -> Unit {
       }
     })
   }
-  for stage in 0..<3 {
+  for stage in 0..<5 {
     for rank, i in order {
       guard total > target else { break }
       let col = columns[i]
@@ -140,7 +148,13 @@ pub fn TableSizer::finish(self : TableSizer) -> Unit {
       let selected = match stage {
         0 => rank == 0 && (col.noextreme || !(col.overflow is Whole))
         1 => col.noextreme && sample.deviation >= sample.mean / 2.0
-        _ => col.noextreme
+        2 => col.noextreme
+        _ =>
+          !(col.overflow is Whole) &&
+          col.hint > 0.0 &&
+          col.hint < 1.0 &&
+          col.width >= (col.hint * self.target.to_double()).to_int() &&
+          (stage == 4 || sample.deviation >= sample.mean / 2.0)
       }
       if selected && sample.deviation >= 1.0 {
         let typical = (sample.mean + sample.deviation)

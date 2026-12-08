@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "column",
-  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:table-truncate:0}}\n{{help:table-noextreme:0}}\n{{help:table-wrap:0}}\n{{help:table-maxout:0}}\n{{help:tree:0}}\n{{help:tree-id:0}}\n{{help:tree-parent:0}}\n{{help:table-header-repeat:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-column:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:table-truncate:0}}\n{{help:table-noextreme:0}}\n{{help:table-wrap:0}}\n{{help:table-maxout:0}}\n{{help:tree:0}}\n{{help:tree-id:0}}\n{{help:tree-parent:0}}\n{{help:table-header-repeat:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
   "catalog_options": [
     "table",
     "separator",
@@ -10,6 +10,7 @@
     "fillrows",
     "json",
     "table-name",
+    "table-column",
     "table-columns",
     "table-noheadings",
     "table-columns-limit",
@@ -28,7 +29,7 @@
     "upstream-version",
     "version"
   ],
-  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","table-truncate","table-noextreme","table-wrap","table-maxout","tree","tree-id","tree-parent","table-header-repeat","keep-empty-lines","help","upstream-version","version"],
+  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-column","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","table-truncate","table-noextreme","table-wrap","table-maxout","tree","tree-id","tree-parent","table-header-repeat","keep-empty-lines","help","upstream-version","version"],
   "options": [
     {
       "name": "table",
@@ -140,6 +141,21 @@
       "allow_attached": true,
       "help_lines": [
         "  -n, --table-name=NAME          Set the JSON table name (default: table)."
+      ]
+    },
+    {
+      "name": "table-column",
+      "aliases": [
+        "-C",
+        "--table-column"
+      ],
+      "value": "required",
+      "description": "Define one column with a comma-separated list of attributes.",
+      "short": "C",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -C, --table-column=ATTRS       Define a column (repeat for each column)."
       ]
     },
     {
@@ -425,6 +441,7 @@
         "fillrows",
         "json",
         "table-name",
+        "table-column",
         "table-columns",
         "table-noheadings",
         "table-columns-limit",

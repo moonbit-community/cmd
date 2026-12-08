@@ -9,29 +9,39 @@ pub(all) struct TreeOptions {
 priv struct TreeColumns {
   id : Int32
   parent : Int32
-  display : Int32?
+}
+
+///|
+priv struct TreeCellWidths {
+  column : DisplayColumn
+  rows : Array[Int32]
+}
+
+///|
+pub fn Table::has_tree(self : Table) -> Bool {
+  self.tree is Some(_) || self.columns.iter().any(column => column.tree)
 }
 
 ///|
 pub struct TreeBuilder {
-  priv table : Table
   priv keys : TreeColumns
   priv ids : Array[Bytes?]
   priv children_by_id : Map[Bytes, Array[Int32]]
-  priv cell_widths : Array[Int32]?
+  priv cell_widths : Array[TreeCellWidths]
 }
 
 ///|
 pub fn Table::tree_builder(self : Table, text~ : Bool) -> TreeBuilder? {
   self.tree.map(keys => {
-    table: self,
     keys,
     ids: [],
     children_by_id: Map([]),
-    cell_widths: if text && keys.display is Some(_) {
-      Some([])
+    cell_widths: if text {
+      self.columns
+      .filter(column => column.tree)
+      .map(column => { column, rows: [], })
     } else {
-      None
+      []
     },
   })
 }
@@ -45,8 +55,10 @@ pub fn TreeBuilder::add(self : TreeBuilder, fields : Array[Field]) -> Unit {
     .get_or_init(parent.data.to_owned(), () => [])
     .push(index)
   }
-  if self.cell_widths is Some(widths) && self.keys.display is Some(source) {
-    widths.push(fields.get(source).map(f => f.width).unwrap_or(0))
+  for cell in self.cell_widths {
+    cell.rows.push(
+      fields.get(cell.column.source).map(f => f.width).unwrap_or(0),
+    )
   }
 }
 
@@ -54,7 +66,6 @@ pub fn TreeBuilder::add(self : TreeBuilder, fields : Array[Field]) -> Unit {
 pub struct RowTree {
   priv first_child : FixedArray[Int32]
   priv next_sibling : FixedArray[Int32]
-  priv display : Int32?
 }
 
 ///|
@@ -95,21 +106,21 @@ pub fn TreeBuilder::finish(self : TreeBuilder) -> RowTree {
     next_sibling[i] = first_child[parent]
     first_child[parent] = i
   }
-  let tree : RowTree = {
-    first_child,
-    next_sibling,
-    display: self.keys.display,
-  }
-  if self.cell_widths is Some(widths) && tree.display is Some(source) {
+  let tree : RowTree = { first_child, next_sibling, }
+  if !self.cell_widths.is_empty() {
     let walk = tree.walk()
-    let mut width = 0
     while walk.next() is Some(i) {
-      width = width.max(widths[i] + walk.depth() * 2)
-    }
-    for pos, col in self.table.columns {
-      if col.source == source {
-        self.table.columns[pos] = { ..col, width: col.width.max(width), }
-        break
+      let art = walk.depth() * 2
+      for cell in self.cell_widths {
+        let measured = cell.rows[i] + art
+        if measured > cell.column.width {
+          cell.column.width = sized_width(
+            measured,
+            cell.column.minimum,
+            cell.column.hint,
+            cell.column.strict,
+          )
+        }
       }
     }
   }

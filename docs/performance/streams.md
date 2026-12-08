@@ -95,8 +95,9 @@ batch. [Width calculation](../../commands/column/internal/layout/sizing.mbt) · 
 For `column --tree`, an index maps each parent ID to the rows that refer to it.
 Parent candidates are visited in input order. Before moving an existing subtree,
 the index checks the candidate's ancestor chain for a cycle. The index stores
-the keys and a linear number of row links. An iterative depth-first walk reads
-cell data from the snapshot in display order. Duplicate IDs can require
+the keys and a linear number of row links. Text output also retains one cell
+width per row for each visible tree column. An iterative depth-first walk
+reads cell data from the snapshot in display order. Duplicate IDs can require
 multiple candidate matches per row. [Tree index](../../commands/column/internal/layout/tree.mbt) · [Deep-tree regression](../../commands/column/internal/layout/tree_wbtest.mbt)
 
 Csplit caches both index and data pages, so complete cached records can be

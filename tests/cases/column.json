@@ -173,14 +173,14 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "column 0.1.15\n",
+      "expected_stdout_text": "column 0.1.16\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/column@0.1.15 metadata contract",
+      "source_version": "workspace cli/column@0.1.16 metadata contract",
       "aliases": [
         "release-metadata-column-version"
       ]
@@ -493,8 +493,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/column@0.1.15 metadata contract",
-      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -T, --table-truncate=LIST      Truncate selected columns to their allotted width.\n  -E, --table-noextreme=LIST     Ignore unusually wide cells when sizing selected columns.\n  -W, --table-wrap=LIST          Wrap selected columns across output lines.\n  -m, --table-maxout             Fill the available output width with padding.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+      "source_version": "workspace cli/column@0.1.16 metadata contract",
+      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -C, --table-column=ATTRS       Define a column (repeat for each column).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -T, --table-truncate=LIST      Truncate selected columns to their allotted width.\n  -E, --table-noextreme=LIST     Ignore unusually wide cells when sizing selected columns.\n  -W, --table-wrap=LIST          Wrap selected columns across output lines.\n  -m, --table-maxout             Fill the available output width with padding.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1748,8 +1748,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/column@0.1.15 metadata contract",
-      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -T, --table-truncate=LIST      Truncate selected columns to their allotted width.\n  -E, --table-noextreme=LIST     Ignore unusually wide cells when sizing selected columns.\n  -W, --table-wrap=LIST          Wrap selected columns across output lines.\n  -m, --table-maxout             Fill the available output width with padding.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+      "source_version": "workspace cli/column@0.1.16 metadata contract",
+      "expected_stdout_text": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -C, --table-column=ATTRS       Define a column (repeat for each column).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -T, --table-truncate=LIST      Truncate selected columns to their allotted width.\n  -E, --table-noextreme=LIST     Ignore unusually wide cells when sizing selected columns.\n  -W, --table-wrap=LIST          Wrap selected columns across output lines.\n  -m, --table-maxout             Fill the available output width with padding.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
       "expected_stderr_text": ""
     },
     {
@@ -4291,6 +4291,1477 @@
       ],
       "expected_status": 0,
       "expected_stdout_text": "longlong\n|    |b\nq   |b\nt   |a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-names",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item",
+        "-C",
+        "name=Count,right"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Item|Count\na   |   12\nabcd|    3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-long-option",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "--table-column=name=Item",
+        "--table-column=name=Count,right"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Item|Count\na   |   12\nabcd|    3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-attached",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-Cname=L",
+        "-Cname=R,trunc",
+        "-c7"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "L   |R\na   |12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-reorder",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item",
+        "-C",
+        "name=Count,right",
+        "-OCount,Item"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Count|Item\n   12|a\n    3|abcd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-unnamed",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "right",
+        "-C",
+        "name=Q",
+        "-H-"
+      ],
+      "stdin_text": "k:123:more\nabc:x:extra\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Q\n123\nx\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-empty-name",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"\": \"a\",\n         \"count\": \"12\"\n      },{\n         \"\": \"abcd\",\n         \"count\": \"3\"\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-missing-name",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "right",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n          \"a\",\n         \"count\": \"12\"\n      },{\n          \"abcd\",\n         \"count\": \"3\"\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-hidden",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item,hidden",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Count\n12\n3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-hidden-relative",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item,hidden",
+        "-C",
+        "name=Count,right",
+        "-R-1"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Count\n   12\n    3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-hidden-prefix",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item,hid",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Count\n12\n3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-hide-spelling",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item,hide",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Item|Count\na   |12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-unknown",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item,extra,right",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Item|Count\n   a|12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-repeated",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Old,name=New,right",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": " New|Count\n   a|12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-abbreviated",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "na=Left,ri",
+        "-C",
+        "na=Right"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Left|Right\n   a|12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-quoted-comma",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=\"Left,First\",right",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\"Left,First\"|Count\n           a|12\n        abcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-escaped-comma",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Left\\,First,right",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Left\\,First|Count\n          a|12\n       abcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-dangling-quote",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Good,right,name=\"Oops",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Good|Count\n   a|12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-empty-items",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        ",,name=Item,,,right,",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Item|Count\n   a|12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-absolute-width",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=I,width=8",
+        "-C",
+        "name=Count"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "I       |Count\na       |12\nabcd    |3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-strict-heading",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Header,strictwidth",
+        "-C",
+        "name=B",
+        "-cunlimited"
+      ],
+      "stdin_text": "q:x\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Header\n |B\nq|x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-relative-width",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A",
+        "-C",
+        "name=B,width=0.5,wrap",
+        "-C",
+        "name=C",
+        "-m",
+        "-c18"
+      ],
+      "stdin_text": "a:greatlongword:z\nabcd:q:v\nq:wideword:t\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A   |B          |C\na   |greatlongwo|z\n    |rd         | \nabcd|q          |v\nq   |wideword   |t\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-width-prefix",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A,width=7rest,right",
+        "-C",
+        "name=B"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "      A|B\n      a|12\n   abcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-invalid-width",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A,right,width=bad,name=No",
+        "-C",
+        "name=B"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A   |B\na   |12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-hex-width",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A,width=0x1.8p2",
+        "-C",
+        "name=B"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A     |B\na     |12\nabcd  |3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-truncate",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A",
+        "-C",
+        "name=B,trunc",
+        "-C",
+        "name=C",
+        "-c13"
+      ],
+      "stdin_text": "a:greatlongword:z\nabcd:q:v\nq:wideword:t\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A   |B   |C\na   |grea|z\nabcd|q   |v\nq   |wide|t\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-noextreme",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A,noextreme",
+        "-C",
+        "name=B",
+        "-c8"
+      ],
+      "stdin_text": "longlong:x\nq:x\nr:x\ns:x\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A     |B\nlonglong\n      |x\nq     |x\nr     |x\ns     |x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-wrap",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A",
+        "-C",
+        "name=B,wrap",
+        "-C",
+        "name=C",
+        "-c13"
+      ],
+      "stdin_text": "a:greatlongword:z\nabcd:q:v\nq:wideword:t\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A   |B   |C\na   |grea|z\n    |tlon|\n    |gwor|\n    |d   |\nabcd|q   |v\nq   |wide|t\n    |word|\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-strict-truncate",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Longhead,strictwidth,trunc",
+        "-C",
+        "name=B",
+        "-cunlimited"
+      ],
+      "stdin_text": "x:y\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "L|B\nx|y\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-custom-wrap",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=A",
+        "-C",
+        "name=B,wrapnl",
+        "-C",
+        "name=C",
+        "-c12"
+      ],
+      "stdin_text": "a:greatlongword:z\nabcd:q:v\nq:wideword:t\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A   |B            |C\na   |greatlongword|z\nabcd|q            |v\nq   |wideword     |t\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-json-types",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=ID,json=number",
+        "-C",
+        "name=On,json=boolean",
+        "-C",
+        "name=Description"
+      ],
+      "stdin_text": "12:yes:on\n0:no:\n-3:0:off\n4::absent\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"id\": 12,\n         \"on\": true,\n         \"description\": \"on\"\n      },{\n         \"id\": 0,\n         \"on\": false,\n         \"description\": null\n      },{\n         \"id\": -3,\n         \"on\": false,\n         \"description\": \"off\"\n      },{\n         \"id\": 4,\n         \"on\": false,\n         \"description\": \"absent\"\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-raw-number",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=Index,json=number",
+        "-C",
+        "name=B,json=boolean"
+      ],
+      "stdin_text": "001:false\nx:no\n:never\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"index\": 001,\n         \"b\": true\n      },{\n         \"index\": x,\n         \"b\": false\n      },{\n         \"index\": null,\n         \"b\": false\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-float",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=X,json=float",
+        "-C",
+        "name=Flag,json=boolean"
+      ],
+      "stdin_text": "1.23:Y\n-2e3:N\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"x\": 1.23,\n         \"flag\": true\n      },{\n         \"x\": -2e3,\n         \"flag\": false\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-arrays",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=Words,json=array-string",
+        "-C",
+        "name=Nums,json=array-number"
+      ],
+      "stdin_text": "x:23\n:4\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"words\": [\n             \"x\"\n         ],\n         \"nums\": [\n             \"23\"\n         ]\n      },{\n         \"words\": [\n             null\n         ],\n         \"nums\": [\n             \"4\"\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-wrapped-arrays",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=Words,json=array-string,wrapnl",
+        "-C",
+        "name=Nums,json=array-number,wrapzero"
+      ],
+      "stdin_text": "x:23\n:\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"words\": [\n             \"x\"\n         ],\n         \"nums\": [\n             23\n         ]\n      },{\n         \"words\": [\n             null\n         ],\n         \"nums\": [\n             null\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-unnamed-array",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=X",
+        "-C",
+        "json=array-string",
+        "-C",
+        "name=Y"
+      ],
+      "stdin_text": "1:23:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"x\": \"1\",[\n             \"23\"\n         ],\n         \"y\": \"3\"\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-extra-field",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=A"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: line 2: for JSON the name of the column 2 is required\n"
+    },
+    {
+      "id": "upstream-column-property-hide-extras",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=A",
+        "-H-"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"a\": \"a\"\n      },{\n         \"a\": \"abcd\"\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-hidden-boolean",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=A,hidden",
+        "-C",
+        "name=B,json=boolean"
+      ],
+      "stdin_text": "x:ok\ny:No\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"b\": true\n      },{\n         \"b\": false\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-json-tree",
+      "command": "column",
+      "args": [
+        "-J",
+        "-s:",
+        "-C",
+        "name=ID,json=number",
+        "-C",
+        "name=Parent,json=number",
+        "-C",
+        "name=Name",
+        "-C",
+        "name=Done,json=boolean",
+        "-rName",
+        "-iID",
+        "-pParent"
+      ],
+      "stdin_text": "1::root:x\n2:1:child:y\n3:1:branch:z\n4:2:leaf:q\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{\n   \"table\": [\n      {\n         \"id\": 1,\n         \"parent\": null,\n         \"name\": \"root\",\n         \"done\": true,\n         \"children\": [\n            {\n               \"id\": 2,\n               \"parent\": 1,\n               \"name\": \"child\",\n               \"done\": true,\n               \"children\": [\n                  {\n                     \"id\": 4,\n                     \"parent\": 2,\n                     \"name\": \"leaf\",\n                     \"done\": true\n                  }\n               ]\n            },{\n               \"id\": 3,\n               \"parent\": 1,\n               \"name\": \"branch\",\n               \"done\": true\n            }\n         ]\n      }\n   ]\n}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-two-tree-columns",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=ID",
+        "-C",
+        "name=Parent",
+        "-C",
+        "name=Name",
+        "-C",
+        "name=Tag,tree",
+        "-rName",
+        "-iID",
+        "-pParent"
+      ],
+      "stdin_text": "1::root:x\n2:1:child:y\n3:1:branch:z\n4:2:leaf:q\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ID|Parent|Name    |Tag\n1 |      |root    |x\n2 |1     ||-child ||-y\n4 |2     || `-leaf|| `-q\n3 |1     |`-branch|`-z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-tree-attribute-alone",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Name,tree",
+        "-C",
+        "name=B",
+        "-e"
+      ],
+      "stdin_text": "a:12\nabcd:3\na:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Name|B\na   |12\nabcd|3\na   |12\nabcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-shell-selector",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=1st Item%",
+        "-C",
+        "name=B",
+        "-R_1st_Item_PCT"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1st Item%|B\n        a|12\n     abcd|3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-exact-name",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "name=Item A",
+        "-C",
+        "name=Item_A",
+        "-RItem_A"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Item A|Item_A\na     |    12\nabcd  |     3\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-requires-table",
+      "command": "column",
+      "args": [
+        "-C",
+        "name=A"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: option --table required for all --table-*\n"
+    },
+    {
+      "id": "upstream-column-property-mutual-columns-first",
+      "command": "column",
+      "args": [
+        "-t",
+        "-NX",
+        "-Cname=A",
+        "-V"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: mutually exclusive arguments: --table-column --table-columns\n"
+    },
+    {
+      "id": "upstream-column-property-mutual-properties-first",
+      "command": "column",
+      "args": [
+        "-J",
+        "-Cname=A",
+        "-NX"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: mutually exclusive arguments: --table-column --table-columns\n"
+    },
+    {
+      "id": "upstream-column-property-immediate-version",
+      "command": "column",
+      "args": [
+        "-V",
+        "-C",
+        "name=A",
+        "-NX"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "column from util-linux 2.40\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-column-property-missing-argument",
+      "command": "column",
+      "args": [
+        "-t",
+        "--table-column"
+      ],
+      "stdin_text": "a:12\nabcd:3\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "column: option '--table-column' requires an argument\nTry 'column --help' for more information.\n"
+    },
+    {
+      "id": "upstream-column-property-empty-input",
+      "command": "column",
+      "args": [
+        "-t",
+        "-s:",
+        "-o|",
+        "-C",
+        "invalid",
+        "-Hmissing"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "COLUMNS": "80",
+        "LINES": "24"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "util-linux 2.40",
+      "coverage": [
+        "table-column"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
       "expected_stderr_text": ""
     }
   ]

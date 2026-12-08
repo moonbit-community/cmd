@@ -79,8 +79,8 @@ pub fn Table::heading(self : Table, separator : Bytes) -> Row? {
 }
 
 ///|
-fn Row::art(self : Row, source : Int32, blank~ : Bool) -> Field {
-  guard self.walk is Some(walk) && walk.tree.display == Some(source) else {
+fn Row::art(self : Row, blank~ : Bool) -> Field {
+  guard self.walk is Some(walk) && self.table.columns[self.column].tree else {
     return Field::empty()
   }
   if blank {
@@ -102,7 +102,7 @@ fn Row::art(self : Row, source : Int32, blank~ : Bool) -> Field {
 
 ///|
 fn Row::display(self : Row, col : DisplayColumn, field : Field) -> Field {
-  let prefix = self.art(col.source, blank=false)
+  let prefix = self.art(blank=false)
   if col.overflow is Whole || prefix.width + field.width <= col.width {
     return prefix.before(field)
   }
@@ -142,7 +142,7 @@ fn Row::start_cell(self : Row, col : DisplayColumn) -> Unit {
   }
   let shown = match field {
     Some(field) => self.display(col, field)
-    None => self.art(col.source, blank=true)
+    None => self.art(blank=true)
   }
   let last = self.column + 1 == self.table.columns.length()
   let right = col.right &&

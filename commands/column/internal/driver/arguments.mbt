@@ -140,10 +140,33 @@ fn parse_request(
       ("tree-id", _) => tree_id = value
       ("tree-parent", _) => tree_parent = value
       ("table-header-repeat", _) => settings.repeat_header = true
+      ("table-column", _) if settings.table.definitions is Some(Names(_)) =>
+        immediate = Some(
+          Invalid(
+            "mutually exclusive arguments: --table-column --table-columns",
+          ),
+        )
+      ("table-columns", _) if settings.table.definitions is Some(Properties(_)) =>
+        immediate = Some(
+          Invalid(
+            "mutually exclusive arguments: --table-column --table-columns",
+          ),
+        )
+      ("table-column", Some(spec)) => {
+        let column = @layout.ColumnProperty::parse(spec)
+        if settings.table.definitions is Some(Properties(columns)) {
+          columns.push(column)
+        } else {
+          settings.table = {
+            ..settings.table,
+            definitions: Some(Properties([column])),
+          }
+        }
+      }
       ("table-columns", Some(list)) =>
         settings.table = {
           ..settings.table,
-          names: Some(@layout.column_list(list)),
+          definitions: Some(Names(@layout.column_list(list))),
         }
       ("table-noheadings", _) =>
         settings.table = { ..settings.table, noheadings: true, }
@@ -204,7 +227,7 @@ fn parse_request(
   if settings.mode is (Columns | Rows) &&
     (
       settings.table_name is Some(_) ||
-      table.names is Some(_) ||
+      table.definitions is Some(_) ||
       table.hide is Some(_) ||
       table.right is Some(_) ||
       table.order is Some(_) ||
@@ -214,7 +237,7 @@ fn parse_request(
     ) {
     return Invalid("option --table required for all --table-*")
   }
-  if settings.mode is JsonTable && table.names is None {
+  if settings.mode is JsonTable && table.definitions is None {
     return Invalid(
       "option --table-columns or --table-column required for --json",
     )

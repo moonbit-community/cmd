@@ -9,6 +9,7 @@ moonx cli/column -t input.txt
 
 moonx cli/column -t -s : -N Name,Count -R Count records.txt
 moonx cli/column -J -s : -N Name,Count -n inventory records.txt
+moonx cli/column -J -s : -C name=Item -C name=Count,json=number records.txt
 moonx cli/column -N ID,Parent,Name -r Name -i ID -p Parent -H ID,Parent nodes.txt
 ```
 
@@ -28,6 +29,7 @@ Read files or stdin. Grid mode arranges entries using the selected output width.
 | `-x`, `--fillrows` | fill rows before columns |
 | `-J`, `--json` | Write the named columns as a JSON table. |
 | `-n VALUE`, `--table-name VALUE` | Set the JSON table name (default: table). |
+| `-C VALUE`, `--table-column VALUE` | Define one column with a comma-separated list of attributes. |
 | `-N VALUE`, `--table-columns VALUE` | Name the table columns in input order. |
 | `-d`, `--table-noheadings` | Omit the heading row. |
 | `-l VALUE`, `--table-columns-limit VALUE` | Keep the rest of each line in the Nth field. |
@@ -56,11 +58,12 @@ Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - UTF-8 locales display Unicode text and accept Unicode separators. Malformed bytes use hexadecimal escapes.
 - `-H`, `-R`, `-O`, `-T`, `-W` and `-E` accept column names and one-based positions. For column flags, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
-- JSON lowercases ASCII letters in keys. Empty and missing fields are `null`. Supply a name for every input column or use `-H -` to hide extra fields.
+- Use `-C` once per input column to set properties such as `name=`, `right`, `trunc`, `wrap`, `hidden`, `width=` and `strictwidth`. Widths below one are fractions of the output width. `-N` names all columns in one argument.
+- JSON lowercases ASCII letters in keys. String values default to `null` for missing and empty fields. `json=number` emits the field verbatim, so provide valid JSON numbers. `json=boolean` reads empty values and values starting with `0`, `N` or `n` as false. Supply a name for every JSON field or hide unnamed columns with `-H -`.
 - `-V` prints the util-linux compatibility version. `--version` prints the package version.
 - Trees match parent and row IDs across all input files. Roots and siblings retain input order. Unmatched parents produce roots, and links that would create a cycle are skipped. JSON nests descendants in a `children` array.
 - `-e` repeats headings in flat text tables after `LINES` lines of data (default 24). `-c unlimited` disables repetition for redirected output.
 - `-c` sets the output width in screen cells (default `COLUMNS` or 80). In a narrow table, `-T` truncates selected cells and `-W` continues them on following lines. `-E` lets unusually long values occupy less column space while keeping their text. By default this applies to the last visible input column.
-- `-m` distributes spare space across columns and pads the final field. `-c unlimited` keeps natural widths. Large inputs use temporary spool files. Column property definitions (`-C`) remain outside the supported profile.
+- `-m` distributes spare space across columns and pads the final field. `-c unlimited` keeps natural widths. Large inputs use temporary spool files.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
