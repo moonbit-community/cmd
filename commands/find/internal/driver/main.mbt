@@ -23,20 +23,8 @@ priv struct MetadataNeeds {
 
 ///|
 priv struct FindEvaluation {
-  times : FindContext
+  outputs : FindOutputs
   batches : Map[Int32, FindBatch]
-}
-
-///|
-priv struct ReferenceTime {
-  path : String
-  kind : @fsops.TimestampKind
-  timestamp : @fsops.FileTimestamp
-}
-
-///|
-priv struct FindContext {
-  references : Array[ReferenceTime]
 }
 
 ///|
@@ -97,9 +85,9 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
   match self {
     Empty => { ..needs, regular_size: true, }
     Size(_, _, _) => { ..needs, size: true, }
-    Action(Format(parts)) =>
+    Action(Write(_, Formatted(parts))) =>
       { ..needs, size: parts.any(p => p is Field('s', _, _, _, _, _)), }
-    TimeAge(kind, _) | Newer(kind, _, _) =>
+    TimeAge(kind, _) | Newer(kind, _) =>
       match kind {
         AccessTime => { ..needs, atime: true, }
         ModificationTime => { ..needs, mtime: true, }
@@ -111,56 +99,6 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
       merge_needs(left.metadata_needs(), right.metadata_needs())
     _ => needs
   }
-}
-
-///|
-async fn load_reference_times(
-  expression : Expression,
-  references : Array[ReferenceTime],
-) -> Unit {
-  match expression {
-    Newer(_, kind, path) => {
-      if references.any(reference => {
-          reference.path == path && reference.kind == kind
-        }) {
-        return
-      }
-      let timestamp = @fsops.read_file_timestamp(
-        find_lookup_path(path),
-        kind,
-        follow_symlink=false,
-      )
-      references.push({ path, kind, timestamp, })
-    }
-    Not(inner) => load_reference_times(inner, references)
-    And(left, right) | Or(left, right) => {
-      load_reference_times(left, references)
-      load_reference_times(right, references)
-    }
-    _ => ()
-  }
-}
-
-///|
-async fn entry_timestamp(
-  entry : Entry,
-  kind : @fsops.TimestampKind,
-) -> @fsops.FileTimestamp? {
-  entry.timestamp(kind)
-}
-
-///|
-fn reference_timestamp(
-  references : Array[ReferenceTime],
-  path : String,
-  kind : @fsops.TimestampKind,
-) -> @fsops.FileTimestamp? {
-  for reference in references {
-    if reference.path == path && reference.kind == kind {
-      return Some(reference.timestamp)
-    }
-  }
-  None
 }
 
 ///|
@@ -202,18 +140,16 @@ async fn Expression::evaluate(
       (matched, false)
     }
     TimeAge(kind, query) => {
-      guard entry_timestamp(entry, kind) is Some(timestamp) else {
+      guard entry.timestamp(kind) is Some(timestamp) else {
         return (false, false)
       }
       (query.matches(timestamp), false)
     }
-    Newer(source_kind, reference_kind, reference) => {
-      guard entry_timestamp(entry, source_kind) is Some(source) &&
-        reference_timestamp(context.times.references, reference, reference_kind)
-        is Some(target) else {
+    Newer(source_kind, reference) => {
+      guard entry.timestamp(source_kind) is Some(source) else {
         return (false, false)
       }
-      (@fsops.compare_timestamps(source, target) > 0, false)
+      (@fsops.compare_timestamps(source, reference) > 0, false)
     }
     Used(query) => {
       guard entry.timestamp(AccessTime) is Some(atime) &&
@@ -281,82 +217,121 @@ fn begins_expression(token : String) -> Bool {
 }
 
 ///|
-pub async fn run_main() -> Unit {
-  let now = @fsops.current_timestamp()
-  let metadata_args = @env.args()[1:]
-  if metadata_args is ["--version" | "-version"] {
-    @stdio.stdout.write("find \{MODULE_VERSION}\n")
-    return
-  }
-  let args = @env.args()[1:]
-  if args is ["--help" | "-help"] {
-    @stdio.stdout.write(metadata_help())
-    return
-  }
-  let paths : Array[String] = []
-  let expression_tokens : Array[String] = []
-  let mut parsing_paths = true
-  let mut options_ended = false
-  for arg in args {
-    if parsing_paths && arg == "--" && !options_ended {
-      options_ended = true
-    } else if parsing_paths && (!begins_expression(arg) || options_ended) {
-      paths.push(arg)
-      options_ended = false
-    } else {
-      parsing_paths = false
-      expression_tokens.push(arg)
-    }
-  }
-  if paths.is_empty() {
-    paths.push(".")
-  }
-  let parser : Parser = {
-    tokens: expression_tokens,
-    now,
+fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
+  {
+    tokens,
     pos: 0,
+    now: @fsops.current_timestamp(),
     min_depth: 0,
     max_depth: 0x7FFFFFFF,
     depth_first: false,
     explicit_depth: false,
     actions: [],
-  }
-  let expression : Expression = if expression_tokens.is_empty() {
-    Always(true)
-  } else {
-    parser.parse_or() catch {
-      @expression.ParseError(message) => {
-        @stdio.stderr.write("find: \{message}\n")
-        @env.exit(1)
-        return
+    files_from: None,
+    last_predicate: "",
+    path_exists: path => {
+      @fs.exists(path) catch {
+        @os_error.OSError(_) => false
+        error => raise error
       }
-    }
+    },
+    open_output: path => outputs.open(path),
+    read_reference: (kind, path) => {
+      @fsops.read_file_timestamp(
+        find_lookup_path(path),
+        kind,
+        follow_symlink=false,
+      ) catch {
+        err =>
+          raise @expression.ParseError(
+            @quoting.locale_word(path) + ": " + find_error_message(err),
+          )
+      }
+    },
   }
-  if parser.pos != expression_tokens.length() {
-    @stdio.stderr.write("find: unexpected expression token\n")
-    @env.exit(1)
-    return
+}
+
+///|
+async fn run_find(args : ArrayView[String], outputs : FindOutputs) -> Bool {
+  let paths : Array[String] = []
+  let mut pos = if args.get(0) == Some("--") { 1 } else { 0 }
+  while pos < args.length() && !begins_expression(args[pos]) {
+    paths.push(args[pos])
+    pos += 1
   }
-  let references : Array[ReferenceTime] = []
-  load_reference_times(expression, references) catch {
-    err => {
-      @stdio.stderr.write("find: cannot read reference timestamp: \{err}\n")
-      @env.exit(1)
-      return
-    }
-  }
+  let parser = find_parser(args[pos:].to_owned(), outputs)
+  let expression = parser.parse()
   if parser.actions.any(a => a is Delete) &&
     !parser.explicit_depth &&
     expression.contains_prune() {
-    @stdio.stderr.write(
-      "find: -delete with -prune requires explicit -depth; depth-first traversal makes -prune ineffective\n",
+    raise @expression.ParseError(
+      "-delete with -prune requires explicit -depth; depth-first traversal makes -prune ineffective",
     )
-    @env.exit(1)
+  }
+  if parser.files_from is Some(source) {
+    if paths.get(0) is Some(first) {
+      raise @expression.ParseError(
+        "extra operand " +
+        @quoting.locale_word(first) +
+        "\nfind: file operands cannot be combined with -files0-from",
+      )
+    }
+    if source == "-" {
+      return walk_find(
+        StartingPoints::from_reader(@stdio.stdin, "(standard input)"),
+        parser,
+        expression,
+        outputs,
+      )
+    }
+    let file = @fs.open(source, mode=ReadOnly) catch {
+      err =>
+        raise @expression.ParseError(
+          "cannot open " +
+          @quoting.locale_word(source) +
+          " for reading: " +
+          find_error_message(err),
+        )
+    }
+    defer file.close()
+    walk_find(
+      StartingPoints::from_reader(file, source),
+      parser,
+      expression,
+      outputs,
+    )
+  } else {
+    if paths.is_empty() {
+      paths.push(".")
+    }
+    walk_find(Paths(paths.iter()), parser, expression, outputs)
+  }
+}
+
+///|
+pub async fn run_main() -> Unit {
+  let args = @env.args()[1:]
+  if args is ["--version" | "-version"] {
+    @stdio.stdout.write("find \{MODULE_VERSION}\n")
     return
   }
-  let context : FindContext = { references, }
-  let failed = walk_find(paths, parser, expression, context)
-  if failed {
+  if args is ["--help" | "-help"] {
+    @stdio.stdout.write(metadata_help())
+    return
+  }
+  let outputs : FindOutputs = { files: [], }
+  let failed = run_find(args, outputs) catch {
+    @expression.ParseError(message) => {
+      @stdio.stderr.write("find: \{message}\n")
+      true
+    }
+    err => {
+      @stdio.stderr.write("find: " + find_error_message(err) + "\n")
+      true
+    }
+  }
+  let write_failed = outputs.finish()
+  if failed || write_failed {
     @env.exit(1)
   }
 }

@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Development `find` reads NUL-separated starting points with `-files0-from` and writes matches to named files with `-fprint`, `-fprint0` and `-fprintf`.
+
 - Development `column -C` defines individual columns, including width hints, formatting attributes and JSON types.
 - Development `column` supports width-dependent truncation, wrapping, outlier selection and full-width padding in text tables.
 - Development `column` renders ID-based trees in text and JSON and repeats flat table headings at page boundaries.

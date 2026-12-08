@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [PATH...] [EXPRESSION]\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [PATH...] [EXPRESSION]\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -20,7 +20,11 @@
     "iname",
     "ipath",
     "printf",
-    "quit"
+    "quit",
+    "files0-from",
+    "fprint",
+    "fprint0",
+    "fprintf"
   ],
   "readme_options": [
     "name",
@@ -32,7 +36,11 @@
     "version",
     "iname",
     "printf",
-    "quit"
+    "quit",
+    "files0-from",
+    "fprint",
+    "fprint0",
+    "fprintf"
   ],
   "options": [
     {
@@ -454,6 +462,58 @@
       "allow_attached": false,
       "help_lines": [
         "  -quit  Stop traversing and flush pending batches."
+      ]
+    },
+    {
+      "name": "files0-from",
+      "aliases": [
+        "-files0-from"
+      ],
+      "value": "required",
+      "description": "Read NUL-separated starting points from FILE or standard input (-).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-)."
+      ]
+    },
+    {
+      "name": "fprint",
+      "aliases": [
+        "-fprint"
+      ],
+      "value": "required",
+      "description": "Write matched paths and newlines to FILE.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fprint FILE  Write matched paths and newlines to FILE."
+      ]
+    },
+    {
+      "name": "fprint0",
+      "aliases": [
+        "-fprint0"
+      ],
+      "value": "required",
+      "description": "Write matched paths and NUL bytes to FILE.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fprint0 FILE  Write matched paths and NUL bytes to FILE."
+      ]
+    },
+    {
+      "name": "fprintf",
+      "aliases": [
+        "-fprintf"
+      ],
+      "value": "adapter",
+      "description": "Write formatted output to FILE.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fprintf FILE FORMAT  Write formatted output to FILE."
       ]
     }
   ],

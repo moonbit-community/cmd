@@ -4,6 +4,11 @@ import {
 
 import {
   "cli/core/fswalk",
+  "cli/core/stream",
+  "cli/core/quoting",
+  "moonbitlang/async/io",
+  "moonbitlang/x/fs" @xfs,
+  "moonbitlang/core/async/os_error" @file_error,
   "cli/core/process",
   "cli/core/fsops",
   "moonbitlang/async",

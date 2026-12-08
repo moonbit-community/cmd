@@ -18,8 +18,7 @@ pub(all) suberror ParseError {
 
 // Types and methods
 pub(all) enum Action {
-  Print(Bool)
-  Format(Array[FormatPart])
+  Write(Output, PrintStyle)
   Exec(Array[String], Int32?)
   Delete
   Quit
@@ -39,7 +38,7 @@ pub(all) enum Expression {
   Empty
   Size(Comparison, UInt64, UInt64)
   TimeAge(@fsops.TimestampKind, TimeTest)
-  Newer(@fsops.TimestampKind, @fsops.TimestampKind, String)
+  Newer(@fsops.TimestampKind, @fsops.FileTimestamp)
   Used(TimeTest)
   Readable
   Writable
@@ -56,11 +55,23 @@ pub fn Expression::optimize(Self) -> Self
 
 pub(all) enum FormatPart {
   Literal(Bytes)
+  Flush
   Field(Char, Int32, Int32?, Bool, Bool, String)
+}
+
+pub(all) enum Output {
+  Stdout
+  Stderr
+  File(Int32)
 }
 
 pub(all) struct Parser {
   tokens : Array[String]
+  open_output : async (String) -> Output
+  read_reference : async (@fsops.TimestampKind, String) -> @fsops.FileTimestamp
+  mut files_from : String?
+  mut last_predicate : String
+  path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
   mut pos : Int32
   mut min_depth : Int32
@@ -69,8 +80,12 @@ pub(all) struct Parser {
   mut explicit_depth : Bool
   actions : Array[Action]
 }
-pub fn Parser::parse_or(Self) -> Expression raise ParseError
-pub fn Parser::peek(Self) -> String?
+pub async fn Parser::parse(Self) -> Expression
+
+pub(all) enum PrintStyle {
+  Path(zero~ : Bool)
+  Formatted(Array[FormatPart])
+}
 
 pub(all) struct TimeTest {
   comparison : Comparison

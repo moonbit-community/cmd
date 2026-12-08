@@ -11,9 +11,21 @@ pub(all) enum Comparison {
 }
 
 ///|
+pub(all) enum Output {
+  Stdout
+  Stderr
+  File(Int32)
+}
+
+///|
+pub(all) enum PrintStyle {
+  Path(zero~ : Bool)
+  Formatted(Array[FormatPart])
+}
+
+///|
 pub(all) enum Action {
-  Print(Bool)
-  Format(Array[FormatPart])
+  Write(Output, PrintStyle)
   Exec(Array[String], Int32?)
   Delete
   Quit
@@ -28,7 +40,7 @@ pub(all) enum Expression {
   Empty
   Size(Comparison, UInt64, UInt64)
   TimeAge(@fsops.TimestampKind, TimeTest)
-  Newer(@fsops.TimestampKind, @fsops.TimestampKind, String)
+  Newer(@fsops.TimestampKind, @fsops.FileTimestamp)
   Used(TimeTest)
   Readable
   Writable
@@ -44,6 +56,11 @@ pub(all) enum Expression {
 ///|
 pub(all) struct Parser {
   tokens : Array[String]
+  open_output : async (String) -> Output
+  read_reference : async (@fsops.TimestampKind, String) -> @fsops.FileTimestamp
+  mut files_from : String?
+  mut last_predicate : String
+  path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
   mut pos : Int32
   mut min_depth : Int32
@@ -54,7 +71,7 @@ pub(all) struct Parser {
 }
 
 ///|
-pub fn Parser::peek(self : Parser) -> String? {
+fn Parser::peek(self : Parser) -> String? {
   self.tokens.get(self.pos)
 }
 
@@ -161,21 +178,72 @@ fn Parser::action(self : Parser, action : Action) -> Expression {
 }
 
 ///|
-fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
-  let token = self.take()
+fn Parser::operand(self : Parser, option : String) -> String raise ParseError {
+  guard self.peek() is Some(_) else {
+    raise ParseError("missing argument to `\{option}'")
+  }
+  self.take()
+}
+
+///|
+// -files0-from supplies starting points but contributes no predicate, even
+// between an operator and its operand. Predicate arguments may use this name.
+fn Parser::peek_expression(self : Parser) -> String? raise ParseError {
+  while self.peek() == Some("-files0-from") {
+    self.pos += 1
+    self.files_from = Some(self.operand("-files0-from"))
+    self.last_predicate = "-files0-from"
+  }
+  self.peek()
+}
+
+///|
+async fn Parser::newer(
+  self : Parser,
+  field : @fsops.TimestampKind,
+  reference : @fsops.TimestampKind,
+) -> Expression {
+  let path = self.operand(self.last_predicate)
+  Newer(field, (self.read_reference)(reference, path))
+}
+
+///|
+async fn Parser::parse_primary(self : Parser) -> Expression {
+  guard self.peek_expression() is Some(token) else {
+    raise ParseError("expected an expression after '\{self.last_predicate}'")
+  }
+  if !(token.has_prefix("-") || token is ("(" | ")" | "!")) {
+    let hint = if (self.path_exists)(token) {
+      "\nfind: possible unquoted pattern after predicate `\{self.last_predicate}'?"
+    } else {
+      ""
+    }
+    raise ParseError("paths must precede expression: `\{token}'" + hint)
+  }
+  self.pos += 1
+  self.last_predicate = token
   if token.has_prefix("-newer") && token.length() == 8 {
     let source = timestamp_kind(token.get_char(6).unwrap())
     let reference = timestamp_kind(token.get_char(7).unwrap())
-    return Newer(source, reference, self.take())
+    return self.newer(source, reference)
   }
   match token {
     "(" => {
+      if self.peek_expression() == Some(")") {
+        raise ParseError(
+          "invalid expression; empty parentheses are not allowed.",
+        )
+      }
       let expression = self.parse_or()
       if self.take() != ")" {
         raise ParseError("expected ')'")
       }
       expression
     }
+    "-and" | "-a" | "-o" | "-or" =>
+      raise ParseError(
+        "invalid expression; you have used a binary operator '\{token}' with nothing before it.",
+      )
     "!" | "-not" => Not(self.parse_primary())
     "-name" | "-iname" =>
       Name(glob_regex(self.take(), insensitive=token == "-iname"))
@@ -210,9 +278,9 @@ fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
       TimeAge(StatusChangeTime, parse_time_test(self.take(), self.now, 86400L))
     "-cmin" =>
       TimeAge(StatusChangeTime, parse_time_test(self.take(), self.now, 60L))
-    "-newer" => Newer(ModificationTime, ModificationTime, self.take())
-    "-anewer" => Newer(AccessTime, ModificationTime, self.take())
-    "-cnewer" => Newer(StatusChangeTime, ModificationTime, self.take())
+    "-newer" => self.newer(ModificationTime, ModificationTime)
+    "-anewer" => self.newer(AccessTime, ModificationTime)
+    "-cnewer" => self.newer(StatusChangeTime, ModificationTime)
     "-used" => Used(parse_time_test(self.take(), self.now, 86400L, used=true))
     "-readable" => Readable
     "-writable" => Writable
@@ -239,9 +307,23 @@ fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
       self.min_depth = parse_depth(self.take(), "minimum depth")
       Always(true)
     }
-    "-print" => self.action(Print(false))
-    "-print0" => self.action(Print(true))
-    "-printf" => self.action(Format(parse_format(self.take())))
+    "-print" | "-print0" =>
+      self.action(Write(Stdout, Path(zero=token == "-print0")))
+    "-fprint" | "-fprint0" => {
+      let output = (self.open_output)(self.operand(token))
+      self.action(Write(output, Path(zero=token == "-fprint0")))
+    }
+    "-printf" =>
+      self.action(Write(Stdout, Formatted(parse_format(self.operand(token)))))
+    "-fprintf" => {
+      let path = self.operand(token)
+      guard self.peek() is Some(_) else {
+        raise ParseError("invalid argument `\{path}' to `-fprintf'")
+      }
+      let format = self.take()
+      let output = (self.open_output)(path)
+      self.action(Write(output, Formatted(parse_format(format))))
+    }
     "-quit" => self.action(Quit)
     "-exec" => {
       let command : Array[String] = []
@@ -278,7 +360,7 @@ fn Parser::parse_primary(self : Parser) -> Expression raise ParseError {
     }
     "-true" => Always(true)
     "-false" => Always(false)
-    _ => raise ParseError("unknown predicate: '\{token}'")
+    _ => raise ParseError("unknown predicate `\{token}'")
   }
 }
 
@@ -291,11 +373,11 @@ fn starts_primary(token : String?) -> Bool {
 }
 
 ///|
-fn Parser::parse_and(self : Parser) -> Expression raise ParseError {
+async fn Parser::parse_and(self : Parser) -> Expression {
   let mut expression = self.parse_primary()
-  while starts_primary(self.peek()) {
+  while starts_primary(self.peek_expression()) {
     if self.peek() == Some("-a") || self.peek() == Some("-and") {
-      ignore(self.take())
+      self.last_predicate = self.take()
     }
     expression = And(expression, self.parse_primary())
   }
@@ -303,11 +385,23 @@ fn Parser::parse_and(self : Parser) -> Expression raise ParseError {
 }
 
 ///|
-pub fn Parser::parse_or(self : Parser) -> Expression raise ParseError {
+async fn Parser::parse_or(self : Parser) -> Expression {
   let mut expression = self.parse_and()
-  while self.peek() == Some("-o") || self.peek() == Some("-or") {
-    ignore(self.take())
+  while self.peek_expression() is Some("-o" | "-or") {
+    self.last_predicate = self.take()
     expression = Or(expression, self.parse_and())
   }
   expression
+}
+
+///|
+pub async fn Parser::parse(self : Parser) -> Expression {
+  if self.peek_expression() is None {
+    return Always(true)
+  }
+  let expr = self.parse_or()
+  if self.pos != self.tokens.length() {
+    raise ParseError("unexpected expression token")
+  }
+  expr
 }

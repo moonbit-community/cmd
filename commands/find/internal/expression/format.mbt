@@ -1,6 +1,7 @@
 ///|
 pub(all) enum FormatPart {
   Literal(Bytes)
+  Flush
   Field(Char, Int32, Int32?, Bool, Bool, String)
 }
 
@@ -30,7 +31,13 @@ pub fn parse_format(format : String) -> Array[FormatPart] raise ParseError {
         let c = chars[i]
         i += 1
         match c {
-          'c' => break
+          'c' => {
+            if !literal.is_empty() {
+              parts.push(Literal(literal.to_bytes()))
+            }
+            parts.push(Flush)
+            return parts
+          }
           '0'..<='7' => {
             let mut value = c.to_int() - 48
             for _ in 0..<2 {

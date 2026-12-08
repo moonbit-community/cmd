@@ -55,16 +55,16 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
 }
 
 ///|
-async fn pad_output(byte : Byte, count : Int32) -> Unit {
+async fn pad_output(out : &@io.Writer, byte : Byte, count : Int32) -> Unit {
   if count <= 0 {
     return
   }
   let chunk = Bytes::make(count.min(4096), byte)
   for remaining = count; remaining > 0; remaining = remaining - chunk.length() {
     if remaining >= chunk.length() {
-      @stdio.stdout.write(chunk)
+      out.write(chunk)
     } else {
-      @stdio.stdout.write(chunk[:remaining].to_owned())
+      out.write(chunk[:remaining].to_owned())
     }
   }
 }
@@ -73,10 +73,13 @@ async fn pad_output(byte : Byte, count : Int32) -> Unit {
 async fn Entry::print_format(
   self : Entry,
   parts : Array[@expression.FormatPart],
+  out : &@io.Writer,
+  buffered : @stream.BlockWriter?,
 ) -> Bool {
   for part in parts {
     match part {
-      Literal(bytes) => @stdio.stdout.write(bytes)
+      Literal(bytes) => out.write(bytes)
+      Flush => if buffered is Some(buffer) { buffer.flush() }
       Field(field, width, precision, left, zero, sign) => {
         let text = match field {
           'd' => self.depth.to_string()
@@ -105,19 +108,19 @@ async fn Entry::print_format(
         let padding = (width - length - leading).max(0) - prefix.length()
         let zero_pad = zero && !left && field == 'd' && precision is None
         if !left && !zero_pad {
-          pad_output(b' ', padding)
+          pad_output(out, b' ', padding)
         }
         if prefix != "" {
-          @stdio.stdout.write(prefix)
+          out.write(prefix)
         }
-        pad_output(b'0', if zero_pad { padding } else { leading })
+        pad_output(out, b'0', if zero_pad { padding } else { leading })
         if length == bytes.length() {
-          @stdio.stdout.write(bytes)
+          out.write(bytes)
         } else if length != 0 {
-          @stdio.stdout.write(bytes[:length].to_owned())
+          out.write(bytes[:length].to_owned())
         }
         if left {
-          pad_output(b' ', padding)
+          pad_output(out, b' ', padding)
         }
       }
     }

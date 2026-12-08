@@ -32,7 +32,9 @@ async fn DirectoryVisit::names(
   } catch {
     @os_error.OSError(_) as error => {
       self.state = Failed
-      @stdio.stderr.write("find: '\{self.path}': \{find_os_message(error)}\n")
+      @stdio.stderr.write(
+        "find: \{@quoting.locale_word(self.path)}: \{find_os_message(error)}\n",
+      )
       None
     }
     error => raise error
@@ -54,10 +56,10 @@ fn push_children(
 
 ///|
 async fn walk_find(
-  paths : Array[String],
+  roots : StartingPoints,
   parser : Parser,
   expression : Expression,
-  context : FindContext,
+  outputs : FindOutputs,
   read_directory~ : async (String) -> Array[String] = path => {
     @fswalk.read_directory(path)
   },
@@ -65,16 +67,11 @@ async fn walk_find(
   let expression = expression.optimize()
   let needs = expression.metadata_needs()
   let expression : Expression = if parser.actions.is_empty() {
-    And(expression, Action(Print(false)))
+    And(expression, Action(Write(Stdout, Path(zero=false))))
   } else {
     expression
   }
   let stack : Array[(String, Int32, Entry?)] = []
-  let mut path_index = paths.length()
-  while path_index > 0 {
-    path_index -= 1
-    stack.push((paths[path_index], 0, None))
-  }
   let mut failed = false
   let batches : Map[Int32, FindBatch] = Map([])
   for action in parser.actions {
@@ -82,11 +79,15 @@ async fn walk_find(
       batches[id] = FindBatch::new(command)
     }
   }
-  let evaluation : FindEvaluation = { times: context, batches, }
+  let evaluation : FindEvaluation = { outputs, batches, }
   let mut root = ""
-  while stack.pop() is Some((path, depth, previous)) {
-    if depth == 0 {
+  for ;; {
+    let (path, depth, previous) = if stack.pop() is Some(visit) {
+      visit
+    } else {
+      guard roots.next() is Some(path) else { break }
       root = path
+      (root, 0, None)
     }
     let kind = try {
       match previous {
@@ -95,14 +96,18 @@ async fn walk_find(
       }
     } catch {
       @os_error.OSError(_) as err => {
-        @stdio.stderr.write("find: '\{path}': \{find_os_message(err)}\n")
+        @stdio.stderr.write(
+          "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
+        )
         failed = true
         continue
       }
       err => raise err
     }
     guard kind is Some(kind) else {
-      @stdio.stderr.write("find: '\{path}': No such file or directory\n")
+      @stdio.stderr.write(
+        "find: \{@quoting.locale_word(path)}: No such file or directory\n",
+      )
       failed = true
       continue
     }
@@ -173,5 +178,5 @@ async fn walk_find(
       failed = true
     }
   }
-  failed
+  failed || roots is List({ failed: true, .. })
 }

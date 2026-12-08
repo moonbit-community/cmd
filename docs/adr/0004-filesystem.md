@@ -220,6 +220,10 @@ Prune/delete combinations require explicit depth. The default GNU optimization
 profile promotes name/path/constants within its left operator chain, preserving
 right compound groups and action barriers. These are command-private rules.
 
+Find reads NUL-separated starting paths as traversal advances, so `-quit` can finish with unread records. Public filesystem operations accept MoonBit strings. An invalid UTF-8 record is diagnosed by source and record number, traversal continues with later records, and the command exits with status 1. Opening arbitrary byte paths requires a public byte-path API.
+
+Named print actions open their destinations during expression parsing. The identity of the opened file lets different pathnames, including hard links, share a buffered writer. The `\c` format escape flushes that writer before the next action runs.
+
 Age and used predicates follow the fixed GNU 4.10.0 window definitions and
 finite binary64 input grammar, with signed 64-bit second bounds. Nonfinite and
 out-of-range C conversions are not a portable contract. The current public

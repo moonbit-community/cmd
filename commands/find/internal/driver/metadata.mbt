@@ -38,7 +38,12 @@ fn find_os_message(error : @os_error.OSError) -> String {
   } else if is_link_loop(error) {
     "Too many levels of symbolic links"
   } else {
-    error.to_string()
+    let @os_error.OSError(code, ..) = error
+    match (@async.platform, code) {
+      (Linux | MacOS, 21) => "Is a directory"
+      (Linux | MacOS, 28) | (Windows, 112) => "No space left on device"
+      _ => error.to_string()
+    }
   }
 }
 
@@ -55,7 +60,7 @@ async fn Entry::metadata_error(
   } else {
     find_os_message(error)
   }
-  @stdio.stderr.write("find: '\{self.path}': \{message}\n")
+  @stdio.stderr.write("find: \{@quoting.locale_word(self.path)}: \{message}\n")
 }
 
 ///|
@@ -64,7 +69,9 @@ async fn Entry::load_size(self : Entry) -> Unit {
     self.size = try {
       let size = @fs.file_size(find_lookup_path(self.path))
       if size < 0L {
-        raise @expression.ParseError("negative entry size: '\{self.path}'")
+        raise @expression.ParseError(
+          "negative entry size: \{@quoting.locale_word(self.path)}",
+        )
       }
       Available(size)
     } catch {

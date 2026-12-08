@@ -14,7 +14,9 @@ async fn run_find_child(argv : Array[String]) -> Int32 {
       cancel_handler=@child_process.hard_cancel(),
     ) catch {
       @os_error.OSError(_) as error => {
-        @stdio.stderr.write("find: '\{program}': \{find_os_message(error)}\n")
+        @stdio.stderr.write(
+          "find: \{@quoting.locale_word(program)}: \{find_os_message(error)}\n",
+        )
         return 1
       }
       error => raise error
@@ -33,11 +35,23 @@ async fn Action::execute(
   context : FindEvaluation,
 ) -> Bool {
   match self {
-    Print(zero) => {
-      @stdio.stdout.write(entry.path + (if zero { "\u0000" } else { "\n" }))
-      true
-    }
-    Format(parts) => entry.print_format(parts)
+    Write(target, style) =>
+      match target {
+        Stdout => style.write_entry(entry, @stdio.stdout, None)
+        Stderr => style.write_entry(entry, @stdio.stderr, None)
+        File(index) => {
+          let file = context.outputs.files[index]
+          if file.failed {
+            return true
+          }
+          style.write_entry(entry, file.writer, Some(file.writer)) catch {
+            error => {
+              file.report(error)
+              true
+            }
+          }
+        }
+      }
     Quit => raise QuitWalk
     Exec(command, grouped) =>
       if grouped is Some(id) {
@@ -81,5 +95,21 @@ async fn Action::execute(
         error => raise error
       }
     }
+  }
+}
+
+///|
+async fn @expression.PrintStyle::write_entry(
+  self : @expression.PrintStyle,
+  entry : Entry,
+  out : &@io.Writer,
+  buffered : @stream.BlockWriter?,
+) -> Bool {
+  match self {
+    Path(zero~) => {
+      out.write(entry.path + (if zero { "\u0000" } else { "\n" }))
+      true
+    }
+    Formatted(parts) => entry.print_format(parts, out, buffered)
   }
 }

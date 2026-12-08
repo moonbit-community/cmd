@@ -421,7 +421,10 @@ async fn filesystem_error_scenario(
     ] {
     for action in ["-print", "-delete"] {
       let args = ["victim", action, "-o", "-newer", reference]
-      let actual = scenario_run(work, root, "find", args, cwd=work)
+      let actual = scenario_run(work, root, "find", args, cwd=work, extra_env={
+        "LC_ALL": "C",
+        "LANG": "C",
+      })
       let stderr = @harness.scenario_text(actual.stderr)
       filesystem_record(observation_path, observations, {
         "phase": "reference-setup-error",
@@ -433,11 +436,7 @@ async fn filesystem_error_scenario(
       })
       assert_eq(actual.status, 1)
       assert_eq(actual.stdout, b"")
-      assert_true(
-        stderr.has_prefix("find: cannot read reference timestamp: ") &&
-        stderr.contains(reason) &&
-        stderr.contains(reference),
-      )
+      assert_eq(stderr, "find: '\{reference}': \{reason}\n")
       assert_eq(@fs.kind(work + "/victim"), Regular)
       if oracle_image is Some(image) {
         let oracle = @harness.run_oracle_with_deadline(
@@ -481,9 +480,7 @@ async fn filesystem_error_scenario(
         assert_eq(oracle.output.status, 1)
         assert_eq(oracle.output.stdout, b"")
         let diagnostic = @harness.scenario_text(oracle.output.stderr)
-        assert_true(
-          diagnostic.contains(reference) && diagnostic.contains(reason),
-        )
+        assert_eq(diagnostic, "/oracle/bin/" + stderr)
         assert_eq(@fs.kind(work + "/victim"), Regular)
       }
       comparisons += 1

@@ -9,6 +9,7 @@ moonx cli/find . -name '*.mbt' -print
 
 moonx cli/find source-dir -type f -print0
 moonx cli/find source-dir -iname '*.md' -print -quit
+moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
 ```
 
 Traverse supplied roots and evaluate supported name, path, type, size, time and access predicates.
@@ -30,6 +31,10 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-iname VALUE` | Match the entry name without regard to case. |
 | `-printf VALUE` | Write the requested fields and escapes without adding a newline. |
 | `-quit` | End traversal and run pending command batches. |
+| `-files0-from VALUE` | Read NUL-separated starting points from FILE or standard input (-). |
+| `-fprint VALUE` | Write matched paths and newlines to FILE. |
+| `-fprint0 VALUE` | Write matched paths and NUL bytes to FILE. |
+| `-fprintf` | Write formatted output to FILE. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -37,6 +42,10 @@ Use `--help` for the complete option list.
 ## Notes
 
 Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
+
+`-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
+
+`-fprint`, `-fprint0` and `-fprintf` open their output files while parsing the expression, even if no entry matches. A filename of `-` names a literal file. Use `/dev/stdout` or `/dev/stderr` to select a standard stream.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
