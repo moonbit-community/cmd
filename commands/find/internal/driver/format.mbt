@@ -1,4 +1,53 @@
 ///|
+async fn FindEvaluation::local_zone(self : FindEvaluation) -> @time_zone.Zone {
+  if self.zone is Some(zone) {
+    return zone
+  }
+  let zone = @time_zone.load(fallback_utc=true) catch {
+    _ => @time_zone.load(utc=true)
+  }
+  self.zone = Some(zone)
+  zone
+}
+
+///|
+/// GNU inserts ten fractional digits into ctime and the @, +, S, T and X
+/// selectors. The last digit is a zero beyond the filesystem's nanoseconds.
+async fn FindEvaluation::format_time(
+  self : FindEvaluation,
+  stamp : @fsops.FileTimestamp,
+  format : @expression.TimeFormat,
+) -> Bytes {
+  let fraction = if format is (Ctime | Epoch | Calendar(_, fraction=true)) {
+    let nanos = stamp.nanoseconds.to_string()
+    "." + "0".repeat(9 - nanos.length()) + nanos + "0"
+  } else {
+    ""
+  }
+  let text = try {
+    match format {
+      Epoch => stamp.seconds.to_string() + fraction
+      LiteralBytes(bytes) => return bytes
+      ZoneName => self.local_zone().abbreviation(stamp.seconds)
+      Calendar(spec, ..) =>
+        @time_zone.format(self.local_zone().at_unix(stamp.seconds), spec) +
+        fraction
+      Ctime => {
+        let value = self.local_zone().at_unix(stamp.seconds)
+        @time_zone.format(value, "%a %b %e %T") +
+        fraction +
+        " " +
+        @time_zone.format(value, "%Y")
+      }
+    }
+  } catch {
+    // GNU falls back to epoch seconds if localtime or strftime fails.
+    _ => stamp.seconds.to_string() + fraction
+  }
+  @utf8.encode(text)
+}
+
+///|
 fn Entry::format_path(self : Entry, field : Char) -> String {
   let path = self.path
   match field {
@@ -64,27 +113,31 @@ async fn Entry::print_format(
   parts : Array[@expression.FormatPart],
   out : &@io.Writer,
   buffered : @stream.BlockWriter?,
+  context : FindEvaluation,
 ) -> Bool {
   if self.kind is None &&
-    parts.any(p => p is Field('y' | 'Y' | 's', _, _, _, _, _)) {
+    parts.any(p => p is Field(Kind(_) | Size | Timestamp(_, _), ..)) {
     return false
   }
   for part in parts {
     match part {
       Literal(bytes) => out.write(bytes)
       Flush => if buffered is Some(buffer) { buffer.flush() }
-      Field(field, width, precision, left, zero, sign) => {
-        let text = match field {
-          'd' => self.depth.to_string()
-          'y' | 'Y' => self.format_kind(field == 'Y')
-          's' => {
+      Field(field, width~, precision~, left~, zero~, sign~) => {
+        let bytes = match field {
+          Depth => @utf8.encode(self.depth.to_string())
+          Kind(target) => @utf8.encode(self.format_kind(target))
+          Size => {
             guard self.byte_size() is Some(n) else { return false }
-            n.to_string()
+            @utf8.encode(n.to_string())
           }
-          _ => self.format_path(field)
+          PathPart(code) => @utf8.encode(self.format_path(code))
+          Timestamp(kind, format) => {
+            guard self.timestamp(kind) is Some(value) else { return false }
+            context.format_time(value, format)
+          }
         }
-        let bytes = @utf8.encode(text)
-        let length = if field == 'd' {
+        let length = if field is Depth {
           if self.depth == 0 && precision == Some(0) {
             0
           } else {
@@ -93,14 +146,14 @@ async fn Entry::print_format(
         } else {
           bytes.length().min(precision.unwrap_or(bytes.length()))
         }
-        let prefix = if field == 'd' { sign } else { "" }
-        let leading = if field == 'd' {
+        let prefix = if field is Depth { sign } else { "" }
+        let leading = if field is Depth {
           (precision.unwrap_or(0) - length).max(0)
         } else {
           0
         }
         let padding = (width - length - leading).max(0) - prefix.length()
-        let zero_pad = zero && !left && field == 'd' && precision is None
+        let zero_pad = zero && !left && field is Depth && precision is None
         if !left && !zero_pad {
           pad_output(out, b' ', padding)
         }

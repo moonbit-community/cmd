@@ -232,8 +232,10 @@ later action deletes the directory or resets its listing cache. Actions obey
 short circuits and expression order. Postorder cannot
 reclassify a parent as newer merely because deleting its child changed mtime.
 Prune/delete combinations require explicit depth. The default GNU optimization
-profile promotes name/path/constants within its left operator chain, preserving
+profile promotes names, paths and constants, then regular expressions, within its left operator chain, preserving
 right compound groups and action barriers. These are command-private rules.
+
+The public timestamp API exposes access, status-change and modification time as seconds and nanoseconds. Formatted find output reads these fields from the entry's stat snapshot. `%B` with a selector requires a birth-time getter for the selected link mode and reports an unsupported directive until that API is available.
 
 GNU find enables optional warnings automatically when its standard input is a terminal. The public MoonBit runtime does not expose that test. `-warn` enables them explicitly and `POSIXLY_CORRECT` keeps them disabled.
 

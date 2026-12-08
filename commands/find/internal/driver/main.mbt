@@ -30,6 +30,7 @@ priv struct MetadataNeeds {
 ///|
 priv struct FindEvaluation {
   outputs : FindOutputs
+  mut zone : @time_zone.Zone?
   batches : Map[Int32, FindBatch]
 }
 
@@ -95,7 +96,15 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
     Empty => { ..needs, regular_size: true, }
     Size(_, _, _) => { ..needs, size: true, }
     Action(Write(_, Formatted(parts))) =>
-      { ..needs, size: parts.any(p => p is Field('s', _, _, _, _, _)), }
+      parts.fold(init=needs, (acc, part) => {
+        match part {
+          Field(Size, ..) => { ..acc, size: true, }
+          Field(Timestamp(AccessTime, _), ..) => { ..acc, atime: true, }
+          Field(Timestamp(ModificationTime, _), ..) => { ..acc, mtime: true, }
+          Field(Timestamp(StatusChangeTime, _), ..) => { ..acc, ctime: true, }
+          _ => acc
+        }
+      })
     TimeAge(kind, _) | Newer(kind, _) =>
       match kind {
         AccessTime => { ..needs, atime: true, }
@@ -243,7 +252,7 @@ fn find_parser(
     } else {
       Quiet
     },
-    warn: message => @stdio.stderr.write("find: warning: \{message}\n"),
+    warn: message => @stdio.stderr.write(b"find: warning: " + message + b"\n"),
     ignore_race: false,
     pos: 0,
     now: @fsops.current_timestamp(),

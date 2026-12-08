@@ -1,20 +1,71 @@
 ///|
-pub(all) enum FormatPart {
-  Literal(Bytes)
-  Flush
-  Field(Char, Int32, Int32?, Bool, Bool, String)
+pub(all) enum TimeFormat {
+  Ctime
+  Epoch
+  Calendar(String, fraction~ : Bool)
+  ZoneName
+  LiteralBytes(Bytes)
 }
 
 ///|
-pub fn parse_format(format : String) -> Array[FormatPart] raise ParseError {
-  let chars : Array[Char] = format.iter().collect()
+fn TimeFormat::from_selector(code : Byte) -> TimeFormat {
+  match code {
+    b'@' => Epoch
+    b'+' => Calendar("%Y-%m-%d+%T", fraction=true)
+    b'Z' => ZoneName
+    _ if b"%aAbBcCdDeFgGhHIjklmMnpPrRsStTuUVwWxXyYz"
+      .iter()
+      .any(ch => ch == code) =>
+      Calendar(
+        "%" + code.to_int().unsafe_to_char().to_string(),
+        fraction=code is (b'S' | b'T' | b'X'),
+      )
+    _ => LiteralBytes(Bytes::from_array([b'%', code]))
+  }
+}
+
+///|
+pub(all) enum FormatField {
+  PathPart(Char)
+  Depth
+  Kind(Bool)
+  Size
+  Timestamp(@fsops.TimestampKind, TimeFormat)
+}
+
+///|
+pub(all) enum FormatPart {
+  Literal(Bytes)
+  Flush
+  Field(
+    FormatField,
+    width~ : Int32,
+    precision~ : Int32?,
+    left~ : Bool,
+    zero~ : Bool,
+    sign~ : String,
+  )
+}
+
+///|
+async fn Parser::parse_format(
+  self : Parser,
+  format : String,
+) -> Array[FormatPart] {
+  let source = @utf8.encode(format)
   let parts = []
   let literal = @buffer.Buffer()
   let mut i = 0
+  fn flush_literal() -> Unit {
+    if !literal.is_empty() {
+      parts.push(Literal(literal.to_bytes()))
+      literal.reset()
+    }
+  }
   fn number() -> Int32 raise ParseError {
     let mut value = 0
-    while i < chars.length() && chars[i] is ('0'..<='9') {
-      let digit = chars[i].to_int() - 48
+    while i < source.length() && source[i] is (b'0'..<=b'9') {
+      let digit = source[i].to_int() - 48
       guard value <= (0x7fffffff - digit) / 10 else {
         raise ParseError("format width or precision is too large")
       }
@@ -23,89 +74,146 @@ pub fn parse_format(format : String) -> Array[FormatPart] raise ParseError {
     }
     value
   }
-  while i < chars.length() {
-    let ch = chars[i]
+  while i < source.length() {
+    let start = i
+    let ch = source[i]
     i += 1
     match ch {
-      '\\' if i < chars.length() => {
-        let c = chars[i]
+      b'\\' => {
+        guard i < source.length() else {
+          (self.warn)(b"escape `\\' followed by nothing at all")
+          literal.write_byte(ch)
+          break
+        }
+        let c = source[i]
         i += 1
         match c {
-          'c' => {
-            if !literal.is_empty() {
-              parts.push(Literal(literal.to_bytes()))
-            }
+          b'c' => {
+            flush_literal()
             parts.push(Flush)
             return parts
           }
-          '0'..<='7' => {
+          b'0'..<=b'7' => {
             let mut value = c.to_int() - 48
             for _ in 0..<2 {
-              if i >= chars.length() || !(chars[i] is ('0'..<='7')) {
+              guard i < source.length() && source[i] is (b'0'..<=b'7') else {
                 break
               }
-              value = value * 8 + chars[i].to_int() - 48
+              value = value * 8 + source[i].to_int() - 48
               i += 1
             }
             literal.write_byte(value.to_byte())
           }
-          'a' => literal.write_byte(b'\x07')
-          'b' => literal.write_byte(b'\x08')
-          'f' => literal.write_byte(b'\x0c')
-          'n' => literal.write_byte(b'\n')
-          'r' => literal.write_byte(b'\r')
-          't' => literal.write_byte(b'\t')
-          'v' => literal.write_byte(b'\x0b')
-          '\\' => literal.write_byte(b'\\')
+          b'a' => literal.write_byte(b'\x07')
+          b'b' => literal.write_byte(b'\x08')
+          b'f' => literal.write_byte(b'\x0c')
+          b'n' => literal.write_byte(b'\n')
+          b'r' => literal.write_byte(b'\r')
+          b't' => literal.write_byte(b'\t')
+          b'v' => literal.write_byte(b'\x0b')
+          b'\\' => literal.write_byte(b'\\')
           _ => {
-            literal.write_byte(b'\\')
-            literal.write_char_utf8(c)
+            (self.warn)(b"unrecognized escape `\\" + Bytes::make(1, c) + b"'")
+            literal.write_bytesview(source[start:i])
           }
         }
       }
-      '%' if chars.get(i) == Some('%') => {
-        literal.write_byte(b'%')
-        i += 1
-      }
-      '%' => {
-        if !literal.is_empty() {
-          parts.push(Literal(literal.to_bytes()))
-          literal.reset()
+      b'%' => {
+        guard i < source.length() else {
+          raise ParseError("error: % at end of format string")
         }
         let mut left = false
-        let mut zero = false
         let mut sign = ""
-        while i < chars.length() && chars[i] is ('-' | '+' | ' ' | '#' | '0') {
-          match chars[i] {
-            '-' => left = true
-            '0' => zero = true
-            '+' => sign = "+"
-            ' ' if sign == "" => sign = " "
+        while i < source.length() && source[i] is (b'-' | b'+' | b' ' | b'#') {
+          match source[i] {
+            b'-' => left = true
+            b'+' => sign = "+"
+            b' ' if sign == "" => sign = " "
             _ => ()
           }
           i += 1
         }
+        let zero = i < source.length() && source[i] == b'0'
         let width = number()
-        let precision = if chars.get(i) == Some('.') {
+        let precision = if i < source.length() && source[i] == b'.' {
           i += 1
           Some(number())
         } else {
           None
         }
-        guard chars.get(i) is Some(field) else {
-          raise ParseError("error: % at end of format string")
-        }
-        guard field is ('d' | 'p' | 'P' | 'h' | 'H' | 'f' | 's' | 'y' | 'Y') else {
-          raise ParseError("unsupported -printf directive: %\{field}")
-        }
-        parts.push(Field(field, width, precision, left, zero, sign))
+        // The GNU reserved-directive diagnostic includes the terminating NUL
+        // when a flag, width or precision ends the format.
+        let code = if i < source.length() { source[i] } else { b'\x00' }
+        let name = code.to_int().unsafe_to_char()
         i += 1
+        let field : FormatField = match code {
+          b'%' => {
+            literal.write_bytesview(source[start:i - 1])
+            continue
+          }
+          b'd' => Depth
+          b'y' | b'Y' => Kind(code == b'Y')
+          b's' => Size
+          b'p' | b'P' | b'h' | b'H' | b'f' => PathPart(name)
+          b'a' | b'c' | b't' | b'A' | b'B' | b'C' | b'T' => {
+            let time_format : TimeFormat = if code
+              is (b'A' | b'B' | b'C' | b'T') {
+              guard i < source.length() else {
+                (self.warn)(
+                  @utf8.encode(
+                    "format directive `%\{name}' should be followed by another character",
+                  ),
+                )
+                literal.write_bytesview(source[start:i])
+                continue
+              }
+              let byte = source[i]
+              i += 1
+              TimeFormat::from_selector(byte)
+            } else {
+              Ctime
+            }
+            let kind : @fsops.TimestampKind = match code {
+              b'a' | b'A' => AccessTime
+              b'c' | b'C' => StatusChangeTime
+              b't' | b'T' => ModificationTime
+              _ => raise ParseError("unsupported -printf directive: %B")
+            }
+            Timestamp(kind, time_format)
+          }
+          b'\x00' | b'{' | b'[' | b'(' =>
+            raise ParseError(
+              "error: the format directive `%\{name}' is reserved for future use",
+            )
+          b'b'
+          | b'D'
+          | b'F'
+          | b'g'
+          | b'G'
+          | b'i'
+          | b'k'
+          | b'l'
+          | b'm'
+          | b'M'
+          | b'n'
+          | b'S'
+          | b'u'
+          | b'U'
+          | b'Z' => raise ParseError("unsupported -printf directive: %\{name}")
+          _ => {
+            (self.warn)(
+              b"unrecognized format directive `%" + Bytes::make(1, code) + b"'",
+            )
+            literal.write_bytesview(source[start:i])
+            continue
+          }
+        }
+        flush_literal()
+        parts.push(Field(field, width~, precision~, left~, zero~, sign~))
       }
-      _ => literal.write_char_utf8(ch)
+      _ => literal.write_byte(ch)
     }
   }
-  if !literal.is_empty() {
-    parts.push(Literal(literal.to_bytes()))
-  }
+  flush_literal()
   parts
 }

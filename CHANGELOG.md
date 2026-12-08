@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-08
 
+- Development `find` implements the access, status-change and modification time directives in `-printf` and `-fprintf`, including GNU format warnings.
+
 - Development `find` adds `-regex`, `-iregex` and positional `-regextype` with GNU syntax and byte/UTF-8 matching.
 
 - Development `find` implements `-ok` confirmation and matches GNU diagnostics for `-exec` command terminators and conflicting `-delete` and `-prune`.

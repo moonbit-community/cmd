@@ -28,14 +28,14 @@ async fn Action::execute(
   match self {
     Write(target, style) =>
       match target {
-        Stdout => style.write_entry(entry, @stdio.stdout, None)
-        Stderr => style.write_entry(entry, @stdio.stderr, None)
+        Stdout => context.write_entry(style, entry, @stdio.stdout, None)
+        Stderr => context.write_entry(style, entry, @stdio.stderr, None)
         File(index) => {
           let file = context.outputs.files[index]
           if file.failed {
             return true
           }
-          style.write_entry(entry, file.writer, Some(file.writer)) catch {
+          context.write_entry(style, entry, file.writer, Some(file.writer)) catch {
             error => {
               file.report(error)
               true
@@ -107,17 +107,18 @@ async fn Action::execute(
 }
 
 ///|
-async fn @expression.PrintStyle::write_entry(
-  self : @expression.PrintStyle,
+async fn FindEvaluation::write_entry(
+  self : FindEvaluation,
+  style : @expression.PrintStyle,
   entry : Entry,
   out : &@io.Writer,
   buffered : @stream.BlockWriter?,
 ) -> Bool {
-  match self {
+  match style {
     Path(zero~) => {
       out.write(entry.path + (if zero { "\u0000" } else { "\n" }))
       true
     }
-    Formatted(parts) => entry.print_format(parts, out, buffered)
+    Formatted(parts) => entry.print_format(parts, out, buffered, self)
   }
 }

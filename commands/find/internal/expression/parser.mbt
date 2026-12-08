@@ -92,7 +92,7 @@ pub(all) enum WarningMode {
 pub(all) struct Parser {
   mut dialect : @bytere.RegexDialect
   mut warnings : WarningMode
-  warn : async (String) -> Unit
+  warn : async (Bytes) -> Unit
   mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
@@ -330,7 +330,9 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       if self.warnings is Warn && pattern != "/" && pattern.contains("/") {
         let option = if token == "-name" { "-wholename" } else { "-iwholename" }
         (self.warn)(
-          "'\{token}' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '\{option}'?",
+          @utf8.encode(
+            "'\{token}' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '\{option}'?",
+          ),
         )
       }
       Name(glob_regex(pattern, insensitive=token == "-iname"))
@@ -339,7 +341,9 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       let pattern = self.operand(token)
       if self.warnings is Warn && pattern.has_suffix("/") {
         (self.warn)(
-          "\{token} \{pattern} will not match anything because it ends with /.",
+          @utf8.encode(
+            "\{token} \{pattern} will not match anything because it ends with /.",
+          ),
         )
       }
       Path(
@@ -411,7 +415,9 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     "-depth" | "-d" => {
       if token == "-d" && self.warnings is Warn {
         (self.warn)(
-          "the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.",
+          @utf8.encode(
+            "the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.",
+          ),
         )
       }
       self.depth_first = true
@@ -444,7 +450,9 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       self.action(Write(output, Path(zero=token == "-fprint0")))
     }
     "-printf" =>
-      self.action(Write(Stdout, Formatted(parse_format(self.operand(token)))))
+      self.action(
+        Write(Stdout, Formatted(self.parse_format(self.operand(token)))),
+      )
     "-fprintf" => {
       let path = self.operand(token)
       guard self.peek() is Some(_) else {
@@ -452,7 +460,7 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       }
       let format = self.take()
       let output = (self.open_output)(path)
-      self.action(Write(output, Formatted(parse_format(format))))
+      self.action(Write(output, Formatted(self.parse_format(format))))
     }
     "-quit" => self.action(Quit)
     "-exec" | "-ok" => {
@@ -532,7 +540,9 @@ pub async fn Parser::parse(self : Parser) -> Expression {
       | "-files0-from" =>
         if self.warnings is Warn && first_argument is Some(first) {
           (self.warn)(
-            "you have specified the global option \{token} after the argument \{first}, but global options are not positional, i.e., \{token} affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.",
+            @utf8.encode(
+              "you have specified the global option \{token} after the argument \{first}, but global options are not positional, i.e., \{token} affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.",
+            ),
           )
         }
       _ => if first_argument is None { first_argument = Some(token) }

@@ -12,8 +12,6 @@ import {
 // Values
 pub fn looks_like_expression(String, leading~ : Bool) -> Bool
 
-pub fn parse_format(String) -> Array[FormatPart] raise ParseError
-
 pub fn size_units(Int64, UInt64) -> UInt64
 
 // Errors
@@ -71,10 +69,18 @@ pub(all) enum Expression {
 pub fn Expression::contains_prune(Self) -> Bool
 pub fn Expression::optimize(Self) -> Self
 
+pub(all) enum FormatField {
+  PathPart(Char)
+  Depth
+  Kind(Bool)
+  Size
+  Timestamp(@fsops.TimestampKind, TimeFormat)
+}
+
 pub(all) enum FormatPart {
   Literal(Bytes)
   Flush
-  Field(Char, Int32, Int32?, Bool, Bool, String)
+  Field(FormatField, width~ : Int32, precision~ : Int32?, left~ : Bool, zero~ : Bool, sign~ : String)
 }
 
 pub(all) enum LinkMode {
@@ -93,7 +99,7 @@ pub(all) enum Output {
 pub(all) struct Parser {
   mut dialect : @bytere.RegexDialect
   mut warnings : WarningMode
-  warn : async (String) -> Unit
+  warn : async (Bytes) -> Unit
   mut ignore_race : Bool
   mut links : LinkMode
   tokens : Array[String]
@@ -117,6 +123,14 @@ pub async fn Parser::parse(Self) -> Expression
 pub(all) enum PrintStyle {
   Path(zero~ : Bool)
   Formatted(Array[FormatPart])
+}
+
+pub(all) enum TimeFormat {
+  Ctime
+  Epoch
+  Calendar(String, fraction~ : Bool)
+  ZoneName
+  LiteralBytes(Bytes)
 }
 
 pub(all) struct TimeTest {

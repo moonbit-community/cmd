@@ -36,12 +36,12 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `--help`, `-help` | Show help. |
 | `--version`, `-version` | Show the version. |
 | `-iname VALUE` | Match the entry name without regard to case. |
-| `-printf VALUE` | Write the requested fields and escapes without adding a newline. |
+| `-printf VALUE` | Write path, type, size, depth, file times and byte escapes without adding a newline. |
 | `-quit` | End traversal and run pending command batches. |
 | `-files0-from VALUE` | Read NUL-separated starting points from FILE or standard input (-). |
 | `-fprint VALUE` | Write matched paths and newlines to FILE. |
 | `-fprint0 VALUE` | Write matched paths and NUL bytes to FILE. |
-| `-fprintf` | Write formatted output to FILE. |
+| `-fprintf` | Write the same formatted fields as -printf to FILE. |
 | `-P` | Use physical traversal, treating symbolic links as entries (default). |
 | `-H` | Follow symbolic links used as starting points. |
 | `-L` | Follow symbolic links throughout traversal. |
@@ -83,6 +83,8 @@ A comma evaluates its left and right expressions in order for each entry. Its re
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
 
 `-ok … \;` prompts on standard error and reads one line from standard input. In the C locale, an initial `y` or `Y` accepts. An accepted child reads EOF from the null device. GNU findutils 4.10.0 closes the child’s input descriptor, which programs that inspect it directly can detect. `-files0-from -` conflicts with `-ok`.
+
+`-printf` and `-fprintf` print access (`%a`), status-change (`%c`) and modification (`%t`) times. Use `%A`, `%C` or `%T` with `@` for epoch seconds, `+` for a local date and time, or a `strftime` selector such as `Y` or `z`. Seconds in `%T+`, `%TS`, `%TT`, `%TX` and `%T@` include nine nanosecond digits and a trailing zero. The same rules apply to `%A` and `%C`. Month and weekday names use the C locale. `TZ` selects the time zone. A birth-time selector (`%B`) reports an unsupported directive.
 
 `-fprint`, `-fprint0` and `-fprintf` open their output files while parsing the expression, even if no entry matches. A filename of `-` names a literal file. Use `/dev/stdout` or `/dev/stderr` to select a standard stream.
 

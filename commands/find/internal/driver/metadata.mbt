@@ -187,7 +187,7 @@ fn Expression::requires_stat(self : Expression) -> Bool {
     | Newer(_, _)
     | Used(_) => true
     Action(Write(_, Formatted(parts))) =>
-      parts.any(p => p is Field('s' | 'Y', _, _, _, _, _))
+      parts.any(p => p is Field(Size | Kind(true) | Timestamp(_, _), ..))
     _ => false
   }
 }

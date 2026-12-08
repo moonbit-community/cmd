@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.21 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and misleading name or path patterns.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.22 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and misleading name or path patterns.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.21 metadata contract",
-      "expected_stdout_text": "find 0.2.21\n",
+      "source_version": "workspace cli/find@0.2.22 metadata contract",
+      "expected_stdout_text": "find 0.2.22\n",
       "expected_stderr_text": ""
     },
     {
@@ -27515,6 +27515,1103 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "find: Unknown regular expression type ‘can't’; valid types are ‘findutils-default’, ‘ed’, ‘emacs’, ‘gnu-awk’, ‘grep’, ‘posix-awk’, ‘awk’, ‘posix-basic’, ‘posix-egrep’, ‘egrep’, ‘posix-extended’, ‘posix-minimal-basic’, ‘sed’.\n"
+    },
+    {
+      "id": "upstream-find-format-unavailable-birth-time",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%B@"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX public filesystem timestamp contract",
+      "oracle": false,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unsupported -printf directive: %B\n"
+    },
+    {
+      "id": "upstream-find-format-three-file-times",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%a|%t|%A@|%T@|%A+|%T+|%.0c[%C%|%CZ]|%Cn"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Sun Jul 14 08:09:10.0000000000 2019|Thu Jan  2 03:04:05.0000000000 2020|1563091750.0000000000|1577934245.0000000000|2019-07-14+08:09:10.0000000000|2020-01-02+03:04:05.0000000000|[%|UTC]|\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-all-calendar-fields",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%T%|%Ta|%TA|%Tb|%TB|%Tc|%Td|%TC|%Te|%TD|%TF|%Tg|%TG|%Th|%TH|%TI|%Tj|%Tk|%Tl|%Tm|%TM|%Tn|%TP|%Tp|%Tr|%TR|%Ts|%TS|%Tt|%TT|%Tu|%TU|%TV|%Tw|%TW|%Tx|%TX|%Ty|%TY|%Tz|%TZ|%T@|%T+|%TN|%Tq|%T0|%TE|%TO|%T^|%T:|%T_|%T#"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%|Thu|Thursday|Jan|January|Thu Jan  2 03:04:05 2020|02|20| 2|01/02/20|2020-01-02|20|2020|Jan|03|03|002| 3| 3|01|04|\n|am|AM|03:04:05 AM|03:04|1577934245|05.0000000000|\t|03:04:05.0000000000|4|00|01|4|00|01/02/20|03:04:05.0000000000|20|2020|+0000|UTC|1577934245.0000000000|2020-01-02+03:04:05.0000000000|%N|%q|%0|%E|%O|%^|%:|%_|%#",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-before-epoch",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%a|%A@|%A+|%T@|%T+|%Ts"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "196912312359.58",
+          "mtime": "197001010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Wed Dec 31 23:59:58.0000000000 1969|-2.0000000000|1969-12-31+23:59:58.0000000000|0.0000000000|1970-01-01+00:00:00.0000000000|0",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-spring-transition",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%a|%t|%Az|%Tz|%AZ|%TZ|%AT|%TX"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "202403100659.59",
+          "mtime": "202403100700.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "EST5EDT,M3.2.0/2,M11.1.0/2"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Sun Mar 10 01:59:59.0000000000 2024|Sun Mar 10 03:00:00.0000000000 2024|-0500|-0400|EST|EDT|01:59:59.0000000000|03:00:00.0000000000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-autumn-transition",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%A+ %Az %AZ %As|%T+ %Tz %TZ %Ts"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "202411030559.59",
+          "mtime": "202411030600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "EST5EDT,M3.2.0/2,M11.1.0/2"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2024-11-03+01:59:59.0000000000 -0400 EDT 1730613599|2024-11-03+01:00:00.0000000000 -0500 EST 1730613600",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-quarter-hour-zone",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%A+ %Az %AZ|%T+ %Tz %TZ"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "NPT-5:45"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2019-07-14+13:54:10.0000000000 +0545 NPT|2020-01-02+08:49:05.0000000000 +0545 NPT",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-week-year",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%TY %TG %Tg %TV %TU %TW %Tw %Tu"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202101010000.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2021 2020 20 53 00 00 5 5",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-width-precision",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "[%16.4T+][%-16.4T+][%+012.4T@][%#.0t][%02Td][%2.1Té][%TT]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_hex": "5b202020202020202020202020323032305d5b323032302020202020202020202020205d5b2020202020202020313537375d5b5d5b30325d5b2025a95d5b30333a30343a30352e303030303030303030305d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-escape-percent",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%%|%5%|%-8%|%A%|%T%|%TX|\\141\\012"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%|%5|%-8|%|%|03:04:05.0000000000|a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-unknown-warning-bytes",
+      "command": "find",
+      "args": [
+        "a",
+        "-nowarn",
+        "-printf",
+        "%Q|%06.2Q|%λ|\\é|\\q|end\\"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "nowarn"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%Q|%06.2Q|%λ|\\é|\\q|end\\",
+      "expected_stderr_hex": "66696e643a207761726e696e673a20756e7265636f676e697a656420666f726d61742064697265637469766520602551270a66696e643a207761726e696e673a20756e7265636f676e697a656420666f726d61742064697265637469766520602551270a66696e643a207761726e696e673a20756e7265636f676e697a656420666f726d617420646972656374697665206025ce270a66696e643a207761726e696e673a20756e7265636f676e697a65642065736361706520605cc3270a66696e643a207761726e696e673a20756e7265636f676e697a65642065736361706520605c71270a66696e643a207761726e696e673a2065736361706520605c2720666f6c6c6f776564206279206e6f7468696e6720617420616c6c0a"
+    },
+    {
+      "id": "upstream-find-format-unconditional-warning",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-printf",
+        "%Q"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "POSIXLY_CORRECT": "1"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "false"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: unrecognized format directive `%Q'\n"
+    },
+    {
+      "id": "upstream-find-format-format-stop",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%T+\\c%{\\x%T"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2020-01-02+03:04:05.0000000000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-unreached-bad-format",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-printf",
+        "%Q%["
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "false"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: unrecognized format directive `%Q'\nfind: error: the format directive `%[' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-missing-selector-a",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%5.2A"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%5.2A",
+      "expected_stderr_text": "find: warning: format directive `%A' should be followed by another character\n"
+    },
+    {
+      "id": "upstream-find-format-missing-selector-b",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%5.2B"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%5.2B",
+      "expected_stderr_text": "find: warning: format directive `%B' should be followed by another character\n"
+    },
+    {
+      "id": "upstream-find-format-missing-selector-c",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%5.2C"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%5.2C",
+      "expected_stderr_text": "find: warning: format directive `%C' should be followed by another character\n"
+    },
+    {
+      "id": "upstream-find-format-missing-selector-t",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%5.2T"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%5.2T",
+      "expected_stderr_text": "find: warning: format directive `%T' should be followed by another character\n"
+    },
+    {
+      "id": "upstream-find-format-reserved-brace",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "before%-7{after"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: error: the format directive `%{' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-reserved-bracket",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "before%-7[after"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: error: the format directive `%[' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-reserved-paren",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "before%-7(after"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: error: the format directive `%(' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-named-file",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprintf",
+        "out",
+        "%p %T+ %A@\\n"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "fprintf"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "a 2020-01-02+03:04:05.0000000000 1563091750.0000000000\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-named-file-truncated",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprintf",
+        "out",
+        "%Q%{"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "out",
+          "content_text": "old contents"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "fprintf"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: warning: unrecognized format directive `%Q'\nfind: error: the format directive `%{' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-follow-link",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "-printf",
+        "%p %y %T+ %A@"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "arguments"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link f 2020-01-02+03:04:05.0000000000 1563091750.0000000000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-root-stat-snapshot",
+      "command": "find",
+      "args": [
+        "tree/item",
+        "-exec",
+        "touch",
+        "-m",
+        "-t",
+        "202201010000.00",
+        "{}",
+        ";",
+        "-printf",
+        "%TY"
+      ],
+      "files": [
+        {
+          "path": "tree/item",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2020",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-child-deferred-stat",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-exec",
+        "touch",
+        "-m",
+        "-t",
+        "202201010000.00",
+        "{}",
+        ";",
+        "-printf",
+        "%TY"
+      ],
+      "files": [
+        {
+          "path": "tree/item",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "mindepth"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2022",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-child-stat-snapshot",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-printf",
+        "%s ",
+        "-exec",
+        "touch",
+        "-m",
+        "-t",
+        "202201010000.00",
+        "{}",
+        ";",
+        "-printf",
+        "%TY"
+      ],
+      "files": [
+        {
+          "path": "tree/item",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "mindepth"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "1 2020",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-missing-child-ignore",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-printf",
+        "%p %T@",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/item",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "ignore-readdir-race",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-missing-child-report",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-printf",
+        "%p %T@",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/item",
+          "content_text": "x",
+          "atime": "201907140809.10",
+          "mtime": "202001020304.05"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "noignore-readdir-race",
+        "print"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree/item\n",
+      "expected_stderr_text": "find: 'tree/item': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-format-no-field-width",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%5"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: error: the format directive `%\u0000' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-no-field-flag",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%-"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: error: the format directive `%\u0000' is reserved for future use\n"
+    },
+    {
+      "id": "upstream-find-format-no-field-trailing-precision",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%.2"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: error: the format directive `%\u0000' is reserved for future use\n"
     }
   ]
 }

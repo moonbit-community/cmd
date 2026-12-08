@@ -204,7 +204,7 @@ async fn walk_find(
       batches[id] = FindBatch::new(command)
     }
   }
-  let evaluation : FindEvaluation = { outputs, batches, }
+  let evaluation : FindEvaluation = { outputs, batches, zone: None, }
   let mut root = ""
   for ;; {
     let (path, depth, visit) = if stack.pop() is Some(visit) {
