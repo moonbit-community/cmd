@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.15 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link; a dangling link matches l.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.16 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link; a dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.15 metadata contract",
-      "expected_stdout_text": "find 0.2.15\n",
+      "source_version": "workspace cli/find@0.2.16 metadata contract",
+      "expected_stdout_text": "find 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -19043,6 +19043,1439 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "find: 'tree/link': Permission denied\n"
+    },
+    {
+      "id": "upstream-find-samefile-identity",
+      "command": "find",
+      "args": [
+        "file",
+        "copy",
+        "alias",
+        "-samefile",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\nalias\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-directory-spelling",
+      "command": "find",
+      "args": [
+        "tree",
+        "tree/.",
+        "-maxdepth",
+        "0",
+        "-samefile",
+        "tree/."
+      ],
+      "files": [
+        {
+          "path": "tree",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\ntree/.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-same-contents",
+      "command": "find",
+      "args": [
+        "copy",
+        "-samefile",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-physical-links",
+      "command": "find",
+      "args": [
+        "-P",
+        "link",
+        "file",
+        "alias",
+        "-samefile",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-root-links",
+      "command": "find",
+      "args": [
+        "-H",
+        "link",
+        "file",
+        "alias",
+        "copy",
+        "-samefile",
+        "link"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "arguments"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\nfile\nalias\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-logical-link",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "file",
+        "alias",
+        "copy",
+        "-samefile",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\nfile\nalias\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-H-descendant",
+      "command": "find",
+      "args": [
+        "-H",
+        "tree",
+        "-samefile",
+        "tree/link",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "arguments"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-follow-before",
+      "command": "find",
+      "args": [
+        "tree/file",
+        "tree/link",
+        "-follow",
+        "-samefile",
+        "tree/link",
+        "-printf",
+        "%p\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "follow",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/file\ntree/link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-follow-after",
+      "command": "find",
+      "args": [
+        "tree",
+        "-samefile",
+        "tree/link",
+        "-follow",
+        "-printf",
+        "%f\\n"
+      ],
+      "files": [
+        {
+          "path": "tree/file",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "follow",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-broken-P",
+      "command": "find",
+      "args": [
+        "-P",
+        "dangling",
+        "other",
+        "-samefile",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "other",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "dangling\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-broken-L",
+      "command": "find",
+      "args": [
+        "-L",
+        "dangling",
+        "other",
+        "-samefile",
+        "dangling"
+      ],
+      "files": [
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "other",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "logical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "dangling\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-cycle-P",
+      "command": "find",
+      "args": [
+        "-P",
+        "loop",
+        "-samefile",
+        "loop"
+      ],
+      "files": [
+        {
+          "path": "loop",
+          "kind": "symlink",
+          "target": "loop"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "physical"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "loop\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-cyclic-reference",
+      "command": "find",
+      "args": [
+        "-L",
+        "file",
+        "-samefile",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "a",
+          "kind": "symlink",
+          "target": "b"
+        },
+        {
+          "path": "b",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "logical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'a': Too many levels of symbolic links\n"
+    },
+    {
+      "id": "upstream-find-samefile-missing-reference",
+      "command": "find",
+      "args": [
+        "-false",
+        "-a",
+        "-samefile",
+        "missing"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "false"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-missing-operand",
+      "command": "find",
+      "args": [
+        ".",
+        "-samefile"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-samefile'\n"
+    },
+    {
+      "id": "upstream-find-samefile-trailing-slash",
+      "command": "find",
+      "args": [
+        "file",
+        "-samefile",
+        "file/"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'file/': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-notdir-reference",
+      "command": "find",
+      "args": [
+        "file",
+        "-samefile",
+        "file/part"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'file/part': Not a directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-parse-output-first",
+      "command": "find",
+      "args": [
+        "file",
+        "-fprint",
+        "out",
+        "-samefile",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "fprint"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-parse-ref-first",
+      "command": "find",
+      "args": [
+        "file",
+        "-samefile",
+        "missing",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "fprint"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "old"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-snapshot-root",
+      "command": "find",
+      "args": [
+        "alias",
+        "-delete",
+        "-samefile",
+        "file",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "alias",
+          "exists": false
+        },
+        {
+          "path": "file",
+          "kind": "file",
+          "content_text": "data"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "alias\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-deferred-stat",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "mindepth"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/saved': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-type",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-type",
+        "f",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "type"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'tree/saved': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-xtype",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-xtype",
+        "f",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "xtype"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/saved\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-size",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-size",
+        "4c",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "size"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/saved\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-format-path",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-printf",
+        "%p|",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "tree/saved|",
+      "expected_stderr_text": "find: 'tree/saved': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-format-type",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-printf",
+        "%y|",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "f|",
+      "expected_stderr_text": "find: 'tree/saved': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-format-target",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-printf",
+        "%Y|",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete",
+        "printf"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "f|tree/saved\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-child-stat-identity",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-samefile",
+        "ref",
+        "-delete",
+        "-samefile",
+        "ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/saved",
+          "kind": "hardlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/saved",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/saved\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-directory-stat",
+      "command": "find",
+      "args": [
+        "tree",
+        "-mindepth",
+        "1",
+        "-delete",
+        "-samefile",
+        "tree/sub",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/sub",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/sub\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-followed-child-stat",
+      "command": "find",
+      "args": [
+        "-L",
+        "tree",
+        "-name",
+        "link",
+        "-delete",
+        "-samefile",
+        "tree/ref",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/ref",
+          "content_text": "data"
+        },
+        {
+          "path": "tree/link",
+          "kind": "symlink",
+          "target": "ref"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "logical",
+        "delete"
+      ],
+      "expected_files": [
+        {
+          "path": "tree/link",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree/link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-multiple-references",
+      "command": "find",
+      "args": [
+        "alias",
+        "copy",
+        "-samefile",
+        "file",
+        ",",
+        "-samefile",
+        "copy",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "samefile",
+        "expression-language"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "copy\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-unreadable-reference",
+      "command": "find",
+      "args": [
+        "locked",
+        "copy",
+        "-samefile",
+        "locked"
+      ],
+      "files": [
+        {
+          "path": "locked",
+          "content_text": "",
+          "mode": 0,
+          "readable": false
+        },
+        {
+          "path": "copy",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "locked\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-samefile-path-list",
+      "command": "find",
+      "args": [
+        "-H",
+        "-files0-from",
+        "-",
+        "-samefile",
+        "file"
+      ],
+      "files": [
+        {
+          "path": "file",
+          "content_text": "data"
+        },
+        {
+          "path": "copy",
+          "content_text": "data"
+        },
+        {
+          "path": "alias",
+          "kind": "hardlink",
+          "target": "file"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "file"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "samefile",
+        "arguments",
+        "files0-from"
+      ],
+      "stdin_text": "link\u0000alias\u0000copy\u0000",
+      "expected_status": 0,
+      "expected_stdout_text": "link\nalias\n",
+      "expected_stderr_text": ""
     }
   ]
 }

@@ -215,6 +215,11 @@ When following directory links, find compares each directory with its active
 ancestors by filesystem identity. Hosts that lack a stable identity use the
 resolved directory path. A directory reached through another branch is visited
 again. Reference operands use the link mode active where the operand appears.
+`-samefile` compares the opaque filesystem identity. Readable regular file and
+directory references keep a verified handle open until traversal ends, which
+prevents ID reuse after deletion. Physical links, special files and unreadable
+references use their path identity. A missing identity reports a capability
+error. On Windows the public identity API supports NTFS.
 
 Find retains the stat fields needed by its expression before directory reads,
 actions or child processing, while each evaluated empty-directory query reads

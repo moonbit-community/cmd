@@ -51,6 +51,7 @@ pub(all) enum Expression {
   Readable
   Writable
   Executable
+  SameFile(@xfs.FileIdentity)
   XKind(Set[Byte])
   Action(Action)
   Prune
@@ -77,6 +78,7 @@ pub(all) struct Parser {
   mut links : LinkMode
   tokens : Array[String]
   open_output : async (String) -> Output
+  read_identity : async (String, Bool) -> @xfs.FileIdentity
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool
@@ -327,6 +329,8 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
         StatusChangeTime,
         parse_time_test(self.operand(token), self.now, 60L),
       )
+    "-samefile" =>
+      SameFile((self.read_identity)(self.operand(token), self.links.follows(0)))
     "-newer" => self.newer(ModificationTime, ModificationTime, token)
     "-anewer" => self.newer(AccessTime, ModificationTime, token)
     "-cnewer" => self.newer(StatusChangeTime, ModificationTime, token)

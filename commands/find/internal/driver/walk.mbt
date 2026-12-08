@@ -59,18 +59,25 @@ async fn Entry::read(
   root : String,
   depth : Int32,
   links : @expression.LinkMode,
+  need_identity : Bool,
   read_directory : async (String) -> Array[String],
 ) -> Entry {
   let lookup = find_lookup_path(path)
   let follows_links = links.follows(depth)
   let mut failed = false
+  let mut followed_link = false
   let kind = try {
-    let observed = @fs.kind(lookup, follow_symlink=follows_links) catch {
-      @os_error.OSError(_) as err if follows_links && err.is_ENOENT() =>
-        @fs.kind(lookup, follow_symlink=false)
-      err => raise err
+    let physical = @fs.kind(lookup, follow_symlink=false)
+    if follows_links && physical == SymLink {
+      followed_link = true
+      Some(@fs.kind(lookup)) catch {
+        @os_error.OSError(_) as err if err.is_ENOENT() =>
+          Some(@fs.kind(lookup, follow_symlink=false))
+        err => raise err
+      }
+    } else {
+      Some(physical)
     }
-    Some(observed)
   } catch {
     @os_error.OSError(_) as err if depth > 0 && !is_link_loop(err) => {
       @stdio.stderr.write(
@@ -90,7 +97,7 @@ async fn Entry::read(
     }
     err => raise err
   }
-  {
+  let entry : Entry = {
     path,
     root,
     depth,
@@ -98,6 +105,11 @@ async fn Entry::read(
     follows_links,
     kind,
     failed,
+    identity: if need_identity && kind is Some(_) {
+      Deferred
+    } else {
+      Unused
+    },
     size: Unloaded,
     atime: Unloaded,
     mtime: Unloaded,
@@ -108,6 +120,11 @@ async fn Entry::read(
       None
     },
   }
+  if entry.identity is Deferred &&
+    (depth == 0 || kind == Some(Directory) || followed_link) {
+    entry.capture_identity()
+  }
+  entry
 }
 
 ///|
@@ -146,10 +163,18 @@ async fn walk_find(
       root = path
       (root, 0, None)
     }
+    let in_depth = depth >= parser.min_depth && depth <= parser.max_depth
     let entry : Entry = if previous is Some(entry) {
       entry
     } else {
-      let entry = Entry::read(path, root, depth, parser.links, read_directory) catch {
+      let entry = Entry::read(
+        path,
+        root,
+        depth,
+        parser.links,
+        in_depth && needs.identity,
+        read_directory,
+      ) catch {
         @os_error.OSError(_) as err => {
           @stdio.stderr.write(
             "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
@@ -183,8 +208,7 @@ async fn walk_find(
       }
       entry
     }
-    let in_depth = depth >= parser.min_depth && depth <= parser.max_depth
-    if in_depth {
+    if in_depth && previous is None {
       entry.load_stat_fields(needs)
     }
     if parser.depth_first &&

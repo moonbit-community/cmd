@@ -10,6 +10,7 @@ moonx cli/find . -name '*.mbt' -print
 moonx cli/find source-dir -type f -print0
 moonx cli/find source-dir -iname '*.md' -print -quit
 moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
+moonx cli/find src -samefile src/config -print
 moonx cli/find -H linked-src -type f -print
 moonx cli/find -L src -type l -printf '%p %Y\n'
 moonx cli/find -P src -type f -fprint0 files.list , -type d -fprint0 dirs.list
@@ -27,6 +28,7 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-name VALUE` | Match entry names with a shell pattern. |
 | `-type VALUE` | Match any listed entry type (b,c,d,f,l,p,s). |
 | `-xtype VALUE` | Test the target type of a physical link or the link type when following it. |
+| `-samefile VALUE` | Match the filesystem identity of the reference file, including hard links. |
 | `-maxdepth VALUE` | Control traversal. |
 | `-print` | Print paths followed by a newline. |
 | `-print0` | Print paths followed by a NUL byte. |
@@ -57,6 +59,8 @@ Descendants retain the spelling of the starting path, including intermediate `..
 `-type f,d` selects regular files and directories under the chosen link mode. For a physical link, `-xtype` tests the target. For a followed link, `-xtype l` matches the link itself. `%y` prints the type used for traversal. `%Y` prints the target type, `N` for a missing target, or `L` for a cyclic link chain. Directory traversal reports links back to an ancestor and visits separate paths to the same directory.
 
 Under `-L`, `-delete` can remove children through a link to a directory. Removing the directory link itself then reports a filesystem error on POSIX. Use `-P` to delete just the link.
+
+`-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 
 A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 

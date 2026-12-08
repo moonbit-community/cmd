@@ -6,6 +6,7 @@ priv struct Entry {
   lookup : String
   follows_links : Bool
   kind : @fs.FileKind?
+  mut identity : IdentityState
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
   mut mtime : FindMetadata[@fsops.FileTimestamp]
@@ -16,6 +17,7 @@ priv struct Entry {
 
 ///|
 priv struct MetadataNeeds {
+  identity : Bool
   size : Bool
   regular_size : Bool
   atime : Bool
@@ -62,6 +64,7 @@ fn kind_code(kind : @fs.FileKind) -> Byte {
 ///|
 fn no_metadata_needs() -> MetadataNeeds {
   {
+    identity: false,
     size: false,
     regular_size: false,
     atime: false,
@@ -73,6 +76,7 @@ fn no_metadata_needs() -> MetadataNeeds {
 ///|
 fn merge_needs(left : MetadataNeeds, right : MetadataNeeds) -> MetadataNeeds {
   {
+    identity: left.identity || right.identity,
     size: left.size || right.size,
     regular_size: left.regular_size || right.regular_size,
     atime: left.atime || right.atime,
@@ -85,6 +89,7 @@ fn merge_needs(left : MetadataNeeds, right : MetadataNeeds) -> MetadataNeeds {
 fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
   let needs = no_metadata_needs()
   match self {
+    SameFile(_) => { ..needs, identity: true, }
     Empty => { ..needs, regular_size: true, }
     Size(_, _, _) => { ..needs, size: true, }
     Action(Write(_, Formatted(parts))) =>
@@ -109,7 +114,11 @@ async fn Expression::evaluate(
   entry : Entry,
   context : FindEvaluation,
 ) -> (Bool, Bool) {
+  if entry.identity is Deferred && self.requires_stat() {
+    entry.capture_identity()
+  }
   match self {
+    SameFile(reference) => (entry.same_file(reference), false)
     Always(value) => (value, false)
     Name(glob) => (glob.matches(base_name(entry.path)), false)
     Path(glob) => (glob.matches(entry.path), false)
@@ -223,6 +232,7 @@ fn join_path(parent : String, name : String) -> String {
 fn find_parser(
   tokens : Array[String],
   outputs : FindOutputs,
+  pins : Array[@xfs.File],
   links~ : @expression.LinkMode = Physical,
 ) -> Parser {
   {
@@ -243,6 +253,14 @@ fn find_parser(
       }
     },
     open_output: path => outputs.open(path),
+    read_identity: (path, follow) => {
+      reference_identity(path, follow, pins) catch {
+        err =>
+          raise @expression.ParseError(
+            @quoting.locale_word(path) + ": " + identity_error_message(err),
+          )
+      }
+    },
     read_reference: (kind, path, follow) => {
       try {
         let lookup = find_lookup_path(path)
@@ -272,7 +290,9 @@ async fn run_find(
     paths.push(args[pos])
     pos += 1
   }
-  let parser = find_parser(args[pos:].to_owned(), outputs, links~)
+  let pins : Array[@xfs.File] = []
+  defer pins.each(file => file.close())
+  let parser = find_parser(args[pos:].to_owned(), outputs, pins, links~)
   let expression = parser.parse()
   if parser.actions.any(a => a is Delete) &&
     !parser.explicit_depth &&

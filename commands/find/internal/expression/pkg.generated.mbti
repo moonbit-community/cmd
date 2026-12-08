@@ -5,6 +5,7 @@ import {
   "cli/core/fsops",
   "cli/core/fswalk",
   "moonbitlang/core/set",
+  "moonbitlang/x/fs",
 }
 
 // Values
@@ -50,6 +51,7 @@ pub(all) enum Expression {
   Readable
   Writable
   Executable
+  SameFile(@fs.FileIdentity)
   XKind(@set.Set[Byte])
   Action(Action)
   Prune
@@ -84,6 +86,7 @@ pub(all) struct Parser {
   mut links : LinkMode
   tokens : Array[String]
   open_output : async (String) -> Output
+  read_identity : async (String, Bool) -> @fs.FileIdentity
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool

@@ -1,7 +1,7 @@
 ///|
 fn walk_parser(depth~ : Bool = false, max_depth~ : Int32 = 10) -> Parser {
   {
-    ..find_parser([], { files: [], }),
+    ..find_parser([], { files: [], }, []),
     max_depth,
     depth_first: depth,
     explicit_depth: depth,
