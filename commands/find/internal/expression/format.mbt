@@ -31,6 +31,7 @@ pub(all) enum FormatField {
   Kind(Bool)
   Size
   Timestamp(@fsops.TimestampKind, TimeFormat)
+  SecurityContext
 }
 
 ///|
@@ -154,6 +155,7 @@ async fn Parser::parse_format(
           b'd' => Depth
           b'y' | b'Y' => Kind(code == b'Y')
           b's' => Size
+          b'Z' => SecurityContext
           b'p' | b'P' | b'h' | b'H' | b'f' => PathPart(name)
           b'a' | b'c' | b't' | b'A' | b'B' | b'C' | b'T' => {
             let time_format : TimeFormat = if code
@@ -198,8 +200,7 @@ async fn Parser::parse_format(
           | b'n'
           | b'S'
           | b'u'
-          | b'U'
-          | b'Z' => raise ParseError("unsupported -printf directive: %\{name}")
+          | b'U' => raise ParseError("unsupported -printf directive: %\{name}")
           _ => {
             (self.warn)(
               b"unrecognized format directive `%" + Bytes::make(1, code) + b"'",

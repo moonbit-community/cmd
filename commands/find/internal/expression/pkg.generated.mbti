@@ -75,6 +75,7 @@ pub(all) enum FormatField {
   Kind(Bool)
   Size
   Timestamp(@fsops.TimestampKind, TimeFormat)
+  SecurityContext
 }
 
 pub(all) enum FormatPart {

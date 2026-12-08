@@ -373,6 +373,10 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
         XKind(types)
       }
     }
+    "-context" => {
+      ignore(self.operand(token))
+      raise ParseError("invalid predicate -context: SELinux is not enabled.")
+    }
     "-empty" => Empty
     "-size" => {
       let (comparison, value, unit) = parse_size(self.operand(token))

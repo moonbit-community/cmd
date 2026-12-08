@@ -57,6 +57,7 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-iregex VALUE` | Match the complete path with a case-insensitive regular expression. |
 | `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
 | `-O` | Set the optimization level with -OLEVEL before any starting paths. |
+| `-context VALUE` | Report that SELinux label matching is unavailable in the MoonX profile. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -70,6 +71,8 @@ Descendants retain the spelling of the starting path, including intermediate `..
 `-type f,d` selects regular files and directories under the chosen link mode. For a physical link, `-xtype` tests the target. For a followed link, `-xtype l` matches the link itself. `%y` prints the type used for traversal. `%Y` prints the target type, `N` for a missing target, or `L` for a cyclic link chain. Directory traversal reports links back to an ancestor and visits separate paths to the same directory.
 
 Under `-L`, `-delete` can remove children through a link to a directory. Removing the directory link itself then reports a filesystem error on POSIX. Use `-P` to delete just the link.
+
+`-context PATTERN` reports that SELinux is disabled in the MoonX profile. An evaluated `%Z` in `-printf` or `-fprintf` writes an empty string with the requested field width and diagnoses the entry. Formatting continues and the final exit status is 1.
 
 `-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 

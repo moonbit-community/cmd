@@ -125,6 +125,13 @@ async fn Entry::print_format(
       Flush => if buffered is Some(buffer) { buffer.flush() }
       Field(field, width~, precision~, left~, zero~, sign~) => {
         let bytes = match field {
+          SecurityContext => {
+            self.failed = true
+            @stdio.stderr.write(
+              "find: getfilecon failed: \{@quoting.locale_word(self.path)}: Operation not supported\n",
+            )
+            b""
+          }
           Depth => @utf8.encode(self.depth.to_string())
           Kind(target) => @utf8.encode(self.format_kind(target))
           Size => {

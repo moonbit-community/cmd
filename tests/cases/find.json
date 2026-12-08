@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.24 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.25 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.24 metadata contract",
-      "expected_stdout_text": "find 0.2.24\n",
+      "source_version": "workspace cli/find@0.2.25 metadata contract",
+      "expected_stdout_text": "find 0.2.25\n",
       "expected_stderr_text": ""
     },
     {
@@ -30739,6 +30739,845 @@
       ],
       "expected_status": 0,
       "expected_stdout_text": "tree/file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-context-missing",
+      "command": "find",
+      "args": [
+        "a",
+        "-context"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-context'\n"
+    },
+    {
+      "id": "upstream-find-context-no-labels",
+      "command": "find",
+      "args": [
+        "a",
+        "-context",
+        "*"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-empty-pattern",
+      "command": "find",
+      "args": [
+        "a",
+        "-context",
+        ""
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-option-as-pattern",
+      "command": "find",
+      "args": [
+        "a",
+        "-context",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-after-false",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-context",
+        "*"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "false",
+        "context"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-before-filesystem-error",
+      "command": "find",
+      "args": [
+        "missing",
+        "-false",
+        "-context",
+        "*",
+        "("
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context",
+        "false"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-earlier-output-file",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprint",
+        "out",
+        "-context",
+        "*"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context",
+        "fprint"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-later-output-file",
+      "command": "find",
+      "args": [
+        "a",
+        "-context",
+        "*",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context",
+        "fprint"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid predicate -context: SELinux is not enabled.\n"
+    },
+    {
+      "id": "upstream-find-context-newer-diagnostic-first",
+      "command": "find",
+      "args": [
+        "a",
+        "-newer",
+        "missing",
+        "-context",
+        "*"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "context",
+        "newer"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-context-format",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "[%Z]%p"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "[]a",
+      "expected_stderr_text": "find: getfilecon failed: 'a': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-width",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "[%05Z][%-4.2Z][%+3Z][%.0Z]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "[     ][    ][   ][]",
+      "expected_stderr_text": "find: getfilecon failed: 'a': Operation not supported\nfind: getfilecon failed: 'a': Operation not supported\nfind: getfilecon failed: 'a': Operation not supported\nfind: getfilecon failed: 'a': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-skipped",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-a",
+        "-printf",
+        "%Z",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "false",
+        "or",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-context-format-escape",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%%Z\\c%Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%Z",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-context-format-quit-before",
+      "command": "find",
+      "args": [
+        "a",
+        "-quit",
+        "-printf",
+        "%Z"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "quit",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-context-format-quit-after",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "Z=%Z",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "quit"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "Z=",
+      "expected_stderr_text": "find: getfilecon failed: 'a': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-action-result",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%Z",
+        "-o",
+        "-printf",
+        "unexpected"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "or"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: getfilecon failed: 'a': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-later-action",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%Z",
+        "-a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "and",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: getfilecon failed: 'a': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-named-output",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprintf",
+        "out",
+        "[%4Z]%p",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "fprintf",
+        "print"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "[    ]a"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "find: getfilecon failed: 'a': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-quoted-path",
+      "command": "find",
+      "args": [
+        "a'b",
+        "bad\nline",
+        "-printf",
+        "X%Z."
+      ],
+      "files": [
+        {
+          "path": "a'b",
+          "content_text": ""
+        },
+        {
+          "path": "bad\nline",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "X.X.",
+      "expected_stderr_text": "find: getfilecon failed: 'a\\'b': Operation not supported\nfind: getfilecon failed: 'bad\\nline': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-logical-link",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-printf",
+        "%y[%Z]"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "absent"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "logical"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "l[]",
+      "expected_stderr_text": "find: getfilecon failed: 'link': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-vanished",
+      "command": "find",
+      "args": [
+        "dir",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-printf",
+        "%ZEND"
+      ],
+      "files": [
+        {
+          "path": "dir/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "noignore-readdir-race"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/item",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "END",
+      "expected_stderr_text": "find: getfilecon failed: 'dir/item': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-ignored-race",
+      "command": "find",
+      "args": [
+        "dir",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-printf",
+        "%ZEND"
+      ],
+      "files": [
+        {
+          "path": "dir/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "ignore-readdir-race"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/item",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "END",
+      "expected_stderr_text": "find: getfilecon failed: 'dir/item': Operation not supported\n"
+    },
+    {
+      "id": "upstream-find-context-format-vanished-with-size",
+      "command": "find",
+      "args": [
+        "dir",
+        "-mindepth",
+        "1",
+        "-noignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-printf",
+        "%Z%sEND"
+      ],
+      "files": [
+        {
+          "path": "dir/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "noignore-readdir-race"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/item",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'dir/item': No such file or directory\n"
+    },
+    {
+      "id": "upstream-find-context-format-vanished-size-ignore",
+      "command": "find",
+      "args": [
+        "dir",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "-f",
+        "{}",
+        ";",
+        "-printf",
+        "%Z%sEND"
+      ],
+      "files": [
+        {
+          "path": "dir/item",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf",
+        "exec",
+        "ignore-readdir-race"
+      ],
+      "expected_files": [
+        {
+          "path": "dir/item",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
       "expected_stderr_text": ""
     }
   ]

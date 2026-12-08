@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:optimization:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:samefile:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n{{help:regextype:0}}\n{{help:regex:0}}\n{{help:iregex:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\n{{help:ok:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:optimization:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:context:0}}\n{{help:samefile:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n{{help:regextype:0}}\n{{help:regex:0}}\n{{help:iregex:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\n{{help:ok:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -40,7 +40,8 @@
     "regex",
     "iregex",
     "regextype",
-    "optimization"
+    "optimization",
+    "context"
   ],
   "readme_options": [
     "name",
@@ -73,7 +74,8 @@
     "regex",
     "iregex",
     "regextype",
-    "optimization"
+    "optimization",
+    "context"
   ],
   "options": [
     {
@@ -761,6 +763,19 @@
       "allow_attached": true,
       "help_lines": [
         "  -OLEVEL       Select expression optimization (0 to 65535, default 1)."
+      ]
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "-context"
+      ],
+      "value": "required",
+      "description": "Report that SELinux label matching is unavailable in the MoonX profile.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -context PATTERN  Report that SELinux label matching is unavailable."
       ]
     }
   ],
