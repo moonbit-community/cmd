@@ -30,9 +30,16 @@ pub(all) enum PrintStyle {
 }
 
 ///|
+pub(all) enum ExecMode {
+  Each
+  Confirm
+  Batch(Int32)
+}
+
+///|
 pub(all) enum Action {
   Write(Output, PrintStyle)
-  Exec(Array[String], Int32?)
+  Exec(Array[String], ExecMode)
   Delete
   Quit
 }
@@ -434,34 +441,42 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       self.action(Write(output, Formatted(parse_format(format))))
     }
     "-quit" => self.action(Quit)
-    "-exec" => {
+    "-exec" | "-ok" => {
       let command : Array[String] = []
-      while self.peek() is Some(next) &&
-            next != ";" &&
-            !(next == "+" && command.last() == Some("{}")) {
+      let mut replacements = 0
+      while self.peek() is Some(word) {
+        if word == ";" {
+          guard !command.is_empty() else {
+            raise ParseError("invalid argument `;' to `\{token}'")
+          }
+          self.pos += 1
+          return self.action(
+            Exec(command, if token == "-ok" { Confirm } else { Each }),
+          )
+        }
+        if word == "+" &&
+          token == "-exec" &&
+          command.last() is Some(last) &&
+          last.contains("{}") {
+          if replacements > 1 {
+            raise ParseError(
+              "Only one instance of {} is supported with -exec ... +",
+            )
+          }
+          guard last == "{}" else {
+            raise ParseError(
+              "In \{@quoting.locale_word("-exec ... {} +")} the \{@quoting.locale_word("{}")} must appear by itself, but you specified \{@quoting.locale_word(last)}",
+            )
+          }
+          self.pos += 1
+          return self.action(Exec(command, Batch(self.actions.length())))
+        }
+        if word.contains("{}") {
+          replacements += 1
+        }
         command.push(self.take())
       }
-      if command.is_empty() || self.peek() is None {
-        raise ParseError("-exec: missing command or terminator")
-      }
-      let terminator = self.take()
-      if terminator == "+" &&
-        (
-          command.last() != Some("{}") ||
-          command.filter(v => v.contains("{}")).length() != 1
-        ) {
-        raise ParseError("-exec ... + requires one trailing '{}' placeholder")
-      }
-      self.action(
-        Exec(
-          command,
-          if terminator == "+" {
-            Some(self.actions.length())
-          } else {
-            None
-          },
-        ),
-      )
+      raise ParseError("missing argument to `\{token}'")
     }
     "-delete" => {
       self.depth_first = true

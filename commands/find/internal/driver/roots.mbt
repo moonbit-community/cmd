@@ -62,3 +62,24 @@ async fn StartingPoints::next(self : StartingPoints) -> String? {
     return Some(path)
   }
 }
+
+///|
+/// GNU compares the input identities when both are available. Darwin's
+/// /dev/fd entries yield the underlying object when opened, Linux exposes
+/// it directly through the /dev/stdin symlink.
+fn root_list_is_stdin(path : String) -> Bool {
+  guard !(@async.platform is Windows) else { return false }
+  let list = @xfs.identity(path) catch { _ => None }
+  guard list is Some(_) else { return false }
+  if (@xfs.identity("/dev/stdin") catch { _ => None }) == list {
+    return true
+  }
+  guard @async.platform is MacOS else { return false }
+  try {
+    let file = @xfs.open("/dev/fd/0", mode=ReadOnly)
+    defer file.close()
+    file.identity() == list
+  } catch {
+    _ => false
+  }
+}

@@ -51,6 +51,7 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-warn` | Enable warnings for following arguments. |
 | `-nowarn` | Silence subsequent optional warnings. |
 | `-daystart` | Measure subsequent file ages from the current local day. |
+| `-ok` | Prompt for confirmation before running a command for each match. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -75,11 +76,13 @@ A comma evaluates its left and right expressions in order for each entry. Its re
 
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
 
+`-ok … \;` prompts on standard error and reads one line from standard input. In the C locale, an initial `y` or `Y` accepts. An accepted child reads EOF from the null device. GNU findutils 4.10.0 closes the child’s input descriptor, which programs that inspect it directly can detect. `-files0-from -` conflicts with `-ok`.
+
 `-fprint`, `-fprint0` and `-fprintf` open their output files while parsing the expression, even if no entry matches. A filename of `-` names a literal file. Use `/dev/stdout` or `/dev/stderr` to select a standard stream.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, numeric inode and permission predicates require additional filesystem metadata.
-- `-daystart` changes later access, modification and status-change age tests. Day zero starts at local midnight. Minute counts use the end of that 24-hour day. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
+- `-daystart` changes later access, modification and status-change age tests. Day zero covers timestamps after local midnight through the following 24-hour endpoint, inclusive. Minute counts use that endpoint. On days when clocks change, the offset at startup determines the boundary. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

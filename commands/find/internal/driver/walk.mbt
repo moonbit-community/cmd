@@ -200,7 +200,7 @@ async fn walk_find(
   let mut failed = false
   let batches : Map[Int32, FindBatch] = Map([])
   for action in parser.actions {
-    if action is Exec(command, Some(id)) {
+    if action is Exec(command, Batch(id)) {
       batches[id] = FindBatch::new(command)
     }
   }

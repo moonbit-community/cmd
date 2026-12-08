@@ -27,7 +27,7 @@ pub(all) suberror UnknownType {
 // Types and methods
 pub(all) enum Action {
   Write(Output, PrintStyle)
-  Exec(Array[String], Int32?)
+  Exec(Array[String], ExecMode)
   Delete
   Quit
 }
@@ -36,6 +36,12 @@ pub(all) enum Comparison {
   Exact
   Less
   Greater
+}
+
+pub(all) enum ExecMode {
+  Each
+  Confirm
+  Batch(Int32)
 }
 
 pub(all) enum Expression {

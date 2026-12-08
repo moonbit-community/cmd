@@ -306,7 +306,7 @@ async fn run_find(
     !parser.explicit_depth &&
     expression.contains_prune() {
     raise @expression.ParseError(
-      "-delete with -prune requires explicit -depth; depth-first traversal makes -prune ineffective",
+      "The -delete action automatically turns on -depth, but -prune does nothing when -depth is in effect.  If you want to carry on anyway, just explicitly use the -depth option.",
     )
   }
   if parser.files_from is Some(source) {
@@ -317,7 +317,13 @@ async fn run_find(
         "\nfind: file operands cannot be combined with -files0-from",
       )
     }
+    let prompts = parser.actions.any(action => action is Exec(_, Confirm))
     if source == "-" {
+      if prompts {
+        raise @expression.ParseError(
+          "option -files0-from reading from standard input cannot be combined with -ok, -okdir",
+        )
+      }
       return walk_find(
         StartingPoints::from_reader(@stdio.stdin, "(standard input)"),
         parser,
@@ -335,6 +341,12 @@ async fn run_find(
         )
     }
     defer file.close()
+    if prompts && root_list_is_stdin(source) {
+      raise @expression.ParseError(
+        "option -files0-from: standard input must not refer to the same file when combined with -ok, -okdir: " +
+        @quoting.locale_word(source),
+      )
+    }
     walk_find(
       StartingPoints::from_reader(file, source),
       parser,

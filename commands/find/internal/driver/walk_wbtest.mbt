@@ -9,6 +9,34 @@ fn walk_parser(depth~ : Bool = false, max_depth~ : Int32 = 10) -> Parser {
 }
 
 ///|
+async test "daystart preserves time predicates parsed before the switch" {
+  let started : @fsops.FileTimestamp = {
+    seconds: 1710043200L,
+    nanoseconds: 123456789,
+  }
+  let parser = {
+    ..find_parser(
+      ["-mtime", "0", ",", "-daystart", "-daystart", "-mmin", "0"],
+      { files: [], },
+      [],
+    ),
+    now: started,
+  }
+  guard parser.parse()
+    is Comma(
+      TimeAge(ModificationTime, rolling),
+      TimeAge(ModificationTime, calendar),
+    ) else {
+    fail("expected a day test before the switch and a minute test after it")
+  }
+  assert_eq(rolling.reference.seconds, started.seconds - 86400L)
+  assert_eq(rolling.reference.nanoseconds, started.nanoseconds)
+  assert_true(calendar.reference.seconds > started.seconds)
+  assert_true(calendar.reference.seconds <= started.seconds + 86400L)
+  assert_eq(calendar.reference.nanoseconds, 0)
+}
+
+///|
 async test "find prune and maxdepth avoid directory enumeration" {
   let root = @fs.tmpdir(prefix="mooncmd-find-descent")
   defer @fs.rmdir(root, recursive=true)

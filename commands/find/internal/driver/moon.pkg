@@ -15,8 +15,8 @@ import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",
-  "moonbitlang/async/process" @child_process,
   "moonbitlang/async/stdio",
+  "moonbitlang/core/async/stdio" @binary_stdio,
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
 }

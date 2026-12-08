@@ -237,6 +237,8 @@ right compound groups and action barriers. These are command-private rules.
 
 GNU find enables optional warnings automatically when its standard input is a terminal. The public MoonBit runtime does not expose that test. `-warn` enables them explicitly and `POSIXLY_CORRECT` keeps them disabled.
 
+`find -ok` reads byte-oriented C-locale replies and gives each child the null device. GNU findutils 4.10.0 closes the child’s input descriptor on Linux. The public process API offers `Empty` and input redirection, with no closed-descriptor input mode. A root list on standard input conflicts with confirmation. Linux and macOS expose the inherited input through `/dev/stdin` or `/dev/fd/0` for comparison with a named list. The list reader exposes its path for this check. Replacing the name concurrently can change the identity observed. Windows lacks an equivalent public descriptor identity query.
+
 Find reads NUL-separated starting paths as traversal advances, so `-quit` can finish with unread records. Public filesystem operations accept MoonBit strings. An invalid UTF-8 record is diagnosed by source and record number, traversal continues with later records, and the command exits with status 1. Opening arbitrary byte paths requires a public byte-path API.
 
 Named print actions open their destinations during expression parsing. The identity of the opened file lets different pathnames, including hard links, share a buffered writer. The `\c` format escape flushes that writer before the next action runs.

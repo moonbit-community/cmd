@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:samefile:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [-H] [-L] [-P] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:samefile:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\n{{help:ok:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -35,7 +35,8 @@
     "noignore-readdir-race",
     "warn",
     "nowarn",
-    "daystart"
+    "daystart",
+    "ok"
   ],
   "readme_options": [
     "name",
@@ -63,7 +64,8 @@
     "noignore-readdir-race",
     "warn",
     "nowarn",
-    "daystart"
+    "daystart",
+    "ok"
   ],
   "options": [
     {
@@ -686,6 +688,19 @@
       "allow_attached": false,
       "help_lines": [
         "  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests."
+      ]
+    },
+    {
+      "name": "ok",
+      "aliases": [
+        "-ok"
+      ],
+      "value": "adapter",
+      "description": "Prompt for confirmation before running a command for each match.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response."
       ]
     }
   ],

@@ -1,27 +1,18 @@
 ///|
-async fn run_find_child(argv : Array[String]) -> Int32 {
+async fn run_find_child(
+  argv : Array[String],
+  confirmed~ : Bool = false,
+) -> Int32 {
   guard argv.get(0) is Some(program) else { abort("empty find child argv") }
   let spec = @process.child(program, argv[1:].to_owned())
-  @async.with_task_group() <| group => {
-    let child = @child_process.spawn(
-      group,
-      spec.program,
-      spec.args,
-      extra_env=spec.context.env,
-      inherit_env=false,
-      cwd=spec.context.cwd,
-      no_console_window=true,
-      cancel_handler=@child_process.hard_cancel(),
-    ) catch {
-      @os_error.OSError(_) as error => {
-        @stdio.stderr.write(
-          "find: \{@quoting.locale_word(program)}: \{find_os_message(error)}\n",
-        )
-        return 1
-      }
-      error => raise error
+  @process.run(spec, stdin=if confirmed { Empty } else { Inherit }) catch {
+    @file_error.OsError(_, ..) as error => {
+      @stdio.stderr.write(
+        "find: \{@quoting.locale_word(program)}: \{find_error_message(error)}\n",
+      )
+      1
     }
-    child.wait()
+    error => raise error
   }
 }
 
@@ -53,17 +44,25 @@ async fn Action::execute(
         }
       }
     Quit => raise QuitWalk
-    Exec(command, grouped) =>
-      if grouped is Some(id) {
+    Exec(command, mode) =>
+      if mode is Batch(id) {
         if !context.batches[id].push(entry.path) {
           entry.failed = true
         }
         true
       } else {
+        if mode is Confirm {
+          @stdio.stderr.write("< \{command[0]} ... \{entry.path} > ? ")
+          guard @binary_stdio.stdin.read_until(b"\n") is Some(reply) &&
+            !reply.is_empty() &&
+            reply[0] is (b'y' | b'Y') else {
+            return false
+          }
+        }
         let argv = command.map(argument => {
           argument.replace_all(old="{}", new=entry.path)
         })
-        let code = run_find_child(argv)
+        let code = run_find_child(argv, confirmed=mode is Confirm)
         if code < 0 {
           @stdio.stderr.write(
             "find: '\{command[0]}' terminated by signal \{-code}\n",
