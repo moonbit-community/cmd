@@ -335,17 +335,17 @@ fn command_options(name : String) -> Array[String] {
     "tar" =>
       [
         "create", "list", "extract", "file", "gzip", "to-stdout", "help", "version",
-        "directory", "verbose", "recursion", "no-recursion", "full-time", "utc",
-        "numeric-owner", "keep-old-files", "skip-old-files", "strip-components",
-        "show-transformed-names", "index-file", "ignore-zeros", "blocking-factor",
-        "record-size", "starting-file", "same-order", "occurrence", "exclude", "exclude-vcs",
-        "exclude-backups", "wildcards", "no-wildcards", "anchored", "no-anchored",
-        "ignore-case", "no-ignore-case", "wildcards-match-slash", "no-wildcards-match-slash",
-        "block-number", "show-omitted-dirs", "add-file", "unquote", "no-unquote",
-        "quoting-style", "quote-chars", "no-quote-chars", "exclude-from", "sort",
-        "files-from", "null", "no-null", "verbatim-files-from", "no-verbatim-files-from",
-        "exclude-caches", "exclude-caches-under", "exclude-caches-all", "exclude-tag",
-        "exclude-tag-under", "exclude-tag-all",
+        "directory", "verbose", "recursion", "no-recursion", "hard-dereference",
+        "full-time", "utc", "numeric-owner", "keep-old-files", "skip-old-files",
+        "strip-components", "show-transformed-names", "index-file", "ignore-zeros",
+        "blocking-factor", "record-size", "starting-file", "same-order", "occurrence",
+        "exclude", "exclude-vcs", "exclude-backups", "wildcards", "no-wildcards",
+        "anchored", "no-anchored", "ignore-case", "no-ignore-case", "wildcards-match-slash",
+        "no-wildcards-match-slash", "block-number", "show-omitted-dirs", "add-file",
+        "unquote", "no-unquote", "quoting-style", "quote-chars", "no-quote-chars",
+        "exclude-from", "sort", "files-from", "null", "no-null", "verbatim-files-from",
+        "no-verbatim-files-from", "exclude-caches", "exclude-caches-under", "exclude-caches-all",
+        "exclude-tag", "exclude-tag-under", "exclude-tag-all",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

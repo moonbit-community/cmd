@@ -221,6 +221,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       paths,
       recursive=members.options.recursive,
       preserve_names=true,
+      hard_dereference=parsed.contains("hard-dereference"),
       on_operand=append_notices,
       inspect_directory?=if members.tags.is_empty() {
         None

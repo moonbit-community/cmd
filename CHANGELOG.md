@@ -12,6 +12,11 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-08
+
+- Development `strings` expands nested Binutils response files with quoted arguments and line continuations.
+- Development `tar --hard-dereference` stores the contents of each hard-linked or repeated input file.
+
 ## 2026-12-06
 
 - CI attributes case and option inventory changes to their commands and can reuse a verified comparison baseline on subsequent PR pushes. Fixture setup reuses binary inputs and fixed-time operations across independent work directories.

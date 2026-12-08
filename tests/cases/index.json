@@ -152994,6 +152994,327 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-operands-in-order",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-operands-in-order",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-nested-from-working-directory",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-nested-from-working-directory",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-same-list-twice",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-same-list-twice",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-literal-after-double-dash",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-literal-after-double-dash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-unreadable-name-stays-literal",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-unreadable-name-stays-literal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-missing-and-later-file",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-missing-and-later-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-bare-at-and-doubled-at",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-bare-at-and-doubled-at",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-ascii-whitespace",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-ascii-whitespace",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-empty-and-white-lists",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-empty-and-white-lists",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-joined-quoted-fragments",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-joined-quoted-fragments",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-empty-quoted-value",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-empty-quoted-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-single-quoted-backslash",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-single-quoted-backslash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-double-quoted-escapes",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-double-quoted-escapes",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-line-continuations",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-line-continuations",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-unmatched-quote",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-unmatched-quote",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-trailing-backslash",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-trailing-backslash",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-nul-terminates-arguments",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-nul-terminates-arguments",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-utf8-and-bom-name",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-utf8-and-bom-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-directory-before-version",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-directory-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-indirect-cycle-before-version",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-indirect-cycle-before-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-numeric-length-from-list",
+      "command": "strings",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-numeric-length-from-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-strings-response-invalid-utf8-path",
+      "command": "strings",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/strings.json",
+      "case_id": "upstream-strings-response-invalid-utf8-path",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-repeated-operand",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-repeated-operand",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-global-after-operands",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-global-after-operands",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-hardlinked-names",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-hardlinked-names",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-recursion-and-files-from",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-recursion-and-files-from",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-same-name-across-directories",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-same-name-across-directories",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-default-link-header",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-default-link-header",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tar-hard-dereference-unknown-value",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-hard-dereference-unknown-value",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     }
   ]
 }
