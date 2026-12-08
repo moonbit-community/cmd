@@ -157,6 +157,23 @@ fn parse_request(
           ..settings.table,
           right: Some(@layout.ColumnSelection::parse(list)),
         }
+      ("table-truncate", Some(list)) =>
+        settings.table = {
+          ..settings.table,
+          truncate: Some(@layout.ColumnSelection::parse(list)),
+        }
+      ("table-noextreme", Some(list)) =>
+        settings.table = {
+          ..settings.table,
+          noextreme: Some(@layout.ColumnSelection::parse(list)),
+        }
+      ("table-wrap", Some(list)) =>
+        settings.table = {
+          ..settings.table,
+          wrap: Some(@layout.ColumnSelection::parse(list)),
+        }
+      ("table-maxout", _) =>
+        settings.table = { ..settings.table, maxout: true, }
       ("table-order", Some(list)) =>
         settings.table = {
           ..settings.table,
@@ -190,7 +207,10 @@ fn parse_request(
       table.names is Some(_) ||
       table.hide is Some(_) ||
       table.right is Some(_) ||
-      table.order is Some(_)
+      table.order is Some(_) ||
+      table.truncate is Some(_) ||
+      table.noextreme is Some(_) ||
+      table.wrap is Some(_)
     ) {
     return Invalid("option --table required for all --table-*")
   }

@@ -7,11 +7,7 @@ fn Snapshot::table_row(
   plan : Bytes?,
   walk~ : @layout.TreeWalk? = None,
 ) -> @layout.Row {
-  let fields = self.table_fields(data, plan)
-  if walk is Some(walk) {
-    walk.decorate(fields, profile=self.profile)
-  }
-  table.row(fields, separator)
+  table.row(self.table_fields(data, plan), separator, walk~)
 }
 
 ///|

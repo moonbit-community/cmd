@@ -86,6 +86,12 @@ Use the `real-tail-*` rows and private window/lifetime regressions together.
 | [sort](ordering.md) | Accounted runs and bounded merge fan-in | Active oversized records and runtime storage remain outside the budget |
 | [split](../../commands/split/) | Direct streaming where layout permits; owned spools for total-dependent or long-pending layouts | Round-robin path state and filter sessions grow with visited pieces |
 
+When a narrow `column` table needs resizing, a pass over the snapshot collects
+per-column width sums and squared sums. The renderer balances columns using
+their observed spread and the space available. It retains a byte view for
+each unfinished cell and resumes padding or wrapped data within the output
+batch. [Width calculation](../../commands/column/internal/layout/sizing.mbt) · [Row output](../../commands/column/internal/layout/row.mbt)
+
 For `column --tree`, an index maps each parent ID to the rows that refer to it.
 Parent candidates are visited in input order. Before moving an existing subtree,
 the index checks the candidate's ancestor chain for a cycle. The index stores

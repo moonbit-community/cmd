@@ -15,7 +15,8 @@ priv struct TableRenderer {
   separator : Bytes
   walk : @layout.TreeWalk?
   header_interval : Int64
-  mut next_header : Int64
+  mut page_lines : Int64
+  mut heading : Bool
   mut record : Int64
   mut row : @layout.Row?
 }
@@ -31,14 +32,20 @@ fn TableRenderer::fill(
         if !row.fill(output, limit=TABLE_BATCH_SIZE) {
           return Full
         }
+        if self.heading {
+          self.page_lines = 0L
+          self.heading = false
+        } else {
+          self.page_lines += row.lines.to_int64()
+        }
         self.row = None
       }
       None => {
         if self.record == self.snapshot.records {
           return Finished
         }
-        if self.record == self.next_header && self.header_interval > 0 {
-          self.next_header += self.header_interval
+        if self.header_interval > 0 && self.page_lines >= self.header_interval {
+          self.heading = true
           self.row = self.table.heading(self.separator)
           continue
         }
@@ -78,6 +85,7 @@ async fn Snapshot::render_table(
   options~ : @layout.TableOptions = @layout.TableOptions::new(),
   json_name? : String,
   header_interval~ : Int32 = 0,
+  width~ : Int32 = 0,
 ) -> Bool {
   if self.records == 0L {
     return true
@@ -86,14 +94,15 @@ async fn Snapshot::render_table(
   if self.widths.is_empty() && options.names.unwrap_or([]).is_empty() {
     return false
   }
-  let walk = if table.tree_builder(text=json_name is None) is Some(builder) {
+  let tree = if table.tree_builder(text=json_name is None) is Some(builder) {
     for record = 0L; record < self.records; record = record + 1 {
       builder.add(self.record_fields(record))
     }
-    Some(builder.finish().walk())
+    Some(builder.finish())
   } else {
     None
   }
+  let walk = tree.map(t => t.walk())
   if json_name is Some(name) {
     let json = table.json(name, options.names.unwrap())
     output.write(@utf8.encode(json.opening))
@@ -119,6 +128,18 @@ async fn Snapshot::render_table(
     return true
   }
   let separator = @utf8.encode(output_separator)
+  if table.sizer(width, separator) is Some(sizer) {
+    let measuring = tree.map(t => t.walk())
+    for record = 0L; record < self.records; record = record + 1 {
+      let (index, depth) = if measuring is Some(cursor) {
+        (cursor.next().unwrap().to_int64(), cursor.depth())
+      } else {
+        (record, 0)
+      }
+      sizer.observe(self.record_fields(index), depth~)
+    }
+    sizer.finish()
+  }
   let header = table.heading(separator)
   let interval = if header is Some(_) && walk is None {
     header_interval.to_int64()
@@ -131,7 +152,8 @@ async fn Snapshot::render_table(
     separator,
     walk,
     header_interval: interval,
-    next_header: interval,
+    page_lines: 0L,
+    heading: header is Some(_),
     record: 0L,
     row: header,
   }

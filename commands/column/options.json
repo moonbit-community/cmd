@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "column",
-  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:tree:0}}\n{{help:tree-id:0}}\n{{help:tree-parent:0}}\n{{help:table-header-repeat:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
+  "help": "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n{{help:table:0}}\n{{help:separator:0}}\n{{help:output-separator:0}}\n{{help:output-width:0}}\n{{help:fillrows:0}}\n{{help:json:0}}\n{{help:table-name:0}}\n{{help:table-columns:0}}\n{{help:table-noheadings:0}}\n{{help:table-columns-limit:0}}\n{{help:table-hide:0}}\n{{help:table-right:0}}\n{{help:table-order:0}}\n{{help:table-truncate:0}}\n{{help:table-noextreme:0}}\n{{help:table-wrap:0}}\n{{help:table-maxout:0}}\n{{help:tree:0}}\n{{help:tree-id:0}}\n{{help:tree-parent:0}}\n{{help:table-header-repeat:0}}\n{{help:keep-empty-lines:0}}\n{{help:help:0}}\n{{help:upstream-version:0}}\n{{help:version:0}}\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n",
   "catalog_options": [
     "table",
     "separator",
@@ -16,6 +16,10 @@
     "table-hide",
     "table-right",
     "table-order",
+    "table-truncate",
+    "table-noextreme",
+    "table-wrap",
+    "table-maxout",
     "tree",
     "tree-id",
     "tree-parent",
@@ -24,7 +28,7 @@
     "upstream-version",
     "version"
   ],
-  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","tree","tree-id","tree-parent","table-header-repeat","keep-empty-lines","help","upstream-version","version"],
+  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","table-truncate","table-noextreme","table-wrap","table-maxout","tree","tree-id","tree-parent","table-header-repeat","keep-empty-lines","help","upstream-version","version"],
   "options": [
     {
       "name": "table",
@@ -229,6 +233,66 @@
       ]
     },
     {
+      "name": "table-truncate",
+      "aliases": [
+        "-T",
+        "--table-truncate"
+      ],
+      "value": "required",
+      "description": "Truncate selected columns to their allotted width.",
+      "short": "T",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -T, --table-truncate=LIST      Truncate selected columns to their allotted width."
+      ]
+    },
+    {
+      "name": "table-noextreme",
+      "aliases": [
+        "-E",
+        "--table-noextreme"
+      ],
+      "value": "required",
+      "description": "Ignore unusually wide cells when sizing selected columns.",
+      "short": "E",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -E, --table-noextreme=LIST     Ignore unusually wide cells when sizing selected columns."
+      ]
+    },
+    {
+      "name": "table-wrap",
+      "aliases": [
+        "-W",
+        "--table-wrap"
+      ],
+      "value": "required",
+      "description": "Wrap selected columns across output lines.",
+      "short": "W",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -W, --table-wrap=LIST          Wrap selected columns across output lines."
+      ]
+    },
+    {
+      "name": "table-maxout",
+      "aliases": [
+        "-m",
+        "--table-maxout"
+      ],
+      "value": "none",
+      "description": "Fill the available output width with padding.",
+      "short": "m",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -m, --table-maxout             Fill the available output width with padding."
+      ]
+    },
+    {
       "name": "tree",
       "aliases": [
         "-r",
@@ -367,6 +431,10 @@
         "table-hide",
         "table-right",
         "table-order",
+        "table-truncate",
+        "table-noextreme",
+        "table-wrap",
+        "table-maxout",
         "tree",
         "tree-id",
         "tree-parent",

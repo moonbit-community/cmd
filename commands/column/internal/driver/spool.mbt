@@ -313,6 +313,7 @@ async fn run_layout(
           output,
           settings.output_separator,
           options=settings.table,
+          width=settings.width,
           json_name?,
           header_interval=if settings.repeat_header && settings.width > 0 {
             terminal_dimension("LINES", 24)

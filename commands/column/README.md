@@ -34,6 +34,10 @@ Read files or stdin. Grid mode arranges entries using the selected output width.
 | `-H VALUE`, `--table-hide VALUE` | Hide selected columns. |
 | `-R VALUE`, `--table-right VALUE` | Right-align selected columns. |
 | `-O VALUE`, `--table-order VALUE` | Move the listed columns to the front. |
+| `-T VALUE`, `--table-truncate VALUE` | Truncate selected columns to their allotted width. |
+| `-E VALUE`, `--table-noextreme VALUE` | Ignore unusually wide cells when sizing selected columns. |
+| `-W VALUE`, `--table-wrap VALUE` | Wrap selected columns across output lines. |
+| `-m`, `--table-maxout` | Fill the available output width with padding. |
 | `-r VALUE`, `--tree VALUE` | Show the parent-child hierarchy in this column. |
 | `-i VALUE`, `--tree-id VALUE` | Use this column as the row identifier. |
 | `-p VALUE`, `--tree-parent VALUE` | Use this column as the parent identifier. |
@@ -51,11 +55,12 @@ Use `--help` for the complete option list.
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - UTF-8 locales display Unicode text and accept Unicode separators. Malformed bytes use hexadecimal escapes.
-- `-H`, `-R` and `-O` accept column names and one-based positions. For hiding and alignment, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
+- `-H`, `-R`, `-O`, `-T`, `-W` and `-E` accept column names and one-based positions. For column flags, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
 - JSON lowercases ASCII letters in keys. Empty and missing fields are `null`. Supply a name for every input column or use `-H -` to hide extra fields.
 - `-V` prints the util-linux compatibility version. `--version` prints the package version.
 - Trees match parent and row IDs across all input files. Roots and siblings retain input order. Unmatched parents produce roots, and links that would create a cycle are skipped. JSON nests descendants in a `children` array.
-- `-e` repeats headings in flat text tables every `LINES` data rows (default 24). `-c unlimited` disables repetition for redirected output.
-- Grid width defaults to `COLUMNS` or 80. Large inputs use temporary spool files. Column property definitions and width-dependent table wrapping remain outside the supported profile.
+- `-e` repeats headings in flat text tables after `LINES` lines of data (default 24). `-c unlimited` disables repetition for redirected output.
+- `-c` sets the output width in screen cells (default `COLUMNS` or 80). In a narrow table, `-T` truncates selected cells and `-W` continues them on following lines. `-E` lets unusually long values occupy less column space while keeping their text. By default this applies to the last visible input column.
+- `-m` distributes spare space across columns and pads the final field. `-c unlimited` keeps natural widths. Large inputs use temporary spool files. Column property definitions (`-C`) remain outside the supported profile.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

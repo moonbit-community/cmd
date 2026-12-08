@@ -4,6 +4,10 @@ pub(all) struct TableOptions {
   noheadings : Bool
   hide : ColumnSelection?
   right : ColumnSelection?
+  truncate : ColumnSelection?
+  noextreme : ColumnSelection?
+  wrap : ColumnSelection?
+  maxout : Bool
   order : Array[String]?
   tree : TreeOptions?
 }
@@ -15,6 +19,10 @@ pub fn TableOptions::new() -> TableOptions {
     noheadings: false,
     hide: None,
     right: None,
+    truncate: None,
+    noextreme: None,
+    wrap: None,
+    maxout: false,
     order: None,
     tree: None,
   }
@@ -49,11 +57,22 @@ pub fn ColumnSelection::includes_unnamed(self : ColumnSelection) -> Bool {
 }
 
 ///|
+priv enum Overflow {
+  Whole
+  Truncate
+  Wrap
+}
+
+///|
 priv struct DisplayColumn {
   label : Int32
+  position : Int32
   source : Int32
-  width : Int32
+  mut width : Int32
+  minimum : Int32
   right : Bool
+  overflow : Overflow
+  noextreme : Bool
 }
 
 ///|
@@ -61,6 +80,8 @@ pub struct Table {
   priv columns : Array[DisplayColumn]
   priv headings : Array[Field]?
   priv tree : TreeColumns?
+  priv maxout : Bool
+  priv profile : @textwidth.Profile
 }
 
 ///|
@@ -206,6 +227,20 @@ pub fn Table::new(
   if options.right is Some(list) {
     selection.apply(list, right)
   }
+  let truncate = FixedArray::make(count, false)
+  if options.truncate is Some(list) {
+    selection.apply(list, truncate)
+  }
+  let noextreme = FixedArray::make(count, false)
+  if options.noextreme is Some(list) {
+    selection.apply(list, noextreme)
+  } else if selection.from_end(1) is Some(last) {
+    noextreme[last] = true
+  }
+  let wrap = FixedArray::make(count, false)
+  if options.wrap is Some(list) {
+    selection.apply(list, wrap)
+  }
   let tree = options.tree.map(options => {
     let column = selection.resolve(options.column)
     let parent = selection.resolve(options.parent)
@@ -234,9 +269,25 @@ pub fn Table::new(
       }
       columns.push({
         label,
+        position: pos,
         source,
         width: widths.get(source).unwrap_or(0).max(header_width),
+        minimum: if header_width > 0 {
+          header_width
+        } else if widths.get(source).unwrap_or(0) > 0 {
+          1
+        } else {
+          0
+        },
         right: right[label],
+        overflow: if truncate[label] {
+          Truncate
+        } else if wrap[label] {
+          Wrap
+        } else {
+          Whole
+        },
+        noextreme: noextreme[label],
       })
     }
   }
@@ -248,7 +299,7 @@ pub fn Table::new(
       .map(c => c.source)
     TreeColumns::{ parent, id, display, }
   })
-  { columns, headings, tree, }
+  { columns, headings, tree, maxout: options.maxout, profile, }
 }
 
 ///|

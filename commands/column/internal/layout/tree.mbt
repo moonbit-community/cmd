@@ -170,13 +170,12 @@ pub fn TreeWalk::has_children(self : TreeWalk) -> Bool {
 }
 
 ///|
-pub fn TreeWalk::decorate(
+fn TreeWalk::art(
   self : TreeWalk,
-  fields : Array[Field],
-  profile~ : @textwidth.Profile,
-) -> Unit {
+  profile : @textwidth.Profile,
+  guides~ : Bool,
+) -> Field {
   let depth = self.depth()
-  guard depth > 0 && self.tree.display is Some(source) else { return }
   let (vertical, branch, last) = if profile == Utf8 {
     ("│ ", "├─", "└─")
   } else {
@@ -193,19 +192,28 @@ pub fn TreeWalk::decorate(
       },
     )
   }
-  prefix.write_string(
-    if self.tree.next_sibling[self.current] >= 0 {
-      branch
-    } else {
-      last
-    },
-  )
-  while fields.length() <= source {
-    fields.push({ data: b""[:], width: 0, })
+  if depth > 0 {
+    let sibling = self.tree.next_sibling[self.current] >= 0
+    prefix.write_string(
+      if guides {
+        if sibling {
+          vertical
+        } else {
+          "  "
+        }
+      } else if sibling {
+        branch
+      } else {
+        last
+      },
+    )
   }
-  let cell = fields[source]
-  let bytes = @buffer.Buffer()
-  bytes.write_bytesview(@utf8.encode(prefix.to_string()))
-  bytes.write_bytesview(cell.data)
-  fields[source] = { data: bytes.to_bytes()[:], width: cell.width + 2 * depth, }
+  let extra = guides && self.has_children()
+  if extra {
+    prefix.write_string(vertical)
+  }
+  {
+    data: @utf8.encode(prefix.to_string())[:],
+    width: 2 * (depth + (if extra { 1 } else { 0 })),
+  }
 }
