@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn looks_like_expression(String, leading~ : Bool) -> Bool
+
 pub fn parse_format(String) -> Array[FormatPart] raise ParseError
 
 pub fn size_units(Int64, UInt64) -> UInt64
@@ -49,6 +51,7 @@ pub(all) enum Expression {
   Not(Expression)
   And(Expression, Expression)
   Or(Expression, Expression)
+  Comma(Expression, Expression)
 }
 pub fn Expression::contains_prune(Self) -> Bool
 pub fn Expression::optimize(Self) -> Self
@@ -70,7 +73,6 @@ pub(all) struct Parser {
   open_output : async (String) -> Output
   read_reference : async (@fsops.TimestampKind, String) -> @fsops.FileTimestamp
   mut files_from : String?
-  mut last_predicate : String
   path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
   mut pos : Int32
@@ -80,6 +82,7 @@ pub(all) struct Parser {
   mut explicit_depth : Bool
   actions : Array[Action]
 }
+pub fn Parser::implicit_print(Self) -> Bool
 pub async fn Parser::parse(Self) -> Expression
 
 pub(all) enum PrintStyle {

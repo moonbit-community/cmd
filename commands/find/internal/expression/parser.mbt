@@ -51,6 +51,7 @@ pub(all) enum Expression {
   Not(Expression)
   And(Expression, Expression)
   Or(Expression, Expression)
+  Comma(Expression, Expression)
 }
 
 ///|
@@ -59,7 +60,6 @@ pub(all) struct Parser {
   open_output : async (String) -> Output
   read_reference : async (@fsops.TimestampKind, String) -> @fsops.FileTimestamp
   mut files_from : String?
-  mut last_predicate : String
   path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
   mut pos : Int32
@@ -68,6 +68,20 @@ pub(all) struct Parser {
   mut depth_first : Bool
   mut explicit_depth : Bool
   actions : Array[Action]
+}
+
+///|
+pub fn Parser::implicit_print(self : Parser) -> Bool {
+  self.actions.all(action => action is Quit)
+}
+
+///|
+pub fn looks_like_expression(token : String, leading~ : Bool) -> Bool {
+  match token {
+    "!" | "(" => true
+    ")" | "," => !leading
+    _ => token.length() > 1 && token.has_prefix("-")
+  }
 }
 
 ///|
@@ -186,76 +200,35 @@ fn Parser::operand(self : Parser, option : String) -> String raise ParseError {
 }
 
 ///|
-// -files0-from supplies starting points but contributes no predicate, even
-// between an operator and its operand. Predicate arguments may use this name.
-fn Parser::peek_expression(self : Parser) -> String? raise ParseError {
-  while self.peek() == Some("-files0-from") {
-    self.pos += 1
-    self.files_from = Some(self.operand("-files0-from"))
-    self.last_predicate = "-files0-from"
-  }
-  self.peek()
-}
-
-///|
 async fn Parser::newer(
   self : Parser,
   field : @fsops.TimestampKind,
   reference : @fsops.TimestampKind,
+  option : String,
 ) -> Expression {
-  let path = self.operand(self.last_predicate)
+  let path = self.operand(option)
   Newer(field, (self.read_reference)(reference, path))
 }
 
 ///|
-async fn Parser::parse_primary(self : Parser) -> Expression {
-  guard self.peek_expression() is Some(token) else {
-    raise ParseError("expected an expression after '\{self.last_predicate}'")
-  }
-  if !(token.has_prefix("-") || token is ("(" | ")" | "!")) {
-    let hint = if (self.path_exists)(token) {
-      "\nfind: possible unquoted pattern after predicate `\{self.last_predicate}'?"
-    } else {
-      ""
-    }
-    raise ParseError("paths must precede expression: `\{token}'" + hint)
-  }
-  self.pos += 1
-  self.last_predicate = token
+async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
   if token.has_prefix("-newer") && token.length() == 8 {
     let source = timestamp_kind(token.get_char(6).unwrap())
     let reference = timestamp_kind(token.get_char(7).unwrap())
-    return self.newer(source, reference)
+    return self.newer(source, reference, token)
   }
   match token {
-    "(" => {
-      if self.peek_expression() == Some(")") {
-        raise ParseError(
-          "invalid expression; empty parentheses are not allowed.",
-        )
-      }
-      let expression = self.parse_or()
-      if self.take() != ")" {
-        raise ParseError("expected ')'")
-      }
-      expression
-    }
-    "-and" | "-a" | "-o" | "-or" =>
-      raise ParseError(
-        "invalid expression; you have used a binary operator '\{token}' with nothing before it.",
-      )
-    "!" | "-not" => Not(self.parse_primary())
     "-name" | "-iname" =>
-      Name(glob_regex(self.take(), insensitive=token == "-iname"))
+      Name(glob_regex(self.operand(token), insensitive=token == "-iname"))
     "-path" | "-wholename" | "-ipath" | "-iwholename" =>
       Path(
         glob_regex(
-          self.take(),
+          self.operand(token),
           insensitive=token == "-ipath" || token == "-iwholename",
         ),
       )
     "-type" => {
-      let kind = self.take()
+      let kind = self.operand(token)
       if kind.length() != 1 ||
         !(kind[0] is ('f' | 'd' | 'l' | 'p' | 's' | 'b' | 'c')) {
         raise ParseError("invalid file type: '\{kind}'")
@@ -264,29 +237,46 @@ async fn Parser::parse_primary(self : Parser) -> Expression {
     }
     "-empty" => Empty
     "-size" => {
-      let (comparison, value, unit) = parse_size(self.take())
+      let (comparison, value, unit) = parse_size(self.operand(token))
       Size(comparison, value, unit)
     }
     "-mtime" =>
-      TimeAge(ModificationTime, parse_time_test(self.take(), self.now, 86400L))
+      TimeAge(
+        ModificationTime,
+        parse_time_test(self.operand(token), self.now, 86400L),
+      )
     "-mmin" =>
-      TimeAge(ModificationTime, parse_time_test(self.take(), self.now, 60L))
+      TimeAge(
+        ModificationTime,
+        parse_time_test(self.operand(token), self.now, 60L),
+      )
     "-atime" =>
-      TimeAge(AccessTime, parse_time_test(self.take(), self.now, 86400L))
-    "-amin" => TimeAge(AccessTime, parse_time_test(self.take(), self.now, 60L))
+      TimeAge(
+        AccessTime,
+        parse_time_test(self.operand(token), self.now, 86400L),
+      )
+    "-amin" =>
+      TimeAge(AccessTime, parse_time_test(self.operand(token), self.now, 60L))
     "-ctime" =>
-      TimeAge(StatusChangeTime, parse_time_test(self.take(), self.now, 86400L))
+      TimeAge(
+        StatusChangeTime,
+        parse_time_test(self.operand(token), self.now, 86400L),
+      )
     "-cmin" =>
-      TimeAge(StatusChangeTime, parse_time_test(self.take(), self.now, 60L))
-    "-newer" => self.newer(ModificationTime, ModificationTime)
-    "-anewer" => self.newer(AccessTime, ModificationTime)
-    "-cnewer" => self.newer(StatusChangeTime, ModificationTime)
-    "-used" => Used(parse_time_test(self.take(), self.now, 86400L, used=true))
+      TimeAge(
+        StatusChangeTime,
+        parse_time_test(self.operand(token), self.now, 60L),
+      )
+    "-newer" => self.newer(ModificationTime, ModificationTime, token)
+    "-anewer" => self.newer(AccessTime, ModificationTime, token)
+    "-cnewer" => self.newer(StatusChangeTime, ModificationTime, token)
+    "-used" =>
+      Used(parse_time_test(self.operand(token), self.now, 86400L, used=true))
     "-readable" => Readable
     "-writable" => Writable
     "-executable" => Executable
     "-xtype" => {
-      let kind = self.take()
+      let kind = self.operand(token)
       if kind.length() != 1 ||
         !(kind[0] is ('f' | 'd' | 'l' | 'p' | 's' | 'b' | 'c')) {
         raise ParseError("invalid file type: '\{kind}'")
@@ -298,13 +288,15 @@ async fn Parser::parse_primary(self : Parser) -> Expression {
       self.explicit_depth = true
       Always(true)
     }
+    // Traversal always reads directory entries, independently of link counts.
+    "-noleaf" => Always(true)
     "-prune" => Prune
     "-maxdepth" => {
-      self.max_depth = parse_depth(self.take(), "maximum depth")
+      self.max_depth = parse_depth(self.operand(token), "maximum depth")
       Always(true)
     }
     "-mindepth" => {
-      self.min_depth = parse_depth(self.take(), "minimum depth")
+      self.min_depth = parse_depth(self.operand(token), "minimum depth")
       Always(true)
     }
     "-print" | "-print0" =>
@@ -365,43 +357,49 @@ async fn Parser::parse_primary(self : Parser) -> Expression {
 }
 
 ///|
-fn starts_primary(token : String?) -> Bool {
-  match token {
-    Some(")" | "-o" | "-or") | None => false
-    _ => true
-  }
-}
-
-///|
-async fn Parser::parse_and(self : Parser) -> Expression {
-  let mut expression = self.parse_primary()
-  while starts_primary(self.peek_expression()) {
-    if self.peek() == Some("-a") || self.peek() == Some("-and") {
-      self.last_predicate = self.take()
-    }
-    expression = And(expression, self.parse_primary())
-  }
-  expression
-}
-
-///|
-async fn Parser::parse_or(self : Parser) -> Expression {
-  let mut expression = self.parse_and()
-  while self.peek_expression() is Some("-o" | "-or") {
-    self.last_predicate = self.take()
-    expression = Or(expression, self.parse_and())
-  }
-  expression
-}
-
-///|
+// GNU resolves predicate operands, including output files and references, in
+// argv order before checking parentheses or operator precedence.
 pub async fn Parser::parse(self : Parser) -> Expression {
-  if self.peek_expression() is None {
+  let terms : Array[Term] = []
+  let mut previous = "("
+  while self.peek() is Some(token) {
+    self.pos += 1
+    if !looks_like_expression(token, leading=false) {
+      let hint = if (self.path_exists)(token) {
+        "\nfind: possible unquoted pattern after predicate `\{previous}'?"
+      } else {
+        ""
+      }
+      raise ParseError("paths must precede expression: `\{token}'" + hint)
+    }
+    previous = token
+    let kind : TermKind = match token {
+      "-files0-from" => {
+        self.files_from = Some(self.operand(token))
+        // This option adds no expression term. GNU uses its spelling when
+        // diagnosing the preceding operator.
+        if terms.last() is Some(last) {
+          last.spelling = token
+        }
+        continue
+      }
+      "(" => Open
+      ")" => Close
+      "!" | "-not" => Negate
+      "-a" | "-and" => Conjunction
+      "-o" | "-or" => Disjunction
+      "," => ListOperator
+      _ => Primary(self.read_predicate(token))
+    }
+    terms.push({ kind, spelling: token, })
+  }
+  if terms.is_empty() {
     return Always(true)
   }
-  let expr = self.parse_or()
-  if self.pos != self.tokens.length() {
-    raise ParseError("unexpected expression token")
+  let cursor : Terms = { terms, pos: 0, implicit_print: self.implicit_print(), }
+  let expression = cursor.expression(1)
+  if cursor.pos < terms.length() {
+    raise ParseError("you have too many ')'")
   }
-  expr
+  expression
 }

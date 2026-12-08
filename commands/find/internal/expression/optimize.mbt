@@ -3,7 +3,7 @@ pub fn Expression::contains_prune(self : Expression) -> Bool {
   match self {
     Prune => true
     Not(inner) => inner.contains_prune()
-    And(left, right) | Or(left, right) =>
+    And(left, right) | Or(left, right) | Comma(left, right) =>
       left.contains_prune() || right.contains_prune()
     _ => false
   }
@@ -14,7 +14,7 @@ fn Expression::has_effects(self : Expression) -> Bool {
   match self {
     Action(_) | Prune => true
     Not(inner) => inner.has_effects()
-    And(left, right) | Or(left, right) =>
+    And(left, right) | Or(left, right) | Comma(left, right) =>
       left.has_effects() || right.has_effects()
     _ => false
   }
@@ -90,6 +90,7 @@ pub fn Expression::optimize(self : Expression) -> Expression {
       }
       result
     }
+    Comma(left, right) => Comma(left.optimize(), right.optimize())
     Not(inner) => Not(inner.optimize())
     _ => self
   }

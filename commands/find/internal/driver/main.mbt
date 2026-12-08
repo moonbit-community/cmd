@@ -95,7 +95,7 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
       }
     Used(_) => { ..needs, atime: true, ctime: true, }
     Not(inner) => inner.metadata_needs()
-    And(left, right) | Or(left, right) =>
+    And(left, right) | Or(left, right) | Comma(left, right) =>
       merge_needs(left.metadata_needs(), right.metadata_needs())
     _ => needs
   }
@@ -164,6 +164,11 @@ async fn Expression::evaluate(
     XKind(wanted) => (entry.followed_kind_matches(wanted), false)
     Action(action) => (action.execute(entry, context), false)
     Prune => (true, true)
+    Comma(left, right) => {
+      let (_, left_prune) = left.evaluate(entry, context)
+      let (value, right_prune) = right.evaluate(entry, context)
+      (value, left_prune || right_prune)
+    }
     Not(inner) => {
       let (matched, prune) = inner.evaluate(entry, context)
       (!matched, prune)
@@ -212,11 +217,6 @@ fn join_path(parent : String, name : String) -> String {
 }
 
 ///|
-fn begins_expression(token : String) -> Bool {
-  token == "(" || token == "!" || token.has_prefix("-")
-}
-
-///|
 fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
   {
     tokens,
@@ -228,7 +228,6 @@ fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
     explicit_depth: false,
     actions: [],
     files_from: None,
-    last_predicate: "",
     path_exists: path => {
       @fs.exists(path) catch {
         @os_error.OSError(_) => false
@@ -254,8 +253,9 @@ fn find_parser(tokens : Array[String], outputs : FindOutputs) -> Parser {
 ///|
 async fn run_find(args : ArrayView[String], outputs : FindOutputs) -> Bool {
   let paths : Array[String] = []
-  let mut pos = if args.get(0) == Some("--") { 1 } else { 0 }
-  while pos < args.length() && !begins_expression(args[pos]) {
+  let mut pos = 0
+  while pos < args.length() &&
+        !@expression.looks_like_expression(args[pos], leading=true) {
     paths.push(args[pos])
     pos += 1
   }
@@ -310,7 +310,16 @@ async fn run_find(args : ArrayView[String], outputs : FindOutputs) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let args = @env.args()[1:]
+  let argv = @env.args()
+  let mut pos = 1
+  // Physical traversal is the default. -P is only a leading option.
+  while argv.get(pos) == Some("-P") {
+    pos += 1
+  }
+  if argv.get(pos) == Some("--") {
+    pos += 1
+  }
+  let args = argv[pos:]
   if args is ["--version" | "-version"] {
     @stdio.stdout.write("find \{MODULE_VERSION}\n")
     return

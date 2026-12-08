@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.12 metadata contract",
-      "expected_stdout_text": "Usage: find [PATH...] [EXPRESSION]\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.13 metadata contract",
+      "expected_stdout_text": "Usage: find [-P] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -noleaf  Traverse directories without relying on link counts.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write formatted output to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nThe comma evaluates both expressions from left to right and returns the result of the right side. It has lower precedence than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.12 metadata contract",
-      "expected_stdout_text": "find 0.2.12\n",
+      "source_version": "workspace cli/find@0.2.13 metadata contract",
+      "expected_stdout_text": "find 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -13670,6 +13670,1831 @@
       "expected_status": 1,
       "expected_stdout_text": "a\n",
       "expected_stderr_text": "find: 'missing': No such file or directory\nfind: 'source':2: invalid zero-length file name\n"
+    },
+    {
+      "id": "upstream-find-comma-both-actions",
+      "command": "find",
+      "args": [
+        "a",
+        "b",
+        "-printf",
+        "L%p",
+        ",",
+        "-printf",
+        "R%p"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "LaRaLbRb",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-false-left",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        ",",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "false",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-right-value",
+      "command": "find",
+      "args": [
+        "a",
+        "b",
+        "-true",
+        ",",
+        "-name",
+        "b"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-chain",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "1",
+        ",",
+        "-printf",
+        "2",
+        ",",
+        "-printf",
+        "3"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "123",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-after-or",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        "-o",
+        "-printf",
+        "skip",
+        ",",
+        "-printf",
+        "tail"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "or",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tail",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-before-or",
+      "command": "find",
+      "args": [
+        "a",
+        "-print",
+        ",",
+        "-false",
+        "-o",
+        "-printf",
+        "R"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "print",
+        "false",
+        "or",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nR",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-after-and",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-a",
+        "-printf",
+        "skip",
+        ",",
+        "-printf",
+        "always"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "false",
+        "and",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "always",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-in-parentheses",
+      "command": "find",
+      "args": [
+        "a",
+        "b",
+        "(",
+        "-fprint",
+        "visited",
+        ",",
+        "!",
+        "-name",
+        "a",
+        ")",
+        "-fprintf",
+        "chosen",
+        "%p:%s"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "fprint",
+        "name",
+        "fprintf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "visited",
+          "kind": "file",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "chosen",
+          "kind": "file",
+          "content_text": "b:2"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-two-reports",
+      "command": "find",
+      "args": [
+        "a",
+        "b",
+        "-name",
+        "a",
+        "-fprint0",
+        "first",
+        ",",
+        "-name",
+        "b",
+        "-fprint0",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "name",
+        "fprint0"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "first",
+          "kind": "file",
+          "content_text": "a\u0000"
+        },
+        {
+          "path": "second",
+          "kind": "file",
+          "content_text": "b\u0000"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-negation",
+      "command": "find",
+      "args": [
+        "a",
+        "!",
+        "(",
+        "-printf",
+        "once",
+        ",",
+        "-false",
+        ")",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "printf",
+        "false",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "oncea\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-keeps-prune",
+      "command": "find",
+      "args": [
+        "tree",
+        "-prune",
+        ",",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "prune",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-right-prune",
+      "command": "find",
+      "args": [
+        "tree",
+        "-false",
+        ",",
+        "-prune"
+      ],
+      "files": [
+        {
+          "path": "tree/sub/item",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "false",
+        "prune"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "tree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-comma-quit-left",
+      "command": "find",
+      "args": [
+        "a",
+        "-quit",
+        ",",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "quit",
+        "fprint"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-quit-right",
+      "command": "find",
+      "args": [
+        "a",
+        "b",
+        "-fprint",
+        "out",
+        ",",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "fprint",
+        "quit"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "a\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-no-right",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprint",
+        "out",
+        ","
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-binary-without-left",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        "-o",
+        ",",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "or",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression; you have used a binary operator ',' with nothing before it.\n"
+    },
+    {
+      "id": "upstream-find-comma-inside-empty-right",
+      "command": "find",
+      "args": [
+        "a",
+        "(",
+        "-true",
+        ",",
+        ")"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: expected an expression between ',' and ')'\n"
+    },
+    {
+      "id": "upstream-find-comma-literal-operand",
+      "command": "find",
+      "args": [
+        ",",
+        ")",
+        "-",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": ",",
+          "content_text": ""
+        },
+        {
+          "path": ")",
+          "content_text": ""
+        },
+        {
+          "path": "-",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": ",\n)\n-\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-dash-after-expression",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        },
+        {
+          "path": "-",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: paths must precede expression: `-'\nfind: possible unquoted pattern after predicate `-true'?\n"
+    },
+    {
+      "id": "upstream-find-quit-false-branch-implicit-print",
+      "command": "find",
+      "args": [
+        "a",
+        "b",
+        "-name",
+        "b",
+        "-quit",
+        "-o",
+        "-true"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "b",
+          "content_text": "bb"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "name",
+        "quit",
+        "or",
+        "true"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-quit-separate-action-suppresses-print",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-fprint",
+        "out",
+        "-o",
+        "-true",
+        "-o",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "false",
+        "fprint",
+        "or",
+        "true",
+        "quit"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-noleaf-nested",
+      "command": "find",
+      "args": [
+        "d",
+        "-noleaf",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/sub/deep/item",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "noleaf",
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/sub/deep/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-noleaf-true",
+      "command": "find",
+      "args": [
+        "a",
+        "!",
+        "-noleaf"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "noleaf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-noleaf-or-comma",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-o",
+        "-noleaf",
+        ",",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "false",
+        "or",
+        "noleaf",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-physical-dangling",
+      "command": "find",
+      "args": [
+        "-P",
+        "link",
+        "-type",
+        "l",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "absent"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "expression-language",
+        "physical",
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-physical-root-link",
+      "command": "find",
+      "args": [
+        "-P",
+        "link",
+        "-printf",
+        "%d:%y:%p\\n"
+      ],
+      "files": [
+        {
+          "path": "dir/item",
+          "content_text": ""
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "expression-language",
+        "physical",
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "0:l:link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-physical-child-link",
+      "command": "find",
+      "args": [
+        "-P",
+        "dir",
+        "-type",
+        "l",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "dir/target/item",
+          "content_text": ""
+        },
+        {
+          "path": "dir/link",
+          "kind": "symlink",
+          "target": "target"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "expression-language",
+        "physical",
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "dir/link\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-physical-link-trailing-slash",
+      "command": "find",
+      "args": [
+        "-P",
+        "link/",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "dir/item",
+          "content_text": ""
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "dir"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "coverage": [
+        "expression-language",
+        "physical",
+        "type",
+        "print"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "link/item\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-physical-file-operand",
+      "command": "find",
+      "args": [
+        "-P",
+        "-P",
+        "--",
+        "a",
+        "-maxdepth",
+        "0"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "physical",
+        "maxdepth"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-physical-after-root",
+      "command": "find",
+      "args": [
+        "a",
+        "-P"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-P'\n"
+    },
+    {
+      "id": "upstream-find-physical-after-double-dash",
+      "command": "find",
+      "args": [
+        "--",
+        "-P",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "physical"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-P'\n"
+    },
+    {
+      "id": "upstream-find-physical-rejects-cluster",
+      "command": "find",
+      "args": [
+        "-PP",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-PP'\n"
+    },
+    {
+      "id": "upstream-find-files-list-before-closing-paren",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "-",
+        ")",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "files0-from",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression: expected expression before closing parentheses ')'.\n"
+    },
+    {
+      "id": "upstream-find-comma-unclosed-group",
+      "command": "find",
+      "args": [
+        "a",
+        "(",
+        "-true",
+        ",",
+        "-true"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression; I was expecting to find a ')' somewhere but did not see one.\n"
+    },
+    {
+      "id": "upstream-find-comma-too-many-closing",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        "-true",
+        ")"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: you have too many ')'\n"
+    },
+    {
+      "id": "upstream-find-comma-open-at-end",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        "("
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression; expected to find a ')' but didn't see one. Perhaps you need an extra predicate after '('\n"
+    },
+    {
+      "id": "upstream-find-comma-before-write",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        ",",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression; you have used a binary operator ',' with nothing before it.\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-syntax-before-unknown",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        ",",
+        ",",
+        "-bad"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "false"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-bad'\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-syntax-before-missing-format",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        ",",
+        "-fprintf",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "fprintf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid argument `out' to `-fprintf'\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-syntax-before-valid-and-bad",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        ",",
+        "-fprint",
+        "out",
+        "-bad"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-bad'\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-syntax-before-reference",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        ",",
+        "-newer",
+        "missing",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "newer",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'missing': No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-empty-parentheses-before-write",
+      "command": "find",
+      "args": [
+        "a",
+        "(",
+        ")",
+        ",",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression; empty parentheses are not allowed.\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-extra-close-before-write",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ")",
+        ",",
+        "-fprint",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "fprint"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: you have too many ')'\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-last-operator-after-list",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        "-files0-from",
+        "list"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "files0-from"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: expected an expression after '-files0-from'\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-warn-late-file",
+      "command": "find",
+      "args": [
+        "a",
+        "-true",
+        ",",
+        ",",
+        "-name"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "true",
+        "name"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-name'\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-comma-file-operand",
+      "command": "find",
+      "args": [
+        "a",
+        "-name",
+        ",",
+        "-o",
+        "-true"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "name",
+        "or",
+        "true"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-operator-file-operand",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "-",
+        ",",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        },
+        {
+          "path": "out",
+          "content_text": "prior"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "expression-language",
+        "files0-from",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid expression; you have used a binary operator ',' with nothing before it.\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "kind": "file",
+          "content_text": "prior"
+        }
+      ]
     }
   ]
 }

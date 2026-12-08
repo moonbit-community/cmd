@@ -120,6 +120,7 @@ fn command_options(name : String) -> Array[String] {
         "expression-language", "amin", "atime", "cmin", "ctime", "mmin", "anewer",
         "cnewer", "newerXY", "used", "readable", "writable", "executable", "xtype",
         "iname", "ipath", "printf", "quit", "files0-from", "fprint", "fprint0", "fprintf",
+        "physical", "noleaf",
       ]
     "fmt" =>
       [

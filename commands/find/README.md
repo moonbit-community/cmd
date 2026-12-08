@@ -10,6 +10,7 @@ moonx cli/find . -name '*.mbt' -print
 moonx cli/find source-dir -type f -print0
 moonx cli/find source-dir -iname '*.md' -print -quit
 moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
+moonx cli/find -P src -type f -fprint0 files.list , -type d -fprint0 dirs.list
 ```
 
 Traverse supplied roots and evaluate supported name, path, type, size, time and access predicates.
@@ -35,6 +36,8 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-fprint VALUE` | Write matched paths and newlines to FILE. |
 | `-fprint0 VALUE` | Write matched paths and NUL bytes to FILE. |
 | `-fprintf` | Write formatted output to FILE. |
+| `-P` | Use physical traversal, treating symbolic links as entries (default). |
+| `-noleaf` | Traverse directories without relying on link counts. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -42,6 +45,8 @@ Use `--help` for the complete option list.
 ## Notes
 
 Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
+
+A comma evaluates its left and right expressions in order for each entry. Its result is the right expression’s result. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
 
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
 
