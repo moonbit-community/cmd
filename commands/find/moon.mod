@@ -1,6 +1,6 @@
 name = "cli/find"
 
-version = "0.2.11"
+version = "0.2.35"
 
 readme = "README.md"
 
@@ -15,6 +15,7 @@ preferred_target = "wasm"
 description = "find command for MoonX."
 
 import {
-  "cli/core@0.11.60",
+  "cli/core@0.11.62",
+  "moonbitlang/x@0.5.9",
   "moonbitlang/async@0.22.11",
 }

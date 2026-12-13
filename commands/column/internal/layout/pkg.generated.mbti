@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn column_list(String) -> Array[String]
+
 pub fn display_width(String, table? : Bool, profile? : @textwidth.Profile) -> Int32
 
 pub fn fields_from_plan(BytesView, Bytes) -> Array[Field]
@@ -18,22 +20,101 @@ pub fn input_line(BytesView, profile? : @textwidth.Profile) -> String?
 // Errors
 
 // Types and methods
+pub(all) enum ColumnDefinitions {
+  Names(Array[String])
+  Properties(Array[ColumnProperty])
+}
+pub fn ColumnDefinitions::count(Self) -> Int32
+
+pub struct ColumnProperty {
+  // private fields
+}
+pub fn ColumnProperty::parse(String) -> Self
+
+pub(all) enum ColumnSelection {
+  All
+  List(Array[String])
+}
+pub fn ColumnSelection::includes_unnamed(Self) -> Bool
+pub fn ColumnSelection::parse(String) -> Self
+
 pub struct Field {
   // private fields
 }
 
+pub struct JsonTable {
+  opening : String
+  // private fields
+}
+pub fn JsonTable::record(Self, Array[Field], depth? : Int32, children? : Bool) -> String
+
 pub struct Row {
+  mut lines : Int32
   // private fields
 }
 pub fn Row::fill(Self, @buffer.Buffer, limit~ : Int32) -> Bool
-pub fn Row::new(Array[Field], Array[Int32], Bytes) -> Self
+
+pub struct RowTree {
+  // private fields
+}
+pub fn RowTree::walk(Self) -> TreeWalk
 
 pub struct Separator {
   // private fields
 }
-pub fn Separator::new(String?, profile? : @textwidth.Profile) -> Self
+pub fn Separator::new(String?, profile? : @textwidth.Profile, limit? : Int32) -> Self
 pub fn Separator::observe_fields(Self, BytesView, Array[Int32], Int32?) -> Bytes?
 pub fn Separator::table_fields(Self, BytesView) -> Array[Field]
+
+pub struct Table {
+  // private fields
+}
+pub fn Table::has_tree(Self) -> Bool
+pub fn Table::heading(Self, Bytes) -> Row?
+pub fn Table::json(Self, String) -> JsonTable
+pub fn Table::new(Array[Int32], TableOptions, profile~ : @textwidth.Profile, width? : Int32) -> Self raise Failure
+pub fn Table::row(Self, Array[Field], Bytes, walk? : TreeWalk?) -> Row
+pub fn Table::sizer(Self, Int32, Bytes) -> TableSizer?
+pub fn Table::tree_builder(Self, text~ : Bool) -> TreeBuilder?
+
+pub(all) struct TableOptions {
+  definitions : ColumnDefinitions?
+  noheadings : Bool
+  hide : ColumnSelection?
+  right : ColumnSelection?
+  truncate : ColumnSelection?
+  noextreme : ColumnSelection?
+  wrap : ColumnSelection?
+  maxout : Bool
+  order : Array[String]?
+  tree : TreeOptions?
+}
+pub fn TableOptions::new() -> Self
+
+pub struct TableSizer {
+  // private fields
+}
+pub fn TableSizer::finish(Self) -> Unit
+pub fn TableSizer::observe(Self, Array[Field], depth~ : Int32) -> Unit
+
+pub struct TreeBuilder {
+  // private fields
+}
+pub fn TreeBuilder::add(Self, Array[Field]) -> Unit
+pub fn TreeBuilder::finish(Self) -> RowTree
+
+pub(all) struct TreeOptions {
+  column : String
+  id : String
+  parent : String
+}
+
+pub struct TreeWalk {
+  // private fields
+}
+pub fn TreeWalk::depth(Self) -> Int32
+pub fn TreeWalk::has_children(Self) -> Bool
+pub fn TreeWalk::next(Self) -> Int32?
 
 // Type aliases
 

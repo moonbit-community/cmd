@@ -27,7 +27,11 @@ fn command_options(name : String) -> Array[String] {
     "cmp" => ["bytes", "ignore-initial", "silent", "verbose", "print-bytes"]
     "column" =>
       [
-        "table", "separator", "output-separator", "output-width", "fillrows", "version",
+        "table", "separator", "output-separator", "output-width", "fillrows", "json",
+        "table-name", "table-column", "table-columns", "table-noheadings", "table-columns-limit",
+        "table-hide", "table-right", "table-order", "table-truncate", "table-noextreme",
+        "table-wrap", "table-maxout", "tree", "tree-id", "tree-parent", "table-header-repeat",
+        "keep-empty-lines", "upstream-version", "version",
       ]
     "comm" =>
       [
@@ -115,7 +119,11 @@ fn command_options(name : String) -> Array[String] {
       [
         "expression-language", "amin", "atime", "cmin", "ctime", "mmin", "anewer",
         "cnewer", "newerXY", "used", "readable", "writable", "executable", "xtype",
-        "iname", "ipath", "printf", "quit",
+        "samefile", "iname", "ipath", "printf", "quit", "files0-from", "fprint",
+        "fprint0", "fprintf", "physical", "arguments", "logical", "follow", "noleaf",
+        "ignore-readdir-race", "noignore-readdir-race", "warn", "nowarn", "daystart",
+        "ok", "execdir", "okdir", "regex", "iregex", "regextype", "optimization",
+        "context", "debug", "lname", "ilname", "inum", "fstype", "xdev",
       ]
     "fmt" =>
       [
@@ -335,17 +343,17 @@ fn command_options(name : String) -> Array[String] {
     "tar" =>
       [
         "create", "list", "extract", "file", "gzip", "to-stdout", "help", "version",
-        "directory", "verbose", "recursion", "no-recursion", "full-time", "utc",
-        "numeric-owner", "keep-old-files", "skip-old-files", "strip-components",
-        "show-transformed-names", "index-file", "ignore-zeros", "blocking-factor",
-        "record-size", "starting-file", "same-order", "occurrence", "exclude", "exclude-vcs",
-        "exclude-backups", "wildcards", "no-wildcards", "anchored", "no-anchored",
-        "ignore-case", "no-ignore-case", "wildcards-match-slash", "no-wildcards-match-slash",
-        "block-number", "show-omitted-dirs", "add-file", "unquote", "no-unquote",
-        "quoting-style", "quote-chars", "no-quote-chars", "exclude-from", "sort",
-        "files-from", "null", "no-null", "verbatim-files-from", "no-verbatim-files-from",
-        "exclude-caches", "exclude-caches-under", "exclude-caches-all", "exclude-tag",
-        "exclude-tag-under", "exclude-tag-all",
+        "directory", "verbose", "recursion", "no-recursion", "hard-dereference",
+        "full-time", "utc", "numeric-owner", "keep-old-files", "skip-old-files",
+        "strip-components", "show-transformed-names", "index-file", "ignore-zeros",
+        "blocking-factor", "record-size", "starting-file", "same-order", "occurrence",
+        "exclude", "exclude-vcs", "exclude-backups", "wildcards", "no-wildcards",
+        "anchored", "no-anchored", "ignore-case", "no-ignore-case", "wildcards-match-slash",
+        "no-wildcards-match-slash", "block-number", "show-omitted-dirs", "add-file",
+        "unquote", "no-unquote", "quoting-style", "quote-chars", "no-quote-chars",
+        "exclude-from", "sort", "files-from", "null", "no-null", "verbatim-files-from",
+        "no-verbatim-files-from", "exclude-caches", "exclude-caches-under", "exclude-caches-all",
+        "exclude-tag", "exclude-tag-under", "exclude-tag-all",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

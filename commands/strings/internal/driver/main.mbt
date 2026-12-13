@@ -10,7 +10,15 @@ fn parse_radix(value : String) -> Int32? {
 
 ///|
 pub async fn run_main() -> Unit {
-  let (args, numeric) = normalize(@env.args()[1:])
+  let expanded = expand_response_files(@env.args()[1:]) catch {
+    Failure(message) => {
+      @stdio.stderr.text.write("strings: " + message + "\n")
+      @env.exit(1)
+      return
+    }
+    err => raise err
+  }
+  let (args, numeric) = normalize(expanded)
   let parsed = @cli.parse(args, option_specs()) catch {
     @cli.CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("strings: \{message}: '\{option}'\n")

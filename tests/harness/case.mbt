@@ -93,7 +93,7 @@ pub(all) struct Case {
 ///|
 pub fn decode_hex(value : String, label : String) -> Bytes raise Failure {
   @hex.decode(value) catch {
-    @hex.Malformed(_) => {
+    @hex.Malformed::_ => {
       guard value.length() % 2 == 0 else { fail("\{label}: odd hex length") }
       let digits = value.iter().take_while(c => c.is_ascii_hexdigit()).count()
       fail("\{label}: invalid hex at offset \{digits / 2 * 2}")

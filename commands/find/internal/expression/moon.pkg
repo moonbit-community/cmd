@@ -1,8 +1,20 @@
 import {
+  "cli/find/internal/filesystem",
   "cli/core/fsops",
+  "cli/core/bytere",
+  "cli/core/textwidth",
+  "cli/core/quoting",
+  "cli/core/platform",
+  "moonbitlang/async",
+  "moonbitlang/core/env",
+  "moonbitlang/x/path",
+  "cli/core/time_zone",
+  "moonbitlang/x/time",
   "cli/core/fswalk",
+  "moonbitlang/x/fs" @xfs,
   "cli/core/numfmt",
   "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
 }
 

@@ -14,6 +14,21 @@ pub fn compile_utf8(
   extended~ : Bool,
   ignore_case~ : Bool,
 ) -> Utf8Pattern raise {
+  compile_scalars(
+    patterns,
+    Grammar::record(extended, false, true),
+    fixed,
+    ignore_case,
+  )
+}
+
+///|
+fn compile_scalars(
+  patterns : Array[String],
+  grammar : Grammar,
+  fixed : Bool,
+  ignore_case : Bool,
+) -> Utf8Pattern raise PatternError {
   let sets = []
   let regular = []
   let captures = []
@@ -21,12 +36,11 @@ pub fn compile_utf8(
     let parser : Parser = {
       source: pattern,
       scalar_sets: Some(sets),
-      extended,
-      emacs: false,
-      grep_syntax: true,
+      grammar,
       ignore_case,
       index: 0,
-      closed: [],
+      groups: 0,
+      available: 0,
       backreferences: false,
       depth: 0,
     }
@@ -48,7 +62,7 @@ pub fn compile_utf8(
       captures.push(Pattern::{
         program,
         entry,
-        groups: parser.closed.length(),
+        groups: parser.groups,
         backreferences: true,
         ignore_case,
         literal: None,

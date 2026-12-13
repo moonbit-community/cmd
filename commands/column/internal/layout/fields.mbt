@@ -49,6 +49,7 @@ fn Separator::next_field(
   self : Separator,
   data : BytesView,
   from : Int32,
+  column : Int32,
 ) -> FieldSpan {
   let mut start = from
   for i = from; i < data.length(); {
@@ -61,6 +62,14 @@ fn Separator::next_field(
     }
     if separator {
       if self.preserve_empty || i > start {
+        if column + 1 == self.limit {
+          return {
+            start,
+            end: data.length(),
+            next: data.length() + 1,
+            present: true,
+          }
+        }
         return { start, end: i, next: i + len, present: true, }
       }
       start = i + len
@@ -80,9 +89,9 @@ pub fn Separator::table_fields(
   data : BytesView,
 ) -> Array[Field] {
   let fields : Array[Field] = []
-  for span = self.next_field(data, 0)
+  for span = self.next_field(data, 0, 0)
       span.present
-      span = self.next_field(data, span.next) {
+      span = self.next_field(data, span.next, fields.length()) {
     let field = data[span.start:span.end]
     fields.push({ data: field, width: table_width(field, self.profile), })
   }

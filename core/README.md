@@ -4,7 +4,7 @@ Shared MoonBit libraries for command parsing, byte streams, filesystem access,
 HTTP transport and command-language execution.
 The `archivefs` package can enumerate portable input paths in sorted or filesystem order without reading their contents. Each operand can set recursion and exclude entries before traversal. The package can extract regular files by basename and report which outputs it created. It validates the original member paths before writing.
 
-Archive collection can preserve relative source spellings and report missing operands individually. In that mode, repeated references to one regular-file path produce a hard-link member pointing to its first archived name.
+Archive collection can preserve relative source spellings and report missing operands individually. In that mode, repeated references to one regular-file path produce a hard-link member pointing to its first archived name. Pass `hard_dereference=true` to read and store each occurrence independently.
 The `blocksize` package parses GNU block units and signed byte thresholds. It rounds and formats counts across the unsigned 64-bit range.
 The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
 The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile. Wildcards can also be restricted to individual path components.
@@ -75,7 +75,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
-| bytesearch, bytere | Byte searching and the C-byte and C.UTF-8 grep regex engines. |
+| bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. Whole-string predicates support GNU findutils regex dialects. |
 | archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |
 | zip_glob | Info-ZIP member patterns for selection and unmatched-pattern diagnostics. |
 | textwidth | Incremental UTF-8 decoding, scalar cell widths, horizontal blanks and tab-stop lists. |

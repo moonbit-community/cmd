@@ -11,7 +11,10 @@ async fn filesystem_predicate_control(
   stderr~ : String = "",
   oracle_image? : String,
 ) -> Unit {
-  let actual = scenario_run(work, root, command, args, cwd=work)
+  let actual = scenario_run(work, root, command, args, cwd=work, extra_env={
+    "LC_ALL": "C",
+    "LANG": "C",
+  })
   filesystem_record(observation_path, observations, {
     "phase": "predicate",
     "command": command,

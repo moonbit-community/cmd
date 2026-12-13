@@ -45,7 +45,9 @@ Wide encodings extract printable ASCII characters stored in 16- or 32-bit units.
 
 `-d` scans initialized, loadable sections of ELF and Intel PE/COFF objects, Intel HEX, Motorola S-records and Tektronix extended hex. Each section starts a new string. ELF and PE/COFF offsets are file offsets. Intel HEX and S-record offsets start at the first encoded record of each section. Tektronix offsets start at zero for each section. Unrecognized inputs and files without a readable data section are scanned as raw bytes. Stdin always uses raw scanning. Use `-a` to scan entire files or a standalone `-` to switch the following files to raw scanning.
 
-`-T FORMAT` selects the input target and takes precedence over `GNUTARGET`. The binary target scans one section spanning the file. MoonX supports the built-in readers above. Target-specific BFD plugins and response-file argument expansion are outside this profile.
+`-T FORMAT` selects the input target and takes precedence over `GNUTARGET`. The binary target scans one section spanning the file. MoonX supports the built-in readers above. External BFD plugins require a target-specific reader.
+
+`strings @args` reads options and input names from a UTF-8 response file. For example, a file containing `-n 3 -f "first file"` selects runs of at least three characters and prefixes them with the filename. Use quotes or a backslash to include spaces. Nested `@file` paths resolve from the working directory. An unreadable list leaves its `@name` argument literal. An `@` argument naming a directory, or the 2,000th `@` argument, ends the command with status 1.
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 

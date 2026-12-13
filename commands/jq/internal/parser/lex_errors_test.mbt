@@ -24,13 +24,8 @@ test "lex: error - invalid escape" {
 }
 
 ///|
-test "lex: error - unexpected character" {
-  try @parser.lex("@") catch {
-    UnexpectedChar(_, _) => fail("did not expect UnexpectedChar error")
-    _ => debug_inspect(false, content="false")
-  } noraise {
-    _ => debug_inspect(false, content="false")
-  }
+test "a bare format marker is distinct from a named format" {
+  assert_true(@parser.lex("@ @json") is [TAt, TFormat("json"), TEof])
 }
 
 ///|

@@ -1,6 +1,6 @@
 name = "cli/core"
 
-version = "0.11.60"
+version = "0.11.62"
 
 readme = "README.md"
 

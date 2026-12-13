@@ -3,8 +3,13 @@ fn Snapshot::test_row(
   snapshot : Snapshot,
   line : String,
   separator : Bytes,
-) -> @layout.Row {
-  snapshot.table_row(@utf8.encode(line)[:], separator, None)
+) -> @layout.Row raise Failure {
+  let table = @layout.Table::new(
+    snapshot.widths,
+    @layout.TableOptions::new(),
+    profile=snapshot.profile,
+  )
+  snapshot.table_row(table, @utf8.encode(line)[:], separator, None)
 }
 
 ///|
@@ -100,7 +105,7 @@ async test "column table batches cross cached data pages and index eviction" {
   })
   assert_eq(table(lines, Some(":"), ""), table_reference(lines, Some(":"), ""))
   assert_eq(table([], None, "  "), "")
-  assert_eq(table(["", ""], None, "  "), "\n\n")
+  assert_eq(table(["", ""], None, "  "), "")
 }
 
 ///|
@@ -117,7 +122,7 @@ async test "column table batching propagates partial output failure without repl
     with_snapshot(table=true, separator=Some(":"), snapshot => {
       snapshot.append(line, separator=Some(":"))
       snapshot.finish()
-      snapshot.render_table(output, "  ")
+      snapshot.render_table(output, "  ") |> ignore
       false
     })
     |> ignore
@@ -153,7 +158,7 @@ async test "column table renders completed records after input failure" {
         _ => fail("must preserve input failure")
       }
       snapshot.finish()
-      snapshot.render_table(writer, "  ")
+      snapshot.render_table(writer, "  ") |> ignore
       false
     })
   })

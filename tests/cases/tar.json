@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.16\n",
+      "expected_stdout_text": "tar 0.1.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -316,7 +316,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
       "expected_stderr_text": ""
     },
     {
@@ -103087,6 +103087,412 @@
       "expected_status": 0,
       "expected_stdout_text": "alpha\n",
       "expected_stderr_text": "a\n"
+    },
+    {
+      "id": "upstream-tar-hard-dereference-repeated-operand",
+      "command": "tar",
+      "args": [
+        "--hard-dereference",
+        "-cf",
+        "out.tar",
+        "one",
+        "one"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_hex": "410042"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "hard-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            },
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-hard-dereference-global-after-operands",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "one",
+        "./one",
+        "--hard-dereference"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_hex": "410042"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "hard-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "one\n./one\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            },
+            {
+              "path": "./one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-hard-dereference-hardlinked-names",
+      "command": "tar",
+      "args": [
+        "-cf",
+        "out.tar",
+        "--hard-dereference",
+        "two",
+        "one",
+        "two"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_hex": "410042"
+        },
+        {
+          "path": "two",
+          "kind": "hardlink",
+          "target": "one"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "hard-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "two",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            },
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            },
+            {
+              "path": "two",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            }
+          ]
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-tar-hard-dereference-recursion-and-files-from",
+      "command": "tar",
+      "args": [
+        "-cf",
+        "out.tar",
+        "dir",
+        "--hard-dereference",
+        "-T",
+        "names"
+      ],
+      "files": [
+        {
+          "path": "dir/empty",
+          "content_text": ""
+        },
+        {
+          "path": "names",
+          "content_text": "dir/empty\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "hard-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "dir/empty",
+              "typeflag": "0",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "dir/empty",
+              "typeflag": "0",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-hard-dereference-same-name-across-directories",
+      "command": "tar",
+      "args": [
+        "cf",
+        "out.tar",
+        "--hard-dereference",
+        "-C",
+        "d1",
+        "one",
+        "-C",
+        "../d2",
+        "one",
+        "-C",
+        "../d1",
+        "one"
+      ],
+      "files": [
+        {
+          "path": "d1/one",
+          "content_hex": "410042"
+        },
+        {
+          "path": "d2/one",
+          "content_text": "XY"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "hard-dereference"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            },
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "5859"
+            },
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-hard-dereference-default-link-header",
+      "command": "tar",
+      "args": [
+        "-cf",
+        "out.tar",
+        "one",
+        "./one"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_hex": "410042"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "create"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "size_bytes": "10240",
+          "tar_records": [
+            {
+              "path": "one",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "410042"
+            },
+            {
+              "path": "./one",
+              "typeflag": "1",
+              "size": 0,
+              "link": "one",
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-hard-dereference-unknown-value",
+      "command": "tar",
+      "args": [
+        "--hard-dereference=yes",
+        "-cf",
+        "out.tar",
+        "one"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_hex": "410042"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "normalizations": [],
+      "coverage": [
+        "hard-dereference"
+      ],
+      "expected_status": 64,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: option '--hard-dereference' doesn't allow an argument\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
     }
   ]
 }

@@ -60,15 +60,27 @@ pub fn compile(
   grep_syntax~ : Bool = false,
   ignore_case~ : Bool = false,
 ) -> Pattern raise {
+  compile_bytes(
+    pattern,
+    Grammar::record(extended, emacs, grep_syntax),
+    ignore_case,
+  )
+}
+
+///|
+fn compile_bytes(
+  pattern : String,
+  grammar : Grammar,
+  ignore_case : Bool,
+) -> Pattern raise PatternError {
   let parser = Parser::{
     source: pattern,
     scalar_sets: None,
-    extended,
-    emacs,
-    grep_syntax,
+    grammar,
     ignore_case,
     index: 0,
-    closed: [],
+    groups: 0,
+    available: 0,
     backreferences: false,
     depth: 0,
   }
@@ -95,7 +107,7 @@ pub fn compile(
     empty_next,
     original_nodes,
     entry,
-    groups: parser.closed.length(),
+    groups: parser.groups,
     backreferences: parser.backreferences,
     ignore_case,
     literal: tree.literal_pattern(),

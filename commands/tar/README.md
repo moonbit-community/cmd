@@ -31,6 +31,7 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `-v`, `--verbose` | List processed members; repeat for stored metadata. |
 | `--recursion` | Descend into selected directories. |
 | `--no-recursion` | Select directory entries without their descendants. |
+| `--hard-dereference` | Store each hard-linked file with its own contents. |
 | `--full-time` | Include seconds in verbose listing times. |
 | `--utc` | Select detailed listings with UTC timestamps. |
 | `--numeric-owner` | Print numeric user and group IDs. |
@@ -119,6 +120,6 @@ Member operands match the original archive names. `--strip-components=N` removes
 
 The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 
-Archives use UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. Creation stores repeated references to the same regular-file path as hard-link headers. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
+Archives use UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md).

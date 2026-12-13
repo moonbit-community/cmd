@@ -7,10 +7,13 @@ Arrange text into columns or a table through MoonX.
 ```sh
 moonx cli/column -t input.txt
 
-moonx cli/column -t -s : records.txt
+moonx cli/column -t -s : -N Name,Count -R Count records.txt
+moonx cli/column -J -s : -N Name,Count -n inventory records.txt
+moonx cli/column -J -s : -C name=Item -C name=Count,json=number records.txt
+moonx cli/column -N ID,Parent,Name -r Name -i ID -p Parent -H ID,Parent nodes.txt
 ```
 
-Read files or stdin. Table mode splits fields; grid mode arranges entries using the selected output width.
+Read files or stdin. Grid mode arranges entries using the selected output width. In table mode, `-l 2` keeps the remainder of each line in the second field, including its original separators.
 
 ## Common options
 
@@ -22,9 +25,28 @@ Read files or stdin. Table mode splits fields; grid mode arranges entries using 
 | `-t`, `--table` | create a table |
 | `-s VALUE`, `--separator VALUE` | table delimiters (default: space and TAB) |
 | `-o VALUE`, `--output-separator VALUE` | Set the table column separator. Default: `"  "`. |
-| `-c VALUE`, `--output-width VALUE` | output width (default: COLUMNS or 80) |
+| `-c VALUE`, `--output-width VALUE`, `--columns VALUE` | output width (default: COLUMNS or 80) |
 | `-x`, `--fillrows` | fill rows before columns |
-| `--help` | Show help. |
+| `-J`, `--json` | Write the named columns as a JSON table. |
+| `-n VALUE`, `--table-name VALUE` | Set the JSON table name (default: table). |
+| `-C VALUE`, `--table-column VALUE` | Define one column with a comma-separated list of attributes. |
+| `-N VALUE`, `--table-columns VALUE` | Name the table columns in input order. |
+| `-d`, `--table-noheadings` | Omit the heading row. |
+| `-l VALUE`, `--table-columns-limit VALUE` | Keep the rest of each line in the Nth field. |
+| `-H VALUE`, `--table-hide VALUE` | Hide selected columns. |
+| `-R VALUE`, `--table-right VALUE` | Right-align selected columns. |
+| `-O VALUE`, `--table-order VALUE` | Move the listed columns to the front. |
+| `-T VALUE`, `--table-truncate VALUE` | Truncate selected columns to their allotted width. |
+| `-E VALUE`, `--table-noextreme VALUE` | Ignore unusually wide cells when sizing selected columns. |
+| `-W VALUE`, `--table-wrap VALUE` | Wrap selected columns across output lines. |
+| `-m`, `--table-maxout` | Fill the available output width with padding. |
+| `-r VALUE`, `--tree VALUE` | Show the parent-child hierarchy in this column. |
+| `-i VALUE`, `--tree-id VALUE` | Use this column as the row identifier. |
+| `-p VALUE`, `--tree-parent VALUE` | Use this column as the parent identifier. |
+| `-e`, `--table-header-repeat` | Repeat the headings on each page of a text table. |
+| `-L`, `--keep-empty-lines`, `--table-empty-lines` | Keep blank input lines. |
+| `-h`, `--help` | Show help. |
+| `-V` | Show the util-linux compatibility version. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
@@ -35,6 +57,13 @@ Use `--help` for the complete option list.
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - UTF-8 locales display Unicode text and accept Unicode separators. Malformed bytes use hexadecimal escapes.
-- Automatic terminal-width detection and the complete util-linux table grammar are unavailable. Large input may use temporary spool files.
+- `-H`, `-R`, `-O`, `-T`, `-W` and `-E` accept column names and one-based positions. For column flags, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
+- Use `-C` once per input column to set properties such as `name=`, `right`, `trunc`, `wrap`, `hidden`, `width=` and `strictwidth`. Widths below one are fractions of the output width. `-N` names all columns in one argument.
+- JSON lowercases ASCII letters in keys. String values default to `null` for missing and empty fields. `json=number` emits the field verbatim, so provide valid JSON numbers. `json=boolean` reads empty values and values starting with `0`, `N` or `n` as false. Supply a name for every JSON field or hide unnamed columns with `-H -`.
+- `-V` prints the util-linux compatibility version. `--version` prints the package version.
+- Trees match parent and row IDs across all input files. Roots and siblings retain input order. Unmatched parents produce roots, and links that would create a cycle are skipped. JSON nests descendants in a `children` array.
+- `-e` repeats headings in flat text tables after `LINES` lines of data (default 24). `-c unlimited` disables repetition for redirected output.
+- `-c` sets the output width in screen cells (default `COLUMNS` or 80). In a narrow table, `-T` truncates selected cells and `-W` continues them on following lines. `-E` lets unusually long values occupy less column space while keeping their text. By default this applies to the last visible input column.
+- `-m` distributes spare space across columns and pads the final field. `-c unlimited` keeps natural widths. Large inputs use temporary spool files.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

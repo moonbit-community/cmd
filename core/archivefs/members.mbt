@@ -354,12 +354,18 @@ pub async fn collect(
   on_operand? : (Int32, Int32) -> Unit,
   inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries,
   preserve_names~ : Bool = false,
+  hard_dereference~ : Bool = false,
   order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
 ) -> Array[Member] {
   let members = []
   let mut remaining = MAX_BYTES
-  let first_names : Map[String, String] = Map([])
+  let first_names : Map[String, String]? = if preserve_names &&
+    !hard_dereference {
+    Some(Map([]))
+  } else {
+    None
+  }
   let report : (async (String, @os_error.Kind) -> Unit)? = match missing {
     Some(on_missing) =>
       Some((path, kind) => on_missing(members.length(), path, kind))
@@ -386,7 +392,7 @@ pub async fn collect(
           content: Directory,
         })
       } else {
-        if preserve_names && first_names.get(source) is Some(first) {
+        if first_names is Some(names) && names.get(source) is Some(first) {
           members.push({ name, content: HardLink(first), })
           return
         }
@@ -394,8 +400,8 @@ pub async fn collect(
         defer file.close()
         let data = read_bounded(file, remaining)
         remaining -= data.length()
-        if preserve_names {
-          first_names[source] = name
+        if first_names is Some(names) {
+          names[source] = name
         }
         members.push({ name, content: Regular(data[:]), })
       }

@@ -5,10 +5,12 @@ import {
 
 import {
   "cli/core/tempio",
+  "cli/core/platform",
   "cli/core/cli",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",

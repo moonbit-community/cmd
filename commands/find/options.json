@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [PATH...] [EXPRESSION]\n{{help:iname:0}}\n{{help:ipath:0}}\n{{help:printf:0}}\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\nDirectory names are read only for descent or an evaluated -empty; stat fields precede directory reads and child effects.\nActions execute at their expression position; -delete with -prune requires explicit -depth.\n{{help:exec:0}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [-H] [-L] [-P] [-OLEVEL] [-D FLAGS] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:optimization:0}}\n{{help:debug:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:context:0}}\n{{help:samefile:0}}\n{{help:lname:0}}\n{{help:ilname:0}}\n  Other patterns that need stored link text fail on symbolic links and skip the remaining expression for that entry.\n{{help:inum:0}}\n{{help:fstype:0}}\n{{help:xdev:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n{{help:regextype:0}}\n{{help:regex:0}}\n{{help:iregex:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n  On Linux with procfs, %F prints the filesystem type, %D the device number and %i the inode.\n  Inodes require a readable file or directory. Failed inode or mount comparisons skip the remaining expression for that entry.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a date, a clock time or relative intervals.\n  Examples include 2000-01-01T00:00Z, 31 Dec 1999, yesterday 12:00 and 2 weeks ago.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\n{{help:ok:0}}\n{{help:execdir:0}}\n{{help:okdir:0}}\n{{help:execdir:1}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -17,14 +17,45 @@
     "writable",
     "executable",
     "xtype",
+    "samefile",
     "iname",
     "ipath",
     "printf",
-    "quit"
+    "quit",
+    "files0-from",
+    "fprint",
+    "fprint0",
+    "fprintf",
+    "physical",
+    "arguments",
+    "logical",
+    "follow",
+    "noleaf",
+    "ignore-readdir-race",
+    "noignore-readdir-race",
+    "warn",
+    "nowarn",
+    "daystart",
+    "ok",
+    "execdir",
+    "okdir",
+    "regex",
+    "iregex",
+    "regextype",
+    "optimization",
+    "context",
+    "debug",
+    "lname",
+    "ilname",
+    "inum",
+    "fstype",
+    "xdev"
   ],
   "readme_options": [
     "name",
     "type",
+    "xtype",
+    "samefile",
     "maxdepth",
     "print",
     "print0",
@@ -32,7 +63,35 @@
     "version",
     "iname",
     "printf",
-    "quit"
+    "quit",
+    "files0-from",
+    "fprint",
+    "fprint0",
+    "fprintf",
+    "physical",
+    "arguments",
+    "logical",
+    "follow",
+    "noleaf",
+    "ignore-readdir-race",
+    "noignore-readdir-race",
+    "warn",
+    "nowarn",
+    "daystart",
+    "ok",
+    "execdir",
+    "okdir",
+    "regex",
+    "iregex",
+    "regextype",
+    "optimization",
+    "context",
+    "debug",
+    "lname",
+    "ilname",
+    "inum",
+    "fstype",
+    "xdev"
   ],
   "options": [
     {
@@ -62,9 +121,12 @@
         "-type"
       ],
       "value": "required",
-      "description": "Test entry type, emptiness or size.",
+      "description": "Match any listed entry type (b,c,d,f,l,p,s).",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s."
+      ]
     },
     {
       "name": "xtype",
@@ -72,9 +134,25 @@
         "-xtype"
       ],
       "value": "required",
-      "description": "Test entry type, emptiness or size.",
+      "description": "Test the target type of a physical link or the link type when following it.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l."
+      ]
+    },
+    {
+      "name": "samefile",
+      "aliases": [
+        "-samefile"
+      ],
+      "value": "required",
+      "description": "Match the filesystem identity of the reference file, including hard links.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -samefile FILE  Match entries with the same filesystem identity as FILE."
+      ]
     },
     {
       "name": "empty",
@@ -165,7 +243,7 @@
         "-newer"
       ],
       "value": "required",
-      "description": "Compare timestamps; X/Y support a, c and m.",
+      "description": "Compare a, c or m timestamps against a reference file, or use Y=t for a time literal.",
       "repeatable": true,
       "allow_attached": false
     },
@@ -195,7 +273,7 @@
         "-newerXY"
       ],
       "value": "required",
-      "description": "Compare timestamps; X/Y support a, c and m.",
+      "description": "Compare access, status-change or modification times against a reference file or a literal time with Y=t.",
       "repeatable": true,
       "allow_attached": false
     },
@@ -436,11 +514,11 @@
         "-printf"
       ],
       "value": "required",
-      "description": "Write the requested fields and escapes without adding a newline.",
+      "description": "Write path, type, size, depth, file times and byte escapes without adding a newline.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y or %s with text and byte escapes."
+        "  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes."
       ]
     },
     {
@@ -454,6 +532,372 @@
       "allow_attached": false,
       "help_lines": [
         "  -quit  Stop traversing and flush pending batches."
+      ]
+    },
+    {
+      "name": "files0-from",
+      "aliases": [
+        "-files0-from"
+      ],
+      "value": "required",
+      "description": "Read NUL-separated starting points from FILE or standard input (-).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-)."
+      ]
+    },
+    {
+      "name": "fprint",
+      "aliases": [
+        "-fprint"
+      ],
+      "value": "required",
+      "description": "Write matched paths and newlines to FILE.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fprint FILE  Write matched paths and newlines to FILE."
+      ]
+    },
+    {
+      "name": "fprint0",
+      "aliases": [
+        "-fprint0"
+      ],
+      "value": "required",
+      "description": "Write matched paths and NUL bytes to FILE.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fprint0 FILE  Write matched paths and NUL bytes to FILE."
+      ]
+    },
+    {
+      "name": "fprintf",
+      "aliases": [
+        "-fprintf"
+      ],
+      "value": "adapter",
+      "description": "Write the same formatted fields as -printf to FILE.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE."
+      ]
+    },
+    {
+      "name": "physical",
+      "aliases": [
+        "-P"
+      ],
+      "value": "none",
+      "description": "Use physical traversal, treating symbolic links as entries (default).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -P  Use physical traversal, treating symbolic links as entries (default)."
+      ]
+    },
+    {
+      "name": "arguments",
+      "aliases": [
+        "-H"
+      ],
+      "value": "none",
+      "description": "Follow symbolic links used as starting points.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -H  Follow symbolic links used as starting points."
+      ]
+    },
+    {
+      "name": "logical",
+      "aliases": [
+        "-L"
+      ],
+      "value": "none",
+      "description": "Follow symbolic links throughout traversal.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -L  Follow symbolic links throughout traversal."
+      ]
+    },
+    {
+      "name": "follow",
+      "aliases": [
+        "-follow"
+      ],
+      "value": "none",
+      "description": "Follow links during traversal and in subsequent reference operands.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -follow  Follow links during traversal and in subsequent reference operands."
+      ]
+    },
+    {
+      "name": "noleaf",
+      "aliases": [
+        "-noleaf"
+      ],
+      "value": "none",
+      "description": "Traverse directories without relying on link counts.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -noleaf  Traverse directories without relying on link counts."
+      ]
+    },
+    {
+      "name": "ignore-readdir-race",
+      "aliases": [
+        "-ignore_readdir_race"
+      ],
+      "value": "none",
+      "description": "Ignore missing entries during deferred stat and treat a missing deletion as successful.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful."
+      ]
+    },
+    {
+      "name": "noignore-readdir-race",
+      "aliases": [
+        "-noignore_readdir_race"
+      ],
+      "value": "none",
+      "description": "Report entries that disappear before stat or deletion (default).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -noignore_readdir_race  Report entries that disappear before stat or deletion (default)."
+      ]
+    },
+    {
+      "name": "warn",
+      "aliases": [
+        "-warn"
+      ],
+      "value": "none",
+      "description": "Enable warnings for following arguments.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -warn  Warn about later global options and name patterns containing a slash."
+      ]
+    },
+    {
+      "name": "nowarn",
+      "aliases": [
+        "-nowarn"
+      ],
+      "value": "none",
+      "description": "Silence subsequent optional warnings.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -nowarn  Disable subsequent optional warnings."
+      ]
+    },
+    {
+      "name": "daystart",
+      "aliases": [
+        "-daystart"
+      ],
+      "value": "none",
+      "description": "Measure subsequent file ages from the current local day.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests."
+      ]
+    },
+    {
+      "name": "execdir",
+      "aliases": [
+        "-execdir"
+      ],
+      "value": "adapter",
+      "description": "Run a command in the containing directory, individually or in batches.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.",
+        "  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name."
+      ]
+    },
+    {
+      "name": "okdir",
+      "aliases": [
+        "-okdir"
+      ],
+      "value": "adapter",
+      "description": "Ask before running each command in the containing directory.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory."
+      ]
+    },
+    {
+      "name": "ok",
+      "aliases": [
+        "-ok"
+      ],
+      "value": "adapter",
+      "description": "Prompt for confirmation before running a command for each match.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response."
+      ]
+    },
+    {
+      "name": "regex",
+      "aliases": [
+        "-regex"
+      ],
+      "value": "required",
+      "description": "Match the complete path with a regular expression.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -regex PATTERN  Match the complete displayed path using the current regular expression syntax."
+      ]
+    },
+    {
+      "name": "iregex",
+      "aliases": [
+        "-iregex"
+      ],
+      "value": "required",
+      "description": "Match the complete path with a case-insensitive regular expression.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -iregex PATTERN  Match the complete displayed path ignoring case."
+      ]
+    },
+    {
+      "name": "regextype",
+      "aliases": [
+        "-regextype"
+      ],
+      "value": "required",
+      "description": "Select the GNU regular expression syntax for subsequent tests.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -regextype TYPE  Select the syntax for later -regex and -iregex tests."
+      ]
+    },
+    {
+      "name": "optimization",
+      "aliases": [
+        "-O"
+      ],
+      "value": "adapter",
+      "description": "Set the optimization level with -OLEVEL before any starting paths.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -OLEVEL       Select expression optimization (0 to 65535, default 1)."
+      ]
+    },
+    {
+      "name": "context",
+      "aliases": [
+        "-context"
+      ],
+      "value": "required",
+      "description": "Report that SELinux label matching is unavailable in the MoonX profile.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -context PATTERN  Report that SELinux label matching is unavailable."
+      ]
+    },
+    {
+      "name": "lname",
+      "aliases": [
+        "-lname"
+      ],
+      "value": "required",
+      "description": "Match remaining symbolic links with '*'. Other patterns can require unavailable link text.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -lname PATTERN  Use '*' for symbolic links under the selected link mode. An empty pattern never matches."
+      ]
+    },
+    {
+      "name": "ilname",
+      "aliases": [
+        "-ilname"
+      ],
+      "value": "required",
+      "description": "Accept the same limited target patterns as -lname for case-insensitive matching.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ilname PATTERN  Case-insensitive form with the same limits as -lname."
+      ]
+    },
+    {
+      "name": "inum",
+      "aliases": [
+        "-inum"
+      ],
+      "value": "required",
+      "description": "Match the inode of a readable file or directory on Linux with procfs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -inum [+|-]N  Match inode N, a larger inode (+) or a smaller inode (-) on Linux with procfs."
+      ]
+    },
+    {
+      "name": "fstype",
+      "aliases": [
+        "-fstype"
+      ],
+      "value": "required",
+      "description": "Match a filesystem type by name on Linux with procfs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fstype TYPE  Match the filesystem type on Linux with procfs."
+      ]
+    },
+    {
+      "name": "xdev",
+      "aliases": [
+        "-xdev",
+        "-mount"
+      ],
+      "value": "none",
+      "description": "Stay on each starting device during descent on Linux with procfs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -xdev, -mount  Visit other devices' mount points without descending into them (Linux with procfs)."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "-D"
+      ],
+      "value": "required",
+      "description": "Trace expressions, optimization, success rates, traversal, metadata, time or child processes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -D FLAGS      Combine tree, opt, rates, search, stat, time and exec with commas. Use all or help."
       ]
     }
   ],

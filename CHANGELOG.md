@@ -12,6 +12,67 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-13
+
+- Development `jq` and `jqlog` reject a bare `@` when compiling a filter.
+
+- Development `find` skips later actions on an entry when its inode or mount data cannot be read.
+
+- Development `find` accepts English months, slash dates, clock times, fixed zone abbreviations and compound relative times with `-newerXt`.
+
+- Development `find` evaluates `-lname` and `-ilname` when link text is unnecessary and validates operands before reporting missing metadata.
+
+- Development `find` displays expression trees, optimizer decisions and predicate success rates with `-D tree,opt,rates`.
+
+- Development `find` supports `-inum`, `-fstype`, `-xdev`, `-mount` and `%i`, `%F`, `%D` on Linux with procfs.
+
+- Development `find` retries failed child lookups when a later test needs the entry type or metadata and reports the error once per visit.
+
+- Development `find -D` traces traversal, metadata lookups, the initial day boundary and child processes.
+
+- Development `find` formats unavailable birth times and empty link targets on ordinary files in `-printf` and `-fprintf`.
+
+- Development `find` runs `-execdir` and `-okdir` in the containing directory and batches consecutive siblings for `-execdir … {} +`.
+
+## 2026-12-08
+
+- Support `find -newerat`, `-newerct` and `-newermt` time operands and match GNU diagnostics for missing operands and unavailable birth-time selectors.
+
+- Match the SELinux-disabled GNU `find` profile for `-context` and formatted `%Z` fields.
+
+- Add GNU `find -OLEVEL` expression ordering, including its effect on vanished entries and on pure comma expressions.
+
+- Development `find` checks trailing-slash path patterns against command-line roots using the selected case sensitivity.
+
+- Development `find` implements the access, status-change and modification time directives in `-printf` and `-fprintf`, including GNU format warnings.
+
+- Development `find` adds `-regex`, `-iregex` and positional `-regextype` with GNU syntax and byte/UTF-8 matching.
+
+- Development `find` implements `-ok` confirmation and matches GNU diagnostics for `-exec` command terminators and conflicting `-delete` and `-prune`.
+
+- Development `find -daystart` uses the local midnight boundary for subsequent time predicates.
+
+- Development `find` implements `-warn` and `-nowarn` and checks the decimal grammar and range for `-mindepth` and `-maxdepth`.
+
+- Development `find` supports `-ignore_readdir_race` and `-noignore_readdir_race` and observes metadata changes made by earlier actions on listed files.
+
+- Development `find -samefile` compares filesystem identities, including hard links, and honors the selected link mode for its reference file.
+
+- Development `find` supports `-H`, `-L`, `-follow` and the `%Y` target type. Traversal preserves directory enumeration order and diagnoses ancestor cycles.
+
+- Development `find -type` and `-xtype` accept comma-separated file types and diagnose invalid or repeated entries. Failed deletions report the path and filesystem reason.
+
+- Development `find` supports comma-separated expressions, `-P` and `-noleaf`, and prints matching entries when `-quit` is skipped and no output action is present.
+
+- Development `find` reads NUL-separated starting points with `-files0-from` and writes matches to named files with `-fprint`, `-fprint0` and `-fprintf`.
+
+- Development `column -C` defines individual columns, including width hints, formatting attributes and JSON types.
+- Development `column` supports width-dependent truncation, wrapping, outlier selection and full-width padding in text tables.
+- Development `column` renders ID-based trees in text and JSON and repeats flat table headings at page boundaries.
+- Development `column` supports named text and JSON tables, column selection and alignment, limits on field splitting and preservation of blank lines.
+- Development `strings` expands nested Binutils response files with quoted arguments and line continuations.
+- Development `tar --hard-dereference` stores the contents of each hard-linked or repeated input file.
+
 ## 2026-12-06
 
 - CI attributes case and option inventory changes to their commands and can reuse a verified comparison baseline on subsequent PR pushes. Fixture setup reuses binary inputs and fixed-time operations across independent work directories.

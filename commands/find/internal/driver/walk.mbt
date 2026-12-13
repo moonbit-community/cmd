@@ -32,7 +32,9 @@ async fn DirectoryVisit::names(
   } catch {
     @os_error.OSError(_) as error => {
       self.state = Failed
-      @stdio.stderr.write("find: '\{self.path}': \{find_os_message(error)}\n")
+      @stdio.stderr.write(
+        "find: \{@quoting.locale_word(self.path)}: \{find_os_message(error)}\n",
+      )
       None
     }
     error => raise error
@@ -40,111 +42,276 @@ async fn DirectoryVisit::names(
 }
 
 ///|
-fn push_children(
-  stack : Array[(String, Int32, Entry?)],
-  path : String,
-  depth : Int32,
-  entries : Array[String],
-) -> Unit {
-  entries.sort_by((left, right) => left.lexical_compare(right))
-  for index = entries.length(); index > 0; index = index - 1 {
-    stack.push((join_path(path, entries[index - 1]), depth + 1, None))
+async fn Entry::is_empty(self : Entry) -> Bool {
+  if self.kind == Some(Regular) {
+    return self.byte_size() == Some(0L)
+  }
+  guard self.kind == Some(Directory) else { return false }
+  let directory : DirectoryVisit = match self.directory {
+    Some(visit) => visit
+    // An earlier action may have replaced a listed file with a directory.
+    None =>
+      {
+        path: self.path,
+        read: path => @fswalk.read_directory(path),
+        state: Unread,
+      }
+  }
+  match directory.names(fresh=true) {
+    Some(names) => names.is_empty()
+    None => {
+      self.failed = true
+      false
+    }
   }
 }
 
 ///|
+priv enum Visit {
+  New(@fs.FileKind?)
+  Post(Entry)
+}
+
+///|
+async fn push_children(
+  stack : Array[(String, Int32, Visit)],
+  path : String,
+  depth : Int32,
+  entries : Array[String],
+  remember_kinds : Bool,
+) -> Unit {
+  for index = entries.length(); index > 0; index = index - 1 {
+    let child = join_path(path, entries[index - 1])
+    // A child process can replace a sibling between visits. Preserve the
+    // directory-entry type before handing control to those actions.
+    let kind = if remember_kinds {
+      Some(@fs.kind(child, follow_symlink=false)) catch {
+        @os_error.OSError(_) => None
+        err => raise err
+      }
+    } else {
+      None
+    }
+    stack.push((child, depth + 1, New(kind)))
+  }
+}
+
+///|
+async fn Entry::read(
+  path : String,
+  root : String,
+  depth : Int32,
+  hint : @fs.FileKind?,
+  parser : Parser,
+  debug : FindDebug,
+  needs : MetadataNeeds,
+  read_directory : async (String) -> Array[String],
+) -> Entry {
+  let lookup = find_lookup_path(path)
+  let follows_links = parser.links.follows(depth)
+  let mut failed = false
+  let mut followed_link = false
+  let kind = try {
+    let physical = match hint {
+      Some(kind) => kind
+      None => @fs.kind(lookup, follow_symlink=false)
+    }
+    if follows_links && physical == SymLink {
+      followed_link = true
+      Some(@fs.kind(lookup)) catch {
+        @os_error.OSError(_) as err if err.is_ENOENT() =>
+          Some(@fs.kind(lookup, follow_symlink=false))
+        err => raise err
+      }
+    } else {
+      Some(physical)
+    }
+  } catch {
+    @os_error.OSError(_) as err if depth > 0 && !is_link_loop(err) => {
+      debug.lookup_error(path, depth, follows_links, err)
+      if !(parser.ignore_race && err.is_ENOENT()) {
+        @stdio.stderr.write(
+          "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
+        )
+        failed = true
+      }
+      // Pathname tests can still match. A predicate needing a type or stat
+      // retries the lookup, including the lstat fallback for broken links.
+      None
+    }
+    err => raise err
+  }
+  let entry : Entry = {
+    path,
+    root,
+    depth,
+    lookup,
+    follows_links,
+    kind,
+    failed,
+    ignore_race: parser.ignore_race,
+    stat: Pending(needs, error_reported=failed),
+    identity: Unloaded,
+    numbers: Unloaded,
+    filesystems: parser.filesystems,
+    size: Unloaded,
+    atime: Unloaded,
+    mtime: Unloaded,
+    ctime: Unloaded,
+    directory: if kind == Some(Directory) {
+      Some({ path, read: read_directory, state: Unread, })
+    } else {
+      None
+    },
+  }
+  if needs.inode && kind is Some(Regular | Directory) {
+    // The inode describes the listed name before any actions replace it.
+    entry.load_numbers()
+  }
+  if depth == 0 || kind == Some(Directory) || (followed_link && kind is Some(_)) {
+    entry.stat = Loaded
+    entry.load_stat_fields(needs)
+  }
+  entry
+}
+
+///|
 async fn walk_find(
-  paths : Array[String],
+  roots : StartingPoints,
   parser : Parser,
   expression : Expression,
-  context : FindContext,
+  outputs : FindOutputs,
+  debug~ : FindDebug = FindDebug::new(),
   read_directory~ : async (String) -> Array[String] = path => {
     @fswalk.read_directory(path)
   },
 ) -> Bool {
-  let expression = expression.optimize()
+  let expression = expression.optimize(
+    parser.optimization,
+    implicit_print=parser.implicit_print(),
+    trace=debug.expression,
+  )
+  if debug.expression is Some(trace) && trace.tree {
+    @stdio.stderr.write(trace.output.to_string())
+  }
   let needs = expression.metadata_needs()
-  let expression : Expression = if parser.actions.is_empty() {
-    And(expression, Action(Print(false)))
-  } else {
-    expression
-  }
-  let stack : Array[(String, Int32, Entry?)] = []
-  let mut path_index = paths.length()
-  while path_index > 0 {
-    path_index -= 1
-    stack.push((paths[path_index], 0, None))
-  }
+  let skipped = no_metadata_needs()
+  let remember_kinds = parser.actions.any(action => {
+    action is Exec(_, _, ..) || (action is Delete && parser.links is Logical)
+  })
+  let stack : Array[(String, Int32, Visit)] = []
+  let ancestors : Array[(DirectoryKey, String)] = []
   let mut failed = false
   let batches : Map[Int32, FindBatch] = Map([])
+  let directory_batches : Array[FindBatch] = []
   for action in parser.actions {
-    if action is Exec(command, Some(id)) {
-      batches[id] = FindBatch::new(command)
+    if action is Exec(command, Batch(id), in_dir~) {
+      let batch = FindBatch::new(command, trace=debug.exec)
+      batches[id] = batch
+      if in_dir {
+        directory_batches.push(batch)
+      }
     }
   }
-  let evaluation : FindEvaluation = { times: context, batches, }
+  let evaluation : FindEvaluation = { outputs, batches, zone: None, debug, }
   let mut root = ""
-  while stack.pop() is Some((path, depth, previous)) {
-    if depth == 0 {
-      root = path
-    }
-    let kind = try {
-      match previous {
-        Some(entry) => Some(entry.kind)
-        None => @fsops.kind_if_exists(find_lookup_path(path))
-      }
-    } catch {
-      @os_error.OSError(_) as err => {
-        @stdio.stderr.write("find: '\{path}': \{find_os_message(err)}\n")
-        failed = true
-        continue
-      }
-      err => raise err
-    }
-    guard kind is Some(kind) else {
-      @stdio.stderr.write("find: '\{path}': No such file or directory\n")
+  let mut root_device = 0UL
+  let mut quit = false
+  let mut level = 0
+  for ;; {
+    let next = stack.pop()
+    let depth = if next is Some((_, depth, _)) { depth } else { 0 }
+    // A level change ends the group even when the next entry is skipped.
+    // Flush before a potentially blocking read of the next starting path.
+    if level != depth && !flush_batches(directory_batches.iter()) {
       failed = true
-      continue
     }
-    let directory : DirectoryVisit? = if kind == Directory {
-      Some({ path, read: read_directory, state: Unread, })
+    let (path, visit) = if next is Some((path, _, visit)) {
+      (path, visit)
     } else {
-      None
+      guard roots.next() is Some(path) else { break }
+      if level == 0 && !flush_batches(directory_batches.iter()) {
+        failed = true
+      }
+      root = path
+      (root, New(None))
     }
+    level = depth
     let in_depth = depth >= parser.min_depth && depth <= parser.max_depth
-    let entry : Entry = match previous {
-      Some(entry) => { ..entry, directory, }
-      None =>
-        {
+    let entry : Entry = match visit {
+      Post(entry) => entry
+      New(hint) => {
+        let entry = Entry::read(
           path,
           root,
           depth,
-          kind,
-          size: Unloaded,
-          atime: Unloaded,
-          mtime: Unloaded,
-          ctime: Unloaded,
-          failed: false,
-          directory,
+          hint,
+          parser,
+          debug,
+          if in_depth {
+            needs
+          } else {
+            skipped
+          },
+          read_directory,
+        ) catch {
+          @os_error.OSError(_) as err => {
+            debug.lookup_error(path, depth, parser.links.follows(depth), err)
+            @stdio.stderr.write(
+              "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
+            )
+            failed = true
+            continue
+          }
+          err => raise err
         }
-    }
-    if in_depth {
-      entry.load_stat_fields(needs)
-    }
-    if parser.depth_first &&
-      previous is None &&
-      kind == Directory &&
-      depth < parser.max_depth {
-      stack.push((path, depth, Some(entry)))
-      match directory.unwrap().names() {
-        Some(entries) => push_children(stack, path, depth, entries)
-        None => failed = true
+        if parser.links is Logical && entry.kind == Some(Directory) {
+          if ancestors.length() > depth {
+            ancestors.truncate(depth)
+          }
+          let key = directory_key(entry.lookup) catch {
+            err => {
+              @stdio.stderr.write(
+                "find: \{@quoting.locale_word(path)}: \{find_error_message(err)}\n",
+              )
+              failed = true
+              continue
+            }
+          }
+          if ancestors.iter().find_first(a => a.0 == key) is Some((_, ancestor)) {
+            if debug.search {
+              debug.early(path, depth, path, "FTS_DC")
+            }
+            @stdio.stderr.write(
+              "find: File system loop detected; \{@quoting.locale_word(path)} is part of the same file system loop as \{@quoting.locale_word(ancestor)}.\n",
+            )
+            failed = true
+            continue
+          }
+          ancestors.push((key, path))
+        }
+        entry
       }
-      continue
     }
-    let (_, prune) = if in_depth {
+    let post = visit is Post(_)
+    let descend = !post &&
+      entry.directory is Some(_) &&
+      depth < parser.max_depth
+    if descend && parser.same_device {
+      // Preserve the directory's device across actions. A pruned directory
+      // never needs the result, even if it could not be opened.
+      entry.load_numbers()
+    }
+    let evaluate = in_depth &&
+      (entry.directory is None || post == parser.depth_first)
+    if debug.search || debug.stat {
+      debug.visit(entry, post, evaluate)
+    }
+    let (_, prune) = if evaluate {
       expression.evaluate(entry, evaluation) catch {
+        SkipEntry => (false, false)
         QuitWalk => {
+          quit = true
           if entry.failed {
             failed = true
           }
@@ -155,23 +322,36 @@ async fn walk_find(
     } else {
       (false, false)
     }
-    if entry.failed || directory is Some({ state: Failed, .. }) {
+    if entry.failed || entry.directory is Some({ state: Failed, .. }) {
       failed = true
     }
-    if !parser.depth_first &&
-      kind == Directory &&
-      depth < parser.max_depth &&
-      !prune {
-      match directory.unwrap().names() {
-        Some(entries) => push_children(stack, path, depth, entries)
-        None => failed = true
+    if !post && entry.directory is Some(directory) {
+      if parser.depth_first || debug.search {
+        stack.push((path, depth, Post(entry)))
+      }
+      if descend && !prune {
+        if parser.same_device {
+          guard entry.mount() is Some(mount) else {
+            failed = true
+            continue
+          }
+          if depth == 0 {
+            root_device = mount.device
+          } else if mount.device != root_device {
+            continue
+          }
+        }
+        match directory.names() {
+          Some(entries) =>
+            push_children(stack, path, depth, entries, remember_kinds)
+          None => failed = true
+        }
       }
     }
   }
-  for _, batch in batches {
-    if !batch.flush() {
-      failed = true
-    }
+  let completed = flush_batches(batches.values())
+  if !quit && debug.expression is Some(trace) && trace.rates {
+    @stdio.stderr.write(expression.success_rates())
   }
-  failed
+  failed || !completed || roots is List({ failed: true, .. })
 }

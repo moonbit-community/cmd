@@ -6,7 +6,7 @@ async test "URL lists skip non-UTF-8 comments and reject unrepresentable URLs" {
   defer reader.close()
   let urls : Array[String] = []
   try read_url_list(reader, url => urls.push(url)) catch {
-    @utf8.Malformed(_) => ()
+    @utf8.Malformed::_ => ()
     error => raise error
   } noraise {
     _ => fail("expected a non-UTF-8 URL to be rejected")

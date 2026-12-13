@@ -201,24 +201,60 @@ Tree uses the path-size query's no-follow metadata for regular, dangling and cyc
 
 ## Metadata predicates and parent creation
 
-The pinned GNU Coreutils build lacks SELinux and SMACK support. `mkdir -Z` uses the normal creation label. Each explicit `--context=CTX` warns and creation proceeds. `install` likewise uses default labeling and warns on explicit or preserved contexts. The same GNU build accepts default labeling for `cp` and `mv`. An explicit `cp --context=CTX` warns, and an explicit request to preserve a security context or extended attributes fails. `mv --context` takes no argument. `ls -Z` renders the pinned build's unknown-context marker in each short layout. Reading active labels needs a public context getter. Setting or preserving labels on a security-enabled host requires a public MoonBit labeling API.
+The pinned GNU Coreutils build lacks SELinux and SMACK support. `mkdir -Z` uses the normal creation label. Each explicit `--context=CTX` warns and creation proceeds. `install` likewise uses default labeling and warns on explicit or preserved contexts. The same GNU build accepts default labeling for `cp` and `mv`. An explicit `cp --context=CTX` warns, and an explicit request to preserve a security context or extended attributes fails. `mv --context` takes no argument. `ls -Z` renders the pinned build's unknown-context marker in each short layout. GNU findutils in the comparison image also lacks SELinux. `find -context` diagnoses a missing operand or disabled labeling when parsed. `%Z` reports an unsupported label lookup per evaluated field, continues formatting and sets failure status. Reading active labels needs a public context getter. Setting or preserving labels on a security-enabled host requires a public MoonBit labeling API.
 
 Find and standalone test inspect file sizes through metadata, never by opening
-the file or inventing a fallback size. Find uses no-follow entry size, UInt64
-thresholds and upward unit rounding; test follows the validated target. Public
+the file or inventing a fallback size. Find reads link or target size according
+to the traversal mode and rounds up using UInt64 thresholds. Standalone test
+follows the validated target. Public
 ENOTSUP produces an explicit error (find 1, test 2). macOS directory size remains
 such a boundary. POSIX trailing separators require a directory before physical
 resolution, including the macOS Wasm file-link case.
 
-Find retains the stat fields needed by its expression before directory reads,
-actions or child processing, while each evaluated empty-directory query reads
-names again. An observed enumeration error remains a final failure even if a
+When following directory links, find compares each directory with its active
+ancestors by filesystem identity. Hosts that lack a stable identity use the
+resolved directory path. A directory reached through another branch is visited
+again. Reference operands use the link mode active where the operand appears.
+`-samefile` compares the opaque filesystem identity. Readable regular file and
+directory references keep a verified handle open until traversal ends, which
+prevents ID reuse after deletion. Physical links, special files and unreadable
+references use their path identity. A missing identity reports a capability
+error. On Windows the public identity API supports NTFS.
+
+The public file identity supports equality. Linux [procfs](https://docs.kernel.org/filesystems/proc.html) also exposes numeric metadata. For `find`, pin a readable file or directory, match its identity against `/proc/self/fd` before and after reading `fdinfo`, then join the mount ID with `mountinfo`. This avoids assuming Wasm handles are OS descriptors. Compare [device numbers](https://raw.githubusercontent.com/bminor/glibc/master/bits/sysmacros.h) per starting path for `-xdev` and `-mount`. Bind mounts of the same device remain traversable.
+
+Physical symlinks and special files use the parent for mount information. Opening them could follow a link or block on a FIFO. This misses independent file mounts. Reject their own inode queries. Hosts without Linux procfs need a public numeric identity and filesystem type API for these operations. Link count, mode and numeric ownership are also missing for `-links`, `-perm`, user and group predicates, `-ls` and `-fls`. `-lname` and `-ilname` can decide non-links, an empty pattern and `*` from the selected entry type. Other link comparisons need the exact stored text. A canonical path loses that spelling. If an inode, mount or link-text comparison is unavailable, skip the rest of that entry’s expression. Otherwise negation or an alternative branch could run an unintended action. Keep output streams open for subsequent entries after a missing inode or mount field.
+
+Find retains the requested stat fields on the first full metadata lookup.
+Starting points, directories and successfully followed links reach that point
+during the visit. A failed child lookup can leave the type unknown. Name tests
+can proceed and the first type or stat test retries against the current path.
+Further failures remain eligible for retry with one diagnostic per visit.
+Listed non-directory entries can use their type until an evaluated
+predicate needs full metadata. A disappearing entry then fails its stat test.
+With `-ignore_readdir_race`, ENOENT at that lookup is silent and ENOENT during
+`-delete` counts as success. Directory enumeration retains its own error path.
+Each evaluated empty-directory query reads names again. An observed enumeration error remains a final failure even if a
 later action deletes the directory or resets its listing cache. Actions obey
 short circuits and expression order. Postorder cannot
 reclassify a parent as newer merely because deleting its child changed mtime.
-Prune/delete combinations require explicit depth. The default GNU optimization
-profile promotes name/path/constants within its left operator chain, preserving
-right compound groups and action barriers. These are command-private rules.
+Prune/delete combinations require explicit depth. Leading `-OLEVEL` selects GNU predicate ordering. Level 0 promotes name, path and regex tests. Level 1 also promotes other cost-free tests. Higher levels consider file type, metadata cost and estimated match rates. The optimizer keeps right-hand compound groups and action boundaries. At levels 2 and higher GNU can exchange unequal-cost pure operands even in a comma expression.
+
+The public timestamp API exposes access, status-change and modification time as seconds and nanoseconds. Formatted find output reads these fields from the entry's stat snapshot. A birth-time `-newerXY` selector reports the pinned findutils diagnostic before opening a reference operand. Time literals keep signed seconds and nanoseconds separately. Relative dates follow the findutils 4.10.0 `parse-datetime` grammar for unit modifiers. Apply year, month and day shifts to the local calendar before adding elapsed hours, minutes and seconds. Month overflow carries excess days into the next month. Calendar forms use the chosen time zone and explicit offsets disambiguate repeated local hours. GNU findutils 4.10.0 formats the missing birth timespec `(-1, -1)` as `-1.-000000010` for `%B@` and leaves other birth fields empty. MoonX matches this profile. `%l` produces an empty field for a non-link. Reading the stored text of a physical link needs a public readlink operation. An evaluated `%l` on such a link reports the path and sets failure status.
+
+GNU find enables optional warnings automatically when its standard input is a terminal. The public MoonBit runtime does not expose that test. `-warn` enables them explicitly and `POSIXLY_CORRECT` keeps them disabled.
+
+`find -D tree,opt,rates` retains argument spellings and annotates the expression during planning. The evaluator records results on those nodes, so skipped branches stay at zero visits. The same metadata requirements drive execution and the trace. Normal searches skip these annotations.
+
+`find -D search,stat` reports traversal decisions and logical metadata lookups. A single lookup can use several MoonBit filesystem operations. `-D exec` records the PID returned by the process API after a successful launch. A failed spawn supplies an error without a PID, so it has no termination line.
+
+GNU findutils 4.10.0 saves a directory descriptor for `-execdir` and `-okdir`. The public process API takes a working directory path. MoonX compares the parent identity saved at the start of a batch with the one seen before launch and refuses a replacement. This leaves a race between lookup and process startup. Use trusted parent directories until the API accepts a directory handle. POSIX rejects empty and relative `PATH` entries. Windows requires an absolute program path because executable lookup can include the working directory. As in GNU 4.11.0, these actions reject `{}` in the program name so that a directory entry cannot select the executable.
+
+`find -ok` and `-okdir` read byte-oriented C-locale replies and give each child the null device. GNU findutils 4.10.0 closes the child’s input descriptor on Linux. The public process API offers `Empty` and input redirection, with no closed-descriptor input mode. A root list on standard input conflicts with confirmation. Linux and macOS expose the inherited input through `/dev/stdin` or `/dev/fd/0` for comparison with a named list. The list reader exposes its path for this check. Replacing the name concurrently can change the identity observed. Windows lacks an equivalent public descriptor identity query.
+
+Find reads NUL-separated starting paths as traversal advances, so `-quit` can finish with unread records. Public filesystem operations accept MoonBit strings. An invalid UTF-8 record is diagnosed by source and record number, traversal continues with later records, and the command exits with status 1. Opening arbitrary byte paths requires a public byte-path API.
+
+Named print actions open their destinations during expression parsing. The identity of the opened file lets different pathnames, including hard links, share a buffered writer. The `\c` format escape flushes that writer before the next action runs.
 
 Age and used predicates follow the fixed GNU 4.10.0 window definitions and
 finite binary64 input grammar, with signed 64-bit second bounds. Nonfinite and
@@ -320,7 +356,7 @@ trees and uses x identities for POSIX duplicate suppression and cycle checks.
 Windows directory walks require physical traversal and explicit link counting.
 The starting operand is depth zero. `du -d N` limits the records written while traversal still measures every descendant. `du -b -d 2` reports logical bytes and `du --inodes -d 2` reports entry counts. Default `du -d 2` needs each entry's allocated block count (`st_blocks`). Logical length cannot supply this value for sparse files. GNU `du -x` compares the device of each included child with the root device. This also applies to mounted files. A command-line operand needs no such comparison. The released file identity supplies equality only. MoonX can therefore count files and directories with no included children. It reports an affected directory before adding it to the grand total and continues with other operands.
 
-MoonBit filesystem paths are strings. `du --files0-from` preserves a leading UTF-8 BOM as part of a name and diagnoses records containing malformed UTF-8, then continues with representable names. Exclusion patterns can match the encoded filename bytes. Raw path operands require a public byte-path interface.
+MoonBit filesystem paths are strings. `du --files0-from` preserves a leading UTF-8 BOM as part of a name and diagnoses records containing malformed UTF-8, then continues with representable names. Exclusion patterns can match the encoded filename bytes. Raw path operands require a public byte-path interface. The `strings` argument parser uses UTF-8 strings. A response file containing malformed UTF-8 before its first NUL produces a diagnostic during expansion.
 
 Formatted `stat` timestamps and `du --time` use the public access, modification and status-change timestamps. `stat --cached=always` and `never` need control over attribute-cache policy. Default and terse `stat` records also need mode bits, numeric file identity, ownership and allocated blocks. The device number of a block or character special file needs `st_rdev`.
 
@@ -389,7 +425,7 @@ remain present. Handle-relative no-follow opens would allow extraction in a
 concurrently modified tree. Safe replacement and metadata restoration require
 separate contracts.
 
-Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.
+Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. With `--hard-dereference`, tar reads the payload at each occurrence of a regular file. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.
 
 Listing and extraction apply the same filesystem limit if a matched member requires opening a non-UTF-8 `-C` directory. An unmatched operand can leave that directory unopened.
 
