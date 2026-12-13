@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "find",
-  "help": "Usage: find [-H] [-L] [-P] [-OLEVEL] [-D FLAGS] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:optimization:0}}\n{{help:debug:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:context:0}}\n{{help:samefile:0}}\n{{help:inum:0}}\n{{help:fstype:0}}\n{{help:xdev:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n{{help:regextype:0}}\n{{help:regex:0}}\n{{help:iregex:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n  On Linux with procfs, %F prints the filesystem type, %D the device number and %i the inode.\n  Inodes require a readable regular file or directory. Follow links to query their targets.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\n{{help:ok:0}}\n{{help:execdir:0}}\n{{help:okdir:0}}\n{{help:execdir:1}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+  "help": "Usage: find [-H] [-L] [-P] [-OLEVEL] [-D FLAGS] [PATH...] [EXPRESSION]\n{{help:physical:0}}\n{{help:arguments:0}}\n{{help:logical:0}}\n{{help:optimization:0}}\n{{help:debug:0}}\n{{help:follow:0}}\n{{help:noleaf:0}}\n{{help:daystart:0}}\n{{help:warn:0}}\n{{help:nowarn:0}}\n{{help:ignore-readdir-race:0}}\n{{help:noignore-readdir-race:0}}\n{{help:type:0}}\n{{help:xtype:0}}\n{{help:context:0}}\n{{help:samefile:0}}\n{{help:lname:0}}\n{{help:ilname:0}}\n  Other patterns that need stored link text fail on symbolic links and skip the remaining expression for that entry.\n{{help:inum:0}}\n{{help:fstype:0}}\n{{help:xdev:0}}\n{{help:iname:0}}\n{{help:ipath:0}}\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n{{help:regextype:0}}\n{{help:regex:0}}\n{{help:iregex:0}}\n{{help:files0-from:0}}\n{{help:fprint:0}}\n{{help:fprint0:0}}\n{{help:fprintf:0}}\n{{help:printf:0}}\n  On Linux with procfs, %F prints the filesystem type, %D the device number and %i the inode.\n  Inodes require a readable regular file or directory. Follow links to query their targets.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n{{help:quit:0}}\n{{help:help:0}}\n{{help:version:0}}\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n{{help:size:0}}\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n{{help:exec:0}}\n{{help:ok:0}}\n{{help:execdir:0}}\n{{help:okdir:0}}\n{{help:execdir:1}}\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
   "catalog_options": [
     "expression-language",
     "amin",
@@ -45,6 +45,8 @@
     "optimization",
     "context",
     "debug",
+    "lname",
+    "ilname",
     "inum",
     "fstype",
     "xdev"
@@ -85,6 +87,8 @@
     "optimization",
     "context",
     "debug",
+    "lname",
+    "ilname",
     "inum",
     "fstype",
     "xdev"
@@ -815,6 +819,32 @@
       "allow_attached": false,
       "help_lines": [
         "  -context PATTERN  Report that SELinux label matching is unavailable."
+      ]
+    },
+    {
+      "name": "lname",
+      "aliases": [
+        "-lname"
+      ],
+      "value": "required",
+      "description": "Match remaining symbolic links with '*'. Other patterns can require unavailable link text.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -lname PATTERN  Use '*' for symbolic links under the selected link mode. An empty pattern never matches."
+      ]
+    },
+    {
+      "name": "ilname",
+      "aliases": [
+        "-ilname"
+      ],
+      "value": "required",
+      "description": "Accept the same limited target patterns as -lname for case-insensitive matching.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ilname PATTERN  Case-insensitive form with the same limits as -lname."
       ]
     },
     {

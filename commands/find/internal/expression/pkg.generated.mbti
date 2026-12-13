@@ -61,6 +61,7 @@ pub(all) enum Expression {
   Path(@fswalk.Glob, rate~ : Float)
   Regex(@bytere.WholeRegex, rate~ : Float)
   Kind(@set.Set[Byte])
+  LinkName(LinkPattern, rate~ : Float)
   Empty
   Inode(Comparison, UInt64)
   Filesystem(String, rate~ : Float)
@@ -111,6 +112,12 @@ pub(all) enum LinkMode {
   Logical
 }
 pub fn LinkMode::follows(Self, Int32) -> Bool
+
+pub(all) enum LinkPattern {
+  Never
+  AnyTarget
+  NeedsText
+}
 
 #derive(Compare, Eq)
 pub(all) enum Optimization {

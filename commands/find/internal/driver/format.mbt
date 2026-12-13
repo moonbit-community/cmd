@@ -121,10 +121,7 @@ async fn Entry::print_format(
           BirthTime(epoch~) => if epoch { b"-1.-000000010" } else { b"" }
           LinkTarget => {
             if self.kind == Some(SymLink) {
-              self.failed = true
-              @stdio.stderr.write(
-                "find: \{@quoting.locale_word(self.path)}: stored symbolic-link target unavailable\n",
-              )
+              self.missing_link_text()
             }
             b""
           }

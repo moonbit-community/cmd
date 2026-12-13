@@ -82,7 +82,8 @@ fn Plan::bucket(self : Plan, level : Optimization) -> Int32? {
         InodeNumber if level >= TypeFirst => Some(1)
         FileType if level >= TypeFirst => Some(2)
         Stat if level is ByCost => Some(3)
-        Access if level is ByCost => Some(4)
+        LinkText if level is ByCost => Some(4)
+        Access if level is ByCost => Some(5)
         _ => None
       }
   }
@@ -163,7 +164,7 @@ fn Operator::plan_chain(
   }
   let terms = []
   self.collect(expr, terms)
-  let buckets : Array[Array[Arm]] = [[], [], [], [], []]
+  let buckets : Array[Array[Arm]] = [[], [], [], [], [], []]
   let fixed : Array[Arm] = []
   let arms : Array[Arm] = []
   let promotions = if trace is Some(log) && log.opt { Some([]) } else { None }
@@ -291,6 +292,7 @@ fn Expression::plan(
     Always(value) => (NoIo, if value { 1.0 } else { 0.0 })
     Kind(types) => (FileType, file_type_rate(types))
     Inode(_, _) => (InodeNumber, 1.0e-6)
+    LinkName(_, rate~) => (LinkText, rate)
     Filesystem(_, rate~) => (Stat, rate)
     XKind(types) => (Stat, file_type_rate(types))
     Empty | SameFile(_) => (Stat, 0.01)

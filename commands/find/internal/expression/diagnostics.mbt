@@ -210,6 +210,7 @@ fn Expression::cost_name(self : Expression, needs : Requirements) -> String {
     Action(Exec(_, Batch(_), ..)) => "EventualExec"
     Action(Exec(_, _, ..)) => "ImmediateExec"
     Readable | Writable | Executable => "AccessInfo"
+    LinkName(_, ..) => "LinkName"
     Action(Write(_, Formatted(parts))) if parts.any(p => {
         p is Field(LinkTarget, ..)
       }) => "LinkName"

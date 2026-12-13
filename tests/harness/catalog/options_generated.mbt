@@ -123,7 +123,7 @@ fn command_options(name : String) -> Array[String] {
         "fprint0", "fprintf", "physical", "arguments", "logical", "follow", "noleaf",
         "ignore-readdir-race", "noignore-readdir-race", "warn", "nowarn", "daystart",
         "ok", "execdir", "okdir", "regex", "iregex", "regextype", "optimization",
-        "context", "debug", "inum", "fstype", "xdev",
+        "context", "debug", "lname", "ilname", "inum", "fstype", "xdev",
       ]
     "fmt" =>
       [

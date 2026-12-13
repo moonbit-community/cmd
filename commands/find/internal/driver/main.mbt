@@ -142,6 +142,9 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
 }
 
 ///|
+priv suberror SkipEntry
+
+///|
 async fn Expression::evaluate(
   self : Expression,
   entry : Entry,
@@ -172,6 +175,18 @@ async fn Expression::evaluate(
     Regex(pattern, ..) => (pattern.matches(entry.path), false)
     Kind(wanted) =>
       (entry.kind is Some(kind) && wanted.contains(kind_code(kind)), false)
+    LinkName(pattern, ..) => {
+      guard entry.kind == Some(SymLink) else { return (false, false) }
+      match pattern {
+        AnyTarget => (true, false)
+        Never => (false, false)
+        NeedsText => {
+          entry.missing_link_text()
+          // An unknown result must not enable actions under ! or -o.
+          raise SkipEntry
+        }
+      }
+    }
     Empty => (entry.is_empty(), false)
     Filesystem(name, ..) =>
       (entry.mount() is Some(mount) && mount.kind == name, false)

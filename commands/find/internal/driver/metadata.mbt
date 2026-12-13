@@ -85,6 +85,14 @@ async fn Entry::metadata_error(
 }
 
 ///|
+async fn Entry::missing_link_text(self : Entry) -> Unit {
+  self.failed = true
+  @stdio.stderr.write(
+    "find: \{@quoting.locale_word(self.path)}: stored symbolic-link target unavailable\n",
+  )
+}
+
+///|
 async fn Entry::load_numbers(self : Entry) -> Unit {
   if self.numbers is Unloaded && self.kind is Some(kind) {
     self.numbers = Available(@filesystem.numbers(self.lookup, kind)) catch {

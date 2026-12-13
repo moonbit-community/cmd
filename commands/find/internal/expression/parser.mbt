@@ -45,6 +45,13 @@ pub(all) enum Action {
 }
 
 ///|
+pub(all) enum LinkPattern {
+  Never
+  AnyTarget
+  NeedsText
+}
+
+///|
 pub(all) enum Expression {
   Observed(Expression, Predicate)
   Always(Bool)
@@ -52,6 +59,7 @@ pub(all) enum Expression {
   Path(@fswalk.Glob, rate~ : Float)
   Regex(@bytere.WholeRegex, rate~ : Float)
   Kind(Set[Byte])
+  LinkName(LinkPattern, rate~ : Float)
   Empty
   Inode(Comparison, UInt64)
   Filesystem(String, rate~ : Float)
@@ -253,6 +261,25 @@ fn unsigned_decimal(raw : StringView) -> UInt64? {
 }
 
 ///|
+// GNU diagnoses malformed modes before it needs any entry metadata.
+fn validate_mode(text : String) -> Unit raise ParseError {
+  let mode = if text.has_prefix("-") || text.has_prefix("/") {
+    text[1:]
+  } else {
+    text[:]
+  }
+  let valid = lexmatch mode with longest {
+    re"^[+=\-]?0*[0-7]{1,4}$" => !text.has_prefix("+")
+    re"^[ugoa]*([+=\-]([rwxXst]*|[ugo]))+(,[ugoa]*([+=\-]([rwxXst]*|[ugo]))+)*$" =>
+      true
+    _ => false
+  }
+  if !valid {
+    raise ParseError("invalid mode " + @quoting.locale_word(text))
+  }
+}
+
+///|
 fn parse_size(text : String) -> (Comparison, UInt64, UInt64) raise ParseError {
   if text == "" {
     raise ParseError("invalid null argument to -size")
@@ -409,11 +436,50 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
         XKind(types)
       }
     }
+    "-lname" | "-ilname" => {
+      let pattern = self.operand(token)
+      // A symlink always stores a nonempty target. Only a match that
+      // depends on its contents needs the host's readlink operation.
+      let target : LinkPattern = if pattern.is_empty() {
+        Never
+      } else if pattern.iter().all(c => c == '*') {
+        AnyTarget
+      } else {
+        NeedsText
+      }
+      LinkName(target, rate=pattern_rate(pattern) * 0.1)
+    }
     "-context" => {
       ignore(self.operand(token))
       raise ParseError("invalid predicate -context: SELinux is not enabled.")
     }
     "-empty" => Empty
+    "-ls" | "-fls" | "-nouser" | "-nogroup" | "-user" | "-group" | "-perm" => {
+      match token {
+        "-fls" => ignore(self.operand(token))
+        "-user" | "-group" => {
+          let word = self.operand(token)
+          if word.is_empty() ||
+            (
+              word.iter().all(c => c is ('0'..<='9')) &&
+              !(unsigned_decimal(word) is Some(0UL..<=0xffffffffUL))
+            ) {
+            let kind = if token == "-user" {
+              "user name or UID"
+            } else {
+              "group name or GID"
+            }
+            raise ParseError(
+              "invalid \{kind} argument to \{token}: " +
+              @quoting.locale_word(word),
+            )
+          }
+        }
+        "-perm" => validate_mode(self.operand(token))
+        _ => ()
+      }
+      raise ParseError("unsupported file metadata for \{token}")
+    }
     "-inum" | "-uid" | "-gid" | "-links" => {
       let text = self.operand(token)
       let (comparison, raw) = parse_comparison(text)

@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-13
 
+- Development `find` evaluates `-lname` and `-ilname` when link text is unnecessary and validates operands before reporting missing metadata.
+
 - Development `find` displays expression trees, optimizer decisions and predicate success rates with `-D tree,opt,rates`.
 
 - Development `find` supports `-inum`, `-fstype`, `-xdev`, `-mount` and `%i`, `%F`, `%D` on Linux with procfs.

@@ -12,13 +12,18 @@ fn walk_parser(depth~ : Bool = false, max_depth~ : Int32 = 10) -> Parser {
 async test "find rejects predicates and listings that require unavailable metadata" {
   for
     option in [
-      "-ls", "-fls", "-perm", "-user", "-group", "-lname", "-ilname", "-nouser",
+      "-ls", "-fls", "-perm", "-user", "-group", "-uid", "-gid", "-links", "-nouser",
       "-nogroup",
     ] {
-    let parser = find_parser([option], { files: [], }, [])
+    let args = match option {
+      "-ls" | "-nouser" | "-nogroup" => [option]
+      "-perm" => [option, "u+rw,g=u"]
+      _ => [option, "1000"]
+    }
+    let parser = find_parser(args, { files: [], }, [])
     try parser.parse() catch {
       @expression.ParseError(message) =>
-        assert_eq(message, "unknown predicate `\{option}'")
+        assert_eq(message, "unsupported file metadata for \{option}")
       err => raise err
     } noraise {
       _ => fail("unexpectedly accepted \{option}")

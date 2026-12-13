@@ -309,6 +309,7 @@ async fn walk_find(
     }
     let (_, prune) = if evaluate {
       expression.evaluate(entry, evaluation) catch {
+        SkipEntry => (false, false)
         QuitWalk => {
           quit = true
           if entry.failed {

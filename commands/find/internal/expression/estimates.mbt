@@ -13,6 +13,7 @@ fn Expression::requirements(self : Expression) -> Requirements {
     Kind(_) => { ..none, kind: true, }
     Inode(_, _) => { ..none, inode: true, }
     Empty
+    | LinkName(_, ..)
     | Prune
     | Filesystem(_, ..)
     | TimeAge(_, _, ..)
@@ -102,6 +103,7 @@ priv enum Cost {
   InodeNumber
   FileType
   Stat
+  LinkText
   Access
   SideEffect
 }

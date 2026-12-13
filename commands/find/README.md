@@ -15,6 +15,7 @@ moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
 moonx cli/find src -regextype posix-extended -iregex '.*\.(mbt|md)'
 moonx cli/find src -samefile src/config -print
 moonx cli/find -H linked-src -type f -print
+moonx cli/find -P src -lname '*' -print
 moonx cli/find -L src -type l -printf '%p %Y\n'
 moonx cli/find -P src -type f -fprint0 files.list , -type d -fprint0 dirs.list
 ```
@@ -62,6 +63,8 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
 | `-O` | Set the optimization level with -OLEVEL before any starting paths. |
 | `-context VALUE` | Report that SELinux label matching is unavailable in the MoonX profile. |
+| `-lname VALUE` | Match remaining symbolic links with '*'. Other patterns can require unavailable link text. |
+| `-ilname VALUE` | Accept the same limited target patterns as -lname for case-insensitive matching. |
 | `-inum VALUE` | Match the inode of a readable file or directory on Linux with procfs. |
 | `-fstype VALUE` | Match a filesystem type by name on Linux with procfs. |
 | `-xdev`, `-mount` | Stay on each starting device during descent on Linux with procfs. |
@@ -83,6 +86,8 @@ Descendants retain the spelling of the starting path, including intermediate `..
 `-type f,d` selects regular files and directories under the chosen link mode. For a physical link, `-xtype` tests the target. For a followed link, `-xtype l` matches the link itself. `%y` prints the type used for traversal. `%Y` prints the target type, `N` for a missing target, or `L` for a cyclic link chain. Directory traversal reports links back to an ancestor and visits separate paths to the same directory.
 
 Under `-L`, `-delete` can remove children through a link to a directory. Removing the directory link itself then reports a filesystem error on POSIX. Use `-P` to delete just the link.
+
+`-lname '*'` and `-ilname '*'` match entries still classified as symbolic links. Under `-L`, this includes dangling links. An empty pattern never matches. Any pattern returns false on a non-link. A pattern needing the stored target on a symbolic link reports an error and skips the rest of that entry's expression, including actions after `!` or `-o`. The walk continues and exits with status 1.
 
 `-context PATTERN` reports that SELinux is disabled in the MoonX profile. An evaluated `%Z` in `-printf` or `-fprintf` writes an empty string with the requested field width and diagnoses the entry. Formatting continues and the final exit status is 1.
 
@@ -118,7 +123,7 @@ Use only absolute directories in `PATH` on POSIX. Windows requires an absolute p
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates require additional filesystem metadata.
+- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates and `-ls`/`-fls` require additional filesystem metadata. Missing arguments and malformed numbers are diagnosed before the capability error.
 - `-daystart` changes later access, modification and status-change age tests. Day zero covers timestamps after local midnight through the following 24-hour endpoint, inclusive. Minute counts use that endpoint. On days when clocks change, the offset at startup determines the boundary. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
