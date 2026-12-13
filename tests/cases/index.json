@@ -164606,6 +164606,19 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:moonx-find-inode-format-resumes-output",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "moonx-find-inode-format-resumes-output",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
     }
   ]
 }

@@ -72,6 +72,7 @@ async fn Action::execute(
             return true
           }
           context.write_entry(style, entry, file.writer, Some(file.writer)) catch {
+            SkipEntry => raise SkipEntry
             error => {
               file.report(error)
               true

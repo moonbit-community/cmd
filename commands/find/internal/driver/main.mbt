@@ -142,6 +142,7 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
 }
 
 ///|
+// A missing comparison result cannot safely select a branch under ! or -o.
 priv suberror SkipEntry
 
 ///|
@@ -182,21 +183,21 @@ async fn Expression::evaluate(
         Never => (false, false)
         NeedsText => {
           entry.missing_link_text()
-          // An unknown result must not enable actions under ! or -o.
           raise SkipEntry
         }
       }
     }
     Empty => (entry.is_empty(), false)
-    Filesystem(name, ..) =>
-      (entry.mount() is Some(mount) && mount.kind == name, false)
+    Filesystem(name, ..) => {
+      guard entry.mount() is Some(mount) else { raise SkipEntry }
+      (mount.kind == name, false)
+    }
     Size(comparison, value, _) | Inode(comparison, value) => {
       let actual = if self is Size(_, _, unit) {
         guard entry.byte_size() is Some(bytes) else { return (false, false) }
         @expression.size_units(bytes, unit)
       } else {
-        guard entry.inode() is Some(n) else { return (false, false) }
-        n
+        entry.inode()
       }
       let matched = match comparison {
         Exact => actual == value

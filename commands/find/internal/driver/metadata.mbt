@@ -102,12 +102,12 @@ async fn Entry::load_numbers(self : Entry) -> Unit {
 }
 
 ///|
-async fn Entry::inode(self : Entry) -> UInt64? {
+async fn Entry::inode(self : Entry) -> UInt64 {
   if self.kind is Some(Regular | Directory) {
     self.load_numbers()
   }
   match self.numbers {
-    Available({ inode: Some(inode), .. }) => return Some(inode)
+    Available({ inode: Some(inode), .. }) => return inode
     Unavailable(error) => self.metadata_error(error, "inode")
     _ =>
       self.metadata_error(
@@ -115,7 +115,7 @@ async fn Entry::inode(self : Entry) -> UInt64? {
         "inode",
       )
   }
-  None
+  raise SkipEntry
 }
 
 ///|
