@@ -9,6 +9,24 @@ fn walk_parser(depth~ : Bool = false, max_depth~ : Int32 = 10) -> Parser {
 }
 
 ///|
+async test "find rejects predicates and listings that require unavailable metadata" {
+  for
+    option in [
+      "-ls", "-fls", "-gid", "-uid", "-inum", "-perm", "-user", "-xdev", "-group",
+      "-links", "-lname", "-mount", "-fstype", "-ilname", "-nouser", "-nogroup",
+    ] {
+    let parser = find_parser([option], { files: [], }, [])
+    try parser.parse() catch {
+      @expression.ParseError(message) =>
+        assert_eq(message, "unknown predicate `\{option}'")
+      err => raise err
+    } noraise {
+      _ => fail("unexpectedly accepted \{option}")
+    }
+  }
+}
+
+///|
 async test "daystart preserves time predicates parsed before the switch" {
   let started : @fsops.FileTimestamp = {
     seconds: 1710043200L,

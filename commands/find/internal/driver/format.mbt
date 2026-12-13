@@ -1,11 +1,16 @@
 ///|
+async fn load_find_zone() -> @time_zone.Zone {
+  @time_zone.load(fallback_utc=true) catch {
+    _ => @time_zone.load(utc=true)
+  }
+}
+
+///|
 async fn FindEvaluation::local_zone(self : FindEvaluation) -> @time_zone.Zone {
   if self.zone is Some(zone) {
     return zone
   }
-  let zone = @time_zone.load(fallback_utc=true) catch {
-    _ => @time_zone.load(utc=true)
-  }
+  let zone = load_find_zone()
   self.zone = Some(zone)
   zone
 }

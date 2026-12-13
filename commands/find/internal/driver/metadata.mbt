@@ -203,13 +203,22 @@ fn Expression::requires_stat(self : Expression) -> Bool {
 }
 
 ///|
-async fn Entry::ensure_stat(self : Entry) -> Bool {
+async fn Entry::ensure_stat(self : Entry, trace_stat : Bool) -> Bool {
   guard self.kind is Some(_) else { return false }
   guard self.pending_stat is Some(needs) else { return true }
+  let trace = if trace_stat {
+    let path = access_path(self.path, self.depth, self.follows_links)
+    trace_stat_call(path)
+    Some(path)
+  } else {
+    None
+  }
   self.kind = Some(
-    stat_reference(self.follows_links, follow => {
-      @fs.kind(self.lookup, follow_symlink=follow)
-    }),
+    stat_reference(
+      self.follows_links,
+      follow => @fs.kind(self.lookup, follow_symlink=follow),
+      trace~,
+    ),
   ) catch {
     @os_error.OSError(_) as err => {
       if !(self.ignore_race && err.is_ENOENT()) {
@@ -267,12 +276,23 @@ async fn find_access(path : String, mode : Char) -> Bool {
 }
 
 ///|
-async fn Entry::followed_kind_matches(self : Entry, wanted : Set[Byte]) -> Bool {
+async fn Entry::followed_kind_matches(
+  self : Entry,
+  wanted : Set[Byte],
+  trace_stat : Bool,
+) -> Bool {
   guard self.kind is Some(kind) else { return false }
   let follow = !self.follows_links
-  let other = stat_reference(follow, dereference => {
-    @fs.kind(self.lookup, follow_symlink=dereference)
-  }) catch {
+  let trace = if trace_stat {
+    Some(access_path(self.path, self.depth, self.follows_links))
+  } else {
+    None
+  }
+  let other = stat_reference(
+    follow,
+    dereference => @fs.kind(self.lookup, follow_symlink=dereference),
+    trace~,
+  ) catch {
     @os_error.OSError(_) as err if follow &&
       (err.is_ENOENT() || is_link_loop(err)) => kind
     @os_error.OSError(_) as err => {
@@ -287,10 +307,19 @@ async fn Entry::followed_kind_matches(self : Entry, wanted : Set[Byte]) -> Bool 
 ///|
 // Reference operands and -xtype retry a missing or non-directory target
 // with lstat. Traversal reports ENOTDIR on the entry itself.
-async fn[T] stat_reference(follow : Bool, read : async (Bool) -> T) -> T {
+async fn[T] stat_reference(
+  follow : Bool,
+  read : async (Bool) -> T,
+  trace~ : String? = None,
+) -> T {
   read(follow) catch {
     @os_error.OSError(_) as err if follow &&
-      (err.is_ENOENT() || err.is_ENOTDIR()) => read(false)
+      (err.is_ENOENT() || err.is_ENOTDIR()) => {
+      if trace is Some(path) {
+        trace_fallback(path)
+      }
+      read(false)
+    }
     err => raise err
   }
 }

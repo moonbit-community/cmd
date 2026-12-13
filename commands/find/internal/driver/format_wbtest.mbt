@@ -1,6 +1,7 @@
 ///|
 async test "GNU timestamp fields keep nanoseconds and signed epoch seconds" {
   let evaluation : FindEvaluation = {
+    debug: FindDebug::new(),
     outputs: { files: [], },
     batches: {},
     zone: Some(@time_zone.load(utc=true)),

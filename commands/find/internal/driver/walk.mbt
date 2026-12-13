@@ -103,7 +103,8 @@ async fn Entry::read(
   depth : Int32,
   hint : @fs.FileKind?,
   parser : Parser,
-  needs : MetadataNeeds?,
+  debug : FindDebug,
+  needs : MetadataNeeds,
   read_directory : async (String) -> Array[String],
 ) -> Entry {
   let lookup = find_lookup_path(path)
@@ -127,6 +128,7 @@ async fn Entry::read(
     }
   } catch {
     @os_error.OSError(_) as err if depth > 0 && !is_link_loop(err) => {
+      debug.lookup_error(path, depth, follows_links, err)
       if !(parser.ignore_race && err.is_ENOENT()) {
         @stdio.stderr.write(
           "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
@@ -155,7 +157,7 @@ async fn Entry::read(
     kind,
     failed,
     ignore_race: parser.ignore_race,
-    pending_stat: needs,
+    pending_stat: Some(needs),
     identity: Unloaded,
     size: Unloaded,
     atime: Unloaded,
@@ -167,10 +169,9 @@ async fn Entry::read(
       None
     },
   }
-  if needs is Some(fields) &&
-    (depth == 0 || kind == Some(Directory) || followed_link) {
+  if depth == 0 || kind == Some(Directory) || followed_link {
     entry.pending_stat = None
-    entry.load_stat_fields(fields)
+    entry.load_stat_fields(needs)
   }
   entry
 }
@@ -181,6 +182,7 @@ async fn walk_find(
   parser : Parser,
   expression : Expression,
   outputs : FindOutputs,
+  debug~ : FindDebug = FindDebug::new(),
   read_directory~ : async (String) -> Array[String] = path => {
     @fswalk.read_directory(path)
   },
@@ -192,6 +194,7 @@ async fn walk_find(
   }
   let expression = expression.optimize(parser.optimization)
   let needs = expression.metadata_needs()
+  let skipped = no_metadata_needs()
   let remember_kinds = parser.actions.any(action => {
     action is Exec(_, _, ..) || (action is Delete && parser.links is Logical)
   })
@@ -202,14 +205,14 @@ async fn walk_find(
   let directory_batches : Array[FindBatch] = []
   for action in parser.actions {
     if action is Exec(command, Batch(id), in_dir~) {
-      let batch = FindBatch::new(command)
+      let batch = FindBatch::new(command, trace=debug.exec)
       batches[id] = batch
       if in_dir {
         directory_batches.push(batch)
       }
     }
   }
-  let evaluation : FindEvaluation = { outputs, batches, zone: None, }
+  let evaluation : FindEvaluation = { outputs, batches, zone: None, debug, }
   let mut root = ""
   let mut level = 0
   for ;; {
@@ -241,14 +244,16 @@ async fn walk_find(
           depth,
           hint,
           parser,
+          debug,
           if in_depth {
-            Some(needs)
+            needs
           } else {
-            None
+            skipped
           },
           read_directory,
         ) catch {
           @os_error.OSError(_) as err => {
+            debug.lookup_error(path, depth, parser.links.follows(depth), err)
             @stdio.stderr.write(
               "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
             )
@@ -271,6 +276,9 @@ async fn walk_find(
             }
           }
           if ancestors.iter().find_first(a => a.0 == key) is Some((_, ancestor)) {
+            if debug.search {
+              debug.early(path, depth, path, "FTS_DC")
+            }
             @stdio.stderr.write(
               "find: File system loop detected; \{@quoting.locale_word(path)} is part of the same file system loop as \{@quoting.locale_word(ancestor)}.\n",
             )
@@ -282,19 +290,13 @@ async fn walk_find(
         entry
       }
     }
-    if parser.depth_first &&
-      visit is New(_) &&
-      entry.directory is Some(directory) &&
-      depth < parser.max_depth {
-      stack.push((path, depth, Post(entry)))
-      match directory.names() {
-        Some(entries) =>
-          push_children(stack, path, depth, entries, remember_kinds)
-        None => failed = true
-      }
-      continue
+    let post = visit is Post(_)
+    let evaluate = in_depth &&
+      (entry.directory is None || post == parser.depth_first)
+    if debug.search || debug.stat {
+      debug.visit(entry, post, evaluate)
     }
-    let (_, prune) = if in_depth {
+    let (_, prune) = if evaluate {
       expression.evaluate(entry, evaluation) catch {
         QuitWalk => {
           if entry.failed {
@@ -310,14 +312,16 @@ async fn walk_find(
     if entry.failed || entry.directory is Some({ state: Failed, .. }) {
       failed = true
     }
-    if !parser.depth_first &&
-      entry.directory is Some(directory) &&
-      depth < parser.max_depth &&
-      !prune {
-      match directory.names() {
-        Some(entries) =>
-          push_children(stack, path, depth, entries, remember_kinds)
-        None => failed = true
+    if !post && entry.directory is Some(directory) {
+      if parser.depth_first || debug.search {
+        stack.push((path, depth, Post(entry)))
+      }
+      if depth < parser.max_depth && !prune {
+        match directory.names() {
+          Some(entries) =>
+            push_children(stack, path, depth, entries, remember_kinds)
+          None => failed = true
+        }
       }
     }
   }

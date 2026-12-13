@@ -24,11 +24,18 @@ async fn reference_identity(
   path : String,
   follow : Bool,
   pins : Array[@xfs.File],
+  trace_stat~ : Bool = false,
 ) -> @xfs.FileIdentity {
+  if trace_stat {
+    trace_stat_call(path)
+  }
   let lookup = find_lookup_path(path)
-  let (kind, dereference) = stat_reference(follow, dereference => {
-    (@fs.kind(lookup, follow_symlink=dereference), dereference)
-  })
+  let trace = if trace_stat { Some(path) } else { None }
+  let (kind, dereference) = stat_reference(
+    follow,
+    dereference => (@fs.kind(lookup, follow_symlink=dereference), dereference),
+    trace~,
+  )
   let id = path_identity(lookup, dereference)
   if !(kind is (Regular | Directory)) {
     return id
@@ -40,9 +47,14 @@ async fn reference_identity(
     err => raise err
   }
   errdefer file.close()
-  let current = stat_reference(follow, dereference => {
-    path_identity(lookup, dereference)
-  })
+  if trace_stat {
+    trace_stat_call(path)
+  }
+  let current = stat_reference(
+    follow,
+    dereference => path_identity(lookup, dereference),
+    trace~,
+  )
   if file.identity() == Some(current) {
     pins.push(file)
   } else {

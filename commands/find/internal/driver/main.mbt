@@ -30,6 +30,7 @@ priv struct MetadataNeeds {
 ///|
 priv struct FindEvaluation {
   outputs : FindOutputs
+  debug : FindDebug
   mut zone : @time_zone.Zone?
   batches : Map[Int32, FindBatch]
 }
@@ -128,7 +129,7 @@ async fn Expression::evaluate(
   entry : Entry,
   context : FindEvaluation,
 ) -> (Bool, Bool) {
-  if self.requires_stat() && !entry.ensure_stat() {
+  if self.requires_stat() && !entry.ensure_stat(context.debug.stat) {
     return (false, false)
   }
   match self {
@@ -182,7 +183,8 @@ async fn Expression::evaluate(
     Readable => (find_access(entry.path, 'r'), false)
     Writable => (find_access(entry.path, 'w'), false)
     Executable => (find_access(entry.path, 'x'), false)
-    XKind(wanted) => (entry.followed_kind_matches(wanted), false)
+    XKind(wanted) =>
+      (entry.followed_kind_matches(wanted, context.debug.stat), false)
     Action(action) => (action.execute(entry, context), false)
     Prune => (true, true)
     Comma(left, right) => {
@@ -245,6 +247,8 @@ fn find_parser(
   links~ : @expression.LinkMode = Physical,
   roots~ : Array[String] = [],
   optimization~ : @expression.Optimization = Basic,
+  trace_stat~ : Bool = false,
+  now~ : @fsops.FileTimestamp = @fsops.current_timestamp(),
 ) -> Parser {
   {
     tokens,
@@ -262,7 +266,7 @@ fn find_parser(
     warn: message => @stdio.stderr.write(b"find: warning: " + message + b"\n"),
     ignore_race: false,
     pos: 0,
-    now: @fsops.current_timestamp(),
+    now,
     daystart: None,
     min_depth: 0,
     max_depth: 0x7FFFFFFF,
@@ -278,7 +282,7 @@ fn find_parser(
     },
     open_output: path => outputs.open(path),
     read_identity: (path, follow) => {
-      reference_identity(path, follow, pins) catch {
+      reference_identity(path, follow, pins, trace_stat~) catch {
         err =>
           raise @expression.ParseError(
             @quoting.locale_word(path) +
@@ -289,10 +293,17 @@ fn find_parser(
     },
     read_reference: (kind, path, follow) => {
       try {
+        if trace_stat {
+          trace_stat_call(path)
+        }
         let lookup = find_lookup_path(path)
-        stat_reference(follow, dereference => {
-          @fsops.read_file_timestamp(lookup, kind, follow_symlink=dereference)
-        })
+        stat_reference(
+          follow,
+          dereference => {
+            @fsops.read_file_timestamp(lookup, kind, follow_symlink=dereference)
+          },
+          trace=if trace_stat { Some(path) } else { None },
+        )
       } catch {
         err =>
           raise @expression.ParseError(
@@ -305,6 +316,7 @@ fn find_parser(
 
 ///|
 async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
+  let debug = FindDebug::new()
   let mut offset = 0
   let mut links : @expression.LinkMode = Physical
   let mut optimization : @expression.Optimization = Basic
@@ -313,6 +325,17 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
       "-P" => links = Physical
       "-H" => links = Arguments
       "-L" => links = Logical
+      "-D" => {
+        offset += 1
+        guard argv.get(offset) is Some(flags) else {
+          raise @expression.ParseError(
+            "Missing argument after the -D option.\nTry 'find --help' for more information.",
+          )
+        }
+        if debug.parse(flags) {
+          return false
+        }
+      }
       _ if arg.has_prefix("-O") =>
         optimization = @expression.Optimization::parse(arg[2:])
       _ => break
@@ -323,6 +346,15 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
     offset += 1
   }
   let args = argv[offset:]
+  let now = @fsops.current_timestamp()
+  if debug.time {
+    let zone = load_find_zone()
+    let start = @time_zone.format(
+      zone.at_unix(now.seconds - 86400L),
+      "%a %b %e %T %Y",
+    )
+    @stdio.stderr.write("cur_day_start = \{start}\n")
+  }
   if args is ["--version" | "-version"] {
     @stdio.stdout.write("find \{MODULE_VERSION}\n")
     return false
@@ -347,6 +379,8 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
     links~,
     roots=paths,
     optimization~,
+    trace_stat=debug.stat,
+    now~,
   )
   let expression = parser.parse()
   if parser.actions.any(a => a is Delete) &&
@@ -376,6 +410,7 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
         parser,
         expression,
         outputs,
+        debug~,
       )
     }
     let file = @fs.open(source, mode=ReadOnly) catch {
@@ -399,12 +434,13 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
       parser,
       expression,
       outputs,
+      debug~,
     )
   } else {
     if paths.is_empty() {
       paths.push(".")
     }
-    walk_find(Paths(paths.iter()), parser, expression, outputs)
+    walk_find(Paths(paths.iter()), parser, expression, outputs, debug~)
   }
 }
 

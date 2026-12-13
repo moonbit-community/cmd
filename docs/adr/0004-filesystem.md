@@ -221,6 +221,8 @@ prevents ID reuse after deletion. Physical links, special files and unreadable
 references use their path identity. A missing identity reports a capability
 error. On Windows the public identity API supports NTFS.
 
+The filesystem identity supports equality. It does not expose numeric device or inode fields. Mount paths alone cannot establish a directory's device during traversal. Keep `-xdev`, `-mount`, `-fstype` and `-inum` unavailable until the host exposes the necessary metadata. Link count, mode and numeric ownership are also missing for `-links`, `-perm`, user and group predicates, `-ls` and `-fls`. `-lname` and `-ilname` require the stored link text, which a resolved path loses.
+
 Find retains the requested stat fields on the first full metadata lookup.
 Starting points, directories and followed links reach that point during the
 visit. Listed non-directory entries can use their type until an evaluated
@@ -236,6 +238,8 @@ Prune/delete combinations require explicit depth. Leading `-OLEVEL` selects GNU 
 The public timestamp API exposes access, status-change and modification time as seconds and nanoseconds. Formatted find output reads these fields from the entry's stat snapshot. A birth-time `-newerXY` selector reports the pinned findutils diagnostic before opening a reference operand. Time literals keep signed seconds and nanoseconds separately. Calendar forms use the chosen time zone and explicit offsets disambiguate repeated local hours. GNU findutils 4.10.0 formats the missing birth timespec `(-1, -1)` as `-1.-000000010` for `%B@` and leaves other birth fields empty. MoonX matches this profile. `%l` produces an empty field for a non-link. Reading the stored text of a physical link needs a public readlink operation. An evaluated `%l` on such a link reports the path and sets failure status.
 
 GNU find enables optional warnings automatically when its standard input is a terminal. The public MoonBit runtime does not expose that test. `-warn` enables them explicitly and `POSIXLY_CORRECT` keeps them disabled.
+
+`find -D search,stat` reports traversal decisions and logical metadata lookups. A single lookup can use several MoonBit filesystem operations. `-D exec` records the PID returned by the process API after a successful launch. A failed spawn supplies an error without a PID, so it has no termination line.
 
 GNU findutils 4.10.0 saves a directory descriptor for `-execdir` and `-okdir`. The public process API takes a working directory path. MoonX compares the parent identity saved at the start of a batch with the one seen before launch and refuses a replacement. This leaves a race between lookup and process startup. Use trusted parent directories until the API accepts a directory handle. POSIX rejects empty and relative `PATH` entries. Windows requires an absolute program path because executable lookup can include the working directory. As in GNU 4.11.0, these actions reject `{}` in the program name so that a directory entry cannot select the executable.
 

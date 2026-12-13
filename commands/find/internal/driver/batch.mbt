@@ -1,6 +1,7 @@
 ///|
 priv struct FindBatch {
   command : Array[String]
+  trace : Bool
   values : Array[String]
   base : Int64
   copies : Int64
@@ -13,6 +14,7 @@ priv struct FindBatch {
 fn FindBatch::new(
   command : Array[String],
   limit~ : Int64 = 65536L,
+  trace~ : Bool = false,
 ) -> FindBatch {
   let mut base = 0L
   let mut copies = 0L
@@ -23,7 +25,16 @@ fn FindBatch::new(
       base += @process.argument_bytes(argument)
     }
   }
-  { command, values: [], base, copies, limit, bytes: base, directory: None, }
+  {
+    command,
+    trace,
+    values: [],
+    base,
+    copies,
+    limit,
+    bytes: base,
+    directory: None,
+  }
 }
 
 ///|
@@ -62,11 +73,11 @@ async fn FindBatch::flush(
       )
       return false
     }
-    return run_find_child(argv, cwd~)
+    return run_find_child(argv, cwd~, trace=self.trace)
   }
   match execute {
     Some(invoke) => invoke(argv)
-    None => run_find_child(argv)
+    None => run_find_child(argv, trace=self.trace)
   }
 }
 

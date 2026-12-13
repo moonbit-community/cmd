@@ -2,6 +2,7 @@
 async fn run_find_child(
   argv : Array[String],
   cwd? : String,
+  trace~ : Bool,
   confirmed~ : Bool = false,
 ) -> Bool {
   guard argv.get(0) is Some(program) else { abort("empty find child argv") }
@@ -9,8 +10,32 @@ async fn run_find_child(
     Some(cwd) => { cwd, env: @process.default_environment(), }
     None => @process.ExecutionContext::current()
   }
-  let spec = @process.child(program, argv[1:].to_owned(), context~)
-  let code = @process.run(spec, stdin=if confirmed { Empty } else { Inherit }) catch {
+  if trace {
+    let words = argv.map(@quoting.locale_word).join(" ")
+    @stdio.stderr.write(
+      "DebugExec: launching process (argc=\{argv.length()}): \{words}\n",
+    )
+  }
+  let mut code = 0
+  @core_async.with_task_group(group => {
+    let child = @child_process.spawn(
+      group,
+      program,
+      argv[1:],
+      extra_env=context.env,
+      inherit_env=false,
+      cwd=context.cwd,
+      stdin=if confirmed { Empty } else { Inherit },
+      no_console_window=true,
+      cancel_handler=@child_process.hard_cancel(),
+    )
+    code = child.wait()
+    if trace && code >= 0 {
+      @stdio.stderr.write(
+        "DebugExec: process (PID=\{child.pid}) terminated with exit status: \{code}\n",
+      )
+    }
+  }) catch {
     @file_error.OsError(_, ..) as error => {
       @stdio.stderr.write(
         "find: \{@quoting.locale_word(program)}: \{find_error_message(error)}\n",
@@ -86,7 +111,12 @@ async fn Action::execute(
         let argv = command.map(argument => {
           argument.replace_all(old="{}", new=target)
         })
-        run_find_child(argv, cwd?, confirmed=mode is Confirm)
+        run_find_child(
+          argv,
+          cwd?,
+          confirmed=mode is Confirm,
+          trace=context.debug.exec,
+        )
       }
     }
     Delete => {

@@ -8,6 +8,7 @@ Select filesystem entries and run a supported action through MoonX.
 moonx cli/find . -name '*.mbt' -print
 
 moonx cli/find -O2 source-dir -type f -print0
+moonx cli/find -D search,stat src -name '*.mbt' -size +0c
 moonx cli/find source-dir -iname '*.md' -print -quit
 moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
 moonx cli/find src -regextype posix-extended -iregex '.*\.(mbt|md)'
@@ -60,11 +61,14 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
 | `-O` | Set the optimization level with -OLEVEL before any starting paths. |
 | `-context VALUE` | Report that SELinux label matching is unavailable in the MoonX profile. |
+| `-D VALUE` | Trace search, stat, time or exec events. Use -D help for supported flags. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `search` shows visits including skipped directories, `stat` shows reference and deferred lookups, `time` prints the initial day boundary and `exec` shows child arguments and exit status. Diagnostics go to standard error. `-D all` enables these four flags. `-D help` lists them on standard output. GNU expression diagnostics `tree`, `opt` and `rates` are unavailable.
 
 Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
 
