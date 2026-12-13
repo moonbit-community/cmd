@@ -244,6 +244,8 @@ The public timestamp API exposes access, status-change and modification time as 
 
 GNU find enables optional warnings automatically when its standard input is a terminal. The public MoonBit runtime does not expose that test. `-warn` enables them explicitly and `POSIXLY_CORRECT` keeps them disabled.
 
+`find -D tree,opt,rates` retains argument spellings and annotates the expression during planning. The evaluator records results on those nodes, so skipped branches stay at zero visits. The same metadata requirements drive execution and the trace. Normal searches skip these annotations.
+
 `find -D search,stat` reports traversal decisions and logical metadata lookups. A single lookup can use several MoonBit filesystem operations. `-D exec` records the PID returned by the process API after a successful launch. A failed spawn supplies an error without a PID, so it has no termination line.
 
 GNU findutils 4.10.0 saves a directory descriptor for `-execdir` and `-okdir`. The public process API takes a working directory path. MoonX compares the parent identity saved at the start of a batch with the one seen before launch and refuses a replacement. This leaves a race between lookup and process startup. Use trusted parent directories until the API accepts a directory handle. POSIX rejects empty and relative `PATH` entries. Windows requires an absolute program path because executable lookup can include the working directory. As in GNU 4.11.0, these actions reject `{}` in the program name so that a directory entry cannot select the executable.

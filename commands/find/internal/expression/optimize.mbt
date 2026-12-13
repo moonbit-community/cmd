@@ -2,7 +2,7 @@
 pub fn Expression::contains_prune(self : Expression) -> Bool {
   match self {
     Prune => true
-    Not(inner) => inner.contains_prune()
+    Not(inner) | Observed(inner, _) => inner.contains_prune()
     And(left, right) | Or(left, right) | Comma(left, right) =>
       left.contains_prune() || right.contains_prune()
     _ => false
@@ -71,7 +71,8 @@ priv struct Arm {
 
 ///|
 fn Plan::bucket(self : Plan, level : Optimization) -> Int32? {
-  match self.expr {
+  let expr = if self.expr is Observed(inner, _) { inner } else { self.expr }
+  match expr {
     Not(_) | And(_, _) | Or(_, _) | Comma(_, _) => None
     Name(_, ..) | Path(_, ..) => Some(0)
     Regex(_, ..) if level is Traditional => Some(1)
@@ -93,14 +94,22 @@ fn Plan::bucket(self : Plan, level : Optimization) -> Int32? {
 // this promoted list, which can itself be an operand of a surrounding group.
 fn Operator::append_bucket(
   self : Operator,
-  bucket : Array[Plan],
+  bucket : Array[Arm],
   arms : Array[Arm],
+  trace : Diagnostics?,
 ) -> Unit {
   guard bucket.get(0) is Some(first) else { return }
-  let mut last = first
+  let start = arms.length()
+  if trace is Some(log) && log.opt {
+    log.output.write_string("predlist before merge sort:\n")
+    let reversed = bucket.copy()
+    reversed.rev_in_place()
+    self.chain(reversed[:], true).print_tree(log.output, raw=false, depth=2)
+  }
+  let mut last = first.plan
   let mut rate : Float = 1.0
   for i in 1..<bucket.length() {
-    let mut next = bucket[i]
+    let mut next = bucket[i].plan
     if (self is All && next.rate > last.rate) ||
       (self is Any && next.rate < last.rate) {
       let previous = last
@@ -111,7 +120,31 @@ fn Operator::append_bucket(
     arms.push({ plan: next, prefix_rate: rate, })
   }
   arms.push({ plan: last, prefix_rate: self.combine(rate, last.rate), })
+  if trace is Some(log) && log.opt {
+    log.output.write_string("predlist after merge sort:\n")
+    self.chain(arms[start:], true).print_tree(log.output, raw=false, depth=2)
+  }
   bucket.clear()
+}
+
+///|
+fn Operator::chain(
+  self : Operator,
+  arms : ArrayView[Arm],
+  observed : Bool,
+) -> Expression {
+  let mut result = arms[0].plan.expr
+  if observed {
+    result = result.observed(self.label(result), arms[0].prefix_rate)
+  }
+  for i in 1..<arms.length() {
+    let right = arms[i].plan.expr
+    result = self.join(result, right)
+    if observed {
+      result = result.observed(self.label(right), arms[i].prefix_rate)
+    }
+  }
+  result
 }
 
 ///|
@@ -122,21 +155,38 @@ fn Operator::plan_chain(
   self : Operator,
   expr : Expression,
   level : Optimization,
+  trace : Diagnostics?,
 ) -> Plan {
+  if trace is Some(log) && log.tree {
+    log.output.write_string("Normalized Eval Tree:\n")
+    expr.describe(Some(self)).print_tree(log.output, raw=false)
+  }
   let terms = []
   self.collect(expr, terms)
-  let buckets : Array[Array[Plan]] = [[], [], [], [], []]
+  let buckets : Array[Array[Arm]] = [[], [], [], [], []]
   let fixed : Array[Arm] = []
   let arms : Array[Arm] = []
+  let promotions = if trace is Some(log) && log.opt { Some([]) } else { None }
   fn flush() {
-    buckets.each(bucket => self.append_bucket(bucket, arms))
+    if promotions is Some(lines) && trace is Some(log) {
+      for line in lines.rev_iter() {
+        log.output.write_string(line)
+      }
+      lines.clear()
+    }
+    buckets.each(bucket => self.append_bucket(bucket, arms, trace))
     arms.append(fixed)
     fixed.clear()
   }
   let mut original : Float = 1.0
   let mut cost : Cost = NoIo
   for i, term in terms {
-    let plan = term.plan(level)
+    let plan = term.plan(level, trace)
+    if trace is Some(_) &&
+      plan.cost is SideEffect &&
+      plan.expr is Observed(And(_, _) | Or(_, _) | Comma(_, _), info) {
+      info.effects = true
+    }
     original = if i == 0 && !(self is Sequence) {
       plan.original_rate
     } else {
@@ -148,7 +198,12 @@ fn Operator::plan_chain(
       flush()
       arms.push(arm)
     } else if !(self is Sequence) && plan.bucket(level) is Some(index) {
-      buckets[index].push(plan)
+      if promotions is Some(lines) &&
+        trace is Some(log) &&
+        !(plan.cost is NoIo && index != 0) {
+        lines.push(plan.promotion(log.level))
+      }
+      buckets[index].push(arm)
     } else {
       fixed.push(arm)
     }
@@ -159,39 +214,74 @@ fn Operator::plan_chain(
     for i = arms.length() - 1; i > 0; i = i - 1 {
       let left = arms[i - 1].plan
       let right = arms[i].plan
-      if left.cost is SideEffect || right.cost is SideEffect {
-        continue
-      }
-      if left.cost > right.cost ||
+      let swap = !(left.cost is SideEffect || right.cost is SideEffect) &&
         (
-          left.cost == right.cost &&
+          left.cost > right.cost ||
           (
-            (self is All && right.rate > left.rate) ||
-            (self is Any && right.rate < left.rate)
+            left.cost == right.cost &&
+            (
+              (self is All && right.rate > left.rate) ||
+              (self is Any && right.rate < left.rate)
+            )
           )
-        ) {
-        arms.swap(i - 1, i)
+        )
+      if trace is Some(log) && log.opt {
+        self.show_swap(log.output, arms[:i + 1], swap)
+      }
+      if swap {
+        // Swaps move the operands. The operators retain their estimates.
+        arms[i - 1] = { ..arms[i - 1], plan: right, }
+        arms[i] = { ..arms[i], plan: left, }
+        if trace is Some(log) && log.opt {
+          self.show_swap(log.output, arms[:i + 1], false)
+        }
+      }
+    }
+    if trace is Some(log) && log.opt {
+      log.output.write_string(
+        "Not an arm swap candidate (Doesn't have two arms):\n",
+      )
+      self.chain(arms[:1], true).print_tree(log.output, raw=false)
+      for arm in arms {
+        if arm.plan.expr is Observed(And(_, _) | Or(_, _) | Comma(_, _), _) {
+          continue
+        }
+        log.output.write_string(
+          "Not an arm swap candidate (Not a binary operation):\n",
+        )
+        arm.plan.expr.print_tree(log.output, raw=false)
       }
     }
   }
-  let mut result = arms[0].plan.expr
-  for i in 1..<arms.length() {
-    result = self.join(result, arms[i].plan.expr)
-  }
+  let result = self.chain(arms[:], trace is Some(_))
   { expr: result, cost, original_rate: original, rate, }
 }
 
 ///|
-fn Expression::plan(self : Expression, level : Optimization) -> Plan {
+fn Expression::plan(
+  self : Expression,
+  level : Optimization,
+  trace : Diagnostics?,
+) -> Plan {
   let (cost, rate) : (Cost, Float) = match self {
-    And(_, _) => return All.plan_chain(self, level)
-    Or(_, _) => return Any.plan_chain(self, level)
-    Comma(_, _) => return Sequence.plan_chain(self, level)
+    Observed(inner, _) => return { ..inner.plan(level, None), expr: self, }
+    And(_, _) => return All.plan_chain(self, level, trace)
+    Or(_, _) => return Any.plan_chain(self, level, trace)
+    Comma(_, _) => return Sequence.plan_chain(self, level, trace)
     Not(inner) => {
-      let child = inner.plan(level)
+      let child = inner.plan_root(level, trace)
       let rate : Float = 1.0 - child.original_rate
+      let expr = Not(child.expr)
       return {
-        expr: Not(child.expr),
+        expr: if trace is Some(_) {
+          expr.observed(
+            inner.negation(),
+            rate,
+            effects=child.cost is SideEffect,
+          )
+        } else {
+          expr
+        },
         cost: child.cost,
         original_rate: rate,
         rate,
@@ -223,9 +313,52 @@ fn Expression::plan(self : Expression, level : Optimization) -> Plan {
 }
 
 ///|
+fn Expression::plan_root(
+  self : Expression,
+  level : Optimization,
+  trace : Diagnostics?,
+) -> Plan {
+  if trace is Some(_) && !(self is (And(_, _) | Or(_, _) | Comma(_, _))) {
+    All.plan_chain(self, level, trace)
+  } else {
+    self.plan(level, trace)
+  }
+}
+
+///|
 pub fn Expression::optimize(
   self : Expression,
   level : Optimization,
+  implicit_print~ : Bool = false,
+  trace~ : Diagnostics? = None,
 ) -> Expression {
-  self.plan(level).expr
+  let expr = if implicit_print {
+    let print = Action(Write(Stdout, Path(zero=false)))
+    match trace {
+      None => And(self, print)
+      Some(log) => {
+        let print = print.observe_primary("-print", None)
+        if log.empty {
+          print
+        } else {
+          And(self, print)
+        }
+      }
+    }
+  } else {
+    self
+  }
+  if trace is Some(log) && log.tree {
+    log.output.write_string("Eval Tree:\n")
+    expr.describe(None).print_tree(log.output, raw=true)
+  }
+  let result = expr.plan_root(level, trace).expr
+  if trace is Some(log) && log.tree {
+    log.output.write_string("Optimized Eval Tree:\n")
+    result.print_tree(log.output, raw=false)
+    log.output.write_string("Optimized command line:\n")
+    result.print_line(log.output, rates=log.rates)
+    log.output.write_char('\n')
+  }
+  result
 }

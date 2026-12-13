@@ -163423,48 +163423,103 @@
       "oracle_profile": ""
     },
     {
-      "behavior_id": "case:moonx-find-debug-help",
+      "behavior_id": "case:upstream-find-debug-help",
       "command": "find",
       "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/find.json",
-      "case_id": "moonx-find-debug-help",
+      "case_id": "upstream-find-debug-help",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
-      "behavior_id": "case:moonx-find-debug-unsupported-tree",
+      "behavior_id": "case:upstream-find-debug-tree-default",
       "command": "find",
       "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/find.json",
-      "case_id": "moonx-find-debug-unsupported-tree",
+      "case_id": "upstream-find-debug-tree-default",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
-      "behavior_id": "case:moonx-find-debug-unsupported-rates",
+      "behavior_id": "case:upstream-find-debug-tree-formatted",
       "command": "find",
       "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/find.json",
-      "case_id": "moonx-find-debug-unsupported-rates",
+      "case_id": "upstream-find-debug-tree-formatted",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
-      "behavior_id": "case:moonx-find-debug-unsupported-opt",
+      "behavior_id": "case:upstream-find-debug-opt-promote",
       "command": "find",
       "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/find.json",
-      "case_id": "moonx-find-debug-unsupported-opt",
+      "case_id": "upstream-find-debug-opt-promote",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": ""
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-find-debug-rates-skip",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "upstream-find-debug-rates-skip",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-find-debug-rates-quit",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "upstream-find-debug-rates-quit",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-find-debug-rates-negation",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "upstream-find-debug-rates-negation",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-find-debug-rates-format-escape",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "upstream-find-debug-rates-format-escape",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-find-debug-tree-with-rates",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "upstream-find-debug-tree-with-rates",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:upstream-find-debug-missing",

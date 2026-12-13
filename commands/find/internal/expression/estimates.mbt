@@ -1,4 +1,58 @@
 ///|
+#valtype
+priv struct Requirements {
+  stat : Bool
+  kind : Bool
+  inode : Bool
+}
+
+///|
+fn Expression::requirements(self : Expression) -> Requirements {
+  let none : Requirements = { stat: false, kind: false, inode: false, }
+  match self {
+    Kind(_) => { ..none, kind: true, }
+    Inode(_, _) => { ..none, inode: true, }
+    Empty
+    | Prune
+    | Filesystem(_, ..)
+    | TimeAge(_, _, ..)
+    | Newer(_, _, ..)
+    | Used(_) => { ..none, stat: true, kind: true, }
+    XKind(_) | SameFile(_) | Size(_, _, _) => { ..none, stat: true, }
+    Action(Write(_, Formatted(parts))) =>
+      parts.fold(init=none, (needs, part) => {
+        match part {
+          Field(Kind(false), ..) => { ..needs, kind: true, }
+          Field(Inode, ..) => { ..needs, inode: true, }
+          Field(
+            Kind(true)
+            | Size
+            | Device
+            | Filesystem
+            | LinkTarget
+            | BirthTime(..)
+            | Timestamp(_, _),
+            ..
+          ) => { ..needs, stat: true, }
+          _ => needs
+        }
+      })
+    _ => none
+  }
+}
+
+///|
+// A directory listing can supply its children's types and inodes without a
+// full stat. Use the same requirements for execution and expression traces.
+pub fn Expression::requires_stat(
+  self : Expression,
+  missing_kind~ : Bool,
+) -> Bool {
+  let needs = self.requirements()
+  needs.stat || (missing_kind && (needs.kind || needs.inode))
+}
+
+///|
 #derive(Eq, Compare)
 pub(all) enum Optimization {
   Traditional

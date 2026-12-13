@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.31 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [-D FLAGS] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -D FLAGS      Trace search, stat, time or exec events. Use commas, all or help.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -inum [+|-]N  Match inode N, a larger inode (+) or a smaller inode (-) on Linux with procfs.\n  -fstype TYPE  Match the filesystem type on Linux with procfs.\n  -xdev, -mount  Visit other devices' mount points without descending into them (Linux with procfs).\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  On Linux with procfs, %F prints the filesystem type, %D the device number and %i the inode.\n  Inodes require a readable regular file or directory. Follow links to query their targets.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\n  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.\n  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory.\n  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.32 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [-D FLAGS] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -D FLAGS      Combine tree, opt, rates, search, stat, time and exec with commas. Use all or help.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -inum [+|-]N  Match inode N, a larger inode (+) or a smaller inode (-) on Linux with procfs.\n  -fstype TYPE  Match the filesystem type on Linux with procfs.\n  -xdev, -mount  Visit other devices' mount points without descending into them (Linux with procfs).\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  On Linux with procfs, %F prints the filesystem type, %D the device number and %i the inode.\n  Inodes require a readable regular file or directory. Follow links to query their targets.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\n  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.\n  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory.\n  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.31 metadata contract",
-      "expected_stdout_text": "find 0.2.31\n",
+      "source_version": "workspace cli/find@0.2.32 metadata contract",
+      "expected_stdout_text": "find 0.2.32\n",
       "expected_stderr_text": ""
     },
     {
@@ -37505,7 +37505,7 @@
       ]
     },
     {
-      "id": "moonx-find-debug-help",
+      "id": "upstream-find-debug-help",
       "command": "find",
       "args": [
         "-D",
@@ -37526,28 +37526,60 @@
       },
       "comparison": "contract",
       "normalizations": [],
-      "source_version": "MoonX lists the supported diagnostic flags.",
-      "oracle": false,
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
       "coverage": [
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Valid arguments for -D:\nexec       Show diagnostic information relating to -exec, -execdir, -ok and -okdir\nsearch     Navigate the directory tree verbosely\nstat       Trace calls to stat(2) and lstat(2)\ntime       Show the initial time used for day comparisons\nall        Set all of the supported debug flags (but help)\nhelp       Explain the various -D options\n",
+      "expected_stdout_text": "Valid arguments for -D:\nexec       Show diagnostic information relating to -exec, -execdir, -ok and -okdir\nopt        Show diagnostic information relating to optimisation\nrates      Indicate how often each predicate succeeded\nsearch     Navigate the directory tree verbosely\nstat       Trace calls to stat(2) and lstat(2)\ntime       Show diagnostic information relating to time-of-day and timestamp comparisons\ntree       Display the expression tree\nall        Set all of the debug flags (but help)\nhelp       Explain the various -D options\n",
       "expected_stderr_text": ""
     },
     {
-      "id": "moonx-find-debug-unsupported-tree",
+      "id": "upstream-find-debug-tree-default",
+      "command": "find",
+      "args": [
+        "-D",
+        "tree",
+        "d/a"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "Predicate List:\n[-print] \nEval Tree:\npred=[-print] type=primary prec=no cost=Unknown est_success_rate=1.000 side effects \nno children.\nNormalized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=1.000 no side effects \nno left.\nright:\n    pred=[-print] type=primary prec=no cost=Nothing est_success_rate=1.000 side effects \n    no children.\nOptimized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=1.000 no side effects \nno left.\nright:\n    pred=[-print] type=primary prec=no cost=Nothing est_success_rate=1.000 side effects \n    no children.\nOptimized command line:\n-a [est success rate 1] -print [est success rate 1] \n"
+    },
+    {
+      "id": "upstream-find-debug-tree-formatted",
       "command": "find",
       "args": [
         "-D",
         "tree",
         "d/a",
-        "-delete"
+        "-type",
+        "f",
+        "-printf",
+        "%y %s %p\\n"
       ],
       "files": [
         {
           "path": "d/a",
-          "content_text": "x"
+          "content_text": ""
         }
       ],
       "environment": {
@@ -37556,65 +37588,26 @@
       },
       "comparison": "contract",
       "normalizations": [],
-      "source_version": "MoonX rejects unsupported GNU expression diagnostics before actions.",
-      "oracle": false,
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
       "coverage": [
         "debug"
       ],
-      "expected_status": 1,
-      "expected_stdout_text": "",
-      "expected_stderr_text": "find: unsupported debug flag 'tree'\n",
-      "expected_files": [
-        {
-          "path": "d/a",
-          "content_text": "x"
-        }
-      ]
+      "expected_status": 0,
+      "expected_stdout_text": "f 0 d/a\n",
+      "expected_stderr_text": "Predicate List:\n[-type] [-a] [-printf] \nEval Tree:\npred=[-a] type=bi_op prec=and cost=Unknown est_success_rate=0.8750 no side effects \nleft:\n    pred=[-type f] type=primary prec=no cost=Unknown est_success_rate=0.8750 no side effects Needs type\n    no children.\nright:\n    pred=[-printf %y %s %p\nn] type=primary prec=no cost=StatInfo est_success_rate=1.000 side effects Needs stat,type\n    no children.\nNormalized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.8750 no side effects \nleft:\n    pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.8750 no side effects \n    no left.\n    right:\n        pred=[-type f] type=primary prec=no cost=Type est_success_rate=0.8750 no side effects Needs type\n        no children.\nright:\n    pred=[-printf %y %s %p\nn] type=primary prec=no cost=StatInfo est_success_rate=1.000 side effects Needs stat,type\n    no children.\nOptimized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.8750 no side effects \nleft:\n    pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.8750 no side effects \n    no left.\n    right:\n        pred=[-type f] type=primary prec=no cost=Type est_success_rate=0.8750 no side effects Needs type\n        no children.\nright:\n    pred=[-printf %y %s %p\nn] type=primary prec=no cost=StatInfo est_success_rate=1.000 side effects Needs stat,type\n    no children.\nOptimized command line:\n[need type] -type f [est success rate 0.875] -a [est success rate 0.875] [call stat] [need type] -printf %y %s %p\nn [est success rate 1] \n"
     },
     {
-      "id": "moonx-find-debug-unsupported-rates",
-      "command": "find",
-      "args": [
-        "-D",
-        "rates",
-        "d/a",
-        "-delete"
-      ],
-      "files": [
-        {
-          "path": "d/a",
-          "content_text": "x"
-        }
-      ],
-      "environment": {
-        "LC_ALL": "C",
-        "TZ": "UTC"
-      },
-      "comparison": "contract",
-      "normalizations": [],
-      "source_version": "MoonX rejects unsupported GNU expression diagnostics before actions.",
-      "oracle": false,
-      "coverage": [
-        "debug"
-      ],
-      "expected_status": 1,
-      "expected_stdout_text": "",
-      "expected_stderr_text": "find: unsupported debug flag 'rates'\n",
-      "expected_files": [
-        {
-          "path": "d/a",
-          "content_text": "x"
-        }
-      ]
-    },
-    {
-      "id": "moonx-find-debug-unsupported-opt",
+      "id": "upstream-find-debug-opt-promote",
       "command": "find",
       "args": [
         "-D",
         "opt",
         "d/a",
-        "-delete"
+        "-type",
+        "f",
+        "-name",
+        "a"
       ],
       "files": [
         {
@@ -37628,20 +37621,170 @@
       },
       "comparison": "contract",
       "normalizations": [],
-      "source_version": "MoonX rejects unsupported GNU expression diagnostics before actions.",
-      "oracle": false,
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
       "coverage": [
         "debug"
       ],
-      "expected_status": 1,
-      "expected_stdout_text": "",
-      "expected_stderr_text": "find: unsupported debug flag 'opt'\n",
-      "expected_files": [
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "Predicate List:\n[(] [-type] [-a] [-name] [)] [-a] [-print] \nEval Tree:\npred=[-a] type=bi_op prec=and cost=Unknown est_success_rate=0.08750 no side effects \nleft:\n    pred=[-a] type=bi_op prec=and cost=Unknown est_success_rate=0.08750 no side effects \n    left:\n        pred=[-type f] type=primary prec=no cost=Unknown est_success_rate=0.8750 no side effects Needs type\n        no children.\n    right:\n        pred=[-name a] type=primary prec=no cost=Unknown est_success_rate=0.1000 no side effects \n        no children.\nright:\n    pred=[-print] type=primary prec=no cost=Unknown est_success_rate=1.000 side effects \n    no children.\nNormalized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.08750 no side effects \nleft:\n    pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.08750 no side effects \n    left:\n        pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.8750 no side effects \n        no left.\n        right:\n            pred=[-type f] type=primary prec=no cost=Type est_success_rate=0.8750 no side effects Needs type\n            no children.\n    right:\n        pred=[-name a] type=primary prec=no cost=Nothing est_success_rate=0.1000 no side effects \n        no children.\nright:\n    pred=[-print] type=primary prec=no cost=Nothing est_success_rate=1.000 side effects \n    no children.\n-O1: promoting cheap predicate -name a into name_list\npredlist before merge sort:\n        pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.08750 no side effects \n        no left.\n        right:\n            pred=[-name a] type=primary prec=no cost=Nothing est_success_rate=0.1000 no side effects \n            no children.\npredlist after merge sort:\n        pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.1000 no side effects \n        no left.\n        right:\n            pred=[-name a] type=primary prec=no cost=Nothing est_success_rate=0.1000 no side effects \n            no children.\nOptimized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.08750 no side effects \nleft:\n    pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.8750 no side effects \n    left:\n        pred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=0.1000 no side effects \n        no left.\n        right:\n            pred=[-name a] type=primary prec=no cost=Nothing est_success_rate=0.1000 no side effects \n            no children.\n    right:\n        pred=[-type f] type=primary prec=no cost=Type est_success_rate=0.8750 no side effects Needs type\n        no children.\nright:\n    pred=[-print] type=primary prec=no cost=Nothing est_success_rate=1.000 side effects \n    no children.\nOptimized command line:\n ( -name a [est success rate 0.1] -a [est success rate 0.875] [need type] -type f [est success rate 0.875]  ) -a [est success rate 0.0875] -print [est success rate 1] \n"
+    },
+    {
+      "id": "upstream-find-debug-rates-skip",
+      "command": "find",
+      "args": [
+        "-D",
+        "rates",
+        "d/a",
+        "-type",
+        "f",
+        "-o",
+        "-print"
+      ],
+      "files": [
         {
           "path": "d/a",
           "content_text": "x"
         }
-      ]
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Predicate success rates after completion:\n[need type] -type f [est success rate 0.875] [real success rate 1/1=1] -o [est success rate 1] [real success rate 1/1=1] -print [est success rate 1] [real success rate 0/0=_] \n"
+    },
+    {
+      "id": "upstream-find-debug-rates-quit",
+      "command": "find",
+      "args": [
+        "-D",
+        "rates",
+        "d/a",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-debug-rates-negation",
+      "command": "find",
+      "args": [
+        "-D",
+        "rates",
+        "d/a",
+        "-not",
+        "-type",
+        "l"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "Predicate success rates after completion:\n ( -not [est success rate 0.9689] [real success rate 1/1=1] [need type] -type l [est success rate 0.0311] [real success rate 0/1=0]  ) -a [est success rate 0.9689] [real success rate 1/1=1] -print [est success rate 1] [real success rate 1/1=1] \n"
+    },
+    {
+      "id": "upstream-find-debug-rates-format-escape",
+      "command": "find",
+      "args": [
+        "-D",
+        "rates",
+        "d/a",
+        "-printf",
+        "%p\\n"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "Predicate success rates after completion:\n-a [est success rate 1] [real success rate 1/1=1] -printf %p\nn [est success rate 1] [real success rate 1/1=1] \n"
+    },
+    {
+      "id": "upstream-find-debug-tree-with-rates",
+      "command": "find",
+      "args": [
+        "-D",
+        "tree,rates",
+        "d/a",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "Predicate List:\n[-print] \nEval Tree:\npred=[-print] type=primary prec=no cost=Unknown est_success_rate=1.000 side effects \nno children.\nNormalized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=1.000 no side effects \nno left.\nright:\n    pred=[-print] type=primary prec=no cost=Nothing est_success_rate=1.000 side effects \n    no children.\nOptimized Eval Tree:\npred=[-a] type=bi_op prec=and cost=Nothing est_success_rate=1.000 no side effects \nno left.\nright:\n    pred=[-print] type=primary prec=no cost=Nothing est_success_rate=1.000 side effects \n    no children.\nOptimized command line:\n-a [est success rate 1] [real success rate 0/0=_] -print [est success rate 1] [real success rate 0/0=_] \nPredicate success rates after completion:\n-a [est success rate 1] [real success rate 1/1=1] -print [est success rate 1] [real success rate 1/1=1] \n"
     },
     {
       "id": "upstream-find-debug-missing",
@@ -38564,7 +38707,7 @@
       },
       "comparison": "contract",
       "normalizations": [],
-      "source_version": "MoonX all enables the supported flags.",
+      "source_version": "MoonX find combined diagnostic streams",
       "oracle": false,
       "coverage": [
         "debug"
@@ -38573,6 +38716,11 @@
       "expected_stdout_text": "d/a\n",
       "expected_stderr_contains_all": [
         "cur_day_start = ",
+        "Predicate List:\n[-type] [-a] [-size] [-a] [-exec] [-a] [-print] ",
+        "Normalized Eval Tree:\n",
+        "Optimized command line:\n",
+        "Predicate success rates after completion:\n",
+        "-type f [est success rate 0.875] [real success rate 1/2=0.5]",
         "consider_visiting (early): 'd': fts_info=FTS_D , fts_level= 0, prev_depth=-2147483648 fts_path='d', fts_accpath='d'\nconsider_visiting (late): 'd': fts_info=FTS_D , isdir=1 ignore=0 have_stat=1 have_type=1 \n",
         "consider_visiting (early): 'd/a': fts_info=FTS_NSOK, fts_level= 1, prev_depth=0 fts_path='d/a', fts_accpath='a'\nconsider_visiting (late): 'd/a': fts_info=FTS_NSOK, isdir=0 ignore=0 have_stat=0 have_type=1 \ndebug_stat (a)\n",
         "DebugExec: launching process (argc=2): 'true' 'd/a'\nDebugExec: process (PID=",

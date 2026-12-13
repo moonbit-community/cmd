@@ -46,6 +46,7 @@ pub(all) enum Action {
 
 ///|
 pub(all) enum Expression {
+  Observed(Expression, Predicate)
   Always(Bool)
   Name(@fswalk.Glob, rate~ : Float)
   Path(@fswalk.Glob, rate~ : Float)
@@ -531,7 +532,10 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
 ///|
 // GNU resolves predicate operands, including output files and references, in
 // argv order before checking parentheses or operator precedence.
-pub async fn Parser::parse(self : Parser) -> Expression {
+pub async fn Parser::parse(
+  self : Parser,
+  trace~ : Diagnostics? = None,
+) -> Expression {
   let terms : Array[Term] = []
   let mut previous = "("
   let mut first_argument : String? = None
@@ -593,9 +597,25 @@ pub async fn Parser::parse(self : Parser) -> Expression {
       "-a" | "-and" => Conjunction
       "-o" | "-or" => Disjunction
       "," => ListOperator
-      _ => Primary(self.read_predicate(token))
+      _ => {
+        let start = self.pos
+        let predicate = self.read_predicate(token)
+        if trace is Some(_) {
+          let arg = if self.pos > start {
+            Some(self.tokens[start])
+          } else {
+            None
+          }
+          Primary(predicate.observe_primary(token, arg))
+        } else {
+          Primary(predicate)
+        }
+      }
     }
     terms.push({ kind, spelling: token, })
+  }
+  if trace is Some(diagnostics) {
+    diagnostics.list(terms, self.implicit_print())
   }
   if terms.is_empty() {
     return Always(true)

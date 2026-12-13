@@ -186,12 +186,14 @@ async fn walk_find(
     @fswalk.read_directory(path)
   },
 ) -> Bool {
-  let expression : Expression = if parser.implicit_print() {
-    And(expression, Action(Write(Stdout, Path(zero=false))))
-  } else {
-    expression
+  let expression = expression.optimize(
+    parser.optimization,
+    implicit_print=parser.implicit_print(),
+    trace=debug.expression,
+  )
+  if debug.expression is Some(trace) && trace.tree {
+    @stdio.stderr.write(trace.output.to_string())
   }
-  let expression = expression.optimize(parser.optimization)
   let needs = expression.metadata_needs()
   let skipped = no_metadata_needs()
   let remember_kinds = parser.actions.any(action => {
@@ -214,6 +216,7 @@ async fn walk_find(
   let evaluation : FindEvaluation = { outputs, batches, zone: None, debug, }
   let mut root = ""
   let mut root_device = 0UL
+  let mut quit = false
   let mut level = 0
   for ;; {
     let next = stack.pop()
@@ -307,6 +310,7 @@ async fn walk_find(
     let (_, prune) = if evaluate {
       expression.evaluate(entry, evaluation) catch {
         QuitWalk => {
+          quit = true
           if entry.failed {
             failed = true
           }
@@ -345,5 +349,8 @@ async fn walk_find(
     }
   }
   let completed = flush_batches(batches.values())
+  if !quit && debug.expression is Some(trace) && trace.rates {
+    @stdio.stderr.write(expression.success_rates())
+  }
   failed || !completed || roots is List({ failed: true, .. })
 }

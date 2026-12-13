@@ -134,7 +134,7 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
         StatusChangeTime => { ..needs, ctime: true, }
       }
     Used(_) => { ..needs, atime: true, ctime: true, }
-    Not(inner) => inner.metadata_needs()
+    Not(inner) | Observed(inner, _) => inner.metadata_needs()
     And(left, right) | Or(left, right) | Comma(left, right) =>
       merge_needs(left.metadata_needs(), right.metadata_needs())
     _ => needs
@@ -152,6 +152,11 @@ async fn Expression::evaluate(
     return (false, false)
   }
   match self {
+    Observed(inner, predicate) => {
+      let result = inner.evaluate(entry, context)
+      predicate.record(result.0)
+      result
+    }
     SameFile(reference) =>
       match entry.identity {
         Available(id) => (id == reference, false)
@@ -346,6 +351,7 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
   let mut offset = 0
   let mut links : @expression.LinkMode = Physical
   let mut optimization : @expression.Optimization = Basic
+  let mut level : StringView = "1"
   while argv.get(offset) is Some(arg) {
     match arg {
       "-P" => links = Physical
@@ -362,8 +368,10 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
           return false
         }
       }
-      _ if arg.has_prefix("-O") =>
+      _ if arg.has_prefix("-O") => {
         optimization = @expression.Optimization::parse(arg[2:])
+        level = arg[2:]
+      }
       _ => break
     }
     offset += 1
@@ -408,7 +416,10 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
     trace_stat=debug.stat,
     now~,
   )
-  let expression = parser.parse()
+  if debug.expression is Some(trace) {
+    trace.set_level(level)
+  }
+  let expression = parser.parse(trace=debug.expression)
   if parser.actions.any(a => a is Delete) &&
     !parser.explicit_depth &&
     expression.contains_prune() {

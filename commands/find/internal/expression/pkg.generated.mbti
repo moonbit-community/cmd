@@ -38,6 +38,16 @@ pub(all) enum Comparison {
   Greater
 }
 
+pub struct Diagnostics {
+  mut tree : Bool
+  mut rates : Bool
+  output : StringBuilder
+  // private fields
+}
+pub fn Diagnostics::enable(Self, StringView) -> Unit
+pub fn Diagnostics::new() -> Self
+pub fn Diagnostics::set_level(Self, StringView) -> Unit
+
 pub(all) enum ExecMode {
   Each
   Confirm
@@ -45,6 +55,7 @@ pub(all) enum ExecMode {
 }
 
 pub(all) enum Expression {
+  Observed(Expression, Predicate)
   Always(Bool)
   Name(@fswalk.Glob, rate~ : Float)
   Path(@fswalk.Glob, rate~ : Float)
@@ -70,7 +81,9 @@ pub(all) enum Expression {
   Comma(Expression, Expression)
 }
 pub fn Expression::contains_prune(Self) -> Bool
-pub fn Expression::optimize(Self, Optimization) -> Self
+pub fn Expression::optimize(Self, Optimization, implicit_print? : Bool, trace? : Diagnostics?) -> Self
+pub fn Expression::requires_stat(Self, missing_kind~ : Bool) -> Bool
+pub fn Expression::success_rates(Self) -> String
 
 pub(all) enum FormatField {
   PathPart(Char)
@@ -140,7 +153,12 @@ pub(all) struct Parser {
   actions : Array[Action]
 }
 pub fn Parser::implicit_print(Self) -> Bool
-pub async fn Parser::parse(Self) -> Expression
+pub async fn Parser::parse(Self, trace? : Diagnostics?) -> Expression
+
+pub struct Predicate {
+  // private fields
+}
+pub fn Predicate::record(Self, Bool) -> Unit
 
 pub(all) enum PrintStyle {
   Path(zero~ : Bool)

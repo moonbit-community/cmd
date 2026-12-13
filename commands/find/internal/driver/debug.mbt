@@ -4,6 +4,7 @@ priv struct FindDebug {
   mut stat : Bool
   mut time : Bool
   mut exec : Bool
+  mut expression : @expression.Diagnostics?
   mut previous_depth : Int32
 }
 
@@ -14,6 +15,7 @@ fn FindDebug::new() -> FindDebug {
     stat: false,
     time: false,
     exec: false,
+    expression: None,
     previous_depth: -2147483648,
   }
 }
@@ -38,15 +40,21 @@ async fn FindDebug::parse(self : FindDebug, flags : String) -> Bool {
       "stat" => self.stat = true
       "time" => self.time = true
       "exec" => self.exec = true
-      "all" => {
-        self.search = true
-        self.stat = true
-        self.time = true
-        self.exec = true
+      "tree" | "opt" | "rates" | "all" => {
+        let trace = match self.expression {
+          Some(trace) => trace
+          None => @expression.Diagnostics::new()
+        }
+        trace.enable(flag)
+        self.expression = Some(trace)
+        if flag == "all" {
+          self.search = true
+          self.stat = true
+          self.time = true
+          self.exec = true
+        }
       }
       "help" => help = true
-      "opt" | "rates" | "tree" =>
-        raise @expression.ParseError("unsupported debug flag '\{flag}'")
       _ => {
         let word = @quoting.locale_word(flags[:first_end].to_owned())
         @stdio.stderr.write("find: Ignoring unrecognised debug flag \{word}\n")
@@ -57,10 +65,13 @@ async fn FindDebug::parse(self : FindDebug, flags : String) -> Bool {
     let usage =
       #|Valid arguments for -D:
       #|exec       Show diagnostic information relating to -exec, -execdir, -ok and -okdir
+      #|opt        Show diagnostic information relating to optimisation
+      #|rates      Indicate how often each predicate succeeded
       #|search     Navigate the directory tree verbosely
       #|stat       Trace calls to stat(2) and lstat(2)
-      #|time       Show the initial time used for day comparisons
-      #|all        Set all of the supported debug flags (but help)
+      #|time       Show diagnostic information relating to time-of-day and timestamp comparisons
+      #|tree       Display the expression tree
+      #|all        Set all of the debug flags (but help)
       #|help       Explain the various -D options
       #|
     @stdio.stdout.write(usage)

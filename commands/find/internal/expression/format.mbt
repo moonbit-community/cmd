@@ -54,6 +54,59 @@ pub(all) enum FormatPart {
 }
 
 ///|
+fn format_escape(source : Bytes, start : Int32) -> (Byte, Int32)? {
+  let value = match source[start] {
+    b'0'..<=b'7' => {
+      let mut value = source[start].to_int() - 48
+      let mut end = start + 1
+      while end < source.length() &&
+            end < start + 3 &&
+            source[end] is (b'0'..<=b'7') {
+        value = value * 8 + source[end].to_int() - 48
+        end += 1
+      }
+      return Some((value.to_byte(), end))
+    }
+    b'a' => b'\x07'
+    b'b' => b'\x08'
+    b'f' => b'\x0c'
+    b'n' => b'\n'
+    b'r' => b'\r'
+    b't' => b'\t'
+    b'v' => b'\x0b'
+    b'\\' => b'\\'
+    _ => return None
+  }
+  Some((value, start + 1))
+}
+
+///|
+// GNU overwrites the backslash in the diagnostic argument with the decoded
+// byte and leaves the following bytes in place. A decoded NUL ends the label.
+fn format_label(format : String) -> String {
+  let source = @utf8.encode(format)
+  let label = @buffer.Buffer()
+  let mut i = 0
+  while i < source.length() {
+    let ch = source[i]
+    i += 1
+    if ch == b'\\' &&
+      i < source.length() &&
+      format_escape(source, i) is Some((value, end)) {
+      if value == 0 {
+        break
+      }
+      label.write_byte(value)
+      label.write_bytesview(source[i:end])
+      i = end
+    } else {
+      label.write_byte(ch)
+    }
+  }
+  @utf8.decode_lossy(label.to_bytes())
+}
+
+///|
 async fn Parser::parse_format(
   self : Parser,
   format : String,
@@ -92,36 +145,18 @@ async fn Parser::parse_format(
           break
         }
         let c = source[i]
-        i += 1
-        match c {
-          b'c' => {
-            flush_literal()
-            parts.push(Flush)
-            return parts
-          }
-          b'0'..<=b'7' => {
-            let mut value = c.to_int() - 48
-            for _ in 0..<2 {
-              guard i < source.length() && source[i] is (b'0'..<=b'7') else {
-                break
-              }
-              value = value * 8 + source[i].to_int() - 48
-              i += 1
-            }
-            literal.write_byte(value.to_byte())
-          }
-          b'a' => literal.write_byte(b'\x07')
-          b'b' => literal.write_byte(b'\x08')
-          b'f' => literal.write_byte(b'\x0c')
-          b'n' => literal.write_byte(b'\n')
-          b'r' => literal.write_byte(b'\r')
-          b't' => literal.write_byte(b'\t')
-          b'v' => literal.write_byte(b'\x0b')
-          b'\\' => literal.write_byte(b'\\')
-          _ => {
-            (self.warn)(b"unrecognized escape `\\" + Bytes::make(1, c) + b"'")
-            literal.write_bytesview(source[start:i])
-          }
+        if c == b'c' {
+          flush_literal()
+          parts.push(Flush)
+          return parts
+        }
+        if format_escape(source, i) is Some((value, end)) {
+          literal.write_byte(value)
+          i = end
+        } else {
+          i += 1
+          (self.warn)(b"unrecognized escape `\\" + Bytes::make(1, c) + b"'")
+          literal.write_bytesview(source[start:i])
         }
       }
       b'%' => {

@@ -219,42 +219,6 @@ async fn Entry::timestamp(
 }
 
 ///|
-// A directory listing can supply its children's types without a full stat.
-// The first evaluated primary needing stat captures the requested fields. A root,
-// a directory or a followed link has already been statted during traversal.
-fn Expression::requires_stat(self : Expression, missing_kind~ : Bool) -> Bool {
-  match self {
-    Kind(_) | Inode(_, _) => missing_kind
-    Empty
-    | XKind(_)
-    | SameFile(_)
-    | Filesystem(_, ..)
-    | Size(_, _, _)
-    | TimeAge(_, _, ..)
-    | Newer(_, _, ..)
-    | Used(_) => true
-    Action(Write(_, Formatted(parts))) =>
-      parts.any(p => {
-        match p {
-          Field(Kind(target), ..) => target || missing_kind
-          Field(Inode, ..) => missing_kind
-          Field(
-            Size
-            | Device
-            | Filesystem
-            | LinkTarget
-            | BirthTime(..)
-            | Timestamp(_, _),
-            ..
-          ) => true
-          _ => false
-        }
-      })
-    _ => false
-  }
-}
-
-///|
 async fn Entry::ensure_stat(self : Entry, trace_stat : Bool) -> Bool {
   guard self.stat is Pending(needs, error_reported~) else { return true }
   let trace = if trace_stat {

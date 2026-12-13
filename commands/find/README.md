@@ -9,6 +9,7 @@ moonx cli/find . -name '*.mbt' -print
 
 moonx cli/find -O2 source-dir -type f -print0
 moonx cli/find -D search,stat src -name '*.mbt' -size +0c
+moonx cli/find -D tree,rates -O2 src -name '*.mbt' -type f
 moonx cli/find source-dir -iname '*.md' -print -quit
 moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
 moonx cli/find src -regextype posix-extended -iregex '.*\.(mbt|md)'
@@ -64,14 +65,16 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-inum VALUE` | Match the inode of a readable file or directory on Linux with procfs. |
 | `-fstype VALUE` | Match a filesystem type by name on Linux with procfs. |
 | `-xdev`, `-mount` | Stay on each starting device during descent on Linux with procfs. |
-| `-D VALUE` | Trace search, stat, time or exec events. Use -D help for supported flags. |
+| `-D VALUE` | Trace expressions, optimization, success rates, traversal, metadata, time or child processes. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `search` shows visits including skipped directories, `stat` shows reference and deferred lookups, `time` prints the initial day boundary and `exec` shows child arguments and exit status. Diagnostics go to standard error. `-D all` enables these four flags. `-D help` lists them on standard output. GNU expression diagnostics `tree`, `opt` and `rates` are unavailable.
+Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `search` shows visits including skipped directories, `stat` shows reference and deferred lookups, `time` prints the initial day boundary and `exec` shows child arguments and exit status. Diagnostics go to standard error. `-D help` lists the flags on standard output. `-D all` enables every trace.
+
+`-D tree` displays the parsed and optimized expression. `-D opt` adds promotion, sorting and ordering decisions. `-D rates` counts visits and successes for each predicate, including implicit operators and default printing. A skipped branch shows `0/0=_`. An evaluated `-quit` ends the walk without a final rate report. Nested expressions can differ from GNU in the order of intermediate optimizer messages.
 
 Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
 

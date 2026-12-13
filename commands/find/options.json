@@ -863,11 +863,11 @@
         "-D"
       ],
       "value": "required",
-      "description": "Trace search, stat, time or exec events. Use -D help for supported flags.",
+      "description": "Trace expressions, optimization, success rates, traversal, metadata, time or child processes.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -D FLAGS      Trace search, stat, time or exec events. Use commas, all or help."
+        "  -D FLAGS      Combine tree, opt, rates, search, stat, time and exec with commas. Use all or help."
       ]
     }
   ],
