@@ -416,7 +416,7 @@ pub async fn run_main() -> Unit {
               cursor.sources.status
             } else {
               match err {
-                @json.ParseError::_ | @utf8.Malformed(_) => 4
+                @json.ParseError::_ | @utf8.Malformed::_ => 4
                 _ => 5
               }
             },

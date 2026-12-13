@@ -336,7 +336,7 @@ async fn config_url(
       @os_error.OSError(_)
       | ConfigOptionError(_, _)
       | BadUrlList
-      | @utf8.Malformed(_) =>
+      | @utf8.Malformed::_ =>
         raise ConfigOptionError(
           argument, "error encountered when reading a file",
         )

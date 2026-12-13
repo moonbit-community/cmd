@@ -83,7 +83,7 @@ pub fn input_line(
   let line = StringBuilder()
   if profile == Utf8 {
     try @utf8.decode(prefix) catch {
-      @utf8.Malformed(_) => ()
+      @utf8.Malformed::_ => ()
     } noraise {
       valid => return Some(valid)
     }

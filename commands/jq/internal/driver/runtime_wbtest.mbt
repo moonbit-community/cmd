@@ -170,7 +170,7 @@ async test "logs preserve each operand's unterminated final record" {
   })
   defer cursor.sources.close()
   try cursor.next() catch {
-    @utf8.Malformed(_) => ()
+    @utf8.Malformed::_ => ()
     error => raise error
   } noraise {
     _ => fail("logs must reject malformed UTF-8 before later records")
