@@ -13334,6 +13334,9 @@
     {
       "id": "upstream-find-list-missing-literal-name",
       "command": "find",
+      "host_platforms": [
+        "posix"
+      ],
       "args": [
         "-files0-from",
         "-",
@@ -13361,6 +13364,42 @@
       "expected_status": 1,
       "expected_stdout_text": "a\n",
       "expected_stderr_text": "find: 'x\\'y': No such file or directory\nfind: 'x\\ny': No such file or directory\n"
+    },
+    {
+      "id": "find-list-windows-invalid-literal-name",
+      "command": "find",
+      "host_platforms": [
+        "windows"
+      ],
+      "args": [
+        "-files0-from",
+        "-",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "stdin_text": "x'y\u0000x\ny\u0000a\u0000",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "source_version": "MoonX Windows file name diagnostics",
+      "oracle": false,
+      "coverage": [
+        "files0-from",
+        "print"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_contains": "find: 'x\\'y': No such file or directory\nfind: 'x\\ny': ",
+      "expected_stderr_ends_with_newline": true,
+      "diagnostic_reason": "Windows rejects a newline in a file name and localizes the invalid-name error."
     },
     {
       "id": "upstream-find-list-shares-exec-batch",
@@ -30093,11 +30132,12 @@
         "-executable",
         ",",
         "-size",
-        "1c"
+        "2c"
       ],
       "files": [
         {
           "path": "a",
+          "mode": 493,
           "content_text": "x"
         }
       ],
@@ -30116,7 +30156,7 @@
         "expression-language"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "",
+      "expected_stdout_text": "a\n",
       "expected_stderr_text": ""
     },
     {
