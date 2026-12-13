@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-13
 
+- Development `find` formats unavailable birth times and empty link targets on ordinary files in `-printf` and `-fprintf`.
+
 - Development `find` runs `-execdir` and `-okdir` in the containing directory and batches consecutive siblings for `-execdir … {} +`.
 
 ## 2026-12-08

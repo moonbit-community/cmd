@@ -73,8 +73,10 @@ pub(all) enum FormatField {
   PathPart(Char)
   Depth
   Kind(Bool)
+  LinkTarget
   Size
   Timestamp(@fsops.TimestampKind, TimeFormat)
+  BirthTime(epoch~ : Bool)
   SecurityContext
 }
 

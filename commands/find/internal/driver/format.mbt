@@ -105,8 +105,9 @@ async fn Entry::print_format(
   buffered : @stream.BlockWriter?,
   context : FindEvaluation,
 ) -> Bool {
-  if self.kind is None &&
-    parts.any(p => p is Field(Kind(_) | Size | Timestamp(_, _), ..)) {
+  // Stat-dependent fields have already passed ensure_stat. %y needs only
+  // the directory entry type, which can also be unavailable after a race.
+  if self.kind is None && parts.any(p => p is Field(Kind(false), ..)) {
     return false
   }
   for part in parts {
@@ -115,6 +116,18 @@ async fn Entry::print_format(
       Flush => if buffered is Some(buffer) { buffer.flush() }
       Field(field, width~, precision~, left~, zero~, sign~) => {
         let bytes = match field {
+          // GNU findutils 4.10.0 prints the unavailable timespec (-1, -1)
+          // for %B@ only. Other selectors still honor string field widths.
+          BirthTime(epoch~) => if epoch { b"-1.-000000010" } else { b"" }
+          LinkTarget => {
+            if self.kind == Some(SymLink) {
+              self.failed = true
+              @stdio.stderr.write(
+                "find: \{@quoting.locale_word(self.path)}: stored symbolic-link target unavailable\n",
+              )
+            }
+            b""
+          }
           SecurityContext => {
             self.failed = true
             @stdio.stderr.write(

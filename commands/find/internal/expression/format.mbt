@@ -29,8 +29,10 @@ pub(all) enum FormatField {
   PathPart(Char)
   Depth
   Kind(Bool)
+  LinkTarget
   Size
   Timestamp(@fsops.TimestampKind, TimeFormat)
+  BirthTime(epoch~ : Bool)
   SecurityContext
 }
 
@@ -154,6 +156,7 @@ async fn Parser::parse_format(
           }
           b'd' => Depth
           b'y' | b'Y' => Kind(code == b'Y')
+          b'l' => LinkTarget
           b's' => Size
           b'Z' => SecurityContext
           b'p' | b'P' | b'h' | b'H' | b'f' => PathPart(name)
@@ -175,13 +178,12 @@ async fn Parser::parse_format(
             } else {
               Ctime
             }
-            let kind : @fsops.TimestampKind = match code {
-              b'a' | b'A' => AccessTime
-              b'c' | b'C' => StatusChangeTime
-              b't' | b'T' => ModificationTime
-              _ => raise ParseError("unsupported -printf directive: %B")
+            match code {
+              b'a' | b'A' => Timestamp(AccessTime, time_format)
+              b'c' | b'C' => Timestamp(StatusChangeTime, time_format)
+              b'B' => BirthTime(epoch=time_format is Epoch)
+              _ => Timestamp(ModificationTime, time_format)
             }
-            Timestamp(kind, time_format)
           }
           b'\x00' | b'{' | b'[' | b'(' =>
             raise ParseError(
@@ -194,7 +196,6 @@ async fn Parser::parse_format(
           | b'G'
           | b'i'
           | b'k'
-          | b'l'
           | b'm'
           | b'M'
           | b'n'

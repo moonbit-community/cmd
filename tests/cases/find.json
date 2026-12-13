@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.27 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\n  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.\n  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory.\n  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.28 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\n  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.\n  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory.\n  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.27 metadata contract",
-      "expected_stdout_text": "find 0.2.27\n",
+      "source_version": "workspace cli/find@0.2.28 metadata contract",
+      "expected_stdout_text": "find 0.2.28\n",
       "expected_stderr_text": ""
     },
     {
@@ -27560,14 +27560,14 @@
       },
       "comparison": "contract",
       "normalizations": [],
-      "source_version": "MoonX public filesystem timestamp contract",
-      "oracle": false,
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
       "coverage": [
         "printf"
       ],
-      "expected_status": 1,
-      "expected_stdout_text": "",
-      "expected_stderr_text": "find: unsupported -printf directive: %B\n"
+      "expected_status": 0,
+      "expected_stdout_text": "-1.-000000010",
+      "expected_stderr_text": ""
     },
     {
       "id": "upstream-find-format-three-file-times",
@@ -36857,6 +36857,650 @@
         {
           "path": "old/a",
           "content_text": "x"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-format-birth-epoch-pair",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%B@ %B@"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "-1.-000000010 -1.-000000010",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-calendar",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "[%B+][%BY][%BB][%Bc][%Bx][%BZ][%Bs][%BT][%BS]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[][][][][][][][][]",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-unknown",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "<%BQ%BN%B0%B%>"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-width",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "[%5B+][%-3BY][%05B@][%-16B@]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[     ][   ][-1.-000000010][-1.-000000010   ]",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-precision",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "<%8.3B@><%.0B@><%.9B@>"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<     -1.><><-1.-00000>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-mixed",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%p:%s <%B@> %y <%B+>"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a:1 <-1.-000000010> f <>",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-stop",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%B@\\c%BYz"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "-1.-000000010",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-empty-link",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "[%l]-[%6l][%-3l]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[]-[      ][   ]",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-mixed-link",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "%p[%l][%B@]:%Y"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a[][-1.-000000010]:f",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-fprintf-birth",
+      "command": "find",
+      "args": [
+        "a",
+        "-fprintf",
+        "out",
+        "%p:%B@:[%5BY]:%l\\n",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "fprintf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "a:-1.-000000010:[     ]:\n"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-format-birth-incomplete-width",
+      "command": "find",
+      "args": [
+        "a",
+        "-printf",
+        "<%12B"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<%12B",
+      "expected_stderr_text": "find: warning: format directive `%B' should be followed by another character\n"
+    },
+    {
+      "id": "upstream-find-format-birth-ignored",
+      "command": "find",
+      "args": [
+        "a",
+        "-false",
+        "-printf",
+        "%B@:%l"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-find-format-birth-post-removal",
+      "command": "find",
+      "args": [
+        "d",
+        "-mindepth",
+        "1",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        "-printf",
+        "<%B@>",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "find: 'd/a': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-format-birth-ignore-removal",
+      "command": "find",
+      "args": [
+        "d",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        "-printf",
+        "<%B@>",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-format-birth-link",
+      "command": "find",
+      "args": [
+        "link",
+        "-printf",
+        "%y %B@ [%BY]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "l -1.-000000010 []",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-format-link-follow",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-printf",
+        "%y [%l]"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "f []",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-format-link-skipped",
+      "command": "find",
+      "args": [
+        "link",
+        "-true",
+        "-o",
+        "-printf",
+        "%l"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "moonx-find-format-link-physical",
+      "command": "find",
+      "args": [
+        "link",
+        "a",
+        "-printf",
+        "%p:[%3l]\\n"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX has no public readlink operation.",
+      "oracle": false,
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "link:[   ]\na:[   ]\n",
+      "expected_stderr_text": "find: 'link': stored symbolic-link target unavailable\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "moonx-find-format-link-dangling",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-fprintf",
+        "out",
+        "%p:[%l]",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX has no public readlink operation.",
+      "oracle": false,
+      "coverage": [
+        "fprintf"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "link\n",
+      "expected_stderr_text": "find: 'link': stored symbolic-link target unavailable\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "link:[]"
         }
       ]
     }
