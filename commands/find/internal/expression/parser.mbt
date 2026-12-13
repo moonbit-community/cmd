@@ -52,6 +52,8 @@ pub(all) enum Expression {
   Regex(@bytere.WholeRegex, rate~ : Float)
   Kind(Set[Byte])
   Empty
+  Inode(Comparison, UInt64)
+  Filesystem(String, rate~ : Float)
   Size(Comparison, UInt64, UInt64)
   TimeAge(@fsops.TimestampKind, TimeTest, rate~ : Float)
   Newer(@fsops.TimestampKind, @fsops.FileTimestamp, rate~ : Float)
@@ -100,6 +102,7 @@ pub(all) struct Parser {
   roots : Array[String]
   open_output : async (String) -> Output
   read_identity : async (String, Bool) -> @xfs.FileIdentity
+  filesystems : @filesystem.Table
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool
@@ -109,6 +112,7 @@ pub(all) struct Parser {
   mut min_depth : Int32
   mut max_depth : Int32
   mut depth_first : Bool
+  mut same_device : Bool
   mut explicit_depth : Bool
   actions : Array[Action]
 }
@@ -222,45 +226,51 @@ fn parse_comparison(text : String) -> (Comparison, String) {
 }
 
 ///|
+fn require_procfs(option : String) -> Unit raise ParseError {
+  guard @async.platform is Linux else {
+    raise ParseError("\{option} requires Linux procfs")
+  }
+}
+
+///|
+// GNU strips one comparison sign before parsing a decimal uintmax_t. The
+// remaining number accepts leading C whitespace and one optional plus.
+fn unsigned_decimal(raw : StringView) -> UInt64? {
+  let digits = raw.trim_start(chars=" \t\n\r\u000b\u000c")
+  let digits = digits.strip_prefix("+").unwrap_or(digits)
+  guard !digits.is_empty() else { return None }
+  let mut value = 0UL
+  for ch in digits {
+    guard ch is ('0'..<='9') else { return None }
+    let digit = (ch.to_int() - 0x30).to_uint64()
+    if value > (0xffffffffffffffffUL - digit) / 10UL {
+      return None
+    }
+    value = value * 10UL + digit
+  }
+  Some(value)
+}
+
+///|
 fn parse_size(text : String) -> (Comparison, UInt64, UInt64) raise ParseError {
   if text == "" {
     raise ParseError("invalid null argument to -size")
   }
   let (comparison, raw) = parse_comparison(text)
-  let chars : Array[Char] = raw.iter().collect()
-  let (end, unit) = match chars.last() {
-    Some('b') => (chars.length() - 1, 512UL)
-    Some('c') => (chars.length() - 1, 1UL)
-    Some('w') => (chars.length() - 1, 2UL)
-    Some('k' | 'K') => (chars.length() - 1, 1024UL)
-    Some('M') => (chars.length() - 1, 1048576UL)
-    Some('G') => (chars.length() - 1, 1073741824UL)
-    Some('0'..<='9') => (chars.length(), 512UL)
+  let end = raw.length() - 1
+  let (end, unit) = match raw.rev_iter().next() {
+    Some('b') => (end, 512UL)
+    Some('c') => (end, 1UL)
+    Some('w') => (end, 2UL)
+    Some('k' | 'K') => (end, 1024UL)
+    Some('M') => (end, 1048576UL)
+    Some('G') => (end, 1073741824UL)
+    Some('0'..<='9') => (raw.length(), 512UL)
     Some(suffix) => raise ParseError("invalid -size type `\{suffix}'")
     None => raise ParseError("Invalid argument `\{text}' to -size")
   }
-  let mut index = 0
-  while index < end &&
-        chars[index] is (' ' | '\t' | '\n' | '\r' | '\u000b' | '\u000c') {
-    index += 1
-  }
-  if index < end && chars[index] == '+' {
-    index += 1
-  }
-  if index == end {
+  guard unsigned_decimal(raw[:end]) is Some(value) else {
     raise ParseError("Invalid argument `\{text}' to -size")
-  }
-  let mut value = 0UL
-  while index < end {
-    guard chars[index] is ('0'..<='9') else {
-      raise ParseError("Invalid argument `\{text}' to -size")
-    }
-    let digit = (chars[index].to_int() - 0x30).to_uint64()
-    if value > (0xffffffffffffffffUL - digit) / 10UL {
-      raise ParseError("Invalid argument `\{text}' to -size")
-    }
-    value = value * 10UL + digit
-    index += 1
   }
   (comparison, value, unit)
 }
@@ -403,6 +413,35 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       raise ParseError("invalid predicate -context: SELinux is not enabled.")
     }
     "-empty" => Empty
+    "-inum" | "-uid" | "-gid" | "-links" => {
+      let text = self.operand(token)
+      let (comparison, raw) = parse_comparison(text)
+      guard unsigned_decimal(raw) is Some(value) else {
+        raise ParseError(
+          "non-numeric argument to \{token}: " + @quoting.locale_word(text),
+        )
+      }
+      guard token == "-inum" else {
+        raise ParseError("unsupported file metadata for \{token}")
+      }
+      require_procfs(token)
+      Inode(comparison, value)
+    }
+    "-fstype" => {
+      let name = self.operand(token)
+      require_procfs(token)
+      let rate = self.filesystems.estimate(name)
+      if self.optimization >= TypeFirst && rate is None {
+        Always(false)
+      } else {
+        Filesystem(name, rate=rate.unwrap_or(0.3))
+      }
+    }
+    "-xdev" | "-mount" => {
+      require_procfs(token)
+      self.same_device = true
+      Always(true)
+    }
     "-size" => {
       let (comparison, value, unit) = parse_size(self.operand(token))
       Size(comparison, value, unit)
@@ -510,6 +549,8 @@ pub async fn Parser::parse(self : Parser) -> Expression {
     match token {
       "-warn" | "-nowarn" | "-follow" | "-daystart" | "-regextype" => ()
       "-noleaf"
+      | "-mount"
+      | "-xdev"
       | "-mindepth"
       | "-maxdepth"
       | "-d"

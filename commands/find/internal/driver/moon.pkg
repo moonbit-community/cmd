@@ -1,5 +1,6 @@
 import {
   "cli/find/internal/expression",
+  "cli/find/internal/filesystem",
 }
 
 import {

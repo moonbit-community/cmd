@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/find/internal/filesystem"
+
+import {
+  "moonbitlang/async/fs",
+}
+
+// Values
+pub async fn numbers(String, @fs.FileKind) -> Numbers
+
+// Errors
+
+// Types and methods
+pub struct Mount {
+  device : UInt64
+  kind : String
+}
+
+pub struct Numbers {
+  inode : UInt64?
+  mount_id : String
+}
+
+pub struct Table {
+  // private fields
+}
+pub async fn Table::estimate(Self, String) -> Float?
+pub async fn Table::lookup(Self, String) -> Mount
+pub fn Table::new() -> Self
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/async/os_error",
+  "moonbitlang/core/string",
+  "moonbitlang/x/path",
+  "moonbitlang/x/fs" @xfs,
+}
+
+supported_targets = "wasm"

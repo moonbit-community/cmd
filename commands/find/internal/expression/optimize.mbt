@@ -78,9 +78,10 @@ fn Plan::bucket(self : Plan, level : Optimization) -> Int32? {
     _ =>
       match self.cost {
         NoIo if level >= Basic => Some(0)
-        FileType if level >= TypeFirst => Some(1)
-        Stat if level is ByCost => Some(2)
-        Access if level is ByCost => Some(3)
+        InodeNumber if level >= TypeFirst => Some(1)
+        FileType if level >= TypeFirst => Some(2)
+        Stat if level is ByCost => Some(3)
+        Access if level is ByCost => Some(4)
         _ => None
       }
   }
@@ -124,7 +125,7 @@ fn Operator::plan_chain(
 ) -> Plan {
   let terms = []
   self.collect(expr, terms)
-  let buckets : Array[Array[Plan]] = [[], [], [], []]
+  let buckets : Array[Array[Plan]] = [[], [], [], [], []]
   let fixed : Array[Arm] = []
   let arms : Array[Arm] = []
   fn flush() {
@@ -199,6 +200,8 @@ fn Expression::plan(self : Expression, level : Optimization) -> Plan {
     Name(_, rate~) | Path(_, rate~) | Regex(_, rate~) => (NoIo, rate)
     Always(value) => (NoIo, if value { 1.0 } else { 0.0 })
     Kind(types) => (FileType, file_type_rate(types))
+    Inode(_, _) => (InodeNumber, 1.0e-6)
+    Filesystem(_, rate~) => (Stat, rate)
     XKind(types) => (Stat, file_type_rate(types))
     Empty | SameFile(_) => (Stat, 0.01)
     Size(comparison, value, unit) =>

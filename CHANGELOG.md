@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-13
 
+- Development `find` supports `-inum`, `-fstype`, `-xdev`, `-mount` and `%i`, `%F`, `%D` on Linux with procfs.
+
 - Development `find` retries failed child lookups when a later test needs the entry type or metadata and reports the error once per visit.
 
 - Development `find -D` traces traversal, metadata lookups, the initial day boundary and child processes.

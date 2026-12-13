@@ -30,6 +30,9 @@ pub(all) enum FormatField {
   Depth
   Kind(Bool)
   LinkTarget
+  Inode
+  Device
+  Filesystem
   Size
   Timestamp(@fsops.TimestampKind, TimeFormat)
   BirthTime(epoch~ : Bool)
@@ -157,6 +160,14 @@ async fn Parser::parse_format(
           b'd' => Depth
           b'y' | b'Y' => Kind(code == b'Y')
           b'l' => LinkTarget
+          b'i' | b'D' | b'F' => {
+            require_procfs("%\{name}")
+            match code {
+              b'i' => Inode
+              b'D' => Device
+              _ => Filesystem
+            }
+          }
           b's' => Size
           b'Z' => SecurityContext
           b'p' | b'P' | b'h' | b'H' | b'f' => PathPart(name)
@@ -189,19 +200,8 @@ async fn Parser::parse_format(
             raise ParseError(
               "error: the format directive `%\{name}' is reserved for future use",
             )
-          b'b'
-          | b'D'
-          | b'F'
-          | b'g'
-          | b'G'
-          | b'i'
-          | b'k'
-          | b'm'
-          | b'M'
-          | b'n'
-          | b'S'
-          | b'u'
-          | b'U' => raise ParseError("unsupported -printf directive: %\{name}")
+          b'b' | b'g' | b'G' | b'k' | b'm' | b'M' | b'n' | b'S' | b'u' | b'U' =>
+            raise ParseError("unsupported -printf directive: %\{name}")
           _ => {
             (self.warn)(
               b"unrecognized format directive `%" + Bytes::make(1, code) + b"'",

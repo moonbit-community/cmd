@@ -152,6 +152,8 @@ async fn Entry::read(
     ignore_race: parser.ignore_race,
     stat: Pending(needs, error_reported=failed),
     identity: Unloaded,
+    numbers: Unloaded,
+    filesystems: parser.filesystems,
     size: Unloaded,
     atime: Unloaded,
     mtime: Unloaded,
@@ -161,6 +163,10 @@ async fn Entry::read(
     } else {
       None
     },
+  }
+  if needs.inode && kind is Some(Regular | Directory) {
+    // The inode describes the listed name before any actions replace it.
+    entry.load_numbers()
   }
   if depth == 0 || kind == Some(Directory) || (followed_link && kind is Some(_)) {
     entry.stat = Loaded
@@ -207,6 +213,7 @@ async fn walk_find(
   }
   let evaluation : FindEvaluation = { outputs, batches, zone: None, debug, }
   let mut root = ""
+  let mut root_device = 0UL
   let mut level = 0
   for ;; {
     let next = stack.pop()
@@ -284,6 +291,14 @@ async fn walk_find(
       }
     }
     let post = visit is Post(_)
+    let descend = !post &&
+      entry.directory is Some(_) &&
+      depth < parser.max_depth
+    if descend && parser.same_device {
+      // Preserve the directory's device across actions. A pruned directory
+      // never needs the result, even if it could not be opened.
+      entry.load_numbers()
+    }
     let evaluate = in_depth &&
       (entry.directory is None || post == parser.depth_first)
     if debug.search || debug.stat {
@@ -309,7 +324,18 @@ async fn walk_find(
       if parser.depth_first || debug.search {
         stack.push((path, depth, Post(entry)))
       }
-      if depth < parser.max_depth && !prune {
+      if descend && !prune {
+        if parser.same_device {
+          guard entry.mount() is Some(mount) else {
+            failed = true
+            continue
+          }
+          if depth == 0 {
+            root_device = mount.device
+          } else if mount.device != root_device {
+            continue
+          }
+        }
         match directory.names() {
           Some(entries) =>
             push_children(stack, path, depth, entries, remember_kinds)

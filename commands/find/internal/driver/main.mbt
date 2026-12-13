@@ -9,6 +9,8 @@ priv struct Entry {
   ignore_race : Bool
   mut stat : EntryStat
   mut identity : FindMetadata[@xfs.FileIdentity]
+  filesystems : @filesystem.Table
+  mut numbers : FindMetadata[@filesystem.Numbers]
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
   mut mtime : FindMetadata[@fsops.FileTimestamp]
@@ -26,6 +28,8 @@ priv enum EntryStat {
 ///|
 priv struct MetadataNeeds {
   identity : Bool
+  inode : Bool
+  mount : Bool
   size : Bool
   regular_size : Bool
   atime : Bool
@@ -78,6 +82,8 @@ fn kind_code(kind : @fs.FileKind) -> Byte {
 fn no_metadata_needs() -> MetadataNeeds {
   {
     identity: false,
+    inode: false,
+    mount: false,
     size: false,
     regular_size: false,
     atime: false,
@@ -90,6 +96,8 @@ fn no_metadata_needs() -> MetadataNeeds {
 fn merge_needs(left : MetadataNeeds, right : MetadataNeeds) -> MetadataNeeds {
   {
     identity: left.identity || right.identity,
+    inode: left.inode || right.inode,
+    mount: left.mount || right.mount,
     size: left.size || right.size,
     regular_size: left.regular_size || right.regular_size,
     atime: left.atime || right.atime,
@@ -103,12 +111,16 @@ fn Expression::metadata_needs(self : Expression) -> MetadataNeeds {
   let needs = no_metadata_needs()
   match self {
     SameFile(_) => { ..needs, identity: true, }
+    Inode(_, _) => { ..needs, inode: true, }
+    Filesystem(_, ..) => { ..needs, mount: true, }
     Empty => { ..needs, regular_size: true, }
     Size(_, _, _) => { ..needs, size: true, }
     Action(Write(_, Formatted(parts))) =>
       parts.fold(init=needs, (acc, part) => {
         match part {
           Field(Size, ..) => { ..acc, size: true, }
+          Field(Inode, ..) => { ..acc, inode: true, }
+          Field(Filesystem | Device, ..) => { ..acc, mount: true, }
           Field(Timestamp(AccessTime, _), ..) => { ..acc, atime: true, }
           Field(Timestamp(ModificationTime, _), ..) => { ..acc, mtime: true, }
           Field(Timestamp(StatusChangeTime, _), ..) => { ..acc, ctime: true, }
@@ -156,11 +168,16 @@ async fn Expression::evaluate(
     Kind(wanted) =>
       (entry.kind is Some(kind) && wanted.contains(kind_code(kind)), false)
     Empty => (entry.is_empty(), false)
-    Size(comparison, value, unit) => {
-      guard entry.byte_size() is Some(actual_bytes) else {
-        return (false, false)
+    Filesystem(name, ..) =>
+      (entry.mount() is Some(mount) && mount.kind == name, false)
+    Size(comparison, value, _) | Inode(comparison, value) => {
+      let actual = if self is Size(_, _, unit) {
+        guard entry.byte_size() is Some(bytes) else { return (false, false) }
+        @expression.size_units(bytes, unit)
+      } else {
+        guard entry.inode() is Some(n) else { return (false, false) }
+        n
       }
-      let actual = @expression.size_units(actual_bytes, unit)
       let matched = match comparison {
         Exact => actual == value
         Less => actual < value
@@ -278,6 +295,8 @@ fn find_parser(
     min_depth: 0,
     max_depth: 0x7FFFFFFF,
     depth_first: false,
+    same_device: false,
+    filesystems: @filesystem.Table::new(),
     explicit_depth: false,
     actions: [],
     files_from: None,

@@ -45,6 +45,7 @@ pub fn Optimization::parse(level : StringView) -> Optimization raise ParseError 
 #derive(Eq, Compare)
 priv enum Cost {
   NoIo
+  InodeNumber
   FileType
   Stat
   Access

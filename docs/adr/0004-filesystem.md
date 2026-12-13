@@ -221,7 +221,9 @@ prevents ID reuse after deletion. Physical links, special files and unreadable
 references use their path identity. A missing identity reports a capability
 error. On Windows the public identity API supports NTFS.
 
-The filesystem identity supports equality. It does not expose numeric device or inode fields. Mount paths alone cannot establish a directory's device during traversal. Keep `-xdev`, `-mount`, `-fstype` and `-inum` unavailable until the host exposes the necessary metadata. Link count, mode and numeric ownership are also missing for `-links`, `-perm`, user and group predicates, `-ls` and `-fls`. `-lname` and `-ilname` require the stored link text, which a resolved path loses.
+The public file identity supports equality. Linux [procfs](https://docs.kernel.org/filesystems/proc.html) also exposes numeric metadata. For `find`, pin a readable file or directory, match its identity against `/proc/self/fd` before and after reading `fdinfo`, then join the mount ID with `mountinfo`. This avoids assuming Wasm handles are OS descriptors. Compare [device numbers](https://raw.githubusercontent.com/bminor/glibc/master/bits/sysmacros.h) per starting path for `-xdev` and `-mount`. Bind mounts of the same device remain traversable.
+
+Physical symlinks and special files use the parent for mount information. Opening them could follow a link or block on a FIFO. This misses independent file mounts. Reject their own inode queries. Hosts without Linux procfs need a public numeric identity and filesystem type API for these operations. Link count, mode and numeric ownership are also missing for `-links`, `-perm`, user and group predicates, `-ls` and `-fls`. `-lname` and `-ilname` require the stored link text, which a resolved path loses.
 
 Find retains the requested stat fields on the first full metadata lookup.
 Starting points, directories and successfully followed links reach that point

@@ -137,6 +137,20 @@ async fn Entry::print_format(
           }
           Depth => @utf8.encode(self.depth.to_string())
           Kind(target) => @utf8.encode(self.format_kind(target))
+          Inode => {
+            guard self.inode() is Some(number) else { return false }
+            @utf8.encode(number.to_string())
+          }
+          Device | Filesystem => {
+            guard self.mount() is Some(mount) else { return false }
+            @utf8.encode(
+              if field is Device {
+                mount.device.to_string()
+              } else {
+                mount.kind
+              },
+            )
+          }
           Size => {
             guard self.byte_size() is Some(n) else { return false }
             @utf8.encode(n.to_string())

@@ -5,6 +5,7 @@ import {
   "cli/core/bytere",
   "cli/core/fsops",
   "cli/core/fswalk",
+  "cli/find/internal/filesystem",
   "moonbitlang/core/set",
   "moonbitlang/x/fs",
 }
@@ -50,6 +51,8 @@ pub(all) enum Expression {
   Regex(@bytere.WholeRegex, rate~ : Float)
   Kind(@set.Set[Byte])
   Empty
+  Inode(Comparison, UInt64)
+  Filesystem(String, rate~ : Float)
   Size(Comparison, UInt64, UInt64)
   TimeAge(@fsops.TimestampKind, TimeTest, rate~ : Float)
   Newer(@fsops.TimestampKind, @fsops.FileTimestamp, rate~ : Float)
@@ -74,6 +77,9 @@ pub(all) enum FormatField {
   Depth
   Kind(Bool)
   LinkTarget
+  Inode
+  Device
+  Filesystem
   Size
   Timestamp(@fsops.TimestampKind, TimeFormat)
   BirthTime(epoch~ : Bool)
@@ -119,6 +125,7 @@ pub(all) struct Parser {
   roots : Array[String]
   open_output : async (String) -> Output
   read_identity : async (String, Bool) -> @fs.FileIdentity
+  filesystems : @filesystem.Table
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool
@@ -128,6 +135,7 @@ pub(all) struct Parser {
   mut min_depth : Int32
   mut max_depth : Int32
   mut depth_first : Bool
+  mut same_device : Bool
   mut explicit_depth : Bool
   actions : Array[Action]
 }

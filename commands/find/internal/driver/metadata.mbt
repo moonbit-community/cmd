@@ -85,6 +85,51 @@ async fn Entry::metadata_error(
 }
 
 ///|
+async fn Entry::load_numbers(self : Entry) -> Unit {
+  if self.numbers is Unloaded && self.kind is Some(kind) {
+    self.numbers = Available(@filesystem.numbers(self.lookup, kind)) catch {
+      error => Unavailable(error)
+    }
+  }
+}
+
+///|
+async fn Entry::inode(self : Entry) -> UInt64? {
+  if self.kind is Some(Regular | Directory) {
+    self.load_numbers()
+  }
+  match self.numbers {
+    Available({ inode: Some(inode), .. }) => return Some(inode)
+    Unavailable(error) => self.metadata_error(error, "inode")
+    _ =>
+      self.metadata_error(
+        @os_error.OSError(@os_error.errno_ENOTSUP, context=self.path),
+        "inode",
+      )
+  }
+  None
+}
+
+///|
+async fn Entry::mount(self : Entry) -> @filesystem.Mount? {
+  self.load_numbers()
+  match self.numbers {
+    Available(numbers) =>
+      Some(self.filesystems.lookup(numbers.mount_id)) catch {
+        error => {
+          self.metadata_error(error, "filesystem")
+          None
+        }
+      }
+    Unavailable(error) => {
+      self.metadata_error(error, "filesystem")
+      None
+    }
+    Unloaded => None
+  }
+}
+
+///|
 async fn Entry::load_size(self : Entry) -> Unit {
   if self.size is Unloaded {
     self.size = try {
@@ -179,10 +224,11 @@ async fn Entry::timestamp(
 // a directory or a followed link has already been statted during traversal.
 fn Expression::requires_stat(self : Expression, missing_kind~ : Bool) -> Bool {
   match self {
-    Kind(_) => missing_kind
+    Kind(_) | Inode(_, _) => missing_kind
     Empty
     | XKind(_)
     | SameFile(_)
+    | Filesystem(_, ..)
     | Size(_, _, _)
     | TimeAge(_, _, ..)
     | Newer(_, _, ..)
@@ -191,7 +237,16 @@ fn Expression::requires_stat(self : Expression, missing_kind~ : Bool) -> Bool {
       parts.any(p => {
         match p {
           Field(Kind(target), ..) => target || missing_kind
-          Field(Size | LinkTarget | BirthTime(..) | Timestamp(_, _), ..) => true
+          Field(Inode, ..) => missing_kind
+          Field(
+            Size
+            | Device
+            | Filesystem
+            | LinkTarget
+            | BirthTime(..)
+            | Timestamp(_, _),
+            ..
+          ) => true
           _ => false
         }
       })
@@ -244,6 +299,9 @@ async fn Entry::load_stat_fields(self : Entry, needs : MetadataNeeds) -> Unit {
     ) catch {
       err => Unavailable(err)
     }
+  }
+  if needs.mount {
+    self.load_numbers()
   }
   if needs.size || (needs.regular_size && self.kind == Some(Regular)) {
     self.load_size()

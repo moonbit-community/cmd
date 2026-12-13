@@ -61,6 +61,9 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
 | `-O` | Set the optimization level with -OLEVEL before any starting paths. |
 | `-context VALUE` | Report that SELinux label matching is unavailable in the MoonX profile. |
+| `-inum VALUE` | Match the inode of a readable file or directory on Linux with procfs. |
+| `-fstype VALUE` | Match a filesystem type by name on Linux with procfs. |
+| `-xdev`, `-mount` | Stay on each starting device during descent on Linux with procfs. |
 | `-D VALUE` | Trace search, stat, time or exec events. Use -D help for supported flags. |
 <!-- END GENERATED OPTIONS -->
 
@@ -79,6 +82,8 @@ Descendants retain the spelling of the starting path, including intermediate `..
 Under `-L`, `-delete` can remove children through a link to a directory. Removing the directory link itself then reports a filesystem error on POSIX. Use `-P` to delete just the link.
 
 `-context PATTERN` reports that SELinux is disabled in the MoonX profile. An evaluated `%Z` in `-printf` or `-fprintf` writes an empty string with the requested field width and diagnoses the entry. Formatting continues and the final exit status is 1.
+
+On Linux with procfs, `-xdev` and `-mount` visit mount points but stop before descending to another device. Each starting path sets its own device. Use `-fstype proc` to select procfs entries or `-printf '%F %D %i %p\n'` to print filesystem type, device number, inode and path. `-inum N` accepts `+N` for greater and `-N` for less. The lookup requires a readable file or directory. Physical links and special files use the containing directory for mount data. Their own inodes are unavailable. Use `-L` to query a link's target.
 
 `-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 
@@ -110,7 +115,7 @@ Use only absolute directories in `PATH` on POSIX. Windows requires an absolute p
 
 Build from source with the MoonBit 1.0 RC1 toolchain.
 
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, numeric inode and permission predicates require additional filesystem metadata.
+- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates require additional filesystem metadata.
 - `-daystart` changes later access, modification and status-change age tests. Day zero covers timestamps after local midnight through the following 24-hour endpoint, inclusive. Minute counts use that endpoint. On days when clocks change, the offset at startup determines the boundary. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

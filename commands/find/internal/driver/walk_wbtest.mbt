@@ -12,8 +12,8 @@ fn walk_parser(depth~ : Bool = false, max_depth~ : Int32 = 10) -> Parser {
 async test "find rejects predicates and listings that require unavailable metadata" {
   for
     option in [
-      "-ls", "-fls", "-gid", "-uid", "-inum", "-perm", "-user", "-xdev", "-group",
-      "-links", "-lname", "-mount", "-fstype", "-ilname", "-nouser", "-nogroup",
+      "-ls", "-fls", "-perm", "-user", "-group", "-lname", "-ilname", "-nouser",
+      "-nogroup",
     ] {
     let parser = find_parser([option], { files: [], }, [])
     try parser.parse() catch {
