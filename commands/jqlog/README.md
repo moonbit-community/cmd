@@ -26,6 +26,8 @@ Apply the filter to each valid JSON line and emit compact JSON. Read stdin by de
 
 ## Notes
 
+Format filters require a name, as in `@json`. A bare `@` fails at compile time with status 2.
+
 Each JSON line can use `any(condition)`, `all(condition)`, `isempty(filter)` and `add(filter)`. Numeric filters including `frexp`, `modf`, `hypot` and `ldexp` operate on the current input record.
 
 Source builds use MoonBit 1.0 RC1 and its standard async I/O.

@@ -48,8 +48,11 @@ fn Lexer::lex_format(self : Lexer) -> Unit {
   while self.current().map(is_alnum).unwrap_or(false) {
     self.advance()
   }
-  let name = self.input[start:self.pos].to_owned()
-  self.add_token(TFormat(name))
+  if self.pos == start {
+    self.add_token(TAt)
+  } else {
+    self.add_token(TFormat(self.input[start:self.pos].to_owned()))
+  }
 }
 
 ///|

@@ -15,6 +15,7 @@ pub(all) enum Token {
   TNull
   TIdentifier(String)
   TVariable(String) // $name
+  TAt // @
   TFormat(String) // @base64, @uri, etc.
   // Operators
   TDot // .
@@ -108,6 +109,7 @@ pub impl @debug.Debug for Token with fn to_repr(self) {
       @debug.Repr::ctor("TIdentifier", [(None, @debug.Debug::to_repr(value))])
     TVariable(value) =>
       @debug.Repr::ctor("TVariable", [(None, @debug.Debug::to_repr(value))])
+    TAt => @debug.Repr::ctor("TAt", [])
     TFormat(value) =>
       @debug.Repr::ctor("TFormat", [(None, @debug.Debug::to_repr(value))])
     TDot => @debug.Repr::ctor("TDot", [])
