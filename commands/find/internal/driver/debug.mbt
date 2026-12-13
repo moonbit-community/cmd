@@ -106,7 +106,7 @@ async fn FindDebug::visit(
   let info = match entry.kind {
     Some(Directory) => if post { "FTS_DP" } else { "FTS_D " }
     None => "FTS_NS"
-    _ if entry.pending_stat is Some(_) => "FTS_NSOK"
+    _ if entry.stat is Pending(_, ..) => "FTS_NSOK"
     Some(Regular) => "FTS_F "
     Some(SymLink) => if entry.follows_links { "FTS_SLNONE" } else { "FTS_SL" }
     _ => "FTS_DEFAULT"
@@ -121,11 +121,7 @@ async fn FindDebug::visit(
   if self.search {
     let directory = if entry.directory is Some(_) { 1 } else { 0 }
     let skipped = if evaluate { 0 } else { 1 }
-    let stat = if entry.pending_stat is None && entry.kind is Some(_) {
-      1
-    } else {
-      0
-    }
+    let stat = if entry.stat is Loaded { 1 } else { 0 }
     let known = if entry.kind is Some(_) { 1 } else { 0 }
     @stdio.stderr.write(
       "consider_visiting (late): \{@quoting.locale_word(entry.path)}: fts_info=\{info}, isdir=\{directory} ignore=\{skipped} have_stat=\{stat} have_type=\{known} \n",

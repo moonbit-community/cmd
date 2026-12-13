@@ -224,8 +224,11 @@ error. On Windows the public identity API supports NTFS.
 The filesystem identity supports equality. It does not expose numeric device or inode fields. Mount paths alone cannot establish a directory's device during traversal. Keep `-xdev`, `-mount`, `-fstype` and `-inum` unavailable until the host exposes the necessary metadata. Link count, mode and numeric ownership are also missing for `-links`, `-perm`, user and group predicates, `-ls` and `-fls`. `-lname` and `-ilname` require the stored link text, which a resolved path loses.
 
 Find retains the requested stat fields on the first full metadata lookup.
-Starting points, directories and followed links reach that point during the
-visit. Listed non-directory entries can use their type until an evaluated
+Starting points, directories and successfully followed links reach that point
+during the visit. A failed child lookup can leave the type unknown. Name tests
+can proceed and the first type or stat test retries against the current path.
+Further failures remain eligible for retry with one diagnostic per visit.
+Listed non-directory entries can use their type until an evaluated
 predicate needs full metadata. A disappearing entry then fails its stat test.
 With `-ignore_readdir_race`, ENOENT at that lookup is silent and ENOENT during
 `-delete` counts as success. Directory enumeration retains its own error path.

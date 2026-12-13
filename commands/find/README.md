@@ -82,6 +82,8 @@ Under `-L`, `-delete` can remove children through a link to a directory. Removin
 
 `-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
 
+Under `-L`, a child whose link target contains a non-directory component can still match a name test. A later `-type`, `%y` or metadata test retries the lookup, so it can observe a replacement made by an earlier action. Repeated lookup failures produce one diagnostic per visit and set the exit status to 1.
+
 `-ignore_readdir_race` allows a file to disappear between directory enumeration and a metadata test. The test then returns false. A `-delete` on an already removed entry succeeds. Missing starting points and failures to open a directory still produce errors. `-noignore_readdir_race` restores the default error handling. The last setting applies to the whole traversal.
 
 `-regex` and `-iregex` match the entire displayed path, including the starting path. `-regextype` selects a syntax for subsequent regular expressions. The initial Emacs syntax excludes newline from `.`. Explicit `findutils-default` includes it. C locales match bytes and UTF-8 locales match characters.

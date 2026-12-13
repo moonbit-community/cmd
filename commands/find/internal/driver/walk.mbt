@@ -135,16 +135,9 @@ async fn Entry::read(
         )
         failed = true
       }
-      // An enumerated name can still match pathname predicates. A link with
-      // a non-directory target component also retains its own stat fields.
-      if follows_links && err.is_ENOTDIR() {
-        Some(@fs.kind(lookup, follow_symlink=false)) catch {
-          @os_error.OSError(_) => None
-          err => raise err
-        }
-      } else {
-        None
-      }
+      // Pathname tests can still match. A predicate needing a type or stat
+      // retries the lookup, including the lstat fallback for broken links.
+      None
     }
     err => raise err
   }
@@ -157,7 +150,7 @@ async fn Entry::read(
     kind,
     failed,
     ignore_race: parser.ignore_race,
-    pending_stat: Some(needs),
+    stat: Pending(needs, error_reported=failed),
     identity: Unloaded,
     size: Unloaded,
     atime: Unloaded,
@@ -169,8 +162,8 @@ async fn Entry::read(
       None
     },
   }
-  if depth == 0 || kind == Some(Directory) || followed_link {
-    entry.pending_stat = None
+  if depth == 0 || kind == Some(Directory) || (followed_link && kind is Some(_)) {
+    entry.stat = Loaded
     entry.load_stat_fields(needs)
   }
   entry

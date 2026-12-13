@@ -177,8 +177,9 @@ async fn Entry::timestamp(
 // A directory listing can supply its children's types without a full stat.
 // The first evaluated primary needing stat captures the requested fields. A root,
 // a directory or a followed link has already been statted during traversal.
-fn Expression::requires_stat(self : Expression) -> Bool {
+fn Expression::requires_stat(self : Expression, missing_kind~ : Bool) -> Bool {
   match self {
+    Kind(_) => missing_kind
     Empty
     | XKind(_)
     | SameFile(_)
@@ -188,15 +189,11 @@ fn Expression::requires_stat(self : Expression) -> Bool {
     | Used(_) => true
     Action(Write(_, Formatted(parts))) =>
       parts.any(p => {
-        p
-        is Field(
-          Size
-          | Kind(true)
-          | LinkTarget
-          | BirthTime(..)
-          | Timestamp(_, _),
-          ..
-        )
+        match p {
+          Field(Kind(target), ..) => target || missing_kind
+          Field(Size | LinkTarget | BirthTime(..) | Timestamp(_, _), ..) => true
+          _ => false
+        }
       })
     _ => false
   }
@@ -204,8 +201,7 @@ fn Expression::requires_stat(self : Expression) -> Bool {
 
 ///|
 async fn Entry::ensure_stat(self : Entry, trace_stat : Bool) -> Bool {
-  guard self.kind is Some(_) else { return false }
-  guard self.pending_stat is Some(needs) else { return true }
+  guard self.stat is Pending(needs, error_reported~) else { return true }
   let trace = if trace_stat {
     let path = access_path(self.path, self.depth, self.follows_links)
     trace_stat_call(path)
@@ -221,14 +217,16 @@ async fn Entry::ensure_stat(self : Entry, trace_stat : Bool) -> Bool {
     ),
   ) catch {
     @os_error.OSError(_) as err => {
-      if !(self.ignore_race && err.is_ENOENT()) {
+      // Retry for later predicates, but diagnose a failed stat just once per visit.
+      if !error_reported && !(self.ignore_race && err.is_ENOENT()) {
+        self.stat = Pending(needs, error_reported=true)
         self.metadata_error(err, "file")
       }
       return false
     }
     err => raise err
   }
-  self.pending_stat = None
+  self.stat = Loaded
   self.load_stat_fields(needs)
   true
 }

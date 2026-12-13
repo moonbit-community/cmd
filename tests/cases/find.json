@@ -245,7 +245,7 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.29 metadata contract",
+      "source_version": "workspace cli/find@0.2.30 metadata contract",
       "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [-D FLAGS] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -D FLAGS      Trace search, stat, time or exec events. Use commas, all or help.\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %B@ prints -1.-000000010 for unavailable birth times. Other %B selectors print an empty field.\n  %l prints an empty field for non-links and reports unavailable stored link text for symbolic links.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\n  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.\n  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory.\n  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.29 metadata contract",
-      "expected_stdout_text": "find 0.2.29\n",
+      "source_version": "workspace cli/find@0.2.30 metadata contract",
+      "expected_stdout_text": "find 0.2.30\n",
       "expected_stderr_text": ""
     },
     {
@@ -38582,6 +38582,274 @@
       "diagnostic_reason": "The current time and child process IDs change between invocations.",
       "host_platforms": [
         "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-debug-stat-notdir-name",
+      "command": "find",
+      "args": [
+        "-D",
+        "stat",
+        "-L",
+        "d",
+        "-name",
+        "n"
+      ],
+      "files": [
+        {
+          "path": "d/data",
+          "content_text": "x"
+        },
+        {
+          "path": "d/n",
+          "kind": "symlink",
+          "target": "data/x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d/n\n",
+      "expected_stderr_text": "debug_stat (d/n)\nfallback_stat(): stat(d/n) failed; falling back on lstat()\nfind: 'd/n': Not a directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-debug-stat-notdir-kind",
+      "command": "find",
+      "args": [
+        "-D",
+        "stat",
+        "-L",
+        "d",
+        "-name",
+        "n",
+        "-printf",
+        "%y",
+        "-type",
+        "l",
+        "-size",
+        "+0c"
+      ],
+      "files": [
+        {
+          "path": "d/data",
+          "content_text": "x"
+        },
+        {
+          "path": "d/n",
+          "kind": "symlink",
+          "target": "data/x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "l",
+      "expected_stderr_text": "debug_stat (d/n)\nfallback_stat(): stat(d/n) failed; falling back on lstat()\nfind: 'd/n': Not a directory\ndebug_stat (d/n)\nfallback_stat(): stat(d/n) failed; falling back on lstat()\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-debug-stat-child-loop",
+      "command": "find",
+      "args": [
+        "-D",
+        "search,stat",
+        "-L",
+        "d"
+      ],
+      "files": [
+        {
+          "path": "d/n",
+          "kind": "symlink",
+          "target": "n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": "consider_visiting (early): 'd': fts_info=FTS_D , fts_level= 0, prev_depth=-2147483648 fts_path='d', fts_accpath='d'\nconsider_visiting (late): 'd': fts_info=FTS_D , isdir=1 ignore=0 have_stat=1 have_type=1 \nconsider_visiting (early): 'd/n': fts_info=FTS_NS, fts_level= 1, prev_depth=0 fts_path='d/n', fts_accpath='d/n'\ndebug_stat (d/n)\nfind: 'd/n': Too many levels of symbolic links\nconsider_visiting (early): 'd': fts_info=FTS_DP, fts_level= 0, prev_depth=1 fts_path='d', fts_accpath='d'\nconsider_visiting (late): 'd': fts_info=FTS_DP, isdir=1 ignore=1 have_stat=1 have_type=1 \n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-debug-stat-ancestor-loop",
+      "command": "find",
+      "args": [
+        "-D",
+        "search,stat",
+        "-L",
+        "d"
+      ],
+      "files": [
+        {
+          "path": "d/n",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": "consider_visiting (early): 'd': fts_info=FTS_D , fts_level= 0, prev_depth=-2147483648 fts_path='d', fts_accpath='d'\nconsider_visiting (late): 'd': fts_info=FTS_D , isdir=1 ignore=0 have_stat=1 have_type=1 \nconsider_visiting (early): 'd/n': fts_info=FTS_DC, fts_level= 1, prev_depth=0 fts_path='d/n', fts_accpath='d/n'\nfind: File system loop detected; 'd/n' is part of the same file system loop as 'd'.\nconsider_visiting (early): 'd': fts_info=FTS_DP, fts_level= 0, prev_depth=1 fts_path='d', fts_accpath='d'\nconsider_visiting (late): 'd': fts_info=FTS_DP, isdir=1 ignore=1 have_stat=1 have_type=1 \n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-debug-stat-notdir-replaced",
+      "command": "find",
+      "args": [
+        "-L",
+        "d",
+        "-name",
+        "n",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        "-exec",
+        "touch",
+        "{}",
+        ";",
+        "-type",
+        "f",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/data",
+          "content_text": "x"
+        },
+        {
+          "path": "d/n",
+          "kind": "symlink",
+          "target": "data/x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "type"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d/n\n",
+      "expected_stderr_text": "find: 'd/n': Not a directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/n",
+          "content_text": ""
+        },
+        {
+          "path": "d/data",
+          "content_text": "x"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-debug-stat-retry-once",
+      "command": "find",
+      "args": [
+        "-D",
+        "stat",
+        "d",
+        "-name",
+        "a",
+        "-exec",
+        "rm",
+        "{}",
+        ";",
+        ",",
+        "-name",
+        "a",
+        "-size",
+        "+1c",
+        "-o",
+        "-name",
+        "a",
+        "-size",
+        "0",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "debug_stat (a)\nfind: 'd/a': No such file or directory\ndebug_stat (a)\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        }
       ]
     }
   ]

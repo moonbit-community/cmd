@@ -110,11 +110,6 @@ async fn Entry::print_format(
   buffered : @stream.BlockWriter?,
   context : FindEvaluation,
 ) -> Bool {
-  // Stat-dependent fields have already passed ensure_stat. %y needs only
-  // the directory entry type, which can also be unavailable after a race.
-  if self.kind is None && parts.any(p => p is Field(Kind(false), ..)) {
-    return false
-  }
   for part in parts {
     match part {
       Literal(bytes) => out.write(bytes)

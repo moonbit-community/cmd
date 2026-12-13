@@ -7,7 +7,7 @@ priv struct Entry {
   follows_links : Bool
   mut kind : @fs.FileKind?
   ignore_race : Bool
-  mut pending_stat : MetadataNeeds?
+  mut stat : EntryStat
   mut identity : FindMetadata[@xfs.FileIdentity]
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
@@ -15,6 +15,12 @@ priv struct Entry {
   mut ctime : FindMetadata[@fsops.FileTimestamp]
   mut failed : Bool
   directory : DirectoryVisit?
+}
+
+///|
+priv enum EntryStat {
+  Loaded
+  Pending(MetadataNeeds, error_reported~ : Bool)
 }
 
 ///|
@@ -129,7 +135,8 @@ async fn Expression::evaluate(
   entry : Entry,
   context : FindEvaluation,
 ) -> (Bool, Bool) {
-  if self.requires_stat() && !entry.ensure_stat(context.debug.stat) {
+  if self.requires_stat(missing_kind=entry.kind is None) &&
+    !entry.ensure_stat(context.debug.stat) {
     return (false, false)
   }
   match self {
