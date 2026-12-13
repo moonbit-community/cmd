@@ -64,17 +64,7 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
           path[offset:].to_owned()
         }
       }
-    'f' => {
-      let base = base_name(path)
-      if path.length() > 0 &&
-        path_separator(path[path.length() - 1]) &&
-        base != "/" &&
-        base != "" {
-        base + "/"
-      } else {
-        base
-      }
-    }
+    'f' => base_name(path, keep_separator=true)
     'h' => {
       let mut end = path.length()
       while end > 0 && path_separator(path[end - 1]) {

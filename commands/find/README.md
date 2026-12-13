@@ -52,6 +52,8 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-warn` | Enable warnings for following arguments. |
 | `-nowarn` | Silence subsequent optional warnings. |
 | `-daystart` | Measure subsequent file ages from the current local day. |
+| `-execdir` | Run a command in the containing directory, individually or in batches. |
+| `-okdir` | Ask before running each command in the containing directory. |
 | `-ok` | Prompt for confirmation before running a command for each match. |
 | `-regex VALUE` | Match the complete path with a regular expression. |
 | `-iregex VALUE` | Match the complete path with a case-insensitive regular expression. |
@@ -88,7 +90,11 @@ A comma evaluates both expressions and returns the result of the last one evalua
 
 `-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
 
-`-ok … \;` prompts on standard error and reads one line from standard input. In the C locale, an initial `y` or `Y` accepts. An accepted child reads EOF from the null device. GNU findutils 4.10.0 closes the child’s input descriptor, which programs that inspect it directly can detect. `-files0-from -` conflicts with `-ok`.
+`-execdir` and `-okdir` run in the directory containing each match. For example, `find src -type f -execdir cat {} \;` passes `./main.mbt` for `src/main.mbt`. The `{} +` form of `-execdir` groups consecutive siblings. Descending, returning to a parent or switching starting points finishes the current batch. A failed batch sets exit status 1. Both directory actions reset an earlier `-ignore_readdir_race`.
+
+Use only absolute directories in `PATH` on POSIX. Windows requires an absolute program path. Both actions reject `{}` in the program name. MoonX starts children by directory path. A queued batch fails if its directory has been replaced before launch. Use these actions only in trees where parent directories are trusted.
+
+`-ok … \;` and `-okdir … \;` prompt on standard error and read one line from standard input. In the C locale, an initial `y` or `Y` accepts. An accepted child reads EOF from the null device. GNU findutils 4.10.0 closes the child’s input descriptor, which programs that inspect it directly can detect. `-files0-from -` conflicts with both confirmation actions.
 
 `-newerat`, `-newerct` and `-newermt` select entries whose access, status-change or modification timestamp is strictly later than the given time. For example, `-newermt '2000-01-01T00:00:00Z'` excludes a file stamped exactly at that instant. Use signed `@SECONDS` for epoch time with nanosecond precision. Calendar dates accept `YYYY-MM-DD`, optional clock time, and `Z`, `UTC`, `GMT` or a numeric offset. Local dates use `TZ`. Relative expressions include `now`, `today`, `yesterday`, `tomorrow`, and a whole number of seconds, minutes, hours, days or weeks with optional `ago`. GNU month names, compound relative phrases and ambiguous local times need a different spelling, such as an explicit numeric offset for a repeated hour. Birth-time selectors require additional filesystem metadata.
 

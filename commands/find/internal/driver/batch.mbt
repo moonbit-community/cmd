@@ -6,6 +6,7 @@ priv struct FindBatch {
   copies : Int64
   limit : Int64
   mut bytes : Int64
+  mut directory : (String, @xfs.FileIdentity)?
 }
 
 ///|
@@ -22,22 +23,13 @@ fn FindBatch::new(
       base += @process.argument_bytes(argument)
     }
   }
-  { command, values: [], base, copies, limit, bytes: base, }
-}
-
-///|
-async fn execute_find_batch(argv : Array[String]) -> Bool {
-  let code = run_find_child(argv)
-  if code < 0 {
-    @stdio.stderr.write("find: '\{argv[0]}' terminated by signal \{-code}\n")
-  }
-  code == 0
+  { command, values: [], base, copies, limit, bytes: base, directory: None, }
 }
 
 ///|
 async fn FindBatch::flush(
   self : FindBatch,
-  execute~ : async (Array[String]) -> Bool = execute_find_batch,
+  execute? : async (Array[String]) -> Bool,
 ) -> Bool {
   guard !self.values.is_empty() else { return true }
   let argv : Array[String] = []
@@ -51,14 +43,50 @@ async fn FindBatch::flush(
   // Consume the batch before execution: a failed invocation is never replayed.
   self.values.clear()
   self.bytes = self.base
-  execute(argv)
+  let directory = self.directory
+  self.directory = None
+  if directory is Some((cwd, identity)) {
+    // The process API takes a path. Detect replacements made by earlier
+    // actions before passing that path to the launcher.
+    let current = path_identity(cwd, true) catch {
+      error => {
+        @stdio.stderr.write(
+          "find: -execdir: \{@quoting.locale_word(cwd)}: \{find_error_message(error)}\n",
+        )
+        return false
+      }
+    }
+    if current != identity {
+      @stdio.stderr.write(
+        "find: -execdir: working directory changed: \{@quoting.locale_word(cwd)}\n",
+      )
+      return false
+    }
+    return run_find_child(argv, cwd~)
+  }
+  match execute {
+    Some(invoke) => invoke(argv)
+    None => run_find_child(argv)
+  }
+}
+
+///|
+async fn flush_batches(batches : Iter[FindBatch]) -> Bool {
+  let mut ok = true
+  for batch in batches {
+    if !batch.flush() {
+      ok = false
+    }
+  }
+  ok
 }
 
 ///|
 async fn FindBatch::push(
   self : FindBatch,
   path : String,
-  execute~ : async (Array[String]) -> Bool = execute_find_batch,
+  cwd? : String,
+  execute? : async (Array[String]) -> Bool,
 ) -> Bool {
   let cost = @process.argument_bytes(path) * self.copies
   if self.base + cost > self.limit {
@@ -68,9 +96,12 @@ async fn FindBatch::push(
     return false
   }
   let succeeded = if self.bytes + cost > self.limit {
-    self.flush(execute~)
+    self.flush(execute?)
   } else {
     true
+  }
+  if self.values.is_empty() && cwd is Some(dir) {
+    self.directory = Some((dir, path_identity(dir, true)))
   }
   self.values.push(path)
   self.bytes += cost

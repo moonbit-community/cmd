@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-13
+
+- Development `find` runs `-execdir` and `-okdir` in the containing directory and batches consecutive siblings for `-execdir … {} +`.
+
 ## 2026-12-08
 
 - Support `find -newerat`, `-newerct` and `-newermt` time operands and match GNU diagnostics for missing operands and unavailable birth-time selectors.

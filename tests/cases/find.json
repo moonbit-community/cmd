@@ -245,8 +245,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/find@0.2.26 metadata contract",
-      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
+      "source_version": "workspace cli/find@0.2.27 metadata contract",
+      "expected_stdout_text": "Usage: find [-H] [-L] [-P] [-OLEVEL] [PATH...] [EXPRESSION]\n  -P  Use physical traversal, treating symbolic links as entries (default).\n  -H  Follow symbolic links used as starting points.\n  -L  Follow symbolic links throughout traversal.\n  -OLEVEL       Select expression optimization (0 to 65535, default 1).\n  -follow  Follow links during traversal and in subsequent reference operands.\n  -noleaf  Traverse directories without relying on link counts.\n  -daystart  Use local calendar-day boundaries for subsequent day and minute age tests.\n  -warn  Warn about later global options and name patterns containing a slash.\n  -nowarn  Disable subsequent optional warnings.\n  -ignore_readdir_race  Ignore missing entries during deferred stat and treat a missing deletion as successful.\n  -noignore_readdir_race  Report entries that disappear before stat or deletion (default).\n  -type TYPES  Match any comma-separated file type from b,c,d,f,l,p,s.\n  -xtype TYPES  Test the other side of a symbolic link. A dangling link matches l.\n  -context PATTERN  Report that SELinux label matching is unavailable.\n  -samefile FILE  Match entries with the same filesystem identity as FILE.\n  -iname PATTERN  Match entry names case-insensitively.\n  -ipath, -iwholename PATTERN  Match paths case-insensitively.\n  A path pattern ending in / warns unless it matches a command-line starting point or POSIXLY_CORRECT is set.\n  -regextype TYPE  Select the syntax for later -regex and -iregex tests.\n  -regex PATTERN  Match the complete displayed path using the current regular expression syntax.\n  -iregex PATTERN  Match the complete displayed path ignoring case.\n  -files0-from FILE  Read NUL-separated starting points from FILE or standard input (-).\n  -fprint FILE  Write matched paths and newlines to FILE.\n  -fprint0 FILE  Write matched paths and NUL bytes to FILE.\n  -fprintf FILE FORMAT  Write the same formatted fields as -printf to FILE.\n  -printf FORMAT  Write %p, %P, %H, %h, %f, %d, %y, %Y, %s and file times with text and byte escapes.\n  %Z emits an empty field and reports unavailable SELinux labels for each evaluated entry.\n  %a, %c and %t print local timestamps. %A, %C and %T take a time selector such as @, + or Y.\n  -quit  Stop traversing and flush pending batches.\n  -help, --help      display this help and exit\n  -version, --version   display version and exit\nPredicates include names, portable kinds, size, a/c/m times, newerXY, access checks, -used, -xtype, -d/-depth postorder, actions, and boolean operators.\n-size rounds up in b/c/w/k/M/G units (default b); K is a project alias for k.\nTime arguments accept finite decimal, exponent and hexadecimal numbers within signed 64-bit seconds.\n  -newerat, -newerct, -newermt TIME  Compare against @SECONDS, a calendar timestamp, or a relative time.\nDirectory names are read for descent or an evaluated -empty. Roots and directories retain their initial stat fields. Ordinary children obtain full metadata on demand.\nThe comma evaluates both expressions and returns the value of the last test evaluated. At -O2 and above, pure tests can change order. Actions retain their order. The comma binds more loosely than -o.\n-quit leaves default printing enabled. Combining -delete with -prune requires explicit -depth.\n-exec ... + runs completed batches during traversal with a 64 KiB UTF-8 argument budget.\n  -ok COMMAND ... ;  Read one answer per match and run the command on a y or Y response.\n  -execdir COMMAND ... ; or COMMAND ... {} +  Run in the containing directory with ./name arguments.\n  -okdir COMMAND ... ;  Prompt for each path before running in its containing directory.\n  Use absolute PATH entries on POSIX and an absolute program path on Windows. Keep {} out of the program name.\nUnavailable size/timestamp metadata is an error, not a nonmatch.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-91"
@@ -269,8 +269,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/find@0.2.26 metadata contract",
-      "expected_stdout_text": "find 0.2.26\n",
+      "source_version": "workspace cli/find@0.2.27 metadata contract",
+      "expected_stdout_text": "find 0.2.27\n",
       "expected_stderr_text": ""
     },
     {
@@ -33906,6 +33906,2959 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "find: I cannot figure out how to interpret '1999-12-31T00:60:00Z' as a date or time\n"
+    },
+    {
+      "id": "upstream-find-execdir-local-read",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "cat",
+        "{}",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "decoy"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xd/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-keeps-parent",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "cat",
+        "a",
+        ";",
+        "-exec",
+        "cat",
+        "a",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "outer"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xouter",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-command-without-placeholder",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "test",
+        "-f",
+        "a",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-relative-program",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "./missing",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "find: './missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-failed-predicate",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "false",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-no-match",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "./missing",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-embedded",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "a{}b{}",
+        "{}{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./a][a./ab./a][./a./a]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-root-current",
+      "command": "find",
+      "args": [
+        ".",
+        "-maxdepth",
+        "0",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./.]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-root-only-slashes",
+      "command": "find",
+      "args": [
+        "/",
+        "//",
+        "///",
+        "-maxdepth",
+        "0",
+        "-printf",
+        "%f|",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "/|[/]/|[/]/|[/]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-root-directory",
+      "command": "find",
+      "args": [
+        "d",
+        "d/",
+        "d//",
+        "d/.",
+        "./",
+        "-maxdepth",
+        "0",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./d][./d/][./d/][./.][././]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-spelling",
+      "command": "find",
+      "args": [
+        "d//a",
+        "./d/../d/a",
+        "-execdir",
+        "printf",
+        "<%s>",
+        "{}",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<./a>d//a\n<./a>./d/../d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-special-names",
+      "command": "find",
+      "args": [
+        "d/-n",
+        "d/a b",
+        "d/汉字",
+        "d/{}",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/-n",
+          "content_text": "x"
+        },
+        {
+          "path": "d/a b",
+          "content_text": "x"
+        },
+        {
+          "path": "d/汉字",
+          "content_text": "x"
+        },
+        {
+          "path": "d/{}",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./-n][./a b][./汉字][./{}]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-directory-link",
+      "command": "find",
+      "args": [
+        "-L",
+        "link",
+        "-type",
+        "f",
+        "-execdir",
+        "cat",
+        "{}",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xlink/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-link-parent",
+      "command": "find",
+      "args": [
+        "link/a",
+        "-execdir",
+        "cat",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "d"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-dotdot-parent",
+      "command": "find",
+      "args": [
+        "link/../d/a",
+        "-execdir",
+        "cat",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "p/d/a",
+          "content_text": "physical"
+        },
+        {
+          "path": "p/deep/file",
+          "content_text": "x"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "p/deep"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "physical",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-write",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "mv",
+        "{}",
+        "new",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        },
+        {
+          "path": "d/new",
+          "content_text": "x"
+        },
+        {
+          "path": "new",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-write",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "rm",
+        "{}",
+        "+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "a",
+          "content_text": "outer"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        },
+        {
+          "path": "a",
+          "content_text": "outer"
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-failure",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "false",
+        "{}",
+        "+",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-missing",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "./missing",
+        "{}",
+        "+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "find: './missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-quit",
+      "command": "find",
+      "args": [
+        "d",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./d]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-empty",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "missing",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-separate-roots",
+      "command": "find",
+      "args": [
+        "d/a",
+        "d/b",
+        "-execdir",
+        "printf",
+        "[%s|%s]",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "d/b",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./a|][./b|]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-list-roots",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "-",
+        "-execdir",
+        "printf",
+        "[%s|%s]",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "d/b",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./b|][./a|]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "d/b\u0000d/a\u0000"
+    },
+    {
+      "id": "upstream-find-execdir-batch-siblings",
+      "command": "find",
+      "args": [
+        "d",
+        "-mindepth",
+        "1",
+        "-execdir",
+        "printf",
+        "<%.0s%.0s>",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "d/b",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<>",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-descent",
+      "command": "find",
+      "args": [
+        "d",
+        "-execdir",
+        "printf",
+        "[%s|%s]",
+        "{}",
+        "+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d\n[./d|]d/sub\n[./sub|]d/sub/leaf\n[./leaf|]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-depth",
+      "command": "find",
+      "args": [
+        "d",
+        "-depth",
+        "-execdir",
+        "printf",
+        "[%s|%s]",
+        "{}",
+        "+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/sub/leaf\n[./leaf|]d/sub\n[./sub|]d\n[./d|]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-maxdepth",
+      "command": "find",
+      "args": [
+        "d",
+        "-maxdepth",
+        "1",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d\n[./d]d/sub\n[./sub]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-prune",
+      "command": "find",
+      "args": [
+        "d",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+",
+        "-prune",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/sub/leaf",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d\n[./d]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-mixed",
+      "command": "find",
+      "args": [
+        "d",
+        "-exec",
+        "printf",
+        "<%s>",
+        "{}",
+        "+",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./d][./a]<d><d/a>",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-mixed-quit",
+      "command": "find",
+      "args": [
+        "d",
+        "-mindepth",
+        "1",
+        "-exec",
+        "printf",
+        "<%s>",
+        "{}",
+        "+",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+",
+        "-quit"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "<d/a>[./a]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-multiple",
+      "command": "find",
+      "args": [
+        "d",
+        "-execdir",
+        "printf",
+        "A%s",
+        "{}",
+        "+",
+        "-execdir",
+        "printf",
+        "B%s",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "A./dB./dA./aB./a",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-failure-continues",
+      "command": "find",
+      "args": [
+        "d",
+        "-execdir",
+        "false",
+        "{}",
+        "+",
+        "-execdir",
+        "printf",
+        "B%s",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "B./dB./a",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-disabled-child",
+      "command": "find",
+      "args": [
+        "d",
+        "-maxdepth",
+        "1",
+        "-name",
+        "d",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./d]d/a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-ignore-race-before",
+      "command": "find",
+      "args": [
+        "d",
+        "-mindepth",
+        "1",
+        "-ignore_readdir_race",
+        "-execdir",
+        "rm",
+        "{}",
+        ";",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: 'd/a': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-ignore-race-after",
+      "command": "find",
+      "args": [
+        "d",
+        "-mindepth",
+        "1",
+        "-execdir",
+        "rm",
+        "{}",
+        ";",
+        "-ignore_readdir_race",
+        "-size",
+        "1c",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "d/a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-absolute-path",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin:/usr/bin"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "./a\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-missing",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-execdir'\n"
+    },
+    {
+      "id": "upstream-find-execdir-empty",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid argument `;' to `-execdir'\n"
+    },
+    {
+      "id": "upstream-find-execdir-unterminated",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "echo",
+        "{}"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-execdir'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-missing-before-path",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "."
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-execdir'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-path-dot",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "."
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -execdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-path-initial",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": ":/bin"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -execdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-path-middle",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin::/usr/bin"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -execdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-path-trailing",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin:"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -execdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-path-empty",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-execdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": ""
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -execdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-path-relative",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-fprint",
+        "opened",
+        "-execdir",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin:my bin:."
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The relative path 'my bin' is included in the PATH environment variable, which is insecure in combination with the -execdir action of find.  Please remove that entry from $PATH\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "opened",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "moonx-find-execdir-utility",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "cmd{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.11.0 rejects substitution in the utility name.",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: You may not use {} within the utility name for -execdir and -okdir, because this is a potential security problem.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "moonx-find-execdir-windows-search",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX Windows executable lookup contract",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: -execdir requires an absolute program path on Windows\n",
+      "host_platforms": [
+        "windows"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-missing",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-okdir'\n"
+    },
+    {
+      "id": "upstream-find-okdir-empty",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: invalid argument `;' to `-okdir'\n"
+    },
+    {
+      "id": "upstream-find-okdir-unterminated",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "echo",
+        "{}"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-okdir'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-missing-before-path",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "."
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-okdir'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-path-dot",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-okdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "."
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -okdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-path-initial",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-okdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": ":/bin"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -okdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-path-middle",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-okdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin::/usr/bin"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -okdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-path-trailing",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-okdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin:"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -okdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-path-empty",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-false",
+        "-okdir",
+        "/bin/echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": ""
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The current directory is included in the PATH environment variable, which is insecure in combination with the -okdir action of find.  Please remove the current directory from your $PATH (that is, remove \".\", doubled colons, or leading or trailing colons)\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-path-relative",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-fprint",
+        "opened",
+        "-okdir",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "PATH": "/bin:my bin:."
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: The relative path 'my bin' is included in the PATH environment variable, which is insecure in combination with the -okdir action of find.  Please remove that entry from $PATH\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "opened",
+          "content_text": ""
+        }
+      ]
+    },
+    {
+      "id": "moonx-find-okdir-utility",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "cmd{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.11.0 rejects substitution in the utility name.",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: You may not use {} within the utility name for -execdir and -okdir, because this is a potential security problem.\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "moonx-find-okdir-windows-search",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX Windows executable lookup contract",
+      "oracle": false,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: -okdir requires an absolute program path on Windows\n",
+      "host_platforms": [
+        "windows"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-embedded",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "echo",
+        "a{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: In '-execdir ... {} +' the '{}' must appear by itself, but you specified 'a{}'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-repeated",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "echo",
+        "{}",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: Only one instance of {} is supported with -execdir ... +\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-plus-literal",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "printf",
+        "[%s]",
+        "+",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[+][./a]",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-execdir-batch-extra-token",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "echo",
+        "{}",
+        "+",
+        "-no-such-test"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: unknown predicate `-no-such-test'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-confirm",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "cat",
+        "{}",
+        ";",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "xd/a\n",
+      "expected_stderr_text": "< cat ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "yes\n"
+    },
+    {
+      "id": "upstream-find-okdir-answer-upper",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "printf",
+        "%s",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "./a",
+      "expected_stderr_text": "< printf ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "Y"
+    },
+    {
+      "id": "upstream-find-okdir-answer-no",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "printf",
+        "%s",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "< printf ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "no\n"
+    },
+    {
+      "id": "upstream-find-okdir-answer-empty",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "printf",
+        "%s",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "< printf ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-answer-whitespace",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "printf",
+        "%s",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "< printf ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": " y\n"
+    },
+    {
+      "id": "upstream-find-okdir-two-roots",
+      "command": "find",
+      "args": [
+        "d/b",
+        "d/a",
+        "-okdir",
+        "printf",
+        "<%s>",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "d/b",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/b\n<./a>",
+      "expected_stderr_text": "< printf ... d/b > ? < printf ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "n\nY\n"
+    },
+    {
+      "id": "upstream-find-okdir-false",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "false",
+        "{}",
+        ";",
+        "-o",
+        "-print"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d/a\n",
+      "expected_stderr_text": "< false ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "y\n"
+    },
+    {
+      "id": "upstream-find-okdir-conditional",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-true",
+        "-o",
+        "-okdir",
+        "echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-literal-plus",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "printf",
+        "[%s]",
+        "{}",
+        "+",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[./a][+]",
+      "expected_stderr_text": "< printf ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "y\n"
+    },
+    {
+      "id": "upstream-find-okdir-no-batch",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-okdir",
+        "printf",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: missing argument to `-okdir'\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-stdin-conflict",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "-",
+        "-false",
+        "-okdir",
+        "echo",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "find: option -files0-from reading from standard input cannot be combined with -ok, -okdir\n",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "upstream-find-okdir-file-list",
+      "command": "find",
+      "args": [
+        "-files0-from",
+        "list",
+        "-okdir",
+        "cat",
+        "{}",
+        ";"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        },
+        {
+          "path": "list",
+          "content_text": "d/a\u0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "GNU findutils 4.10.0",
+      "oracle": true,
+      "coverage": [
+        "okdir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x",
+      "expected_stderr_text": "< cat ... d/a > ? ",
+      "host_platforms": [
+        "posix"
+      ],
+      "stdin_text": "y\n"
+    },
+    {
+      "id": "moonx-find-execdir-batch-moved",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "printf",
+        "unwanted:%s",
+        "{}",
+        "+",
+        "-exec",
+        "mv",
+        "d",
+        "old",
+        ";",
+        "-exec",
+        "printf",
+        "still:%s",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX detects changes to a queued working directory before launching the child.",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "still:d/a",
+      "expected_stderr_text": "find: -execdir: 'd': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "old/a",
+          "content_text": "x"
+        }
+      ]
+    },
+    {
+      "id": "moonx-find-execdir-batch-replaced",
+      "command": "find",
+      "args": [
+        "d/a",
+        "-execdir",
+        "printf",
+        "unwanted:%s",
+        "{}",
+        "+",
+        "-exec",
+        "mv",
+        "d",
+        "old",
+        ";",
+        "-exec",
+        "mkdir",
+        "d",
+        ";",
+        "-exec",
+        "printf",
+        "still:%s",
+        "{}",
+        "+"
+      ],
+      "files": [
+        {
+          "path": "d/a",
+          "content_text": "x"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "source_version": "MoonX detects changes to a queued working directory before launching the child.",
+      "oracle": false,
+      "coverage": [
+        "execdir"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "still:d/a",
+      "expected_stderr_text": "find: -execdir: working directory changed: 'd'\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "old/a",
+          "content_text": "x"
+        }
+      ]
     }
   ]
 }

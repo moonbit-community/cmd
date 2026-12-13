@@ -26,7 +26,7 @@ pub(all) suberror UnknownType {
 // Types and methods
 pub(all) enum Action {
   Write(Output, PrintStyle)
-  Exec(Array[String], ExecMode)
+  Exec(Array[String], ExecMode, in_dir~ : Bool)
   Delete
   Quit
 }

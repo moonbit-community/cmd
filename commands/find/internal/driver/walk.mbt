@@ -193,27 +193,44 @@ async fn walk_find(
   let expression = expression.optimize(parser.optimization)
   let needs = expression.metadata_needs()
   let remember_kinds = parser.actions.any(action => {
-    action is Exec(_, _) || (action is Delete && parser.links is Logical)
+    action is Exec(_, _, ..) || (action is Delete && parser.links is Logical)
   })
   let stack : Array[(String, Int32, Visit)] = []
   let ancestors : Array[(DirectoryKey, String)] = []
   let mut failed = false
   let batches : Map[Int32, FindBatch] = Map([])
+  let directory_batches : Array[FindBatch] = []
   for action in parser.actions {
-    if action is Exec(command, Batch(id)) {
-      batches[id] = FindBatch::new(command)
+    if action is Exec(command, Batch(id), in_dir~) {
+      let batch = FindBatch::new(command)
+      batches[id] = batch
+      if in_dir {
+        directory_batches.push(batch)
+      }
     }
   }
   let evaluation : FindEvaluation = { outputs, batches, zone: None, }
   let mut root = ""
+  let mut level = 0
   for ;; {
-    let (path, depth, visit) = if stack.pop() is Some(visit) {
-      visit
+    let next = stack.pop()
+    let depth = if next is Some((_, depth, _)) { depth } else { 0 }
+    // A level change ends the group even when the next entry is skipped.
+    // Flush before a potentially blocking read of the next starting path.
+    if level != depth && !flush_batches(directory_batches.iter()) {
+      failed = true
+    }
+    let (path, visit) = if next is Some((path, _, visit)) {
+      (path, visit)
     } else {
       guard roots.next() is Some(path) else { break }
+      if level == 0 && !flush_batches(directory_batches.iter()) {
+        failed = true
+      }
       root = path
-      (root, 0, New(None))
+      (root, New(None))
     }
+    level = depth
     let in_depth = depth >= parser.min_depth && depth <= parser.max_depth
     let entry : Entry = match visit {
       Post(entry) => entry
@@ -304,10 +321,6 @@ async fn walk_find(
       }
     }
   }
-  for _, batch in batches {
-    if !batch.flush() {
-      failed = true
-    }
-  }
-  failed || roots is List({ failed: true, .. })
+  let completed = flush_batches(batches.values())
+  failed || !completed || roots is List({ failed: true, .. })
 }

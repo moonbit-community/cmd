@@ -35,17 +35,20 @@ priv struct FindEvaluation {
 }
 
 ///|
-fn base_name(path : String) -> String {
-  if path == "/" {
-    return "/"
-  }
+fn base_name(path : String, keep_separator~ : Bool = false) -> String {
   let mut end = path.length()
   while end > 1 && path_separator(path[end - 1]) {
     end -= 1
   }
+  if end == 1 && path_separator(path[0]) {
+    return "/"
+  }
   let mut start = end
   while start > 0 && !path_separator(path[start - 1]) {
     start -= 1
+  }
+  if keep_separator && end < path.length() {
+    return path[start:end].to_owned() + "/"
   }
   path[start:end].to_owned()
 }
@@ -361,7 +364,7 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
         "\nfind: file operands cannot be combined with -files0-from",
       )
     }
-    let prompts = parser.actions.any(action => action is Exec(_, Confirm))
+    let prompts = parser.actions.any(action => action is Exec(_, Confirm, ..))
     if source == "-" {
       if prompts {
         raise @expression.ParseError(

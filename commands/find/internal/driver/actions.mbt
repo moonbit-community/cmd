@@ -1,19 +1,30 @@
 ///|
 async fn run_find_child(
   argv : Array[String],
+  cwd? : String,
   confirmed~ : Bool = false,
-) -> Int32 {
+) -> Bool {
   guard argv.get(0) is Some(program) else { abort("empty find child argv") }
-  let spec = @process.child(program, argv[1:].to_owned())
-  @process.run(spec, stdin=if confirmed { Empty } else { Inherit }) catch {
+  let context : @process.ExecutionContext = match cwd {
+    Some(cwd) => { cwd, env: @process.default_environment(), }
+    None => @process.ExecutionContext::current()
+  }
+  let spec = @process.child(program, argv[1:].to_owned(), context~)
+  let code = @process.run(spec, stdin=if confirmed { Empty } else { Inherit }) catch {
     @file_error.OsError(_, ..) as error => {
       @stdio.stderr.write(
         "find: \{@quoting.locale_word(program)}: \{find_error_message(error)}\n",
       )
-      1
+      return false
     }
     error => raise error
   }
+  if code < 0 {
+    @stdio.stderr.write(
+      "find: \{@quoting.locale_word(program)} terminated by signal \{-code}\n",
+    )
+  }
+  code == 0
 }
 
 ///|
@@ -44,32 +55,40 @@ async fn Action::execute(
         }
       }
     Quit => raise QuitWalk
-    Exec(command, mode) =>
+    Exec(command, mode, in_dir~) => {
+      if mode is Confirm {
+        @stdio.stderr.write("< \{command[0]} ... \{entry.path} > ? ")
+        guard @binary_stdio.stdin.read_until(b"\n") is Some(reply) &&
+          !reply.is_empty() &&
+          reply[0] is (b'y' | b'Y') else {
+          return false
+        }
+      }
+      let (target, cwd) = if in_dir {
+        let name = base_name(entry.path, keep_separator=true)
+        (
+          if name == "/" {
+            name
+          } else {
+            "./" + name
+          },
+          Some(@path.Path(entry.path).dirname().to_string()),
+        )
+      } else {
+        (entry.path, None)
+      }
       if mode is Batch(id) {
-        if !context.batches[id].push(entry.path) {
+        if !context.batches[id].push(target, cwd?) {
           entry.failed = true
         }
         true
       } else {
-        if mode is Confirm {
-          @stdio.stderr.write("< \{command[0]} ... \{entry.path} > ? ")
-          guard @binary_stdio.stdin.read_until(b"\n") is Some(reply) &&
-            !reply.is_empty() &&
-            reply[0] is (b'y' | b'Y') else {
-            return false
-          }
-        }
         let argv = command.map(argument => {
-          argument.replace_all(old="{}", new=entry.path)
+          argument.replace_all(old="{}", new=target)
         })
-        let code = run_find_child(argv, confirmed=mode is Confirm)
-        if code < 0 {
-          @stdio.stderr.write(
-            "find: '\{command[0]}' terminated by signal \{-code}\n",
-          )
-        }
-        code == 0
+        run_find_child(argv, cwd?, confirmed=mode is Confirm)
       }
+    }
     Delete => {
       // GNU protects the literal starting point ".". Other dot spellings are
       // passed to the filesystem and retain their actual deletion errors.

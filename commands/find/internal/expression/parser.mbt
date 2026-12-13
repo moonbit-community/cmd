@@ -39,7 +39,7 @@ pub(all) enum ExecMode {
 ///|
 pub(all) enum Action {
   Write(Output, PrintStyle)
-  Exec(Array[String], ExecMode)
+  Exec(Array[String], ExecMode, in_dir~ : Bool)
   Delete
   Quit
 }
@@ -478,43 +478,7 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
       self.action(Write(output, Formatted(self.parse_format(format))))
     }
     "-quit" => self.action(Quit)
-    "-exec" | "-ok" => {
-      let command : Array[String] = []
-      let mut replacements = 0
-      while self.peek() is Some(word) {
-        if word == ";" {
-          guard !command.is_empty() else {
-            raise ParseError("invalid argument `;' to `\{token}'")
-          }
-          self.pos += 1
-          return self.action(
-            Exec(command, if token == "-ok" { Confirm } else { Each }),
-          )
-        }
-        if word == "+" &&
-          token == "-exec" &&
-          command.last() is Some(last) &&
-          last.contains("{}") {
-          if replacements > 1 {
-            raise ParseError(
-              "Only one instance of {} is supported with -exec ... +",
-            )
-          }
-          guard last == "{}" else {
-            raise ParseError(
-              "In \{@quoting.locale_word("-exec ... {} +")} the \{@quoting.locale_word("{}")} must appear by itself, but you specified \{@quoting.locale_word(last)}",
-            )
-          }
-          self.pos += 1
-          return self.action(Exec(command, Batch(self.actions.length())))
-        }
-        if word.contains("{}") {
-          replacements += 1
-        }
-        command.push(self.take())
-      }
-      raise ParseError("missing argument to `\{token}'")
-    }
+    "-exec" | "-ok" | "-execdir" | "-okdir" => self.parse_exec(token)
     "-delete" => {
       self.depth_first = true
       self.action(Delete)
