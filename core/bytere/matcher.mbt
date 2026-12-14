@@ -15,10 +15,27 @@ priv struct Tags {
 }
 
 ///|
-priv struct Spans {
+pub struct Spans {
   start : Int32
   end : Int32
-  captures : Array[Int32]
+  priv captures : Array[Int32]
+}
+
+///|
+/// Return the half-open byte range for a participating group, including
+/// group zero for the entire match. Empty captures have equal endpoints.
+pub fn Spans::group(self : Spans, index : Int32) -> (Int32, Int32)? {
+  if index == 0 {
+    return Some((self.start, self.end))
+  }
+  guard index > 0 && index <= self.captures.length() / 2 else { return None }
+  let left = self.captures[index * 2 - 2]
+  let right = self.captures[index * 2 - 1]
+  if left >= 0 && right >= left {
+    Some((left, right))
+  } else {
+    None
+  }
 }
 
 ///|

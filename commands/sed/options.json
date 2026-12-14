@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "sed",
-  "help": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n{{help:separate:0}}\n{{help:null-data:0}}\n{{help:unbuffered:0}}\n{{help:line-length:0}}\n{{help:in-place:0}}\n{{help:follow-symlinks:0}}\n{{help:sandbox:0}}\n{{help:help:0}}\n{{help:version:0}}\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
+  "help": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n{{help:separate:0}}\n{{help:null-data:0}}\n{{help:unbuffered:0}}\n{{help:line-length:0}}\n{{help:in-place:0}}\n{{help:follow-symlinks:0}}\n{{help:posix:0}}\n{{help:debug:0}}\n{{help:sandbox:0}}\n{{help:help:0}}\n{{help:version:0}}\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, first~step, ranges (including ,+N and ,~N) and !.\nUse -E for extended regular expressions. Basic syntax is the default.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
   "catalog_options": [
     "expression",
     "file",
@@ -14,7 +14,9 @@
     "separate",
     "null-data",
     "line-length",
-    "sandbox"
+    "sandbox",
+    "posix",
+    "debug"
   ],
   "options": [
     {
@@ -202,6 +204,28 @@
       ]
     },
     {
+      "name": "posix",
+      "aliases": ["--posix"],
+      "value": "none",
+      "description": "Apply POSIX script and regular expression rules to subsequent scripts.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --posix      Disable GNU extensions in subsequent scripts."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": ["--debug"],
+      "value": "none",
+      "description": "Print the compiled program and trace execution on standard output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --debug      Print the compiled program and trace execution."
+      ]
+    },
+    {
       "name": "sandbox",
       "aliases": [
         "--sandbox"
@@ -234,7 +258,9 @@
         "follow-symlinks",
         "unbuffered",
         "line-length",
-        "sandbox"
+        "sandbox",
+        "posix",
+        "debug"
       ]
     }
   ]

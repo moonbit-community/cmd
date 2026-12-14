@@ -1,7 +1,7 @@
 ///|
 async test "sed numeric regex and inverted address ranges" {
   let runtime = sed_test_runtime(@stdio.stdout)
-  let commands = @program.compile("2,3p; /a/,/a/!p", false)
+  let commands = @program.compile("2,3p; /a/,/a/!p")
   assert_false(
     commands[0].selected(
       sed_address_input(1),
@@ -62,22 +62,17 @@ async test "sed numeric regex and inverted address ranges" {
 
 ///|
 async test "sed empty patterns use the last executed regular expression" {
-  let commands = @program.compile("3s/x/y/; 2s//z/", false)
+  let commands = @program.compile("3s/x/y/; 2s//z/")
   guard commands[1].action is Substitute(Previous, _, _, _, _) else {
     fail("empty pattern was bound statically")
   }
-  let runtime : Runtime = {
-    previous: Some(test_pattern("a")),
-    missing_newline: false,
-    quit_status: None,
-    delimiter: b'\n',
-    output: @stream.BlockWriter::from_binary(@stdio.stdout),
-  }
+  let runtime = sed_test_runtime(@stdio.stdout)
+  runtime.previous = Some(test_pattern("a"))
   assert_eq(
     PatternRef::Previous.resolve(runtime).pattern.find("a").unwrap().end,
     1,
   )
-  let range = @program.compile("/a/,3p", false)[0]
+  let range = @program.compile("/a/,3p")[0]
   assert_true(
     range.selected(sed_address_input(1), Space::from_text("a", true), runtime),
   )
@@ -106,7 +101,7 @@ test "sed output records preserve separators termination empty and byte values" 
 ///|
 async test "sed numeric ranges close permanently when branch or input skips endpoints" {
   let runtime = sed_test_runtime(@stdio.stdout)
-  let range = @program.compile("2,3p", false)[0]
+  let range = @program.compile("2,3p")[0]
   // A previous N or a branch can make the first visit occur at line three.
   assert_true(
     range.selected(sed_address_input(3), Space::from_text("c", true), runtime),
@@ -117,11 +112,11 @@ async test "sed numeric ranges close permanently when branch or input skips endp
   assert_false(
     range.selected(sed_address_input(3), Space::from_text("c", true), runtime),
   )
-  let skipped = @program.compile("2,3p", false)[0]
+  let skipped = @program.compile("2,3p")[0]
   assert_false(
     skipped.selected(sed_address_input(4), Space::from_text("d", true), runtime),
   )
-  let backwards = @program.compile("2,1p", false)[0]
+  let backwards = @program.compile("2,1p")[0]
   assert_true(
     backwards.selected(
       sed_address_input(2),
@@ -161,7 +156,7 @@ async test "sed inactive last address does not inspect later input" {
   let input = sed_address_input(1)
   input.paths.push("sed-must-not-open-unselected-input")
   let runtime = sed_test_runtime(@stdio.stdout)
-  let range = @program.compile("/never/,$p", false)[0]
+  let range = @program.compile("/never/,$p")[0]
   assert_false(range.selected(input, Space::from_text("one", true), runtime))
   assert_eq(input.index, 0)
   assert_eq(input.status, 0)
@@ -183,7 +178,7 @@ async test "sed read failure retains an already buffered partial record" {
 
 ///|
 fn test_pattern(source : String) -> PreparedPattern raise {
-  match @program.compile("/" + source + "/p", false)[0].first {
+  match @program.compile("/" + source + "/p")[0].first {
     Some(Search(Explicit(pattern))) => pattern
     _ => fail("missing compiled pattern")
   }

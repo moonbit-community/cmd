@@ -2887,6 +2887,8 @@
         "-z",
         "--file",
         "--help",
+        "--debug",
+        "--posix",
         "--quiet",
         "--silent",
         "--sandbox",
@@ -2900,10 +2902,7 @@
         "--follow-symlinks",
         "--regexp-extended"
       ],
-      "unmapped": [
-        "--debug",
-        "--posix"
-      ]
+      "unmapped": []
     },
     "seq": {
       "reference": "GNU Coreutils 9.11",

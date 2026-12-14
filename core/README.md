@@ -77,7 +77,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
-| bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. Whole-string predicates support GNU findutils regex dialects. |
+| bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. `compile_posix` selects basic or extended syntax for byte records. `Pattern::find_spans` returns byte ranges for the match and its capture groups. Whole-string predicates support GNU findutils regex dialects. |
 | archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |
 | zip_glob | Info-ZIP member patterns for selection and unmatched-pattern diagnostics. |
 | textwidth | Incremental UTF-8 decoding, scalar cell widths, horizontal blanks and tab-stop lists. |

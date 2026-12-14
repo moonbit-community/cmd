@@ -6,13 +6,16 @@ import {
 }
 
 // Values
-pub fn compile(String, Bool, list_width? : Int32, sandbox_from? : Int32, complete? : Bool) -> Array[Command] raise
+pub fn compile(String, sections? : ArrayView[Section], complete? : Bool) -> Array[Command] raise
 
-pub fn substitute(@bytere.Pattern, String, String, Bool, Int32) -> (String, Bool) raise
+pub fn debug_text(String, regex? : Bool) -> String
+
+pub fn substitute(@bytere.Pattern, String, Replacement, Bool, Int32, registers? : StringBuilder) -> (String, Bool)
 
 // Errors
 pub(all) suberror ScriptError {
   ScriptError(offset~ : Int32, message~ : String)
+  UnclosedGroup(Int32)
 }
 
 pub(all) suberror SedError {
@@ -26,20 +29,20 @@ pub(all) suberror SedLabelError {
 // Types and methods
 pub(all) enum Action {
   Print
-  List(Int32)
+  List(Int32?)
   Delete
-  Quit(Int32, flush_cycle~ : Bool)
+  Quit(Int32?, flush_cycle~ : Bool)
   Number
   Filename
   Clear
-  Substitute(PatternRef, String, Bool, Int32, Bool)
+  Substitute(PatternRef, Replacement, Bool, Int32, Bool)
   Transliterate(Translation)
   HoldCopy
   HoldAppend
   Get
   GetAppend
   Exchange
-  Label
+  Label(String)
   Jump(Int32)
   TestJump(Int32, Bool)
   Group(Int32)
@@ -55,17 +58,24 @@ pub(all) enum Action {
 
 pub(all) enum Address {
   Number(Int32)
+  Every(Int32, Int32)
   Last
   Search(PatternRef)
 }
 
 pub(all) struct Command {
   first : Address?
-  last : Address?
+  last : RangeEnd?
   invert : Bool
   mut action : Action
-  mut inside : Bool
-  mut closed : Bool
+  mut range : RangeState
+}
+pub fn Command::describe(Self, ArrayView[Self]) -> String
+
+pub(all) enum Mode {
+  Gnu
+  PosixCorrect
+  Posix
 }
 
 pub(all) enum PatternRef {
@@ -73,12 +83,40 @@ pub(all) enum PatternRef {
   Previous
 }
 
-pub(all) struct PreparedPattern {
+pub struct PreparedPattern {
   pattern : @bytere.Pattern
   required : Bytes
+  // private fields
 }
 pub fn PreparedPattern::matches(Self, Space) -> Bool
+pub fn PreparedPattern::prepare_substitution(Self, Replacement) -> Unit raise SedError
 pub fn PreparedPattern::rejects(Self, Space) -> Bool
+
+pub(all) enum RangeEnd {
+  At(Address)
+  After(Int32)
+  NextMultiple(Int32)
+  Immediate
+}
+
+pub(all) enum RangeState {
+  Inactive
+  Active(Int32)
+  Closed
+}
+pub fn RangeState::initial(Address?) -> Self
+
+pub struct Replacement {
+  // private fields
+}
+pub fn Replacement::parse(String, mode? : Mode) -> Self
+
+pub(all) struct Section {
+  end : Int32
+  extended : Bool
+  mode : Mode
+  sandbox : Bool
+}
 
 pub(all) struct Space {
   mut decoded : String?

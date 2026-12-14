@@ -6,17 +6,17 @@ Transform a text stream with editing commands through MoonX.
 
 ```sh
 moonx cli/sed 's/old/new/g' input.txt
-
 moonx cli/sed -n '2,4p' input.txt
+moonx cli/sed -n '1~2p' input.txt
+moonx cli/sed --posix -E 's/([0-9]+)/[\1]/g' input.txt
+moonx cli/sed --debug -n '/error/,+2p' input.txt
 moonx cli/sed -n -l 40 'l' input.txt
 moonx cli/sed -s -n '$p' first.txt second.txt
 moonx cli/sed -z 's/old/new/' records.nul
 moonx cli/sed 'y/abc/ABC/' input.txt
-
-moonx cli/sed -E 's/([0-9]+)/[\1]/g' input.txt
 ```
 
-Read a script operand, -e expressions or -f files. Print pattern space by default; -n enables explicit-print mode.
+Read a script operand, `-e` expressions or `-f` files. Use `-n` to suppress automatic printing.
 
 ## Common options
 
@@ -39,10 +39,20 @@ Read a script operand, -e expressions or -f files. Print pattern space by defaul
 | `-s`, `--separate` | Restart line numbers, ranges and hold space for each input file. |
 | `-z`, `--null-data` | Use NUL to delimit records, including multiline pattern and hold spaces. |
 | `-l VALUE`, `--line-length VALUE` | Set the default line width of the l command. Zero disables wrapping. |
+| `--posix` | Apply POSIX script and regular expression rules to subsequent scripts. |
+| `--debug` | Print the compiled program and trace execution on standard output. |
 | `--sandbox` | Reject commands that read or write other files or execute commands. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Use `first~step` to select records at a fixed interval. For example, `1~2` selects odd lines and `0~2` selects even lines. A range ending in `+N` includes N more lines. A range ending in `~N` ends at the next multiple of N.
+
+`--posix` disables GNU extensions for scripts that follow it, including stepped addresses, `Q` and the `i` substitution flag. It keeps `-E` available. With either `--posix` or `POSIXLY_CORRECT`, an `N` that reaches EOF skips automatic printing. The environment variable alone allows GNU script syntax.
+
+`--debug` writes the compiled script, commands visited, pattern and hold spaces and first-match capture positions to stdout alongside normal output. Positions count bytes. Octal escapes for non-ASCII bytes follow the x86-64 GNU reference.
+
+In GNU replacements, `\L` and `\U` change ASCII case until `\E`, and `\l` and `\u` affect the next character.
 
 Use `--sandbox` to reject `e`, `r`, `R`, `w`, `W` and the `e` and `w` substitution flags while compiling a script. A rejection names the expression and byte position, or the script file and line. It exits with status 1 before processing input or creating a script-requested output file. Named input files and `-f` script files remain available.
 
@@ -54,7 +64,8 @@ Use `--sandbox` to reject `e`, `r`, `R`, `w`, `W` and the `e` and `w` substituti
 
 When a write fails after partial output, `sed` reports the error and leaves the delivered prefix intact.
 
-- `y/source/dest/` replaces corresponding bytes in the C locale and characters in UTF-8 locales. Pattern and hold spaces can include embedded newlines. In-place editing requires preserving the mode of the replaced file.
-- Memory can grow with script-controlled pattern and hold spaces.
+`y/source/dest/` replaces corresponding bytes in the C locale and characters in UTF-8 locales. Pattern and hold spaces can include embedded newlines.
+
+The script language is a subset. File and shell commands such as `r`, `w` and `e`, and multiline regex modifiers `m` and `M`, are unavailable. Memory can grow with script-controlled pattern and hold spaces.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

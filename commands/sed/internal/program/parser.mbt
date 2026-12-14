@@ -11,6 +11,7 @@ pub(all) suberror SedLabelError {
 ///|
 pub(all) suberror ScriptError {
   ScriptError(offset~ : Int32, message~ : String)
+  UnclosedGroup(Int32)
 }
 
 ///|
@@ -27,27 +28,52 @@ pub(all) enum PatternRef {
 ///|
 pub(all) enum Address {
   Number(Int32)
+  Every(Int32, Int32)
   Last
   Search(PatternRef)
 }
 
 ///|
+pub(all) enum RangeEnd {
+  At(Address)
+  After(Int32)
+  NextMultiple(Int32)
+  Immediate
+}
+
+///|
+pub(all) enum RangeState {
+  Inactive
+  Active(Int32)
+  Closed
+}
+
+///|
+pub fn RangeState::initial(first : Address?) -> RangeState {
+  if first is Some(Number(0)) {
+    Active(0)
+  } else {
+    Inactive
+  }
+}
+
+///|
 pub(all) enum Action {
   Print
-  List(Int32)
+  List(Int32?)
   Delete
-  Quit(Int32, flush_cycle~ : Bool)
+  Quit(Int32?, flush_cycle~ : Bool)
   Number
   Filename
   Clear
-  Substitute(PatternRef, String, Bool, Int32, Bool)
+  Substitute(PatternRef, Replacement, Bool, Int32, Bool)
   Transliterate(Translation)
   HoldCopy
   HoldAppend
   Get
   GetAppend
   Exchange
-  Label
+  Label(String)
   Jump(Int32)
   TestJump(Int32, Bool)
   Group(Int32)
@@ -64,17 +90,32 @@ pub(all) enum Action {
 ///|
 pub(all) struct Command {
   first : Address?
-  last : Address?
+  last : RangeEnd?
   invert : Bool
   mut action : Action
-  mut inside : Bool
-  mut closed : Bool
+  mut range : RangeState
+}
+
+///|
+pub(all) enum Mode {
+  Gnu
+  PosixCorrect
+  Posix
+}
+
+///|
+/// Options in effect when a script operand, -e or -f was encountered.
+pub(all) struct Section {
+  end : Int32
+  extended : Bool
+  mode : Mode
+  sandbox : Bool
 }
 
 ///|
 priv struct Script {
   source : String
-  extended : Bool
+  mut section : Section
   mut index : Int32
 }
 
@@ -87,22 +128,32 @@ fn Script::blanks(self : Script) -> Unit {
 }
 
 ///|
-fn Script::delimited(self : Script, delimiter : UInt16) -> String raise {
+fn Script::delimited(
+  self : Script,
+  delimiter : UInt16,
+  regex~ : Bool = false,
+) -> String raise {
   let result = StringBuilder()
-  while self.index < self.source.length() {
+  while self.index < self.section.end && self.source[self.index] != '\n' {
     let c = self.source[self.index]
     self.index += 1
     if c == delimiter {
       return result.to_string()
     }
     if c == '\\' {
-      guard self.index < self.source.length() else {
-        fail("unterminated escape")
-      }
+      guard self.index < self.section.end else { fail("unterminated escape") }
       let next = self.source[self.index]
       self.index += 1
-      result.write_char('\\')
+      // A quoted delimiter belongs to the expression itself. A quoted
+      // ampersand on the RHS must still be literal during expansion.
+      if next != delimiter || (!regex && next == '&') {
+        result.write_char('\\')
+      }
       result.write_char(next.to_int().unsafe_to_char())
+    } else if regex && c == '[' {
+      let end = bracket_end(self.source, self.index).min(self.section.end)
+      result.write_view(self.source[self.index - 1:end])
+      self.index = end
     } else {
       result.write_char(c.to_int().unsafe_to_char())
     }
@@ -114,33 +165,48 @@ fn Script::delimited(self : Script, delimiter : UInt16) -> String raise {
 fn Script::pattern(
   self : Script,
   source : String,
+  offset : Int32,
   ignore_case~ : Bool = false,
 ) -> PatternRef raise {
   if source == "" {
     return Previous
   }
-  let normalized = StringBuilder()
-  let mut index = 0
-  while index < source.length() {
-    if source[index] == '\\' && index + 1 < source.length() {
-      if source[index + 1] == 'n' {
-        normalized.write_char('\n')
-      } else {
-        normalized.write_char('\\')
-        normalized.write_char(source[index + 1].to_int().unsafe_to_char())
-      }
-      index += 2
-    } else {
-      normalized.write_char(source[index].to_int().unsafe_to_char())
-      index += 1
+  let normalized = normalize(source, Regex(self.section.mode is Gnu))
+  let extended = self.section.extended
+  let re = try {
+    match self.section.mode {
+      Gnu => @bytere.compile(normalized, extended~, ignore_case~)
+      mode =>
+        @bytere.compile_posix(
+          normalized,
+          extended~,
+          gnu_extensions=mode is PosixCorrect,
+          ignore_case~,
+        )
     }
+  } catch {
+    @bytere.PatternError(_) as err =>
+      raise ScriptError(offset~, message=err.gnu_message())
+    err => raise err
   }
-  let re = @bytere.compile(
-    normalized.to_string(),
-    extended=self.extended,
-    ignore_case~,
-  )
-  Explicit(PreparedPattern::new(re))
+  Explicit(PreparedPattern::new(re, source=normalized, ignore_case~))
+}
+
+///|
+fn Script::number(self : Script) -> Int32 {
+  self.blanks()
+  let mut n = 0
+  while self.index < self.source.length() &&
+        self.source[self.index] is ('0'..<='9') {
+    let digit = self.source[self.index].to_int() - 48
+    n = if n > (@int.MAX_VALUE - digit) / 10 {
+      @int.MAX_VALUE
+    } else {
+      n * 10 + digit
+    }
+    self.index += 1
+  }
+  n
 }
 
 ///|
@@ -154,21 +220,80 @@ fn Script::address(self : Script) -> Address? raise {
     self.index += 1
     return Some(Last)
   }
-  if c == '/' {
+  if c == '/' || c == '\\' {
     self.index += 1
-    return Some(Search(self.pattern(self.delimited('/'))))
-  }
-  if c >= '0' && c <= '9' {
-    let start = self.index
-    while self.index < self.source.length() &&
-          self.source[self.index] >= '0' &&
-          self.source[self.index] <= '9' {
+    let delimiter = if c == '\\' && self.index < self.source.length() {
       self.index += 1
+      self.source[self.index - 1]
+    } else {
+      c
     }
-    let number = @string.parse_int(self.source[start:self.index])
+    let pattern = self.delimited(delimiter, regex=true) catch {
+      SedError(_) =>
+        raise ScriptError(
+          offset=self.index,
+          message="unterminated address regex",
+        )
+      err => raise err
+    }
+    self.blanks()
+    let mut ignore_case = false
+    while !(self.section.mode is Posix) &&
+          self.index < self.source.length() &&
+          self.source[self.index] == 'I' {
+      ignore_case = true
+      self.index += 1
+      self.blanks()
+    }
+    if ignore_case && pattern.is_empty() {
+      raise ScriptError(
+        offset=self.index,
+        message="cannot specify modifiers on empty regexp",
+      )
+    }
+    return Some(Search(self.pattern(pattern, self.index, ignore_case~)))
+  }
+  if c is ('0'..<='9') {
+    let number = self.number()
+    self.blanks()
+    if !(self.section.mode is Posix) &&
+      self.index < self.source.length() &&
+      self.source[self.index] == '~' {
+      self.index += 1
+      let step = self.number()
+      if step > 0 {
+        return Some(Every(number, step))
+      }
+    }
     return Some(Number(number))
   }
   None
+}
+
+///|
+fn Script::range_end(self : Script) -> RangeEnd raise {
+  self.blanks()
+  if !(self.section.mode is Posix) &&
+    self.index < self.source.length() &&
+    self.source[self.index] is ('+' | '~') {
+    let relative = self.source[self.index] == '+'
+    self.index += 1
+    let n = self.number()
+    return if n == 0 {
+      Immediate
+    } else if relative {
+      After(n)
+    } else {
+      NextMultiple(n)
+    }
+  }
+  guard self.address() is Some(address) else {
+    raise ScriptError(
+      offset=(self.index + 1).min(self.section.end),
+      message="unexpected `,'",
+    )
+  }
+  At(address)
 }
 
 ///|
@@ -186,11 +311,19 @@ fn Script::label(self : Script) -> String {
 ///|
 fn Script::text(self : Script) -> String raise {
   self.blanks()
-  guard self.index < self.source.length() else {
-    fail("expected text after command")
+  let strict = self.section.mode is Posix
+  if self.index >= self.section.end ||
+    (strict && self.source[self.index] != '\\') {
+    raise ScriptError(
+      offset=(self.index + 1).min(self.section.end),
+      message="expected \\ after `a', `c' or `i'",
+    )
   }
   if self.source[self.index] == '\\' {
     self.index += 1
+    if strict && self.index == self.section.end {
+      raise ScriptError(offset=self.index, message="incomplete command")
+    }
     if self.index == self.source.length() {
       return ""
     }
@@ -198,48 +331,50 @@ fn Script::text(self : Script) -> String raise {
       self.index += 1
     }
   }
-  let result = StringBuilder()
+  let begin = self.index
   while self.index < self.source.length() {
     let c = self.source[self.index]
     self.index += 1
     if c == '\n' {
-      break
+      return normalize(self.source[begin:self.index].to_owned(), Text)
     }
-    if c == '\\' && self.index == self.source.length() {
-      break
-    }
-    if c == '\\' && self.index < self.source.length() {
-      let next = self.source[self.index]
+    if c == '\\' {
+      if strict && self.index == self.section.end {
+        raise ScriptError(offset=self.index, message="incomplete command")
+      }
+      if self.index == self.source.length() {
+        return normalize(self.source[begin:self.index - 1].to_owned(), Text) +
+          "\n"
+      }
       self.index += 1
-      result.write_char(
-        match next {
-          'n' => '\n'
-          't' => '\t'
-          'r' => '\r'
-          _ => next.to_int().unsafe_to_char()
-        },
-      )
-    } else {
-      result.write_char(c.to_int().unsafe_to_char())
     }
   }
-  result.write_char('\n')
-  result.to_string()
+  normalize(self.source[begin:self.index].to_owned(), Text) + "\n"
 }
 
 ///|
 pub fn compile(
   source : String,
-  extended : Bool,
-  list_width~ : Int32 = 70,
-  sandbox_from? : Int32,
+  sections~ : ArrayView[Section] = [],
   complete~ : Bool = true,
 ) -> Array[Command] raise {
-  let parser : Script = { source, extended, index: 0, }
+  let mut section = 0
+  let parser : Script = {
+    source,
+    section: sections
+    .get(0)
+    .unwrap_or({
+      end: source.length(),
+      extended: false,
+      mode: Gnu,
+      sandbox: false,
+    }),
+    index: 0,
+  }
   let commands : Array[Command] = []
   let labels : Map[String, Int32] = Map([])
   let jumps : Array[(Int32, String)] = []
-  let groups : Array[Int32] = []
+  let groups : Array[(Int32, Int32)] = []
   while parser.index < source.length() {
     parser.blanks()
     if parser.index == source.length() {
@@ -255,13 +390,29 @@ pub fn compile(
       }
       continue
     }
+    while parser.index > parser.section.end {
+      section += 1
+      parser.section = sections[section]
+    }
+    let strict = parser.section.mode is Posix
+    let sandbox = parser.section.sandbox
+    if !strict && source[parser.index] is ('+' | '~') {
+      parser.index += 1
+      let step = parser.number()
+      if step > 0 {
+        raise ScriptError(
+          offset=parser.index,
+          message="invalid usage of +N or ~N as first address",
+        )
+      }
+    }
     let first = parser.address()
     parser.blanks()
-    let last = if parser.index < source.length() && source[parser.index] == ',' {
+    let last = if first is Some(_) &&
+      parser.index < source.length() &&
+      source[parser.index] == ',' {
       parser.index += 1
-      let address = parser.address()
-      guard address is Some(_) else { fail("missing range end") }
-      address
+      Some(parser.range_end())
     } else {
       None
     }
@@ -269,8 +420,8 @@ pub fn compile(
     let zero_read = last is None &&
       parser.index < source.length() &&
       source[parser.index] == 'r'
-    if (first is Some(Number(0)) && !(last is Some(Search(_))) && !zero_read) ||
-      last is Some(Number(0)) {
+    if first is Some(Number(0)) &&
+      (strict || (!(last is Some(At(Search(_)))) && !zero_read)) {
       raise ScriptError(
         offset=(parser.index + 1).min(source.length()),
         message="invalid usage of line address 0",
@@ -281,10 +432,27 @@ pub fn compile(
       parser.index += 1
       parser.blanks()
     }
-    guard parser.index < source.length() else { fail("missing command") }
+    guard parser.index < parser.section.end else {
+      raise ScriptError(offset=parser.index, message="missing command")
+    }
     let code = source[parser.index]
-    let sandbox = sandbox_from is Some(start) && parser.index >= start
     parser.index += 1
+    if code == '!' {
+      raise ScriptError(offset=parser.index, message="multiple `!'s")
+    }
+    if strict && code is ('e' | 'F' | 'z' | 'Q' | 'T' | 'R' | 'W') {
+      raise ScriptError(
+        offset=parser.index,
+        message="unknown command: `\{code.to_int().unsafe_to_char()}'",
+      )
+    }
+    if last is Some(_) &&
+      (code is ('q' | 'Q') || (strict && code is ('a' | 'i' | 'l' | '=' | 'r'))) {
+      raise ScriptError(
+        offset=parser.index,
+        message="command only uses one address",
+      )
+    }
     if sandbox && code is ('e' | 'r' | 'R' | 'w' | 'W') {
       raise ScriptError(
         offset=parser.index,
@@ -294,25 +462,24 @@ pub fn compile(
     let action = match code {
       'p' => Print
       'l' | 'q' | 'Q' => {
-        if code != 'l' && last is Some(_) {
-          raise ScriptError(
-            offset=parser.index,
-            message="command only uses one address",
-          )
-        }
         parser.blanks()
         let begin = parser.index
         let mut number = 0
-        while parser.index < source.length() &&
+        while !strict &&
+              parser.index < source.length() &&
               source[parser.index] is ('0'..<='9') {
           number = number * 10 + source[parser.index].to_int() - 48
           parser.index += 1
         }
-        let default = begin == parser.index || number == -1
-        if code == 'l' {
-          List(if default { list_width } else { number })
+        let argument = if begin == parser.index || number == -1 {
+          None
         } else {
-          Quit(if default { 0 } else { number & 255 }, flush_cycle=code == 'q')
+          Some(number)
+        }
+        if code == 'l' {
+          List(argument)
+        } else {
+          Quit(argument, flush_cycle=code == 'q')
         }
       }
       'd' => Delete
@@ -329,11 +496,18 @@ pub fn compile(
       'P' => PrintFirst
       'D' => DeleteFirst
       ':' => {
-        guard first is None else { fail(": accepts no addresses") }
+        guard first is None else {
+          raise ScriptError(
+            offset=parser.index,
+            message=": doesn't want any addresses",
+          )
+        }
         let label = parser.label()
-        guard label != "" else { fail("\":\" lacks a label") }
+        guard label != "" else {
+          raise ScriptError(offset=parser.index, message="\":\" lacks a label")
+        }
         labels[label] = commands.length()
-        Label
+        Label(label)
       }
       'b' | 't' | 'T' => {
         jumps.push((commands.length(), parser.label()))
@@ -344,34 +518,59 @@ pub fn compile(
         }
       }
       '{' => {
-        groups.push(commands.length())
+        groups.push((commands.length(), parser.index))
         Group(0)
       }
       '}' => {
-        guard first is None && !invert else { fail("} accepts no addresses") }
-        guard groups.pop() is Some(open) else { fail("unexpected `}'") }
-        commands[open].action = Group(commands.length() + 1)
+        guard groups.pop() is Some((open, _)) else {
+          raise ScriptError(offset=parser.index, message="unexpected `}'")
+        }
+        guard first is None else {
+          raise ScriptError(
+            offset=parser.index,
+            message="`}' doesn't want any addresses",
+          )
+        }
+        commands[open].action = Group(commands.length())
         EndGroup
       }
       'a' => Append(parser.text())
       'i' => Insert(parser.text())
       'c' => Change(parser.text())
       'y' => {
-        guard parser.index < source.length() else {
-          fail("unterminated `y' command")
+        guard parser.index < parser.section.end else {
+          raise ScriptError(
+            offset=parser.index,
+            message="unterminated `y' command",
+          )
         }
         let delimiter = source[parser.index]
         guard delimiter != '\n' && delimiter < 128 else {
           fail("invalid transliteration delimiter")
         }
         parser.index += 1
-        let from = parser.delimited(delimiter)
-        let to = parser.delimited(delimiter)
-        Transliterate(Translation::new(from, to, delimiter))
+        let (from, to) = (
+          parser.delimited(delimiter),
+          parser.delimited(delimiter),
+        ) catch {
+          SedError(_) =>
+            raise ScriptError(
+              offset=parser.index,
+              message="unterminated `y' command",
+            )
+          err => raise err
+        }
+        let table = Translation::new(from, to, delimiter) catch {
+          SedError(message) => raise ScriptError(offset=parser.index, message~)
+        }
+        Transliterate(table)
       }
       's' => {
-        guard parser.index < source.length() else {
-          fail("missing substitution delimiter")
+        guard parser.index < parser.section.end else {
+          raise ScriptError(
+            offset=parser.index,
+            message="unterminated `s' command",
+          )
         }
         let delimiter = source[parser.index]
         if delimiter == '\\' || delimiter == '\n' {
@@ -379,7 +578,7 @@ pub fn compile(
         }
         parser.index += 1
         let (pattern, replacement) = (
-          parser.delimited(delimiter),
+          parser.delimited(delimiter, regex=true),
           parser.delimited(delimiter),
         ) catch {
           SedError(_) =>
@@ -401,14 +600,14 @@ pub fn compile(
           parser.index += 1
           match flag {
             ' ' | '\t' => ()
-            'e' if sandbox => eval = true
+            'e' if sandbox && !strict => eval = true
             'w' if sandbox =>
               raise ScriptError(
                 offset=parser.index,
                 message="e/r/w commands disabled in sandbox mode",
               )
-            'i' | 'I' => ignore_case = true
-            'm' | 'M' => multiline = true
+            'i' | 'I' if !strict => ignore_case = true
+            'm' | 'M' if !strict => multiline = true
             'g' => {
               guard !global else {
                 raise ScriptError(
@@ -472,22 +671,15 @@ pub fn compile(
             message="cannot specify modifiers on empty regexp",
           )
         }
-        let re = parser.pattern(pattern, ignore_case~)
-        for r = 0; r + 1 < replacement.length(); {
-          if replacement[r] != '\\' {
-            continue r + 1
+        let re = parser.pattern(pattern, end, ignore_case~)
+        let replacement = Replacement::parse(
+          replacement,
+          mode=parser.section.mode,
+        )
+        if re is Explicit(prepared) {
+          prepared.prepare_substitution(replacement) catch {
+            SedError(message) => raise ScriptError(offset=end, message~)
           }
-          let backref = replacement[r + 1]
-          if re is Explicit(prepared) &&
-            backref is ('1'..<='9') &&
-            backref.to_int() - 48 > prepared.pattern.group_count() {
-            let n = backref.to_int() - 48
-            raise ScriptError(
-              offset=end,
-              message="invalid reference \\\{n} on `s' command's RHS",
-            )
-          }
-          continue r + 2
         }
         if eval {
           raise ScriptError(
@@ -500,10 +692,15 @@ pub fn compile(
         }
         Substitute(re, replacement, global, occurrence, print)
       }
-      _ =>
+      'e' | 'r' | 'R' | 'w' | 'W' | 'v' | 'L' if !strict =>
         fail(
           "unsupported sed command: " +
           code.to_int().unsafe_to_char().to_string(),
+        )
+      _ =>
+        raise ScriptError(
+          offset=parser.index,
+          message="unknown command: `\{code.to_int().unsafe_to_char()}'",
         )
     }
     if !(code is ('{' | '}' | 'a' | 'i' | 'c')) {
@@ -521,14 +718,15 @@ pub fn compile(
       last,
       invert,
       action,
-      inside: first is Some(Number(0)),
-      closed: false,
+      range: RangeState::initial(first),
     })
   }
   if !complete {
     return commands
   }
-  guard groups.is_empty() else { fail("unmatched `{'") }
+  if groups.last() is Some((_, offset)) {
+    raise UnclosedGroup(offset)
+  }
   for (index, name) in jumps {
     let target = if name == "" {
       commands.length()
