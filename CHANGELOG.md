@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
+- Development `tree` reads path lists and tab-indented trees, writes XML and output files, and supports custom branches and HTML fragments.
 - Development `install` adds content comparison, copy diagnostics and symbolic permissions. `chmod` accepts mixed octal and symbolic assignments.
 - Development `sed` adds `--posix`, `--debug`, stepped addresses, relative ranges and ASCII case conversion in replacements.
 - Published `cli/core@0.11.63` and 74 command updates, including `find@0.2.35`.

@@ -39,7 +39,9 @@ async fn sort_children(
   guard nodes.length() >= 2 && options.order != Unsorted else { return }
   let ranked : Array[(TreeNode, @ordering.Key)] = []
   for node in nodes {
+    // Listed names are data, even when they happen to resolve on this host.
     let key = match options.order {
+      _ if options.input is Listing(_, ..) => 0L
       Size =>
         match node.size {
           Some(size) => size

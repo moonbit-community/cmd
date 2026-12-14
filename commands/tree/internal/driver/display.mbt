@@ -232,10 +232,13 @@ fn human_decimal(value : Float, precision : Int32) -> String {
 
 ///|
 fn node_note(node : TreeNode, options : TreeOptions, root : Bool) -> String? {
-  if root && (options.prune || options.disk_usage) && node.limited {
-    Some("error opening dir")
-  } else {
-    node.note
+  match node.detail {
+    Limited(_) if root && (options.prune || options.disk_usage) =>
+      Some("error opening dir")
+    Limited(count) =>
+      Some("\{count} entries exceeds filelimit, not opening dir")
+    OpenError | Missing => Some("error opening dir")
+    _ => None
   }
 }
 
@@ -246,9 +249,6 @@ fn write_text_label(
   root : Bool,
   out : StringBuilder,
 ) -> Unit {
-  if node.size is Some(size) {
-    out.write_string("[" + size_text(size, options.size)[1:].to_owned() + "]  ")
-  }
   let sequence = match options.colors {
     Some(colors) =>
       tree_color(node.kind, if root { "" } else { node.name }, colors)
@@ -260,6 +260,10 @@ fn write_text_label(
   write_name(out, node_label(node, options, root), options)
   if sequence is Some(_) && options.colors is Some(colors) {
     out.write_string(colors.codes["ec"])
+  }
+  if node.detail is Target(target) {
+    out.write_string(" -> ")
+    write_name(out, target, options)
   }
   if node_note(node, options, root) is Some(note) {
     out.write_string("  [" + note + "]")

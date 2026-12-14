@@ -27,7 +27,7 @@ async test "tree links are leaves even for dangling and cyclic targets" {
     if child.kind == SymLink {
       assert_eq(child.children.length(), 0)
       assert_eq(child.size, None)
-      assert_eq(child.note, None)
+      assert_true(child.detail is Plain)
     }
   }
   let counts = node_counts(node, root=true)
@@ -70,7 +70,7 @@ async test "tree measures valid dangling and cyclic links without reading their 
           Some(@utf8.encode(target_path).length().to_int64()),
         )
       }
-      assert_eq(node.note, Some("error opening dir"))
+      assert_true(node.detail is OpenError)
       assert_eq(node.children.length(), 0)
     }
   }
@@ -112,8 +112,7 @@ async test "tree link representations preserve type name escaping and link color
     directory: false,
     children: [],
     size: None,
-    note: None,
-    limited: false,
+    detail: Plain,
   }
   let options = parse_arguments(["--noreport"]).options
   let bytes = @buffer.Buffer()
@@ -126,10 +125,8 @@ async test "tree link representations preserve type name escaping and link color
   )
   let html_options = { ..options, html_colors: true, }
   assert_eq(
-    html_node_line(
-      node, html_options, "https://example.invalid/", ".", "", true, false,
-    ),
-    "\t`-- <a class=\"LINK\" href=\"https://example.invalid/./a%3C%26\">a&lt;&amp;</a><br>\n",
+    html_node_line(node, html_options, "https://example.invalid/", ".", false),
+    "<a class=\"LINK\" href=\"https://example.invalid/./a%3C%26\">a&lt;&amp;</a><br>\n",
   )
   let colors : TreeColors = { codes: Map([("ln", "36")]), suffixes: [], }
   require_color_kind(SymLink, colors)

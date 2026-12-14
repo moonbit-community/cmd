@@ -1,0 +1,39 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/tree/internal/listing"
+
+// Values
+pub const MAX_TABS : Int32 = 2048
+
+// Errors
+pub(all) suberror DepthError {
+  Orphan(String)
+  TooDeep(Int32)
+}
+
+// Types and methods
+pub struct Entry {
+  mut kind : Kind
+  children : Map[String, Entry]
+}
+
+pub(all) enum Format {
+  Paths
+  Tabs
+}
+
+pub(all) enum Kind {
+  File
+  Directory
+  Link(String)
+}
+
+pub struct Listing {
+  root : Entry
+  // private fields
+}
+pub fn Listing::add(Self, StringView) -> Unit raise DepthError
+pub fn Listing::new(Format, links~ : Bool) -> Self
+
+// Type aliases
+
+// Traits

@@ -53,6 +53,9 @@ async fn render_json(
           ",\"name\":" +
           json_string(node_label(node, options, root)),
         )
+        if node.detail is Target(target) {
+          out.write_string(",\"target\":" + json_string(target))
+        }
         if node.size is Some(size) {
           out.write_string(
             ",\"size\":" +
@@ -63,7 +66,7 @@ async fn render_json(
             }),
           )
         }
-        if !node.children.is_empty() {
+        if !node.children.is_empty() || node.detail is ListedContents {
           out.write_string(",\"contents\":[" + nl)
           pending.push(End(depth))
           for index = node.children.length() - 1; index >= 0; index = index - 1 {
@@ -83,8 +86,7 @@ async fn render_json(
             ",\"contents\":[{\"error\": " +
             json_string(note) +
             "}" +
-            nl +
-            indent +
+            (if root { nl + indent } else { pad }) +
             "]}",
           )
         } else {
@@ -152,8 +154,10 @@ fn url_path(value : String) -> String {
 }
 
 ///|
-fn html_intro(title : String) -> String {
-  "<!DOCTYPE html>\n<html>\n<head>\n <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">\n <meta name=\"Author\" content=\"Made by 'tree'\">\n <meta name=\"GENERATOR\" content=\"cli/tree " +
+fn html_intro(title : String, charset : String) -> String {
+  "<!DOCTYPE html>\n<html>\n<head>\n <meta http-equiv=\"Content-Type\" content=\"text/html; charset=" +
+  html_escape(charset) +
+  "\">\n <meta name=\"Author\" content=\"Made by 'tree'\">\n <meta name=\"GENERATOR\" content=\"cli/tree " +
   MODULE_VERSION +
   "\">\n <title>" +
   html_escape(title) +
@@ -169,33 +173,9 @@ fn html_node_line(
   options : TreeOptions,
   base : String,
   root_path : String,
-  prefix : String,
-  last : Bool,
   root : Bool,
 ) -> String {
   let out = StringBuilder()
-  out.write_char('\t')
-  if !root && !options.no_indent {
-    out.write_string(prefix + (if last { "`-- " } else { "|-- " }))
-  }
-  if node.size is Some(size) {
-    out.write_string(
-      ("[" + size_text(size, options.size)[1:].to_owned() + "]    ").replace_all(
-        old=" ",
-        new="&nbsp;",
-      ),
-    )
-  }
-  let offset = base.has_prefix("-")
-  let host = if offset { base[1:].to_owned() } else { base }
-  let path = if offset && node.path.has_prefix(root_path) {
-    node.path[root_path.length():].to_owned()
-  } else {
-    node.path
-  }
-  let href = host +
-    url_path(path) +
-    (if node.kind == Directory { "/" } else { "" })
   out.write_string("<a")
   if options.html_colors {
     let class_name = match node.kind {
@@ -209,13 +189,20 @@ fn html_node_line(
     }
     out.write_string(" class=\"" + class_name + "\"")
   }
-  out.write_string(
-    " href=\"" +
-    html_escape(href) +
-    "\">" +
-    html_escape(node_label(node, options, root)) +
-    "</a>",
-  )
+  if !options.no_links {
+    let offset = base.has_prefix("-")
+    let host = if offset { base[1:].to_owned() } else { base }
+    let path = if offset && node.path.has_prefix(root_path) {
+      node.path[root_path.length():].to_owned()
+    } else {
+      node.path
+    }
+    let href = host +
+      url_path(path) +
+      (if node.kind == Directory { "/" } else { "" })
+    out.write_string(" href=\"" + html_escape(href) + "\"")
+  }
+  out.write_string(">" + html_escape(node_label(node, options, root)) + "</a>")
   if node_note(node, options, root) is Some(note) {
     out.write_string("  [" + html_escape(note) + "]")
   }
@@ -224,44 +211,51 @@ fn html_node_line(
 }
 
 ///|
+async fn copy_template(path : String, output : TreeOutput) -> Unit {
+  // tree treats a header or footer it cannot open as an empty fragment.
+  let file = @fs.open(path, mode=ReadOnly) catch { _ => return }
+  defer file.close()
+  // Bound regular-file reads even if the fragment aliases the output.
+  let mut remaining = match file.kind() {
+    Directory => return
+    Regular => file.size()
+    _ => @int64.MAX_VALUE
+  }
+  output.flush()
+  while remaining > 0 {
+    guard file.read_some(max_len=remaining.min(65536L).to_int()) is Some(bytes) else {
+      break
+    }
+    (output.send)(bytes)
+    remaining -= bytes.length().to_int64()
+  }
+}
+
+///|
 async fn render_html(
   roots : Array[TreeNode],
   options : TreeOptions,
-  base : String,
   counts : TreeCounts,
   output : TreeOutput,
 ) -> Unit {
-  output.write(html_intro(options.title))
-  let pending : Array[(TreeNode, String, Bool, Bool, String)] = []
-  for index = roots.length() - 1; index >= 0; index = index - 1 {
-    pending.push((roots[index], "", true, true, roots[index].path))
+  if options.html_intro is Some(path) {
+    copy_template(path, output)
+  } else {
+    output.write(html_intro(options.title, options.charset.unwrap_or("UTF-8")))
   }
-  while pending.pop() is Some((node, prefix, last, root, root_path)) {
-    output.write(
-      html_node_line(node, options, base, root_path, prefix, last, root),
-    )
-    let child_prefix = if root || options.no_indent {
-      ""
-    } else {
-      prefix + (if last { "&nbsp;&nbsp;&nbsp; " } else { "|   " })
-    }
-    for index = node.children.length() - 1; index >= 0; index = index - 1 {
-      pending.push(
-        (
-          node.children[index],
-          child_prefix,
-          index + 1 == node.children.length(),
-          false,
-          root_path,
-        ),
-      )
-    }
+  for root in roots {
+    render_lines(root, options, output)
   }
   let out = StringBuilder()
   if !options.no_report {
     out.write_string("<br><br><p>\n\n")
     write_report(counts, out, options)
     out.write_string("\n</p>\n")
+  }
+  if options.html_outro is Some(path) {
+    output.write(out.to_string())
+    copy_template(path, output)
+    return
   }
   out.write_string(
     "\t<hr>\n\t<p class=\"VERSION\">cli/tree " +

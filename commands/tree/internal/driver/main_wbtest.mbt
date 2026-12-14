@@ -47,8 +47,7 @@ async test "tree rendering uses deterministic C locale branches" {
         directory: true,
         children: [],
         size: None,
-        note: None,
-        limited: false,
+        detail: Plain,
       },
       {
         name: "b",
@@ -57,22 +56,17 @@ async test "tree rendering uses deterministic C locale branches" {
         directory: false,
         children: [],
         size: None,
-        note: None,
-        limited: false,
+        detail: Plain,
       },
     ],
     size: None,
-    note: None,
-    limited: false,
+    detail: Plain,
   }
   let bytes = @buffer.Buffer()
   let output = TreeOutput::new(chunk => bytes.write_bytesview(chunk[:]))
-  render_node(
+  render_lines(
     root,
-    { ..parse_arguments(["--noreport"]).options, name_locale: CBytes, },
-    "",
-    true,
-    true,
+    parse_arguments(["--noreport", "--charset=ascii"]).options,
     output,
   )
   output.flush()
