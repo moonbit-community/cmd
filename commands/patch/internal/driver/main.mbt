@@ -1,18 +1,40 @@
 ///|
+const REWRITE_ERROR : String = "rewriting an existing file requires public source mode metadata; use --dry-run or --output=-"
+
+///|
 fn stripped(name : String, count : Int32?) -> String raise @hunks.PatchError {
-  let pieces = name.split("/").filter(s => s != "").to_array()
-  let drop = count.unwrap_or((pieces.length() - 1).max(0))
   if count == Some(0) && name.has_prefix("/") {
     raise @hunks.PatchError("absolute paths in patch headers are not supported")
   }
-  if drop >= pieces.length() {
+  guard @hunks.strip_components(name, count) is Some(selected) else {
     raise @hunks.PatchError("file name has too few components for --strip")
   }
-  let selected = pieces[drop:]
-  if selected.any(part => part == "." || part == ".." || part.contains("\\")) {
+  if selected
+    .split("/")
+    .any(part => part == "." || part == ".." || part.contains("\\")) {
     raise @hunks.PatchError("unsafe file name in patch header")
   }
-  selected.map(v => v.to_owned()).join("/")
+  selected
+}
+
+///|
+fn switch_message(reverse : Bool) -> String {
+  if reverse {
+    "Ignoring -R.\n"
+  } else {
+    "Assuming -R.\n"
+  }
+}
+
+///|
+fn skip_message(reverse : Bool, forward : Bool, quiet : Bool) -> String {
+  if forward {
+    return "Skipping patch.\n"
+  }
+  // Match the default answers when there is no interactive terminal.
+  (if reverse { "Ignore -R?" } else { "Assume -R?" }) +
+  " [n] \nApply anyway? [n] \n" +
+  (if quiet { "" } else { "Skipping patch.\n" })
 }
 
 ///|
@@ -37,13 +59,25 @@ async fn run(args : ArrayView[String]) -> Int32 {
   if fuzz < 0 {
     raise @hunks.PatchError("invalid fuzz factor")
   }
-  if parsed.last_value("output") is Some(path) && path != "-" {
+  let stdout = parsed.last_value("output") == Some("-")
+  if parsed.contains("output") && !stdout {
     raise @hunks.PatchError(
       "named output requires public source mode metadata; use --output=-",
     )
   }
-  if parsed.contains("unified") && parsed.contains("context") {
-    raise @hunks.PatchError("select either unified or context input")
+  let format : @hunks.Format? = match
+    parsed.last_occurrence(["unified", "context", "normal"]) {
+    Some("unified") => Some(Unified)
+    Some("context") => Some(Context)
+    Some("normal") => Some(Normal)
+    _ => None
+  }
+  let reject_format : @hunks.Format? = match
+    parsed.last_value("reject-format") {
+    Some("unified") => Some(Unified)
+    Some("context") => Some(Context)
+    None => None
+    _ => raise @hunks.PatchError("Try 'patch --help' for more information.")
   }
   let strip = match parsed.last_value("strip") {
     Some(value) => {
@@ -75,18 +109,17 @@ async fn run(args : ArrayView[String]) -> Int32 {
   } else {
     @fs.read_file(@fsops.path_in(directory, input)).binary()
   }
-  let patches = if parsed.contains("unified") {
-    @hunks.parse_unified(data)
-  } else if parsed.contains("context") {
-    @hunks.parse_context(data)
-  } else {
-    @hunks.parse_patch(data)
-  }
   let explicit : String? = if parsed.operands.is_empty() {
     None
   } else {
     Some(parsed.operands[0])
   }
+  let patches = @hunks.parse_patch(
+    data,
+    format?,
+    binary=parsed.contains("binary"),
+    explicit_target=explicit is Some(_),
+  )
   if patches.length() > 1 && explicit is Some(_) {
     raise @hunks.PatchError(
       "an explicit target or output requires a single file patch",
@@ -94,134 +127,204 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let reverse = parsed.contains("reverse")
   let dry_run = parsed.contains("dry-run")
-  let targets : Array[(String, String, Bool, Bool)] = []
+  let quiet = parsed.contains("quiet")
+  let forward = parsed.contains("forward")
+  let force = parsed.contains("force")
+  let batch = parsed.contains("batch")
+  let remove_empty = parsed.contains("remove-empty-files")
+  let write_back = !dry_run && !stdout
+  let targets : Array[(String, String, @hunks.Operation)?] = []
   // Validate names and the supported writeback profile before any patch writes.
   for patch in patches {
     let old_name = if reverse { patch.new_name } else { patch.old_name }
     let new_name = if reverse { patch.old_name } else { patch.new_name }
-    let create = old_name == "/dev/null"
-    let remove = new_name == "/dev/null"
-    if !dry_run &&
-      !create &&
-      !remove &&
-      parsed.last_value("output") != Some("-") {
-      raise @hunks.PatchError(
-        "rewriting an existing file requires public source mode metadata; use --dry-run or --output=-",
-      )
+    let operation : @hunks.Operation = match (old_name, new_name) {
+      ("/dev/null", "/dev/null") =>
+        raise @hunks.PatchError("both patch file names are /dev/null")
+      ("/dev/null", _) => Create
+      (_, "/dev/null") => Delete
+      _ => Modify
     }
-    if create && remove {
-      raise @hunks.PatchError("both patch file names are /dev/null")
+    if explicit is None && old_name.is_empty() {
+      if format != Some(Normal) {
+        raise @hunks.PatchError(
+          "**** Only garbage was found in the patch input.",
+        )
+      }
+      targets.push(None)
+      continue
+    }
+    if write_back && operation == Modify && !remove_empty {
+      raise @hunks.PatchError(REWRITE_ERROR)
     }
     let label = match explicit {
       Some(path) => path
-      None => stripped(if create { new_name } else { old_name }, strip)
+      None =>
+        stripped(if operation == Create { new_name } else { old_name }, strip)
     }
     let path = if directory == "." {
       label
     } else {
       @fsops.path_in(directory, label)
     }
-    let output = match parsed.last_value("output") {
-      Some("-") => "-"
-      Some(name) =>
-        if directory == "." {
-          name
-        } else {
-          @fsops.path_in(directory, name)
-        }
-      None => path
-    }
-    targets.push((label, path, create, remove))
-    if output != "-" {
-      let kind = @fsops.kind_if_exists(output)
+    targets.push(Some((label, path, operation)))
+    if !stdout {
+      let kind = @fsops.kind_if_exists(path)
       if kind is Some(kind) && kind != @fs.FileKind::Regular {
-        raise @hunks.PatchError("output is not a regular file: '\{output}'")
+        raise @hunks.PatchError("output is not a regular file: '\{path}'")
       }
     }
   }
   let mut failed = false
-  let diagnostic = if parsed.last_value("output") == Some("-") {
-    @stdio.stderr
-  } else {
-    @stdio.stdout
-  }
+  let diagnostic = if stdout { @stdio.stderr } else { @stdio.stdout }
   let reject_outputs : Map[String, @fs.File] = Map([])
   defer (for file in reject_outputs.values() {
     file.close()
   })
   for index, patch in patches {
-    let (label, path, expected_create, expected_remove) = targets[index]
-    let mut create = expected_create
-    let mut remove = expected_remove
-    let mut actual_reverse = reverse
-    let mut switched = false
-    let kind = @fsops.kind_if_exists(path)
-    if parsed.contains("batch") &&
-      (
-        (create && kind == Some(@fs.FileKind::Regular)) ||
-        (remove && kind is None)
-      ) {
+    let count = patch.hunks.length()
+    let total = "\{count} hunk" + (if count == 1 { "" } else { "s" })
+    if patch.stripped_cr && !quiet {
       diagnostic.write(
-        "The next patch would " +
-        (if create { "create" } else { "delete" }) +
-        " the file \{label},\nwhich " +
-        (if create { "already exists" } else { "does not exist" }) +
-        "!  " +
-        (if reverse { "Ignoring -R.\n" } else { "Assuming -R.\n" }),
+        "(Stripping trailing CRs from patch; use --binary to disable.)\n",
       )
-      actual_reverse = !reverse
-      let previous_create = create
-      create = remove
-      remove = previous_create
-      switched = true
     }
-    if create && kind is Some(_) {
-      raise @hunks.PatchError("cannot create existing file '\{label}'")
+    guard targets[index] is Some((label, path, requested)) else {
+      if !quiet {
+        diagnostic.write(
+          "can't find file to patch at input line \{patch.preamble.length() + 1}\n",
+        )
+        if !patch.preamble.is_empty() {
+          diagnostic.write(
+            "The text leading up to this was:\n--------------------------\n",
+          )
+          for line in patch.preamble {
+            diagnostic.write("|")
+            diagnostic.write(line)
+            diagnostic.write("\n")
+          }
+          diagnostic.write("--------------------------\n")
+        }
+      }
+      if batch || force {
+        diagnostic.write("No file to patch.  Skipping patch.\n")
+      } else {
+        diagnostic.write("File to patch: \nSkip this patch? [y] \n")
+        if !quiet {
+          diagnostic.write("Skipping patch.\n")
+        }
+      }
+      diagnostic.write("\{count} out of \{total} ignored\n")
+      failed = true
+      continue
     }
-    if !create && kind != Some(@fs.FileKind::Regular) {
-      raise @hunks.PatchError("input is not a regular file: '\{label}'")
+    let kind = @fsops.kind_if_exists(path)
+    let conflict = (requested == Create && kind == Some(@fs.FileKind::Regular)) ||
+      (requested == Delete && kind is None)
+    if conflict {
+      diagnostic.write(
+        "The next patch" +
+        (if reverse { ", when reversed," } else { "" }) +
+        " would " +
+        (if requested == Create { "create" } else { "delete" }) +
+        " the file \{label},\nwhich " +
+        (if requested == Create { "already exists" } else { "does not exist" }) +
+        "!  ",
+      )
+      if forward || (!batch && !force) {
+        diagnostic.write(skip_message(reverse, forward, quiet))
+        diagnostic.write("\{count} out of \{total} ignored\n")
+        failed = true
+        continue
+      }
+      diagnostic.write(
+        if force {
+          "Applying it anyway.\n"
+        } else {
+          switch_message(reverse)
+        },
+      )
     }
-    let original = if create { b"" } else { @fs.read_file(path).binary() }
-    if !parsed.contains("quiet") {
+    let switched = conflict && !force
+    let initial_reverse = if switched { !reverse } else { reverse }
+    let operation = if switched { requested.opposite() } else { requested }
+    let original = match kind {
+      None if operation == Create || conflict => b""
+      Some(Regular) => @fs.read_file(path).binary()
+      _ => raise @hunks.PatchError("input is not a regular file: '\{label}'")
+    }
+    let policy : @hunks.ReversePolicy = if force || switched {
+      Fixed
+    } else if batch && !forward {
+      AutoReverse
+    } else {
+      SkipReversed
+    }
+    let result = @hunks.apply_hunks(
+      original,
+      patch.hunks,
+      initial_reverse,
+      fuzz,
+      operation~,
+      policy~,
+      ignore_whitespace=parsed.contains("ignore-whitespace"),
+      ifdef?=parsed.last_value("ifdef"),
+    )
+    let skipped = result.direction == Skipped
+    let delete = result.data.is_empty() && (operation == Delete || remove_empty)
+    if write_back &&
+      !skipped &&
+      kind is Some(_) &&
+      !delete &&
+      result.data != original {
+      raise @hunks.PatchError(REWRITE_ERROR)
+    }
+    if !quiet {
       diagnostic.write(
         (if dry_run { "checking file " } else { "patching file " }) +
-        (if parsed.last_value("output") == Some("-") {
-          "- (read from " + label + ")"
-        } else {
-          label
-        }) +
+        (if stdout { "- (read from " + label + ")" } else { label }) +
         "\n",
       )
     }
-    if parsed.contains("batch") && !switched {
-      actual_reverse = @hunks.batch_reverse(
-        original,
-        patch.hunks[0],
-        reverse,
-        fuzz,
+    if result.direction != Requested {
+      diagnostic.write(
+        if reverse {
+          "Unreversed patch detected!  "
+        } else {
+          "Reversed (or previously applied) patch detected!  "
+        },
       )
-      if actual_reverse != reverse {
-        diagnostic.write(
-          if reverse {
-            "Unreversed patch detected!  Ignoring -R.\n"
-          } else {
-            "Reversed (or previously applied) patch detected!  Assuming -R.\n"
-          },
-        )
-      }
+      diagnostic.write(
+        if skipped {
+          skip_message(reverse, forward, quiet)
+        } else {
+          switch_message(reverse)
+        },
+      )
     }
-    let result = @hunks.apply_hunks(original, patch.hunks, actual_reverse, fuzz)
+    let actual_reverse = if result.direction == Opposite {
+      !initial_reverse
+    } else {
+      initial_reverse
+    }
     let mut rejected = 0
     for number, outcome in result.results {
       match outcome {
-        Rejected(position~, ..) => {
+        Rejected(position~, different_endings~, ..) => {
           rejected += 1
-          if !parsed.contains("quiet") {
-            diagnostic.write("Hunk #\{number + 1} FAILED at \{position}.\n")
+          if !quiet && !skipped {
+            let reason = if different_endings {
+              " (different line endings)"
+            } else {
+              ""
+            }
+            diagnostic.write(
+              "Hunk #\{number + 1} FAILED at \{position}\{reason}.\n",
+            )
           }
         }
         Applied(position~, offset~, fuzz~) =>
-          if !parsed.contains("quiet") && (offset != 0 || fuzz != 0) {
+          if !quiet && (offset != 0 || fuzz != 0) {
             diagnostic.write("Hunk #\{number + 1} succeeded at \{position}")
             if fuzz != 0 {
               diagnostic.write(" with fuzz \{fuzz}")
@@ -259,70 +362,41 @@ async fn run(args : ArrayView[String]) -> Int32 {
           )
         }
       }
-    }
-    if !dry_run &&
-      parsed.last_value("output") != Some("-") &&
-      remove &&
-      !result.data.is_empty() &&
-      result.data != original {
-      raise @hunks.PatchError(
-        "partial deletion writeback requires public source mode metadata; use --dry-run or --output=-",
-      )
-    }
-    if dry_run {
-      if rejected > 0 {
-        diagnostic.write(
-          "\{rejected} out of \{patch.hunks.length()} hunk" +
-          (if patch.hunks.length() == 1 { "" } else { "s" }) +
-          " FAILED\n",
-        )
+      let status = if skipped { "ignored" } else { "FAILED" }
+      diagnostic.write("\{rejected} out of \{total} \{status}")
+      if !dry_run && reject_name != "-" {
+        diagnostic.write(" -- saving rejects to file \{reject_name}")
       }
-      if parsed.last_value("output") == Some("-") {
-        @stdio.stdout.write(result.data)
-      }
-      continue
+      diagnostic.write("\n")
     }
-    if rejected > 0 {
-      diagnostic.write(
-        "\{rejected} out of \{patch.hunks.length()} hunk" +
-        (if patch.hunks.length() == 1 { "" } else { "s" }) +
-        " FAILED",
-      )
-      if reject_name != "-" {
-        diagnostic.write(" -- saving rejects to file \{reject_name}\n")
-      } else {
-        diagnostic.write("\n")
-      }
-    }
-    match parsed.last_value("output") {
-      Some("-") => @stdio.stdout.write(result.data)
-      Some(_) =>
-        raise @hunks.PatchError(
-          "named output requires public source mode metadata; use --output=-",
-        )
-      None =>
-        if remove && result.data.is_empty() {
+    if stdout {
+      @stdio.stdout.write(result.data)
+    } else if write_back && !skipped {
+      if delete {
+        if rejected == 0 && kind is Some(_) {
           @fs.remove(path)
-        } else if create {
-          let parent = @fsops.dirname(path)
-          if parent != "." {
-            @fs.mkdir(
-              parent,
-              recursive=true,
-              allow_exist=true,
-              permission=0o777,
-            )
-          }
-          @fs.write_file(
-            path,
-            result.data,
-            create_mode=CreateNew,
-            permission=0o666,
-          )
         }
+      } else if operation == Create && kind is None {
+        let parent = @fsops.dirname(path)
+        if parent != "." {
+          @fs.mkdir(parent, recursive=true, allow_exist=true, permission=0o777)
+        }
+        @fs.write_file(
+          path,
+          result.data,
+          create_mode=CreateNew,
+          permission=0o666,
+        )
+      }
     }
-    if rejected > 0 && reject_name != "-" {
-      let data = @hunks.reject_bytes(patch, result.results, actual_reverse)
+    if !dry_run && rejected > 0 && reject_name != "-" {
+      let data = @hunks.reject_bytes(
+        patch,
+        result.results,
+        actual_reverse,
+        format?=reject_format,
+        strip?,
+      )
       match reject_outputs.get(reject_path) {
         Some(file) => file.write(data)
         None if explicit_reject is Some(_) => {
@@ -365,11 +439,6 @@ async fn run(args : ArrayView[String]) -> Int32 {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("patch \{MODULE_VERSION}\n")
-    return
-  }
   let status = run(@env.args()[1:]) catch {
     @hunks.PatchError(message) => {
       @stdio.stderr.write("patch: \{message}\n")

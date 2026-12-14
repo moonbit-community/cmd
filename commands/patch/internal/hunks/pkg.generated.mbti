@@ -2,17 +2,13 @@
 package "cli/patch/internal/hunks"
 
 // Values
-pub fn apply_hunks(Bytes, Array[Hunk], Bool, Int32) -> AppliedPatch
+pub fn apply_hunks(Bytes, Array[Hunk], Bool, Int32, operation? : Operation, policy? : ReversePolicy, ignore_whitespace? : Bool, ifdef? : String) -> AppliedPatch
 
-pub fn batch_reverse(Bytes, Hunk, Bool, Int32) -> Bool
+pub fn parse_patch(Bytes, format? : Format, binary? : Bool, explicit_target? : Bool) -> Array[FilePatch] raise
 
-pub fn parse_context(Bytes) -> Array[FilePatch] raise
+pub fn reject_bytes(FilePatch, Array[HunkResult], Bool, format? : Format, strip? : Int32) -> Bytes
 
-pub fn parse_patch(Bytes) -> Array[FilePatch] raise
-
-pub fn parse_unified(Bytes) -> Array[FilePatch] raise
-
-pub fn reject_bytes(FilePatch, Array[HunkResult], Bool) -> Bytes
+pub fn strip_components(StringView, Int32?) -> String?
 
 // Errors
 pub(all) suberror PatchError {
@@ -21,8 +17,16 @@ pub(all) suberror PatchError {
 
 // Types and methods
 pub(all) struct AppliedPatch {
+  direction : Direction
   data : Bytes
   results : Array[HunkResult]
+}
+
+#derive(Eq)
+pub(all) enum Direction {
+  Requested
+  Opposite
+  Skipped
 }
 
 pub(all) struct FilePatch {
@@ -31,7 +35,18 @@ pub(all) struct FilePatch {
   hunks : Array[Hunk]
   old_header : String
   new_header : String
-  unified : Bool
+  format : Format
+  index_header : String?
+  stripped_cr : Bool
+  preamble : Array[Bytes]
+  // private fields
+}
+
+#derive(Eq)
+pub(all) enum Format {
+  Unified
+  Context
+  Normal
 }
 
 pub struct Hunk {
@@ -45,7 +60,21 @@ pub struct Hunk {
 
 pub(all) enum HunkResult {
   Applied(position~ : Int32, offset~ : Int32, fuzz~ : Int32)
-  Rejected(position~ : Int32, output_delta~ : Int32)
+  Rejected(position~ : Int32, output_delta~ : Int32, different_endings~ : Bool)
+}
+
+#derive(Eq)
+pub(all) enum Operation {
+  Create
+  Delete
+  Modify
+}
+pub fn Operation::opposite(Self) -> Self
+
+pub(all) enum ReversePolicy {
+  Fixed
+  AutoReverse
+  SkipReversed
 }
 
 // Type aliases

@@ -252,7 +252,9 @@ fn command_options(name : String) -> Array[String] {
     "patch" =>
       [
         "strip", "input", "output", "directory", "reverse", "dry-run", "quiet", "unified",
-        "context", "batch", "fuzz", "reject-file", "no-backup-if-mismatch", "version",
+        "context", "normal", "binary", "ignore-whitespace", "ifdef", "batch", "forward",
+        "force", "remove-empty-files", "fuzz", "reject-file", "reject-format", "no-backup-if-mismatch",
+        "version",
       ]
     "printenv" => ["null"]
     "printf" => ["help"]

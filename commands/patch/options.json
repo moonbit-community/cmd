@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "patch",
-  "help": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified or context patches with offsets, fuzz and rejected hunks.\n{{help:strip:0}}\n{{help:input:0}}\n{{help:output:0}}\n{{help:reject-file:0}}\n{{help:directory:0}}\n{{help:reverse:0}}\n{{help:dry-run:0}}\n{{help:quiet:0}}\n{{help:unified:0}}\n{{help:context:0}}\n{{help:batch:0}}\n{{help:fuzz:0}}\n{{help:no-backup-if-mismatch:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n{{help:strip:0}}\n{{help:input:0}}\n{{help:output:0}}\n{{help:reject-file:0}}\n{{help:reject-format:0}}\n{{help:directory:0}}\n{{help:reverse:0}}\n{{help:dry-run:0}}\n{{help:quiet:0}}\n{{help:unified:0}}\n{{help:context:0}}\n{{help:normal:0}}\n{{help:binary:0}}\n{{help:ignore-whitespace:0}}\n{{help:ifdef:0}}\n{{help:batch:0}}\n{{help:forward:0}}\n{{help:force:0}}\n{{help:remove-empty-files:0}}\n{{help:fuzz:0}}\n{{help:no-backup-if-mismatch:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "strip",
     "input",
@@ -12,13 +12,21 @@
     "quiet",
     "unified",
     "context",
+    "normal",
+    "binary",
+    "ignore-whitespace",
+    "ifdef",
     "batch",
+    "forward",
+    "force",
+    "remove-empty-files",
     "fuzz",
     "reject-file",
+    "reject-format",
     "no-backup-if-mismatch",
     "version"
   ],
-  "readme_options": ["strip","input","output","reverse","dry-run","fuzz","reject-file","help","version"],
+  "readme_options": ["strip","input","output","reverse","normal","ignore-whitespace","ifdef","forward","dry-run","fuzz","reject-file","help","version"],
   "options": [
     {
       "name": "strip",
@@ -81,6 +89,19 @@
       ]
     },
     {
+      "name": "reject-format",
+      "aliases": [
+        "--reject-format"
+      ],
+      "value": "required",
+      "description": "write unified or context rejects",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --reject-format=FORMAT write unified or context rejects"
+      ]
+    },
+    {
       "name": "directory",
       "aliases": [
         "-d",
@@ -132,15 +153,17 @@
       "name": "quiet",
       "aliases": [
         "-s",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
       "description": "suppress routine file messages",
       "short": "s",
+      "parser_spellings": true,
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -s, --quiet         suppress routine file messages"
+        "  -s, --quiet, --silent  suppress routine file messages"
       ]
     },
     {
@@ -174,6 +197,64 @@
       ]
     },
     {
+      "name": "normal",
+      "aliases": [
+        "-n",
+        "--normal"
+      ],
+      "value": "none",
+      "description": "require normal diff input",
+      "short": "n",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -n, --normal        require normal diff input"
+      ]
+    },
+    {
+      "name": "binary",
+      "aliases": [
+        "--binary"
+      ],
+      "value": "none",
+      "description": "preserve CRs in patch lines",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --binary        preserve CRs in patch lines"
+      ]
+    },
+    {
+      "name": "ignore-whitespace",
+      "aliases": [
+        "-l",
+        "--ignore-whitespace"
+      ],
+      "value": "none",
+      "description": "match runs of spaces and tabs loosely",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --ignore-whitespace match runs of spaces and tabs loosely"
+      ]
+    },
+    {
+      "name": "ifdef",
+      "aliases": [
+        "-D",
+        "--ifdef"
+      ],
+      "value": "required",
+      "description": "wrap changes in preprocessor conditionals",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -D, --ifdef=NAME    wrap changes in preprocessor conditionals"
+      ]
+    },
+    {
       "name": "batch",
       "aliases": [
         "-t",
@@ -186,6 +267,51 @@
       "allow_attached": false,
       "help_lines": [
         "  -t, --batch         select a detected reverse without prompting"
+      ]
+    },
+    {
+      "name": "forward",
+      "aliases": [
+        "-N",
+        "--forward"
+      ],
+      "value": "none",
+      "description": "skip patches that appear reversed",
+      "short": "N",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -N, --forward       skip patches that appear reversed"
+      ]
+    },
+    {
+      "name": "force",
+      "aliases": [
+        "-f",
+        "--force"
+      ],
+      "value": "none",
+      "description": "keep the requested direction without prompting",
+      "short": "f",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -f, --force         keep the requested direction without prompting"
+      ]
+    },
+    {
+      "name": "remove-empty-files",
+      "aliases": [
+        "-E",
+        "--remove-empty-files"
+      ],
+      "value": "none",
+      "description": "remove files left empty by a successful patch",
+      "short": "E",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -E, --remove-empty-files remove files left empty by a successful patch"
       ]
     },
     {
@@ -237,6 +363,7 @@
     {
       "name": "version",
       "aliases": [
+        "-v",
         "--version"
       ],
       "value": "none",
@@ -244,8 +371,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version       display version and exit"
-      ]
+        "  -v, --version       display version and exit"
+      ],
+      "short": "v"
     }
   ],
   "tables": [
@@ -257,13 +385,21 @@
         "input",
         "output",
         "reject-file",
+        "reject-format",
         "directory",
         "reverse",
         "dry-run",
         "quiet",
         "unified",
         "context",
+        "normal",
+        "binary",
+        "ignore-whitespace",
+        "ifdef",
         "batch",
+        "forward",
+        "force",
+        "remove-empty-files",
         "fuzz",
         "no-backup-if-mismatch",
         "help",
