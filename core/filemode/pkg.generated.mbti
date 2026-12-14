@@ -2,7 +2,7 @@
 package "cli/core/filemode"
 
 // Values
-pub fn creation(String, directory~ : Bool) -> Adjustment raise ModeError
+pub fn creation(String, directory~ : Bool, initial? : Int32) -> Adjustment raise ModeError
 
 pub fn parse(String) -> Selection raise ModeError
 

@@ -422,9 +422,17 @@ Relative symbolic links use the resolved source and the physical parent of the n
 Tar can preserve directory enumeration order or sort names by their encoded bytes. The public directory API exposes entry names and directory status. File identities support equality. Sorting multiple children by inode requires a numeric inode or a directory-entry ordering API.
 
 GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linux.
-Linux, macOS and Windows run the same Wasm command modules. The ustar reader
+Linux, macOS and Windows run the same Wasm command modules. The tar reader
 checks header sums, sizes, padding and termination. The standard gzip and ZIP
 codecs check compressed data and ZIP checksums within the 64 MiB budget.
+
+Tar creation starts from deterministic header values. The public file API
+does not provide portable owner lookups or a full source mode. Explicit
+IDs, names and modes affect archive headers only. Collection supplies source
+times in member order for clamping and detailed creation listings. This
+keeps repeated names distinct across directory changes. Revisit the defaults
+when portable ownership and mode queries are available.
+
 Zip previews enumerate names and sizes without opening payloads. Date selection and header generation share the local DOS timestamp conversion. The bounded ZIP32 writer checks input and converted payload sizes separately. It calculates CRCs after line conversion. By default, Store replaces Deflate when compression saves no space. Forced descriptors keep the chosen method. The writer retains per-entry metadata until comments are available and then writes the central directory. The ZIP APIs do not expose precompressed insertion or timestamp setters. ZIP BZip2 encoding requires another codec. File ownership and permission restoration depend on filesystem APIs.
 Unzip reads the central directory by offset in regular files and buffers streamed archives within the same limit. Listings and archive comments need only directory metadata. Member filters run before payload reads. Basename extraction validates original paths before discarding directory components, and extraction finishes validating selected contents before creating files.
 ZipInfo and automatic text conversion read the creator version and internal attributes from the validated central directory. Name conversion precedes matching. Control characters are quoted only for display. The codec verifies raw bytes while the output adapter normalizes line endings across chunks, keeping CRCs and size limits independent of text conversion.

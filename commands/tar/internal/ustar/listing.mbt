@@ -49,6 +49,7 @@ pub fn Entry::describe(
   zone : @time_zone.Zone,
   numeric_owner~ : Bool,
   full_time~ : Bool,
+  source_mtime? : Int64,
   display_name~ : Bytes,
   quote_target~ : (BytesView) -> Bytes,
 ) -> Bytes raise {
@@ -72,7 +73,12 @@ pub fn Entry::describe(
   } else {
     number(header[124:136]).to_string()
   }
-  let date = zone.at_unix(number(header[136:148]))
+  let date = zone.at_unix(
+    match source_mtime {
+      Some(seconds) => seconds
+      None => number(header[136:148])
+    },
+  )
   let timestamp = @time_zone.format(
     date,
     if full_time {

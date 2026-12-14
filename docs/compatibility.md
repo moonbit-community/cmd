@@ -144,7 +144,7 @@ identify the principal refusals and platform differences.
 | [readlink](../commands/readlink/README.md) | Existing, all-but-last and missing-component canonicalization, NUL and no-newline output, verbose and silent diagnostics. | Stored targets and unresolved symbolic links need readlink. |
 | [install](../commands/install/README.md) | POSIX regular files, octal and symbolic modes. `-t` selects a directory, `-D` creates missing parents and `-T` uses the destination as given. `-C` installs missing or different files. `--debug` adds copy method details to `-v`. `-b`, `--backup` and `-S` support simple, numbered and existing backups and both backup environment variables. Distinct hard links and symlinks can be replaced. Context options follow the pinned build’s ordered warnings. | Equal contents under `-C` require unavailable permission and ownership metadata and leave the destination intact with status 1. Partial updates to existing directories and preservation of unmentioned set-ID bits are limited. Changing owner or group, preserving file times, stripping, copy offload, reflinks and Windows permission changes are unavailable. Replacement requires identifiable entries and caller-controlled directories. Reusing the source symlink as its own destination is refused. |
 | [truncate](../commands/truncate/README.md) | Path-based zero truncation, sparse creation and extension, GNU size suffixes, bounds, rounding and relative reference sizes. `-o` supports zero units and `-c` skips missing targets. | Nonzero I/O block counts require the target’s preferred block size. Reducing an already-open file needs handle truncation. Growth assumes exclusive access. |
-| [tar](../commands/tar/README.md) | GNU tar create, list, extract and stdout profiles for ustar and gzip, including path stripping, listings to an index file, record padding and concatenated archives with `-i`. During creation, `--hard-dereference` stores a separate payload for each hard-linked name or repeated file operand. | UTF-8 names, regular files and directories, fixed archive metadata, new files only. The maximum archive and record size is 64 MiB. |
+| [tar](../commands/tar/README.md) | GNU tar create, list, extract, default streams, gzip by suffix, header metadata, warning controls, selection, index files, record padding and concatenated archives with `-i`. | New files only. The maximum archive and record size is 64 MiB. See [tar archive limits](#tar-archive-limits). |
 | [zip](../commands/zip/README.md) | Info-ZIP path and date selection, stdin names, previews, text conversion, comments, Store and Deflate, data descriptors, progress and custom `-T -TT` verification. | New archives and portable relative names only. See [ZIP creation limits](#zip-creation-limits). |
 | [unzip](../commands/unzip/README.md) | Info-ZIP member selection, `-L`/`-LL` ASCII name conversion, comments, CRC verification, basename extraction and `-c` output. ZipInfo supports names, short, medium and long listings, sortable times and selected totals. Partial `-p` matches emit the selected data and return 11. | 64 MiB each for the archive and selected payload. Extraction creates new regular files and directories in a caller-controlled tree. `-a` and `-aa` use Unix text conversion on all platforms. ZipInfo attributes cover Unix and DOS conventions. ZIP times fall back to UTC when the system timezone file is unavailable and `TZ` is unset. |
 | [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile with UTF-8 and byte input, EREs, functions, CSV, `-E`, `AWKPATH`, `-i`, standalone `@include`, `-W`, local `getline` and file redirection. | See [awk limits](#awk-limits) for the pull reader, sandbox and field behavior. |
@@ -237,6 +237,29 @@ users. `Directory::Directory(path)` validates and stores one canonical root;
 mapping. Multiple instances may serve concurrently through one or several
 caller-owned listeners, with independent path checks and preserved redirect
 prefixes and queries. CLI arguments and single-directory serving are unchanged.
+
+## Tar archive limits
+
+The default format is ustar. `-H gnu`, `-H oldgnu` and `-H v7` write
+short names under 100 UTF-8 bytes. V7 omits owner names. PAX, GNU long
+names, sparse members and base-256 numeric fields are unsupported. Gzip
+is the only compression codec. Archive names are always local, records
+are buffered and short reads are accumulated.
+
+Creation uses fixed initial modes (0644 and 0755), IDs and time (zero).
+`--mode` adjusts those modes. `--owner` and `--group` accept decimal IDs and
+`NAME:ID`. A name alone keeps ID zero. ID zero defaults to `root` when set
+explicitly. Other numeric IDs have no automatic name lookup. Fields allow
+31 bytes per name and IDs up to 2,097,151. `--mtime` accepts nonnegative
+`@SECONDS`, ISO dates and date-times in local time or with `Z` or ` UTC`.
+Headers store whole seconds through 8,589,934,591. Relative dates and
+GNU date expressions outside this subset are rejected.
+
+Extraction uses host creation permissions and times. It never restores
+ownership, ACLs, extended attributes or SELinux labels. `--ignore-failed-read`
+applies to missing input paths and non-directory parents. List-file errors,
+unsafe paths and payload read errors remain fatal. `--warning` controls
+`cachedir`, `filename-with-nuls`, `failed-read` and `existing-file` diagnostics.
 
 ## ZIP creation limits
 

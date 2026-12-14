@@ -112,11 +112,17 @@ pub fn scan(
     guard number(header[148:156]) == checksum(header).to_int64() else {
       raise @archivefs.ArchiveError("ustar header checksum mismatch")
     }
-    guard header[257:262] == b"ustar" else {
+    // V7 ends after the link name. It has no magic, prefix or owner names.
+    let v7 = header[257:].iter().all(byte => byte == 0)
+    guard v7 || header[257:262] == b"ustar" else {
       raise @archivefs.ArchiveError("unsupported tar format")
     }
     let suffix = text(header, 0, 100)
-    let prefix = if header[262] == 0 { text(header, 345, 155) } else { "" }
+    let prefix = if !v7 && header[262] == 0 {
+      text(header, 345, 155)
+    } else {
+      ""
+    }
     let name = if prefix == "" { suffix } else { prefix + "/" + suffix }
     let size = number(header[124:136])
     guard size <= (bytes.length() - offset).to_int64() else {
@@ -188,16 +194,25 @@ fn octal(
   header : FixedArray[Byte],
   start : Int32,
   width : Int32,
-  value : Int32,
+  value : Int64,
 ) -> Unit {
-  for i = width - 1, n = value; i >= 0; i = i - 1, n = n / 8 {
-    header[start + i] = (48 + n % 8).to_byte()
+  for i = width - 1, n = value; i >= 0; i = i - 1, n = n >> 3 {
+    header[start + i] = (48 + (n.to_int() & 7)).to_byte()
   }
 }
 
 ///|
-fn put_name(header : FixedArray[Byte], name : String) -> Unit raise {
+fn put_name(
+  header : FixedArray[Byte],
+  name : String,
+  format : Format,
+) -> Unit raise {
   let encoded = @utf8.encode(name)
+  guard format is Ustar || encoded.length() < 100 else {
+    raise @archivefs.ArchiveError(
+      "name requires a tar extension header: " + name,
+    )
+  }
   if encoded.length() <= 100 {
     put(header, 0, encoded)
     return
@@ -222,9 +237,38 @@ pub struct Encoded {
 }
 
 ///|
+pub(all) enum Format {
+  Ustar
+  Gnu
+  V7
+}
+
+///|
+pub(all) struct HeaderOptions {
+  format : Format
+  file_mode : Int32
+  directory_mode : Int32
+  owner : (Int32, Bytes)
+  group : (Int32, Bytes)
+  mtime : Int64
+}
+
+///|
+pub let defaults : HeaderOptions = {
+  format: Ustar,
+  file_mode: 0o644,
+  directory_mode: 0o755,
+  owner: (0, b""),
+  group: (0, b""),
+  mtime: 0L,
+}
+
+///|
 pub fn write(
   entries : ArrayView[@archivefs.Member],
   record_size~ : Int32 = 10240,
+  options~ : HeaderOptions = defaults,
+  clamp? : ArrayView[Int64],
 ) -> Encoded raise {
   guard record_size > 0 &&
     record_size % BLOCK == 0 &&
@@ -233,9 +277,9 @@ pub fn write(
   }
   let output = @buffer.Buffer()
   let zeros = Bytes::make(BLOCK, 0)
-  for entry in entries {
+  for i, entry in entries {
     let header = FixedArray::make(BLOCK, b'\x00')
-    put_name(header, entry.name)
+    put_name(header, entry.name, options.format)
     let payload : BytesView = match entry.content {
       Regular(bytes) => bytes
       Directory => b""
@@ -259,27 +303,44 @@ pub fn write(
       payload.length() + padding + 3 * BLOCK else {
       raise @archivefs.ArchiveError("archive size limit exceeded")
     }
-    octal(
-      header,
-      100,
-      7,
-      if entry.content is Directory {
-        0o755
-      } else {
-        0o644
-      },
-    )
-    octal(header, 108, 7, 0)
-    octal(header, 116, 7, 0)
-    octal(header, 124, 11, payload.length())
-    octal(header, 136, 11, 0)
+    let mode = if entry.content is Directory {
+      options.directory_mode
+    } else {
+      options.file_mode
+    }
+    let mtime = match clamp {
+      Some(times) => options.mtime.min(times[i])
+      None => options.mtime
+    }
+    guard mtime >= 0L && mtime <= 0o77777777777L else {
+      raise @archivefs.ArchiveError(
+        "modification time exceeds the tar octal field",
+      )
+    }
+    octal(header, 100, 7, mode.to_int64())
+    octal(header, 108, 7, options.owner.0.to_int64())
+    octal(header, 116, 7, options.group.0.to_int64())
+    octal(header, 124, 11, payload.length().to_int64())
+    octal(header, 136, 11, mtime)
     header[156] = match entry.content {
       Directory => b'5'
       HardLink(_) => b'1'
-      _ => b'0'
+      _ => if options.format is V7 { b'\x00' } else { b'0' }
     }
-    put(header, 257, b"ustar\x0000")
-    octal(header, 148, 6, checksum(Bytes::from_array(header)))
+    if !(options.format is V7) {
+      put(
+        header,
+        257,
+        if options.format is Gnu {
+          b"ustar  \x00"
+        } else {
+          b"ustar\x0000"
+        },
+      )
+      put(header, 265, options.owner.1)
+      put(header, 297, options.group.1)
+    }
+    octal(header, 148, 6, checksum(Bytes::from_array(header)).to_int64())
     header[155] = b' '
     output.write_bytesview(Bytes::from_array(header))
     output.write_bytesview(payload)

@@ -350,6 +350,7 @@ pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
   check_source? : (String) -> Unit raise,
+  on_mtime? : (Int64) -> Unit,
   for_operand? : (Int32) -> WalkOptions,
   directory_for_operand? : (Int32) -> String,
   on_operand? : (Int32, Int32) -> Unit,
@@ -384,6 +385,9 @@ pub async fn collect(
     missing=report,
     (source, name, kind) => {
       if kind is Directory {
+        if on_mtime is Some(emit) {
+          emit(@fs.mtime(source, follow_symlink=false).sec())
+        }
         members.push({
           name: if name.has_suffix("/") {
             name
@@ -394,6 +398,9 @@ pub async fn collect(
         })
       } else {
         if first_names is Some(names) && names.get(source) is Some(first) {
+          if on_mtime is Some(emit) {
+            emit(@fs.mtime(source, follow_symlink=false).sec())
+          }
           members.push({ name, content: HardLink(first), })
           return
         }
@@ -402,6 +409,9 @@ pub async fn collect(
         }
         let file = open_regular(source)
         defer file.close()
+        if on_mtime is Some(emit) {
+          emit(file.mtime().sec())
+        }
         let data = read_bounded(file, remaining)
         remaining -= data.length()
         if first_names is Some(names) {

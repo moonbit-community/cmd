@@ -1,11 +1,13 @@
 # tar
 
-Create, list and extract uncompressed or gzip-compressed ustar archives.
+Create, list and extract uncompressed or gzip-compressed tar archives.
 
 ## Usage
 
 ```sh
 moonx cli/tar -czf files.tar.gz documents
+moonx cli/tar -caf source.tgz --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 src
+moonx cli/tar -c documents | moonx cli/tar -t
 moonx cli/tar -tf files.tar
 moonx cli/tar -xOf files.tar notes.txt
 moonx cli/tar -xf source.tar --strip-components=1 -C output
@@ -22,7 +24,7 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `-c`, `--create` | Create an archive. |
 | `-t`, `--list` | List member names. |
 | `-x`, `--extract`, `--get` | Extract selected members. |
-| `-f VALUE`, `--file VALUE` | Use this archive or - for a standard stream. |
+| `-f VALUE`, `--file VALUE` | Use ARCHIVE or - for a standard stream. The default is -. |
 | `-z`, `--gzip`, `--gunzip`, `--ungzip` | Use gzip compression. |
 | `-O`, `--to-stdout` | Extract file contents to stdout. |
 | `--help`, `-?` | Show help. |
@@ -34,7 +36,7 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--hard-dereference` | Store each hard-linked file with its own contents. |
 | `--full-time` | Include seconds in verbose listing times. |
 | `--utc` | Select detailed listings with UTC timestamps. |
-| `--numeric-owner` | Print numeric user and group IDs. |
+| `--numeric-owner` | Use numeric IDs without user and group names. |
 | `-k`, `--keep-old-files` | Report an error if an extracted file already exists. |
 | `--skip-old-files` | Leave existing files in place during extraction. |
 | `--strip-components VALUE` | Remove NUMBER leading path components when extracting members. |
@@ -78,9 +80,48 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--exclude-tag VALUE` | Keep only the directory and the named marker. |
 | `--exclude-tag-under VALUE` | Keep a directory containing FILE and omit its contents. |
 | `--exclude-tag-all VALUE` | Omit directories containing FILE. |
+| `-H VALUE`, `--format VALUE` | Select ustar, gnu, oldgnu or v7 headers for creation. |
+| `--old-archive`, `--portability` | Create a V7 archive. |
+| `-o` | Create a V7 archive or extract without restoring ownership. |
+| `--owner VALUE` | Set the stored user by ID or NAME:ID. |
+| `--group VALUE` | Set the stored group by ID or NAME:ID. |
+| `--mode VALUE` | Set octal or symbolic permissions in archive headers. |
+| `--mtime VALUE` | Set modification times using @SECONDS or an ISO date. |
+| `--clamp-mtime` | Keep source modification times earlier than --mtime. |
+| `-a`, `--auto-compress` | Choose gzip for .gz, .tgz and .taz output names. |
+| `--no-auto-compress` | Disable compression selection by suffix. |
+| `--ignore-failed-read` | Warn and continue when a named input cannot be found. |
+| `-B`, `--read-full-records` | Accumulate short reads to fill archive records, the default. |
+| `--force-local` | Treat archive names containing a colon as local paths. |
+| `-m`, `--touch` | Leave extracted files with their creation-time timestamps. |
+| `--no-same-owner` | Extract as the current user. |
+| `--no-same-permissions` | Use host creation permissions when extracting. |
+| `--no-acls` | Omit access control lists. |
+| `--no-xattrs` | Omit extended attributes. |
+| `--no-selinux` | Omit SELinux security contexts. |
+| `--usage` | Show a short usage summary. |
+| `--warning VALUE` | Enable or suppress a warning category. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Without `-f`, creation writes to stdout and listing or extraction reads stdin.
+`-O` sends listings to stderr unless an index file is selected. Use `-a` to
+select gzip by output suffix. `--no-auto-compress` cancels suffix selection
+and leaves explicit `-z` in effect.
+
+Creation defaults to ustar, modes `0644` for files and `0755` for directories,
+numeric IDs zero and the Unix epoch. Use `--mode=u=rwX,go=rX` to set modes
+relative to these defaults. `--owner=build:1000` and `--group=team:1001`
+set both names and IDs. `--numeric-owner` omits names.
+
+Use `--mtime=@1704067200` or `--mtime=2024-01-01T00:00:00Z` to set a
+timestamp. Add `--clamp-mtime` to retain earlier source times. With an
+override, `-cvv` displays source times and `-tv` displays stored times.
+
+`--ignore-failed-read` turns missing input paths into warnings. Use
+`--warning=no-failed-read` to silence them. With `--skip-old-files`,
+`-v` or `--warning=existing-file` reports skipped names.
 
 Keep `--index-file` separate from the archive, file lists and input members. Creation checks selected files, including recursively discovered hard links, before opening the listing for writing.
 
@@ -122,6 +163,6 @@ Member operands match the original archive names. `--strip-components=N` removes
 
 The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 
-Archives use UTF-8 names, octal sizes, fixed modes and zero owners and timestamps. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
+Archives use UTF-8 names and octal fields. GNU and V7 output supports short names. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 
-See the [compatibility guide](../../docs/compatibility.md).
+See the [tar compatibility limits](../../docs/compatibility.md#tar-archive-limits).

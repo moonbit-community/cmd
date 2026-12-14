@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:hard-dereference:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n",
+  "help": "Usage: tar -c|-t|-x [-azO] [-f ARCHIVE] [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:hard-dereference:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n{{help:format:0}}\n{{help:old-archive:0}}\n{{help:old-style:0}}\n{{help:owner:0}}\n{{help:group:0}}\n{{help:mode:0}}\n{{help:mtime:0}}\n{{help:clamp-mtime:0}}\n{{help:auto-compress:0}}\n{{help:no-auto-compress:0}}\n{{help:ignore-failed-read:0}}\n{{help:read-full-records:0}}\n{{help:force-local:0}}\n{{help:touch:0}}\n{{help:no-same-owner:0}}\n{{help:no-same-permissions:0}}\n{{help:no-acls:0}}\n{{help:no-xattrs:0}}\n{{help:no-selinux:0}}\n{{help:usage:0}}\n{{help:warning:0}}\n",
   "catalog_options": [
     "create",
     "list",
@@ -61,7 +61,28 @@
     "exclude-caches-all",
     "exclude-tag",
     "exclude-tag-under",
-    "exclude-tag-all"
+    "exclude-tag-all",
+    "format",
+    "old-archive",
+    "old-style",
+    "owner",
+    "group",
+    "mode",
+    "mtime",
+    "clamp-mtime",
+    "auto-compress",
+    "no-auto-compress",
+    "ignore-failed-read",
+    "read-full-records",
+    "force-local",
+    "touch",
+    "no-same-owner",
+    "no-same-permissions",
+    "no-acls",
+    "no-xattrs",
+    "no-selinux",
+    "usage",
+    "warning"
   ],
   "options": [
     {
@@ -118,12 +139,12 @@
         "--file"
       ],
       "value": "required",
-      "description": "Use this archive or - for a standard stream.",
+      "description": "Use ARCHIVE or - for a standard stream. The default is -.",
       "short": "f",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -f  Use this archive or - for a standard stream."
+        "  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -."
       ]
     },
     {
@@ -288,11 +309,11 @@
         "--numeric-owner"
       ],
       "value": "none",
-      "description": "Print numeric user and group IDs.",
+      "description": "Use numeric IDs without user and group names.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --numeric-owner  Print numeric user and group IDs."
+        "      --numeric-owner  Use numeric IDs without user and group names."
       ]
     },
     {
@@ -873,6 +894,291 @@
       "help_lines": [
         "      --exclude-tag-all=FILE  Omit directories containing FILE."
       ]
+    },
+    {
+      "name": "format",
+      "aliases": [
+        "-H",
+        "--format"
+      ],
+      "value": "required",
+      "description": "Select ustar, gnu, oldgnu or v7 headers for creation.",
+      "short": "H",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -H, --format=FORMAT  Select ustar, gnu, oldgnu or v7 headers for creation."
+      ]
+    },
+    {
+      "name": "old-archive",
+      "aliases": [
+        "--old-archive",
+        "--portability"
+      ],
+      "value": "none",
+      "description": "Create a V7 archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --old-archive, --portability  Create a V7 archive."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "old-style",
+      "aliases": [
+        "-o"
+      ],
+      "value": "none",
+      "description": "Create a V7 archive or extract without restoring ownership.",
+      "short": "o",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -o  Create a V7 archive or extract without restoring ownership."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "owner",
+      "aliases": [
+        "--owner"
+      ],
+      "value": "required",
+      "description": "Set the stored user by ID or NAME:ID.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --owner=USER  Set the stored user by ID or NAME:ID."
+      ]
+    },
+    {
+      "name": "group",
+      "aliases": [
+        "--group"
+      ],
+      "value": "required",
+      "description": "Set the stored group by ID or NAME:ID.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --group=GROUP  Set the stored group by ID or NAME:ID."
+      ]
+    },
+    {
+      "name": "mode",
+      "aliases": [
+        "--mode"
+      ],
+      "value": "required",
+      "description": "Set octal or symbolic permissions in archive headers.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --mode=MODE  Set octal or symbolic permissions in archive headers."
+      ]
+    },
+    {
+      "name": "mtime",
+      "aliases": [
+        "--mtime"
+      ],
+      "value": "required",
+      "description": "Set modification times using @SECONDS or an ISO date.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --mtime=DATE  Set modification times using @SECONDS or an ISO date."
+      ]
+    },
+    {
+      "name": "clamp-mtime",
+      "aliases": [
+        "--clamp-mtime"
+      ],
+      "value": "none",
+      "description": "Keep source modification times earlier than --mtime.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --clamp-mtime  Keep source modification times earlier than --mtime."
+      ]
+    },
+    {
+      "name": "auto-compress",
+      "aliases": [
+        "-a",
+        "--auto-compress"
+      ],
+      "value": "none",
+      "description": "Choose gzip for .gz, .tgz and .taz output names.",
+      "short": "a",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names."
+      ]
+    },
+    {
+      "name": "no-auto-compress",
+      "aliases": [
+        "--no-auto-compress"
+      ],
+      "value": "none",
+      "description": "Disable compression selection by suffix.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-auto-compress  Disable compression selection by suffix."
+      ]
+    },
+    {
+      "name": "ignore-failed-read",
+      "aliases": [
+        "--ignore-failed-read"
+      ],
+      "value": "none",
+      "description": "Warn and continue when a named input cannot be found.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --ignore-failed-read  Warn and continue when a named input cannot be found."
+      ]
+    },
+    {
+      "name": "read-full-records",
+      "aliases": [
+        "-B",
+        "--read-full-records"
+      ],
+      "value": "none",
+      "description": "Accumulate short reads to fill archive records, the default.",
+      "short": "B",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -B, --read-full-records  Accumulate short reads to fill archive records, the default."
+      ]
+    },
+    {
+      "name": "force-local",
+      "aliases": [
+        "--force-local"
+      ],
+      "value": "none",
+      "description": "Treat archive names containing a colon as local paths.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --force-local  Treat archive names containing a colon as local paths."
+      ]
+    },
+    {
+      "name": "touch",
+      "aliases": [
+        "-m",
+        "--touch"
+      ],
+      "value": "none",
+      "description": "Leave extracted files with their creation-time timestamps.",
+      "short": "m",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -m, --touch  Leave extracted files with their creation-time timestamps."
+      ]
+    },
+    {
+      "name": "no-same-owner",
+      "aliases": [
+        "--no-same-owner"
+      ],
+      "value": "none",
+      "description": "Extract as the current user.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-same-owner  Extract as the current user."
+      ]
+    },
+    {
+      "name": "no-same-permissions",
+      "aliases": [
+        "--no-same-permissions"
+      ],
+      "value": "none",
+      "description": "Use host creation permissions when extracting.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-same-permissions  Use host creation permissions when extracting."
+      ]
+    },
+    {
+      "name": "no-acls",
+      "aliases": [
+        "--no-acls"
+      ],
+      "value": "none",
+      "description": "Omit access control lists.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-acls  Omit access control lists."
+      ]
+    },
+    {
+      "name": "no-xattrs",
+      "aliases": [
+        "--no-xattrs"
+      ],
+      "value": "none",
+      "description": "Omit extended attributes.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-xattrs  Omit extended attributes."
+      ]
+    },
+    {
+      "name": "no-selinux",
+      "aliases": [
+        "--no-selinux"
+      ],
+      "value": "none",
+      "description": "Omit SELinux security contexts.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --no-selinux  Omit SELinux security contexts."
+      ]
+    },
+    {
+      "name": "usage",
+      "aliases": [
+        "--usage"
+      ],
+      "value": "none",
+      "description": "Show a short usage summary.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --usage  Show a short usage summary."
+      ]
+    },
+    {
+      "name": "warning",
+      "aliases": [
+        "--warning"
+      ],
+      "value": "required",
+      "description": "Enable or suppress a warning category.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --warning=KEYWORD  Enable or suppress a warning category."
+      ]
     }
   ],
   "tables": [
@@ -938,7 +1244,28 @@
         "exclude-caches-all",
         "exclude-tag",
         "exclude-tag-under",
-        "exclude-tag-all"
+        "exclude-tag-all",
+        "format",
+        "old-archive",
+        "old-style",
+        "owner",
+        "group",
+        "mode",
+        "mtime",
+        "clamp-mtime",
+        "auto-compress",
+        "no-auto-compress",
+        "ignore-failed-read",
+        "read-full-records",
+        "force-local",
+        "touch",
+        "no-same-owner",
+        "no-same-permissions",
+        "no-acls",
+        "no-xattrs",
+        "no-selinux",
+        "usage",
+        "warning"
       ]
     }
   ]

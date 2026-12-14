@@ -74,12 +74,14 @@ priv struct MemberOptions {
   mut failed : Bool
   create : Bool
   quoting : NameQuoting
+  warnings : Warnings
 }
 
 ///|
 async fn MemberOptions::new(
   create~ : Bool,
   quoting~ : NameQuoting,
+  warnings~ : Warnings,
   archive_stdin~ : Bool,
   may_change_directory~ : Bool,
   planned_lists? : PlannedLists,
@@ -115,6 +117,7 @@ async fn MemberOptions::new(
     failed: false,
     create,
     quoting,
+    warnings,
   }
 }
 

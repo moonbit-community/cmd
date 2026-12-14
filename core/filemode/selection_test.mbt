@@ -21,6 +21,14 @@ test "creation starts from zero and distinguishes files from directories" {
   assert_eq(@filemode.creation("u+x", directory=true).affected, 0o100)
   assert_eq(@filemode.creation("=755", directory=true).affected, 0o7777)
   assert_eq(@filemode.creation("0755", directory=true).affected, 0o1777)
+  assert_eq(
+    @filemode.creation("g=u,o-r", directory=false, initial=0o644).bits,
+    0o660,
+  )
+  assert_eq(
+    @filemode.creation("0750", directory=true, initial=0o2777).bits,
+    0o2750,
+  )
   for text in ["", "197", "10000", "u+7", "a+rx,", "g=uw", "0o700", "+755-x"] {
     try @filemode.creation(text, directory=false) catch {
       @filemode.Invalid => ()

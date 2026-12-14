@@ -44,6 +44,9 @@ fn record_bytes(value : String) -> UInt64? {
 
 ///|
 priv struct ArchiveOptions {
+  operation : String?
+  headers : @ustar.HeaderOptions
+  warnings : Warnings
   record_size : UInt64
   strip : Int32
   occurrence : UInt64
@@ -82,6 +85,17 @@ fn MemberOrder::apply(
 
 ///|
 fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
+  let formats = parsed.values("format").iter()
+  let warning_values = parsed.values("warning").iter()
+  let mut warnings = { ..Warnings::all(true), existing_file: false, }
+  let modes = parsed.values("mode").iter()
+  let owners = parsed.values("owner").iter()
+  let groups = parsed.values("group").iter()
+  let numeric = parsed.contains("numeric-owner")
+  let mut operation = None
+  let mut old_files = None
+  let mut format = "ustar"
+  let mut headers = @ustar.defaults
   let factors = parsed.values("blocking-factor").iter()
   let sizes = parsed.values("record-size").iter()
   let counts = parsed.values("strip-components").iter()
@@ -101,6 +115,55 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let mut occurrence = 0UL
   for option in parsed.order {
     match option {
+      "verbose" => warnings = { ..warnings, existing_file: true, }
+      "warning" => warnings = warnings.change(warning_values.next().unwrap())
+      "create" | "list" | "extract" => {
+        if operation is Some(previous) && previous != option {
+          raise TarUsage(
+            "You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option",
+          )
+        }
+        operation = Some(option)
+      }
+      "keep-old-files" | "skip-old-files" => {
+        if old_files is Some(previous) && previous != option {
+          raise TarUsage("'--\{option}' cannot be used with '--\{previous}'")
+        }
+        old_files = Some(option)
+      }
+      "format" => {
+        format = formats.next().unwrap()
+        guard format is ("v7" | "gnu" | "oldgnu" | "ustar" | "pax" | "posix") else {
+          raise TarUsage(format + ": Invalid archive format")
+        }
+      }
+      "old-archive" => format = "v7"
+      "owner" =>
+        headers = {
+          ..headers,
+          owner: owner_field(owners.next().unwrap(), quoting, numeric~),
+        }
+      "group" =>
+        headers = {
+          ..headers,
+          group: owner_field(groups.next().unwrap(), quoting, numeric~),
+        }
+      "mode" => {
+        let mode = modes.next().unwrap()
+        fn apply(initial : Int32, directory : Bool) -> Int32 raise {
+          @filemode.creation(mode, initial~, directory~).bits catch {
+            _ =>
+              raise @archivefs.ArchiveError(
+                "Invalid mode given on option\ntar: Error is not recoverable: exiting now",
+              )
+          }
+        }
+        headers = {
+          ..headers,
+          file_mode: apply(@ustar.defaults.file_mode, false),
+          directory_mode: apply(@ustar.defaults.directory_mode, true),
+        }
+      }
       "sort" => {
         let value = @cli.gnu_choice("--sort", orders.next().unwrap(), [
           ["none"],
@@ -115,7 +178,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
           _ => Filesystem
         }
       }
-      "help" | "version" => break
+      "help" | "version" | "usage" => break
       "quoting-style" => {
         let name = styles.next().unwrap()
         guard @quoting.Style::parse(name) is Some(style) else {
@@ -175,7 +238,27 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
       _ => ()
     }
   }
-  { record_size, strip, occurrence, quoting, order, }
+  if operation == Some("create") {
+    let format : @ustar.Format = match format {
+      _ if parsed.contains("old-style") => V7
+      "v7" => V7
+      "gnu" | "oldgnu" => Gnu
+      "ustar" => Ustar
+      _ =>
+        raise @archivefs.ArchiveError("unsupported archive format: " + format)
+    }
+    headers = { ..headers, format, }
+  }
+  {
+    operation,
+    headers,
+    warnings,
+    record_size,
+    strip,
+    occurrence,
+    quoting,
+    order,
+  }
 }
 
 ///|

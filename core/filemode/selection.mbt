@@ -29,7 +29,7 @@ pub struct Adjustment {
 }
 
 ///|
-/// Apply a mode to a new entry starting with zero bits and a zero umask.
+/// Apply a mode to a new entry starting with its default bits and a zero umask.
 /// A directory always satisfies X and retains unmentioned set-ID bits.
 ///
 /// ```mbt check
@@ -37,7 +37,11 @@ pub struct Adjustment {
 ///   assert_eq(@filemode.creation("u=rw,g=u,o+X", directory=true).bits, 0o661)
 /// }
 /// ```
-pub fn creation(text : String, directory~ : Bool) -> Adjustment raise ModeError {
+pub fn creation(
+  text : String,
+  directory~ : Bool,
+  initial~ : Int32 = 0,
+) -> Adjustment raise ModeError {
   if text is ['0'..<='9', ..] {
     let bits = parse_octal_mode(text) catch { _ => raise Invalid }
     let affected = if directory && text.length() < 5 {
@@ -45,8 +49,8 @@ pub fn creation(text : String, directory~ : Bool) -> Adjustment raise ModeError 
     } else {
       0o7777
     }
-    { bits, affected, }
+    { bits: bits | (initial & affected.lnot()), affected, }
   } else {
-    apply_symbolic(symbolic_actions(text), 0, directory~)
+    apply_symbolic(symbolic_actions(text), initial, directory~)
   }
 }

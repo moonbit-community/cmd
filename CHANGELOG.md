@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
+- Development `tar` adds archive metadata controls, GNU and V7 headers, gzip suffix selection, default streams and warning controls.
+- Development `core` supports initial permission bits and per-member modification times during archive collection.
 - Development `zip` adds date filters, text conversion, comments, data descriptors and detailed progress.
 - Development `unzip` adds ZipInfo listings, text conversion, lowercase member names and console extraction.
 - Development `awk` adds byte mode, script search and includes, `-E` operand handling, sandbox I/O restrictions and GNU option aliases.
