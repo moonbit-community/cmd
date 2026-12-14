@@ -51,9 +51,7 @@ Wget sends HTTP/1.1 requests for HTTP and HTTPS downloads. Internationalized hos
 
 Wget reads the decimal prefix of the first `Content-Length` field. With `--ignore-length`, it reads through the final chunk or connection close. With `--content-on-error`, a 404 response can write its body and still exit 8. Exhausting retries for a status selected by `--retry-on-http-error` returns 4. HTTP 401 exits 6 and discards the body.
 
-Source builds from 0.2.11 request POSIX mode `0666` for new downloads, including numbered names such as `file.1`. The 0.2.10 release requests `0644`. The process umask applies in both cases.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
+On POSIX, `wget` requests mode `0666` for new downloads, including numbered names such as `file.1`. The process umask determines their initial permissions.
 
 - FTP, recursive mirroring, HSTS and complete upstream configuration/IRI behavior are unsupported.
 - Authentication replay cannot rewind stdin request bodies. Multiple failures retain the lowest nonzero Wget status; partial files can remain after errors.

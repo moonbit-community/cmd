@@ -54,6 +54,4 @@ For a directory destination, the source basename is appended after the filesyste
 
 Default labeling accepts `-Z` or `--context` without a value. `--debug` reports the renamed path, its backup when present, and skipped targets. A bare `--backup` honors `VERSION_CONTROL`. `-S` enables backups and overrides `SIMPLE_BACKUP_SUFFIX`.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

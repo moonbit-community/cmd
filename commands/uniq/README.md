@@ -34,8 +34,6 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Field handling and case folding use C-locale byte semantics.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

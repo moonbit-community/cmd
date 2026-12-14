@@ -29,6 +29,4 @@ Search PATH or inspect an explicit path. Windows also uses PATHEXT.
 
 - Shell aliases, functions and builtins are not searched.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -36,8 +36,6 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 - On Linux and macOS, `test FILE1 -ef FILE2` follows symbolic links and compares file identities. Missing files and dangling links yield status 1. Windows rejects this comparison because the volume type cannot be verified.
 - Supports strings, Int64 integers and available file/access/size/time predicates. The -t predicate returns false for redirected POSIX standard descriptors. Terminal devices, ownership and unavailable mode queries are unsupported.
 - Unary -a is a project alias for file existence.

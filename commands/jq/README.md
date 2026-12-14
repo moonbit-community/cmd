@@ -52,8 +52,6 @@ Format filters require a name, as in `@json`. A bare `@` fails at compile time w
 
 `frexp` splits a number into a fraction and a binary exponent. `modf` splits fractional and integral parts. `ldexp`, `hypot`, `atan2` and two-argument `pow` evaluate both argument filters against the input. The evaluator also supports hyperbolic functions, binary and decimal logarithms, rounding to nearest even, `nan` and `infinite`. Transcendental results use the MoonBit double-precision math library.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 - `--ascii-output` escapes non-ASCII characters. `--raw-output0` terminates each result with NUL and reports embedded NUL in raw strings.
 - `has($key)` accepts computed keys. `keys` sorts object keys, `keys_unsorted` preserves insertion order, and `values` passes through each non-null input.
 - Use -f with a positional filter filename. --arg NAME VALUE and --argjson NAME JSON each consume two arguments.

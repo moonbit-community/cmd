@@ -32,8 +32,6 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Numeric interpretation follows a fixed Linux profile, not every host ABI. Locale-dependent character formatting is unsupported.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

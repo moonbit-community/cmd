@@ -87,9 +87,7 @@ Use `-r 2-5` for bytes 2 through 5, `-r 2-` for an open end or `-r -4` for a suf
 
 Uploads with chunked transfer encoding use a hexadecimal byte count for each chunk. Cookie domain checks use the pinned public-suffix list.
 
-Source builds from 0.2.11 request mode `0666` for new POSIX response files. The 0.2.10 release requests `0644`. The process umask determines their initial permissions.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
+On POSIX, `curl` requests mode `0666` for new response files. The process umask determines their initial permissions.
 
 - `--json @-` reads standard input once and reuses those bytes for every URL. Repeated `--json` arguments concatenate. Use `--url-query` to add a field independently of the HTTP method. With `-G`, POST data takes precedence over `--url-query`. Use `--data-urlencode` for arbitrary bytes in a query.
 - With `-L`, `--post301`, `--post302` and `--post303` preserve POST on the corresponding redirect. `-e ';auto'` sends the previous URL without credentials or its fragment. `--fail-with-body` retains HTTP error bodies and exits with status 22.

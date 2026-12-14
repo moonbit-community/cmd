@@ -28,10 +28,8 @@ Write each input byte to stdout and every file operand. Files are truncated unle
 
 ## Notes
 
-With POSIX umask `0002`, `moonx cli/tee@0.2.7` creates a new file with mode `0644`. The 0.2.8 source build requests `0666`, yielding `0664` under that umask. Existing files retain their permissions.
+On POSIX, `tee` requests mode `0666` for new files. A umask of `0002` gives mode `0664`. Existing files retain their permissions.
 
 - Use -p or --output-error with warn, warn-nopipe, exit or exit-nopipe. Default broken-pipe handling reports an unsupported capability with status 2 instead of raising SIGPIPE.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

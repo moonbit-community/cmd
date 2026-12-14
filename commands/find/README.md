@@ -123,8 +123,6 @@ Relative expressions include `now`, `yesterday 12:00`, `last month` and combinat
 
 `-fprint`, `-fprint0` and `-fprintf` open their output files while parsing the expression, even if no entry matches. A filename of `-` names a literal file. Use `/dev/stdout` or `/dev/stderr` to select a standard stream.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates and `-ls`/`-fls` require additional filesystem metadata. Missing arguments and malformed numbers are diagnosed before the capability error.
 - `-daystart` changes later access, modification and status-change age tests. Day zero covers timestamps after local midnight through the following 24-hour endpoint, inclusive. Minute counts use that endpoint. On days when clocks change, the offset at startup determines the boundary. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
 

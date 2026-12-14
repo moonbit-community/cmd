@@ -37,7 +37,8 @@ The [upstream option inventory](upstream-options.md) lists missing spellings for
 
 ## Workspace and published packages
 
-The workspace targets MoonBit 1.0 RC1 (2026-11-26). The basename, date, dirname,
+Build from source with the latest stable MoonBit toolchain, as used in CI.
+The basename, date, dirname,
 echo, false, printenv, printf, pwd, sleep, true and yes commands use the
 standard library for asynchronous I/O. The base64, cat, column, comm, cut, fold,
 head, join, nl, paste, rev, tr, uniq and wc drivers also use standard binary
@@ -59,8 +60,8 @@ Multi-source `mv` protects files already moved into the target directory, includ
 
 The standalone `sort` and `xxd` modules declare the shared core dependency needed for version sorting and the `-R` option respectively.
 
-Workspace commands use the RC1 runtime entry point and the shared byte-search
-code uses the standard library's experimental SIMD package on Wasm.
+The shared byte-search code uses the standard library's experimental SIMD
+package on Wasm.
 
 The test harness and standalone tools that import `moonbitlang/x` use version
 0.5.9. The benchmark launcher and the rg process fixture use
@@ -73,17 +74,17 @@ its README shows the repository invocation. Module versions come from
 Jq and jqlog use the shared `cli/jq/engine` value-filter API introduced in
 cli/jq 0.2.10. Unversioned MoonX examples use the local registry index;
 run `moon update` to refresh it, or append `@<version>` to pin a release.
-The [release manifest](../tests/release/latest.json) lists 104 published
-command versions and their direct dependencies as recorded by Mooncakes.
+The [release manifest](../tests/release/latest.json) records the versions
+and direct dependencies used for the last frozen acceptance run.
 The 2026-11-28 release resolved every coordinate through
 MoonX on Linux, macOS and Windows. Linux also compared the installed
 artifacts with their pinned upstream tools. [Release acceptance](https://github.com/moonbit-community/cmd/actions/runs/46149462673).
 
-### Published commands and source builds
+### Changes since the November 28 release
 
-The November 28 release and the workspace differ on these operations.
+For users upgrading from November 28, the following versions changed observable behavior.
 
-| Operation | Published coordinate | First source version with the change |
+| Operation | November 28 behavior | First version with the change |
 | --- | --- | --- |
 | Pipe input to `rg PATTERN` | `rg@0.1.5` requires `-` for stdin. | `rg@0.1.6` selects redirected stdin on Linux and macOS. |
 | Run another reader after `head` on the same regular stdin | `head@0.2.8` can consume bytes past a positive count. | `head@0.2.9` leaves the next byte available. |

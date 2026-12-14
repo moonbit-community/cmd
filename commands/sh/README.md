@@ -28,8 +28,6 @@ Execute a command string, a script file or stdin. Supports variables, redirectio
 
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 - This is not a complete POSIX shell or Bash implementation. Descriptor, terminal, permission and file-identity operations have explicit limits.
 - External commands require launcher permission; shell evaluation itself uses the MoonBit implementation.
 

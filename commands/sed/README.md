@@ -54,8 +54,6 @@ Use `--sandbox` to reject `e`, `r`, `R`, `w`, `W` and the `e` and `w` substituti
 
 When a write fails after partial output, `sed` reports the error and leaves the delivered prefix intact.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - `y/source/dest/` replaces corresponding bytes in the C locale and characters in UTF-8 locales. Pattern and hold spaces can include embedded newlines. In-place editing requires preserving the mode of the replaced file.
 - Memory can grow with script-controlled pattern and hold spaces.
 

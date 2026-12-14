@@ -94,8 +94,6 @@ owning command; there is no executable `moonx cli/core` entry.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Product consumers target MoonX/Wasm and use released public MoonBit APIs.
   Host permissions and unavailable filesystem/process metadata remain explicit
   limits; these libraries do not delegate command implementations to host tools.

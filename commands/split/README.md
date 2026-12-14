@@ -36,8 +36,6 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 - `-t` keeps the separator in each record. `-u` writes round-robin fragments immediately, including a partial final record. `--verbose` reports new files and filter invocations on stdout.
 - Existing output files are refused. Size-dependent stdin modes may spool input to temporary storage.
 - --filter runs the supported pure MoonBit shell profile; external children still require launcher permission.

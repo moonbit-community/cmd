@@ -39,6 +39,4 @@ Use `--help` for the complete option list.
 - Child execution requires launcher permission. Arbitrary invalid byte sequences cannot always be transported as host arguments.
 - `-i` replaces `{}` by default. `-l` takes one logical line by default. Attached values such as `-iXX` and `-l2` change these defaults. A trailing blank joins the next line in line-count mode. `-0` keeps quotes and backslashes literal.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -30,8 +30,6 @@ Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and inc
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Floating-point behavior follows the fixed Linux amd64 extended-precision profile. Extreme textual precision, exponents and scales are bounded.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

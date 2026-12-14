@@ -30,7 +30,8 @@ ready to use without building the entire repository.
 
 Run any of the 104 published commands with `moonx cli/<command>` or pin one
 with `moonx cli/<command>@<version>`. The [release manifest](tests/release/latest.json)
-lists every coordinate. See the [compatibility guide](docs/compatibility.md)
+records the versions used for the last frozen acceptance run.
+See the [compatibility guide](docs/compatibility.md)
 for platform and option coverage. Run `timeout` from the workspace.
 
 ## Documentation

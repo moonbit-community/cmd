@@ -12,7 +12,7 @@ moonx cli/rg -F -g '*.mbt' 'StringBuilder' .
 printf 'hello\n' | moonx cli/rg 'hello' -
 ```
 
-With `moonx cli/rg@0.1.5`, pass a path or use `-` for stdin. The 0.1.6 source build on Linux and macOS reads a redirected regular file, pipe or socket and otherwise searches the current directory. On Windows, pass a path or `-` for stdin. Unicode regex matching, ignore files, file-type filters and JSON output are supported.
+With no path on Linux or macOS, `rg` reads a redirected regular file, pipe or socket and otherwise searches the current directory. On Windows, pass a path or use `-` for stdin. Unicode regex matching, ignore files, file-type filters and JSON output are supported.
 
 ## Common options
 
@@ -41,8 +41,6 @@ Use `--help` for the complete option list.
 ## Notes
 
 Both line-buffered and block-buffered output use standard binary stdout.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
 
 - `-z` searches `.gz` and `.tgz` files through a streaming gzip decoder, including concatenated members. Ordinary files and stdin retain their input bytes. Other upstream compression formats require additional decoders. PCRE2, one-filesystem traversal and byte-based DFA cache limits remain unavailable.
 - Search runs on one thread without memory mapping. Multiline mode may retain the complete input.

@@ -60,6 +60,4 @@ When decompressing or testing, the named input takes precedence. If it is missin
 - `-l` validates each stream and prints its sizes, ratio and output name. For multiple operands the listing includes totals when both totals are positive. `-lvN` also displays the CRC-32 and uses stored metadata when present. The last of `-q` and `-v` controls verbosity.
 - When writing decompressed bytes, each member's IEEE CRC-32 and uncompressed size are checked. A bad trailer stops further output and can leave earlier decompressed bytes on stdout.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

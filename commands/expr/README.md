@@ -25,8 +25,6 @@ Pass operators and operands as separate arguments. Output the result; status dis
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Uses the documented C-byte expression grammar, not a general-purpose language. Quote operators that the invoking shell would interpret.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
