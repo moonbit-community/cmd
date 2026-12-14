@@ -1,25 +1,55 @@
 {
   "schema": 1,
   "command": "unzip",
-  "help": "Usage: unzip [-Z1|-l|-v|-p|-t|-z] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n{{help:names:0}}\n{{help:pipe:0}}\n{{help:test:0}}\n{{help:ignore-case:0}}\n{{help:exclude:0}}\n{{help:junk-paths:0}}\n{{help:comment:0}}\n{{help:list:0}}\n{{help:verbose:0}}\n{{help:quiet:0}}\n{{help:never-overwrite:0}}\n{{help:directory:0}}\n{{help:quieter:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n",
+  "help": "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n{{help:zipinfo:0}}\n{{help:names:0}}\n{{help:info-names:0}}\n{{help:info-short:0}}\n{{help:info-medium:0}}\n{{help:info-long:0}}\n{{help:info-header:0}}\n{{help:info-totals:0}}\n{{help:info-time:0}}\n{{help:info-comment:0}}\n{{help:info-ignore-case:0}}\n{{help:list:0}}\n{{help:verbose:0}}\n{{help:comment:0}}\n{{help:test:0}}\n{{help:pipe:0}}\n{{help:console:0}}\n{{help:text:0}}\n{{help:all-text:0}}\n{{help:binary:0}}\n{{help:lowercase:0}}\n{{help:lowercase-all:0}}\n{{help:ignore-case:0}}\n{{help:exclude:0}}\n{{help:junk-paths:0}}\n{{help:quiet:0}}\n{{help:quieter:0}}\n{{help:never-overwrite:0}}\n{{help:directory:0}}\n{{help:help:0}}\n{{help:extended-help:0}}\n{{help:version:0}}\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n",
   "catalog_options": [
+    "zipinfo",
     "names",
-    "pipe",
+    "info-names",
+    "info-short",
+    "info-medium",
+    "info-long",
+    "info-header",
+    "info-totals",
+    "info-time",
+    "info-comment",
+    "info-ignore-case",
+    "list",
+    "verbose",
+    "comment",
     "test",
-    "quiet",
-    "never-overwrite",
-    "directory",
-    "help",
-    "version",
-    "quieter",
+    "pipe",
+    "console",
+    "text",
+    "all-text",
+    "binary",
+    "lowercase",
+    "lowercase-all",
     "ignore-case",
     "exclude",
     "junk-paths",
-    "comment",
-    "list",
-    "verbose"
+    "quiet",
+    "quieter",
+    "never-overwrite",
+    "directory",
+    "help",
+    "extended-help",
+    "version"
   ],
   "options": [
+    {
+      "name": "zipinfo",
+      "aliases": [
+        "-Z"
+      ],
+      "value": "none",
+      "description": "Use ZipInfo listing options before the archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Z  Use ZipInfo listing options before the archive."
+      ]
+    },
     {
       "name": "names",
       "aliases": [
@@ -34,17 +64,162 @@
       ]
     },
     {
-      "name": "pipe",
+      "name": "info-names",
       "aliases": [
-        "-p"
+        "-Z2"
       ],
       "value": "none",
-      "description": "Write selected file contents to stdout.",
-      "short": "p",
+      "description": "List names with optional headers, totals and archive comment.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -p  Write selected file contents to stdout."
+        "  -Z2  List names with optional headers, totals and archive comment."
+      ]
+    },
+    {
+      "name": "info-short",
+      "aliases": [
+        "-Zs"
+      ],
+      "value": "none",
+      "description": "Show attributes, size, method and time.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Zs  Show attributes, size, method and time."
+      ]
+    },
+    {
+      "name": "info-medium",
+      "aliases": [
+        "-Zm"
+      ],
+      "value": "none",
+      "description": "Add the compression percentage to each row.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Zm  Add the compression percentage to each row."
+      ]
+    },
+    {
+      "name": "info-long",
+      "aliases": [
+        "-Zl"
+      ],
+      "value": "none",
+      "description": "Show compressed sizes in each row.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Zl  Show compressed sizes in each row."
+      ]
+    },
+    {
+      "name": "info-header",
+      "aliases": [
+        "-Zh"
+      ],
+      "value": "none",
+      "description": "Show the archive size and entry count.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Zh  Show the archive size and entry count."
+      ]
+    },
+    {
+      "name": "info-totals",
+      "aliases": [
+        "-Zt"
+      ],
+      "value": "none",
+      "description": "Show totals for selected members.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Zt  Show totals for selected members."
+      ]
+    },
+    {
+      "name": "info-time",
+      "aliases": [
+        "-ZT"
+      ],
+      "value": "none",
+      "description": "Print sortable timestamps to the second.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ZT  Print sortable timestamps to the second."
+      ]
+    },
+    {
+      "name": "info-comment",
+      "aliases": [
+        "-Zz"
+      ],
+      "value": "none",
+      "description": "Display the archive comment in ZipInfo mode.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -Zz  Display the archive comment in ZipInfo mode."
+      ]
+    },
+    {
+      "name": "info-ignore-case",
+      "aliases": [
+        "-ZC"
+      ],
+      "value": "none",
+      "description": "Match member patterns without regard to ASCII case in ZipInfo mode.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode."
+      ]
+    },
+    {
+      "name": "list",
+      "aliases": [
+        "-l"
+      ],
+      "value": "none",
+      "description": "List member sizes, modification times and names.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l  List member sizes, modification times and names."
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "List compression methods, sizes, ratios and checksums.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -v  List compression methods, sizes, ratios and checksums."
+      ]
+    },
+    {
+      "name": "comment",
+      "aliases": [
+        "-z"
+      ],
+      "value": "none",
+      "description": "Print the archive comment.",
+      "short": "z",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -z  Print the archive comment."
       ]
     },
     {
@@ -62,84 +237,99 @@
       ]
     },
     {
-      "name": "quiet",
+      "name": "pipe",
       "aliases": [
-        "-q"
+        "-p"
       ],
       "value": "none",
-      "description": "Suppress extraction progress.",
-      "short": "q",
+      "description": "Write selected file contents to stdout.",
+      "short": "p",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -q  Suppress extraction progress."
+        "  -p  Write selected file contents to stdout."
       ]
     },
     {
-      "name": "never-overwrite",
+      "name": "console",
       "aliases": [
-        "-n"
+        "-c"
       ],
       "value": "none",
-      "description": "Skip existing output files.",
-      "short": "n",
+      "description": "Write selected contents to stdout with member headings.",
+      "short": "c",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -n  Skip existing output files."
+        "  -c  Write selected contents to stdout with member headings."
       ]
     },
     {
-      "name": "directory",
+      "name": "text",
       "aliases": [
-        "-d"
-      ],
-      "value": "required",
-      "description": "Choose the extraction directory.",
-      "short": "d",
-      "repeatable": true,
-      "allow_attached": true,
-      "help_lines": [
-        "  -d  Choose the extraction directory."
-      ]
-    },
-    {
-      "name": "help",
-      "aliases": [
-        "--help"
+        "-a"
       ],
       "value": "none",
-      "description": "Show command help.",
+      "description": "Convert line endings of members marked as text.",
+      "short": "a",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --help  Show command help."
+        "  -a  Convert line endings of members marked as text."
       ]
     },
     {
-      "name": "version",
+      "name": "all-text",
       "aliases": [
-        "--version"
+        "-aa"
       ],
       "value": "none",
-      "description": "Show the package version.",
+      "description": "Convert all selected members as text.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --version  Show the package version."
+        "  -aa  Convert all selected members as text."
       ]
     },
     {
-      "name": "quieter",
+      "name": "binary",
       "aliases": [
-        "-qq"
+        "-b"
       ],
       "value": "none",
-      "description": "Suppress the test summary as well as per-entry output.",
+      "description": "Reset text conversion and preserve bytes.",
+      "short": "b",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -qq  Suppress the final test summary."
+        "  -b  Reset text conversion and preserve bytes."
+      ]
+    },
+    {
+      "name": "lowercase",
+      "aliases": [
+        "-L"
+      ],
+      "value": "none",
+      "description": "Lowercase names from single-case file systems.",
+      "short": "L",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -L  Lowercase names from single-case file systems."
+      ]
+    },
+    {
+      "name": "lowercase-all",
+      "aliases": [
+        "-LL"
+      ],
+      "value": "none",
+      "description": "Lowercase all member names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -LL  Lowercase all member names."
       ]
     },
     {
@@ -185,45 +375,99 @@
       ]
     },
     {
-      "name": "comment",
+      "name": "quiet",
       "aliases": [
-        "-z"
+        "-q"
       ],
       "value": "none",
-      "description": "Print the archive comment.",
-      "short": "z",
+      "description": "Suppress extraction progress.",
+      "short": "q",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -z  Print the archive comment."
+        "  -q  Suppress extraction progress."
       ]
     },
     {
-      "name": "list",
+      "name": "quieter",
       "aliases": [
-        "-l"
+        "-qq"
       ],
       "value": "none",
-      "description": "List member sizes, modification times and names.",
-      "short": "l",
+      "description": "Suppress the test summary as well as per-entry output.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -l  List member sizes, modification times and names."
+        "  -qq  Suppress the final test summary."
       ]
     },
     {
-      "name": "verbose",
+      "name": "never-overwrite",
       "aliases": [
-        "-v"
+        "-n"
       ],
       "value": "none",
-      "description": "List compression methods, sizes, ratios and checksums.",
-      "short": "v",
+      "description": "Skip existing output files.",
+      "short": "n",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -v  List compression methods, sizes, ratios and checksums."
+        "  -n  Skip existing output files."
+      ]
+    },
+    {
+      "name": "directory",
+      "aliases": [
+        "-d"
+      ],
+      "value": "required",
+      "description": "Choose the extraction directory.",
+      "short": "d",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -d  Choose the extraction directory."
+      ]
+    },
+    {
+      "name": "help",
+      "aliases": [
+        "-h",
+        "--help"
+      ],
+      "value": "none",
+      "description": "Show command help.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, --help  Show command help."
+      ],
+      "short": "h"
+    },
+    {
+      "name": "extended-help",
+      "aliases": [
+        "-hh"
+      ],
+      "value": "none",
+      "description": "Show usage with selection and conversion details.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -hh  Show usage with selection and conversion details."
+      ]
+    },
+    {
+      "name": "version",
+      "aliases": [
+        "--version"
+      ],
+      "value": "none",
+      "description": "Show the package version.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --version  Show the package version."
       ]
     }
   ],
@@ -232,21 +476,54 @@
       "function_name": "option_specs",
       "import_alias": "cli",
       "options": [
-        "pipe",
+        "list",
+        "verbose",
+        "comment",
         "test",
+        "pipe",
+        "console",
+        "text",
+        "binary",
+        "lowercase",
+        "ignore-case",
+        "exclude",
+        "junk-paths",
         "quiet",
         "never-overwrite",
         "directory",
         "help",
-        "version",
-        "names",
-        "ignore-case",
-        "exclude",
-        "junk-paths",
-        "comment",
-        "list",
-        "verbose"
+        "version"
       ]
     }
+  ],
+  "readme_options": [
+    "zipinfo",
+    "names",
+    "info-names",
+    "info-short",
+    "info-medium",
+    "info-long",
+    "info-header",
+    "info-totals",
+    "info-time",
+    "list",
+    "verbose",
+    "comment",
+    "test",
+    "pipe",
+    "console",
+    "text",
+    "all-text",
+    "binary",
+    "lowercase",
+    "lowercase-all",
+    "ignore-case",
+    "exclude",
+    "junk-paths",
+    "quiet",
+    "never-overwrite",
+    "directory",
+    "help",
+    "version"
   ]
 }

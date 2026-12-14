@@ -412,9 +412,12 @@ fn command_options(name : String) -> Array[String] {
     "unlink" => []
     "unzip" =>
       [
-        "names", "pipe", "test", "quiet", "never-overwrite", "directory", "help",
-        "version", "quieter", "ignore-case", "exclude", "junk-paths", "comment",
-        "list", "verbose",
+        "zipinfo", "names", "info-names", "info-short", "info-medium", "info-long",
+        "info-header", "info-totals", "info-time", "info-comment", "info-ignore-case",
+        "list", "verbose", "comment", "test", "pipe", "console", "text", "all-text",
+        "binary", "lowercase", "lowercase-all", "ignore-case", "exclude", "junk-paths",
+        "quiet", "quieter", "never-overwrite", "directory", "help", "extended-help",
+        "version",
       ]
     "uptime" => ["pretty", "since"]
     "wc" =>

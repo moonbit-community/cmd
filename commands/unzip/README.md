@@ -6,7 +6,8 @@ List, verify and extract stored or deflated ZIP entries.
 
 ```sh
 moonx cli/unzip -Z1 bundle.zip
-moonx cli/unzip -l bundle.zip
+moonx cli/unzip -ZlT bundle.zip '*.txt'
+moonx cli/unzip -pa bundle.zip notes.txt
 moonx cli/unzip -C -p bundle.zip '*.txt' -x 'drafts/*'
 moonx cli/unzip -qn -d unpacked bundle.zip
 ```
@@ -18,28 +19,54 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 | Option | Description |
 | --- | --- |
+| `-Z` | Use ZipInfo listing options before the archive. |
 | `-Z1` | List member names from the central directory. |
-| `-p` | Write selected file contents to stdout. |
+| `-Z2` | List names with optional headers, totals and archive comment. |
+| `-Zs` | Show attributes, size, method and time. |
+| `-Zm` | Add the compression percentage to each row. |
+| `-Zl` | Show compressed sizes in each row. |
+| `-Zh` | Show the archive size and entry count. |
+| `-Zt` | Show totals for selected members. |
+| `-ZT` | Print sortable timestamps to the second. |
+| `-l` | List member sizes, modification times and names. |
+| `-v` | List compression methods, sizes, ratios and checksums. |
+| `-z` | Print the archive comment. |
 | `-t` | Verify data and checksums for selected entries. |
-| `-q` | Suppress extraction progress. |
-| `-n` | Skip existing output files. |
-| `-d VALUE` | Choose the extraction directory. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
-| `-qq` | Suppress the test summary as well as per-entry output. |
+| `-p` | Write selected file contents to stdout. |
+| `-c` | Write selected contents to stdout with member headings. |
+| `-a` | Convert line endings of members marked as text. |
+| `-aa` | Convert all selected members as text. |
+| `-b` | Reset text conversion and preserve bytes. |
+| `-L` | Lowercase names from single-case file systems. |
+| `-LL` | Lowercase all member names. |
 | `-C` | Match member patterns without regard to ASCII case. |
 | `-x` | Exclude matching members after the archive and include patterns. |
 | `-j` | Extract files directly into the destination directory. |
-| `-z` | Print the archive comment. |
-| `-l` | List member sizes, modification times and names. |
-| `-v` | List compression methods, sizes, ratios and checksums. |
+| `-q` | Suppress extraction progress. |
+| `-n` | Skip existing output files. |
+| `-d VALUE` | Choose the extraction directory. |
+| `-h`, `--help` | Show help. |
+| `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Member patterns use `*`, `?`, bracket ranges and backslash escapes. Quote patterns in the shell. Wildcards can cross `/`. Use `-C` before the archive for ASCII case-insensitive selection and `-x` after the archive to exclude matches. An unmatched include pattern makes `-p` write the matching data and exit 11. An unmatched exclusion emits a warning. With `-j`, files are extracted by basename and directory entries are skipped. `-nj` keeps the first of repeated basenames.
+Quote member patterns in the shell. Wildcards `*` and `?` can cross `/`.
+Ranges and backslash escapes are supported. Use `-x` after the archive to
+exclude matches. `-C` ignores ASCII case when matching. `-L` and `-LL`
+lowercase names before matching and extraction. With `-j`, extraction
+discards directories. `-nj` keeps the first of repeated basenames.
 
-`-Z1`, `-l` and `-v` read the central directory. `-z` displays the archive comment. Extended timestamps use `TZ` or the system timezone file, with UTC as the fallback. Testing, piping and extraction decode only the selected members.
+Put `-Z` first for ZipInfo. `-Z1` always prints names alone. Combine `-Z2`
+with `h`, `t` or `z` to add the header, totals or archive comment.
+`-Zh` and `-Zt` alone show summaries. With a member pattern they also show
+matching rows. Listings read the central directory only. Extended timestamps
+use `TZ` or the system timezone file, with UTC as the fallback.
+
+`-c` includes headings and a newline after each member. `-p` writes only
+the selected data and exits 11 if any requested pattern is missing.
+Text conversion maps CRLF and CR to LF and removes control-Z. `-a` follows
+the archive's text flag, `-aa` includes binary data and `-b` resets conversion.
 
 Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 

@@ -45,6 +45,7 @@ async fn Source::read_entry(
   index : Int32,
   scratch : FixedArray[Byte],
   write : async (BytesView) -> Unit,
+  text~ : Bool = false,
 ) -> Unit {
   let reader = directory.open_entry(
     index,
@@ -52,9 +53,24 @@ async fn Source::read_entry(
       max_output_bytes=directory.entries()[index].uncompressed_size(),
     ),
   )
+  let mut after_cr = false
   for input = b""[:] {
     let step = reader.step(input, scratch.mut_view())
-    let n = reader.last_produced()
+    let mut n = reader.last_produced()
+    // The codec has already accounted for the raw bytes in the CRC. Unix
+    // text output can only shrink, so compact it in the caller's scratch.
+    if text {
+      let mut end = 0
+      for i in 0..<n {
+        let byte = scratch[i]
+        if byte != b'\x1a' && !(after_cr && byte == b'\n') {
+          scratch[end] = if byte == b'\r' { b'\n' } else { byte }
+          end += 1
+        }
+        after_cr = byte == b'\r'
+      }
+      n = end
+    }
     if n > 0 {
       write(scratch.unsafe_reinterpret_as_bytes()[:n])
     }

@@ -1,5 +1,8 @@
 ///|
-priv struct Detail {
+pub struct Detail {
+  version : Int32
+  text : Bool
+  extra : Bool
   flags : UInt32
   modified : Int64?
   comment : BytesView
@@ -42,13 +45,13 @@ fn unix_mtime(extra : BytesView, dos_date : Int32) -> Int64? {
 }
 
 ///|
-async fn directory_details(
+pub async fn directory_details(
   size : Int32,
   directory : @zip.Directory,
   read : async (Int32, Int32) -> BytesView,
 ) -> Array[Detail] {
-  // The codec validates the directory. Read its extra fields, comments and
-  // compression flags here because DirectoryEntry exposes none of the three.
+  // The codec validates the directory. Read its remaining central fields
+  // here because DirectoryEntry exposes only part of each header.
   let end = size - 22 - directory.comment().length()
   let footer = read(end, 22)
   guard footer[12:] is [u32le(n), u32le(start), ..] else {
@@ -87,6 +90,9 @@ async fn directory_details(
       raise @archivefs.ArchiveError("truncated ZIP directory entry")
     }
     result.push({
+      version: records[4].to_int(),
+      text: (records[36] & b'\x01') != b'\x00',
+      extra: extra != 0,
       flags,
       modified: unix_mtime(
         records[start:text],

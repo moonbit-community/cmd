@@ -264,7 +264,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "unzip 0.1.4\n",
+      "expected_stdout_text": "unzip 0.1.5\n",
       "expected_stderr_text": ""
     },
     {
@@ -455,7 +455,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: unzip [-Z1|-l|-v|-p|-t|-z] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -z  Print the archive comment.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -qq  Suppress the final test summary.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n",
+      "expected_stdout_text": "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z  Use ZipInfo listing options before the archive.\n  -Z1  List member names from the central directory.\n  -Z2  List names with optional headers, totals and archive comment.\n  -Zs  Show attributes, size, method and time.\n  -Zm  Add the compression percentage to each row.\n  -Zl  Show compressed sizes in each row.\n  -Zh  Show the archive size and entry count.\n  -Zt  Show totals for selected members.\n  -ZT  Print sortable timestamps to the second.\n  -Zz  Display the archive comment in ZipInfo mode.\n  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -z  Print the archive comment.\n  -t  Verify data and checksums for selected entries.\n  -p  Write selected file contents to stdout.\n  -c  Write selected contents to stdout with member headings.\n  -a  Convert line endings of members marked as text.\n  -aa  Convert all selected members as text.\n  -b  Reset text conversion and preserve bytes.\n  -L  Lowercase names from single-case file systems.\n  -LL  Lowercase all member names.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -q  Suppress extraction progress.\n  -qq  Suppress the final test summary.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -h, --help  Show command help.\n  -hh  Show usage with selection and conversion details.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1456,6 +1456,1571 @@
       "normalizations": [],
       "oracle": true,
       "expected_stdout_text": "Archive:  zipped64.zip\n Length   Method    Size  Cmpr    Date    Time   CRC-32   Name\n--------  ------  ------- ---- ---------- ----- --------  ----\n       6  Stored        6   0% 2026-12-04 07:49 f9203c63  -\n--------          -------  ---                            -------\n       6                6   0%                            1 file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-default",
+      "command": "unzip",
+      "args": [
+        "-Z",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  typed.zip\nZip file size: 230 bytes, number of entries: 2\n-rw-r--r--  3.0 unx       15 t- stor 24-Jan-02 12:34 TEXT.TXT\n-rw-r--r--  3.0 unx       13 b- stor 24-Jan-02 12:34 binary\n2 files, 28 bytes uncompressed, 28 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-directory",
+      "command": "unzip",
+      "args": [
+        "-Zs",
+        "example.zip",
+        "dir/",
+        "dir/FIRST.txt"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "drwxr-xr-x  3.0 unx        0 b- stor 24-Feb-03 22:12 dir/\n-rw-r--r--  3.0 unx        6 t- stor 24-Feb-03 22:12 dir/FIRST.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-methods",
+      "command": "unzip",
+      "args": [
+        "-Zm",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n-rw-r--r--  3.0 unx      204 tx 89% defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx  0% stor 24-Feb-03 07:11 side/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-long",
+      "command": "unzip",
+      "args": [
+        "-Zl",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n-rw-r--r--  3.0 unx      204 tx       22 defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx        6 stor 24-Feb-03 07:11 side/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-dos",
+      "command": "unzip",
+      "args": [
+        "-ZlT",
+        "dos.zip"
+      ],
+      "files": [
+        {
+          "path": "dos.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b010214000a00000000005c642258455307a40f0000000f000000080000000000000001002100000000000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  dos.zip\nZip file size: 230 bytes, number of entries: 2\n-r--a--     2.0 fat       15 t-       15 stor 20240102.123456 TEXT.TXT\n-rw-r--r--  3.0 unx       13 b-       13 stor 20240102.123456 binary\n2 files, 28 bytes uncompressed, 28 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-zip64",
+      "command": "unzip",
+      "args": [
+        "-Zs",
+        "zipped64.zip"
+      ],
+      "files": [
+        {
+          "path": "zipped64.zip",
+          "content_hex": "504b03042d00000000002d3e845d633c20f9ffffffffffffffff010014002d01001000060000000000000006000000000000005a495036340a504b01021e032d00000000002d3e845d633c20f906000000060000000100000000000000010000008011000000002d504b06062c000000000000001e032d000000000000000000010000000000000001000000000000002f000000000000003900000000000000504b060700000000680000000000000001000000504b050600000000010001002f000000390000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  zipped64.zip\nZip file size: 202 bytes, number of entries: 1\nprw-------  3.0 unx        6 t- stor 26-Dec-04 07:49 -\n1 file, 6 bytes uncompressed, 6 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-extended-time",
+      "command": "unzip",
+      "args": [
+        "-ZT",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "EST5"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n-rw-r--r--  3.0 unx      204 tx defX 20240203.021100 top/save.txt\n-rw-r--r--  3.0 unx        6 tx stor 20240203.021100 side/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-odd-seconds",
+      "command": "unzip",
+      "args": [
+        "-ZlT",
+        "mixed.zip",
+        "chosen.txt"
+      ],
+      "files": [
+        {
+          "path": "mixed.zip",
+          "content_hex": "504b03040a000000000010b07d5d9fa817f804000000040000000a001c0063686f73656e2e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000006f6e650a504b03040a000000000010b07d5d7937a6c2100000001000000009001c006f746865722e7478745554090003ff2f0c6bff2f0c6b75780b000104f501000004000000005861796c6f61642d74776f2d3132330a504b01021e030a000000000010b07d5d9fa817f804000000040000000a0018000000000000000000a4810000000063686f73656e2e7478745554050003ff2f0c6b75780b000104f50100000400000000504b01021e030a000000000010b07d5d7937a6c21000000010000000090018000000000000000000a481480000006f746865722e7478745554050003ff2f0c6b75780b000104f50100000400000000504b050600000000020002009f0000009b0000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "-rw-r--r--  3.0 unx        4 bx        4 stor 20261129.140031 chosen.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-last-format",
+      "command": "unzip",
+      "args": [
+        "-Zl",
+        "-m",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n-rw-r--r--  3.0 unx      204 tx 89% defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx  0% stor 24-Feb-03 07:11 side/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-summary",
+      "command": "unzip",
+      "args": [
+        "-Zht",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-header",
+      "command": "unzip",
+      "args": [
+        "-Zh",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-totals",
+      "command": "unzip",
+      "args": [
+        "-Zt",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-selected-totals",
+      "command": "unzip",
+      "args": [
+        "-Zt",
+        "rich.zip",
+        "top/*"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "-rw-r--r--  3.0 unx      204 tx defX 24-Feb-03 07:11 top/save.txt\n1 file, 204 bytes uncompressed, 22 bytes compressed:  89.2%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-header-pattern",
+      "command": "unzip",
+      "args": [
+        "-Zh",
+        "example.zip",
+        "*.log"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  example.zip\nZip file size: 523 bytes, number of entries: 5\n-rw-r--r--  3.0 unx        7 t- stor 24-Feb-03 22:12 dir/item.log\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-comment",
+      "command": "unzip",
+      "args": [
+        "-Zz",
+        "example.zip",
+        "keep.txt"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "archive note\n-rw-r--r--  3.0 unx        5 t- stor 24-Feb-03 22:12 keep.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-labels",
+      "command": "unzip",
+      "args": [
+        "-Z2htz",
+        "example.zip",
+        "-x",
+        "dir/*"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  example.zip\narchive note\nZip file size: 523 bytes, number of entries: 5\nkeep.txt\n-named\n2 files, 10 bytes uncompressed, 10 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-two",
+      "command": "unzip",
+      "args": [
+        "-Z2",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "top/save.txt\nside/save.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-one-ignores-labels",
+      "command": "unzip",
+      "args": [
+        "-Z1zth",
+        "example.zip"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "dir/\ndir/FIRST.txt\ndir/item.log\nkeep.txt\n-named\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-case",
+      "command": "unzip",
+      "args": [
+        "-ZC",
+        "example.zip",
+        "DIR/first.TXT"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "-rw-r--r--  3.0 unx        6 t- stor 24-Feb-03 22:12 dir/FIRST.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-case-exclude",
+      "command": "unzip",
+      "args": [
+        "-Z2",
+        "-Ct",
+        "example.zip",
+        "*.txt",
+        "-x",
+        "DIR/*"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "keep.txt\n1 file, 5 bytes uncompressed, 5 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-no-header",
+      "command": "unzip",
+      "args": [
+        "-Z-h",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "-rw-r--r--  3.0 unx      204 tx defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx stor 24-Feb-03 07:11 side/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-no-totals",
+      "command": "unzip",
+      "args": [
+        "-Zs-t",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n-rw-r--r--  3.0 unx      204 tx defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx stor 24-Feb-03 07:11 side/save.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-no-match",
+      "command": "unzip",
+      "args": [
+        "-Zmt",
+        "rich.zip",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "0 files, 0 bytes uncompressed, 0 bytes compressed:  0.0%\ncaution: filename not matched:  missing\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-partial-match",
+      "command": "unzip",
+      "args": [
+        "-Zlh",
+        "rich.zip",
+        "top/*",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n-rw-r--r--  3.0 unx      204 tx       22 defX 24-Feb-03 07:11 top/save.txt\n",
+      "expected_stderr_text": "caution: filename not matched:  missing\n"
+    },
+    {
+      "id": "upstream-unzip-zipinfo-excluded-missing",
+      "command": "unzip",
+      "args": [
+        "-Z2t",
+        "rich.zip",
+        "-x",
+        "nowhere"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "top/save.txt\nside/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\ncaution: excluded filename not matched:  nowhere\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-empty",
+      "command": "unzip",
+      "args": [
+        "-Z",
+        "empty.zip"
+      ],
+      "files": [
+        {
+          "path": "empty.zip",
+          "content_hex": "504b0506000000000000000000000000000000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  empty.zip\nZip file size: 22 bytes, number of entries: 0\nEmpty zipfile.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-empty-total",
+      "command": "unzip",
+      "args": [
+        "-Zt",
+        "empty.zip"
+      ],
+      "files": [
+        {
+          "path": "empty.zip",
+          "content_hex": "504b0506000000000000000000000000000000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Empty zipfile.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-console-stored",
+      "command": "unzip",
+      "args": [
+        "-c",
+        "example.zip",
+        "dir/",
+        "keep.txt"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  example.zip\narchive note\n extracting: dir/                    \n\n extracting: keep.txt                \ntext\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-console-deflate",
+      "command": "unzip",
+      "args": [
+        "-c",
+        "rich.zip",
+        "top/*"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\n  inflating: top/save.txt            \nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\nrepeat this line\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-console-quiet",
+      "command": "unzip",
+      "args": [
+        "-cq",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "6f6e650d0a74776f0d74687265650a68656c6c6f0d0a411a420d000d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-console-partial",
+      "command": "unzip",
+      "args": [
+        "-c",
+        "example.zip",
+        "absent",
+        "keep.txt"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  example.zip\narchive note\n extracting: keep.txt                \ntext\n\n",
+      "expected_stderr_text": "caution: filename not matched:  absent\n"
+    },
+    {
+      "id": "upstream-unzip-console-pipe",
+      "command": "unzip",
+      "args": [
+        "-cp",
+        "rich.zip",
+        "side/*"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-console-destination-ignored",
+      "command": "unzip",
+      "args": [
+        "-c",
+        "typed.zip",
+        "TEXT.TXT",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/TEXT.TXT",
+          "exists": false
+        }
+      ],
+      "expected_stdout_text": "Archive:  typed.zip\n extracting: TEXT.TXT                \none\r\ntwo\rthree\n\n",
+      "expected_stderr_text": "caution:  not extracting; -d ignored\n"
+    },
+    {
+      "id": "upstream-unzip-text-auto",
+      "command": "unzip",
+      "args": [
+        "-pa",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "6f6e650a74776f0a74687265650a68656c6c6f0d0a411a420d000d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-forced",
+      "command": "unzip",
+      "args": [
+        "-paa",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "6f6e650a74776f0a74687265650a68656c6c6f0a41420a000a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-binary-reset",
+      "command": "unzip",
+      "args": [
+        "-paab",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "6f6e650d0a74776f0d74687265650a68656c6c6f0d0a411a420d000d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-binary-order",
+      "command": "unzip",
+      "args": [
+        "-pba",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "6f6e650a74776f0a74687265650a68656c6c6f0d0a411a420d000d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-console",
+      "command": "unzip",
+      "args": [
+        "-ca",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "417263686976653a202074797065642e7a69700a2065787472616374696e673a20544558542e545854202020202020202020202020202020205b746578745d20200a6f6e650a74776f0a74687265650a0a2065787472616374696e673a2062696e6172792020202020202020202020202020202020205b62696e6172795d0a68656c6c6f0d0a411a420d000d0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-console-empty",
+      "command": "unzip",
+      "args": [
+        "-ac",
+        "example.zip",
+        "dir/"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  example.zip\narchive note\n extracting: dir/                    [empty] \n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-console-forced",
+      "command": "unzip",
+      "args": [
+        "-aac",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_hex": "417263686976653a202074797065642e7a69700a2065787472616374696e673a20544558542e545854202020202020202020202020202020200a6f6e650a74776f0a74687265650a0a2065787472616374696e673a2062696e6172792020202020202020202020202020202020200a68656c6c6f0a41420a000a0a",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-extract",
+      "command": "unzip",
+      "args": [
+        "-a",
+        "typed.zip",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/TEXT.TXT",
+          "content_text": "one\ntwo\nthree\n"
+        },
+        {
+          "path": "out/binary",
+          "content_hex": "68656c6c6f0d0a411a420d000d"
+        }
+      ],
+      "expected_stdout_text": "Archive:  typed.zip\n extracting: out/TEXT.TXT            [text]  \n extracting: out/binary              [binary]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-extract-forced",
+      "command": "unzip",
+      "args": [
+        "-aaq",
+        "typed.zip",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/TEXT.TXT",
+          "content_text": "one\ntwo\nthree\n"
+        },
+        {
+          "path": "out/binary",
+          "content_hex": "68656c6c6f0a41420a000a"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-text-test",
+      "command": "unzip",
+      "args": [
+        "-at",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  typed.zip\n    testing: TEXT.TXT                 OK\n    testing: binary                   OK\nNo errors detected in compressed data of typed.zip.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-legacy",
+      "command": "unzip",
+      "args": [
+        "-Ll",
+        "dos.zip"
+      ],
+      "files": [
+        {
+          "path": "dos.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b010214000a00000000005c642258455307a40f0000000f000000080000000000000001002100000000000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  dos.zip\n  Length      Date    Time    Name (\"^\" ==> case\n---------  ---------- -----   ----   conversion)\n       15  2024-01-02 12:34  ^text.txt\n       13  2024-01-02 12:34   binary\n---------                     -------\n       28                     2 files\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-unix-preserved",
+      "command": "unzip",
+      "args": [
+        "-Ll",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  typed.zip\n  Length      Date    Time    Name (\"^\" ==> case\n---------  ---------- -----   ----   conversion)\n       15  2024-01-02 12:34   TEXT.TXT\n       13  2024-01-02 12:34   binary\n---------                     -------\n       28                     2 files\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-verbose",
+      "command": "unzip",
+      "args": [
+        "-LLv",
+        "typed.zip"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  typed.zip\n Length   Method    Size  Cmpr    Date    Time   CRC-32   Name (\"^\" ==> case\n--------  ------  ------- ---- ---------- ----- --------  ----   conversion)\n      15  Stored       15   0% 2024-01-02 12:34 a4075345 ^text.txt\n      13  Stored       13   0% 2024-01-02 12:34 6fef99f0 ^binary\n--------          -------  ---                            -------\n      28               28   0%                            2 files\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-select",
+      "command": "unzip",
+      "args": [
+        "-Lp",
+        "dos.zip",
+        "text.txt"
+      ],
+      "files": [
+        {
+          "path": "dos.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b010214000a00000000005c642258455307a40f0000000f000000080000000000000001002100000000000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "one\r\ntwo\rthree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-unix-missing",
+      "command": "unzip",
+      "args": [
+        "-Lp",
+        "typed.zip",
+        "text.txt"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "caution: filename not matched:  text.txt\n"
+    },
+    {
+      "id": "upstream-unzip-lowercase-exclude",
+      "command": "unzip",
+      "args": [
+        "-LLt",
+        "typed.zip",
+        "-x",
+        "text.txt"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  typed.zip\n    testing: binary                   OK\nNo errors detected in typed.zip for the 1 file tested.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-typed",
+      "command": "unzip",
+      "args": [
+        "-aLL",
+        "typed.zip",
+        "text.txt",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "typed.zip",
+          "content_hex": "504b03040a00000000005c642258455307a40f0000000f00000008000000544558542e5458546f6e650d0a74776f0d74687265650a504b03040a00000000005c642258f099ef6f0d0000000d0000000600000062696e61727968656c6c6f0d0a411a420d000d504b01021e030a00000000005c642258455307a40f0000000f000000080000000000000001000000a48100000000544558542e545854504b01021e030a00000000005c642258f099ef6f0d0000000d000000060000000000000000000000a4813500000062696e617279504b050600000000020002006a000000660000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/text.txt",
+          "content_text": "one\ntwo\nthree\n"
+        }
+      ],
+      "expected_stdout_text": "Archive:  typed.zip\n extracting: out/text.txt            [text]  \n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-lowercase-junk",
+      "command": "unzip",
+      "args": [
+        "-qjLL",
+        "example.zip",
+        "dir/first.txt",
+        "-d",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/first.txt",
+          "content_text": "first\n"
+        }
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-ignored-directory",
+      "command": "unzip",
+      "args": [
+        "-Zt",
+        "rich.zip",
+        "-d",
+        "unused"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "caution:  not extracting; -d ignored\n-rw-r--r--  3.0 unx      204 tx defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx stor 24-Feb-03 07:11 side/save.txt\n2 files, 210 bytes uncompressed, 28 bytes compressed:  86.7%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-no-totals-warning",
+      "command": "unzip",
+      "args": [
+        "-Zs",
+        "rich.zip",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "caution: filename not matched:  missing\n"
+    },
+    {
+      "id": "upstream-unzip-zipinfo-forced-header-time",
+      "command": "unzip",
+      "args": [
+        "-ZhTt",
+        "example.zip",
+        "dir/"
+      ],
+      "files": [
+        {
+          "path": "example.zip",
+          "content_hex": "504b03040a000000000080b14358000000000000000000000000040000006469722f504b03040a000000000080b143582ab34ac706000000060000000d0000006469722f46495253542e74787466697273740a504b03040a000000000080b143587ec00f0607000000070000000c0000006469722f6974656d2e6c6f677365636f6e640a504b03040a000000000080b1435827daec370500000005000000080000006b6565702e747874746578740a504b03040a000000000080b143584e684c320500000005000000060000002d6e616d6564646173680a504b01021e030a000000000080b14358000000000000000000000000040000000000000000001000ed41000000006469722f504b01021e030a000000000080b143582ab34ac706000000060000000d0000000000000001000000a481220000006469722f46495253542e747874504b01021e030a000000000080b143587ec00f0607000000070000000c0000000000000001000000a481530000006469722f6974656d2e6c6f67504b01021e030a000000000080b1435827daec370500000005000000080000000000000001000000a481840000006b6565702e747874504b01021e030a000000000080b143584e684c320500000005000000060000000000000001000000a481af0000002d6e616d6564504b0506000000000500050011010000d80000000c0061726368697665206e6f7465"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  example.zip\nZip file size: 523 bytes, number of entries: 5\ndrwxr-xr-x  3.0 unx        0 b- stor 20240203.221200 dir/\n1 file, 0 bytes uncompressed, 0 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-zipinfo-no-labels",
+      "command": "unzip",
+      "args": [
+        "-Zs-h-t",
+        "rich.zip"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "-rw-r--r--  3.0 unx      204 tx defX 24-Feb-03 07:11 top/save.txt\n-rw-r--r--  3.0 unx        6 tx stor 24-Feb-03 07:11 side/save.txt\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-console-empty",
+      "command": "unzip",
+      "args": [
+        "-c",
+        "empty.zip"
+      ],
+      "files": [
+        {
+          "path": "empty.zip",
+          "content_hex": "504b0506000000000000000000000000000000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 1,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  empty.zip\n",
+      "expected_stderr_text": "warning [empty.zip]:  zipfile is empty\n"
+    },
+    {
+      "id": "upstream-unzip-zipinfo-excluded-all",
+      "command": "unzip",
+      "args": [
+        "-Z2ht",
+        "rich.zip",
+        "-x",
+        "*"
+      ],
+      "files": [
+        {
+          "path": "rich.zip",
+          "content_hex": "504b0304140002000800603943582c691c3d16000000cc0000000c001c00746f702f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000002b4a2d484d2c5128c9c82c56c8c9cc4be52a1aba0200504b03040a0002000000603943586e7e600906000000060000000d001c00736964652f736176652e747874555409000304e7bd6504e7bd6575780b0001040000000004000000006f746865720a504b01021e03140002000800603943582c691c3d16000000cc0000000c0018000a00000001000000a48100000000746f702f736176652e747874555405000304e7bd6575780b000104000000000400000000656e747279206e6f7465504b01021e030a0002000000603943586e7e600906000000060000000d0018000000000001000000a4815c000000736964652f736176652e747874555405000304e7bd6575780b000104000000000400000000504b05060000000002000200af000000a90000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 11,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  rich.zip\nZip file size: 366 bytes, number of entries: 2\n0 files, 0 bytes uncompressed, 0 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-short-help",
+      "command": "unzip",
+      "args": [
+        "-h"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_stdout_text": "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z  Use ZipInfo listing options before the archive.\n  -Z1  List member names from the central directory.\n  -Z2  List names with optional headers, totals and archive comment.\n  -Zs  Show attributes, size, method and time.\n  -Zm  Add the compression percentage to each row.\n  -Zl  Show compressed sizes in each row.\n  -Zh  Show the archive size and entry count.\n  -Zt  Show totals for selected members.\n  -ZT  Print sortable timestamps to the second.\n  -Zz  Display the archive comment in ZipInfo mode.\n  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -z  Print the archive comment.\n  -t  Verify data and checksums for selected entries.\n  -p  Write selected file contents to stdout.\n  -c  Write selected contents to stdout with member headings.\n  -a  Convert line endings of members marked as text.\n  -aa  Convert all selected members as text.\n  -b  Reset text conversion and preserve bytes.\n  -L  Lowercase names from single-case file systems.\n  -LL  Lowercase all member names.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -q  Suppress extraction progress.\n  -qq  Suppress the final test summary.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -h, --help  Show command help.\n  -hh  Show usage with selection and conversion details.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-extended-help",
+      "command": "unzip",
+      "args": [
+        "-hh"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_stdout_text": "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z  Use ZipInfo listing options before the archive.\n  -Z1  List member names from the central directory.\n  -Z2  List names with optional headers, totals and archive comment.\n  -Zs  Show attributes, size, method and time.\n  -Zm  Add the compression percentage to each row.\n  -Zl  Show compressed sizes in each row.\n  -Zh  Show the archive size and entry count.\n  -Zt  Show totals for selected members.\n  -ZT  Print sortable timestamps to the second.\n  -Zz  Display the archive comment in ZipInfo mode.\n  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -z  Print the archive comment.\n  -t  Verify data and checksums for selected entries.\n  -p  Write selected file contents to stdout.\n  -c  Write selected contents to stdout with member headings.\n  -a  Convert line endings of members marked as text.\n  -aa  Convert all selected members as text.\n  -b  Reset text conversion and preserve bytes.\n  -L  Lowercase names from single-case file systems.\n  -LL  Lowercase all member names.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -q  Suppress extraction progress.\n  -qq  Suppress the final test summary.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -h, --help  Show command help.\n  -hh  Show usage with selection and conversion details.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n\nZipInfo uses -Z as the first option. Combine -Z2 with h, t or z to add\nheaders, totals or the archive comment. -Z1 always prints names alone.\nUse -ZlT for packed sizes and sortable times. Place -x after the archive.\n\n-L and -LL convert names before selection. -a normalizes CRLF and CR to LF\nand drops control-Z in marked text. -aa forces conversion and -b resets it.\nUse -p for a data stream without the headings or extra newlines of -c.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-escaped-names",
+      "command": "unzip",
+      "args": [
+        "-Z1",
+        "escaped.zip"
+      ],
+      "files": [
+        {
+          "path": "escaped.zip",
+          "content_hex": "504b03040a00000000005c6422581d1802fc09000000090000000f0000006f6e650974776f0a711b746573747f636f6e74656e74730a504b01021e030a00000000005c6422581d1802fc09000000090000000f0000000000000001000000a081000000006f6e650974776f0a711b746573747f504b050600000000010001003d000000360000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "one^Itwo^Jq^[test\u007f\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-escaped-details",
+      "command": "unzip",
+      "args": [
+        "-Zl",
+        "escaped.zip"
+      ],
+      "files": [
+        {
+          "path": "escaped.zip",
+          "content_hex": "504b03040a00000000005c6422581d1802fc09000000090000000f0000006f6e650974776f0a711b746573747f636f6e74656e74730a504b01021e030a00000000005c6422581d1802fc09000000090000000f0000000000000001000000a081000000006f6e650974776f0a711b746573747f504b050600000000010001003d000000360000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  escaped.zip\nZip file size: 137 bytes, number of entries: 1\n-rw-r-----  3.0 unx        9 t-        9 stor 24-Jan-02 12:34 one^Itwo^Jq^[test\u007f\n1 file, 9 bytes uncompressed, 9 bytes compressed:  0.0%\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-escaped-list",
+      "command": "unzip",
+      "args": [
+        "-v",
+        "escaped.zip"
+      ],
+      "files": [
+        {
+          "path": "escaped.zip",
+          "content_hex": "504b03040a00000000005c6422581d1802fc09000000090000000f0000006f6e650974776f0a711b746573747f636f6e74656e74730a504b01021e030a00000000005c6422581d1802fc09000000090000000f0000000000000001000000a081000000006f6e650974776f0a711b746573747f504b050600000000010001003d000000360000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  escaped.zip\n Length   Method    Size  Cmpr    Date    Time   CRC-32   Name\n--------  ------  ------- ---- ---------- ----- --------  ----\n       9  Stored        9   0% 2024-01-02 12:34 fc02181d  one^Itwo^Jq^[test\u007f\n--------          -------  ---                            -------\n       9                9   0%                            1 file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-escaped-test",
+      "command": "unzip",
+      "args": [
+        "-t",
+        "escaped.zip"
+      ],
+      "files": [
+        {
+          "path": "escaped.zip",
+          "content_hex": "504b03040a00000000005c6422581d1802fc09000000090000000f0000006f6e650974776f0a711b746573747f636f6e74656e74730a504b01021e030a00000000005c6422581d1802fc09000000090000000f0000000000000001000000a081000000006f6e650974776f0a711b746573747f504b050600000000010001003d000000360000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  escaped.zip\n    testing: one^Itwo^Jq^[test\u007f       OK\nNo errors detected in compressed data of escaped.zip.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-escaped-console",
+      "command": "unzip",
+      "args": [
+        "-c",
+        "escaped.zip"
+      ],
+      "files": [
+        {
+          "path": "escaped.zip",
+          "content_hex": "504b03040a00000000005c6422581d1802fc09000000090000000f0000006f6e650974776f0a711b746573747f636f6e74656e74730a504b01021e030a00000000005c6422581d1802fc09000000090000000f0000000000000001000000a081000000006f6e650974776f0a711b746573747f504b050600000000010001003d000000360000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "Archive:  escaped.zip\n extracting: one^Itwo^Jq^[test\u007f      \ncontents\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-unzip-escaped-pattern",
+      "command": "unzip",
+      "args": [
+        "-Z2",
+        "escaped.zip",
+        "one\ttwo*"
+      ],
+      "files": [
+        {
+          "path": "escaped.zip",
+          "content_hex": "504b03040a00000000005c6422581d1802fc09000000090000000f0000006f6e650974776f0a711b746573747f636f6e74656e74730a504b01021e030a00000000005c6422581d1802fc09000000090000000f0000000000000001000000a081000000006f6e650974776f0a711b746573747f504b050600000000010001003d000000360000000000"
+        }
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_stdout_text": "one^Itwo^Jq^[test\u007f\n",
       "expected_stderr_text": ""
     }
   ]
