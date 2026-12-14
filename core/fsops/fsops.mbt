@@ -139,6 +139,22 @@ pub async fn kind_if_exists(path : String) -> @fs.FileKind? {
 }
 
 ///|
+/// Follow aliases before writing an existing file. Missing outputs have no
+/// identity, while an unidentifiable existing file is unsafe to overwrite.
+pub async fn output_identity(path : String) -> @xfs.FileIdentity? {
+  let path = @platform.normalize_input_separators(path)
+  let _ = @fs.kind(path, follow_symlink=true) catch {
+    @os_error.OSError(_) as err if err.is_ENOENT() || err.is_ENOTDIR() =>
+      return None
+    err => raise err
+  }
+  guard @xfs.identity(path) is Some(id) else {
+    raise FsOpError("cannot identify output file: " + path)
+  }
+  Some(id)
+}
+
+///|
 pub async fn open_output(
   path : String,
   output_mode : OutputMode,

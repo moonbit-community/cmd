@@ -121,43 +121,59 @@ async fn tar(args : ArrayView[String]) -> Unit {
       raise TarUsage("Cowardly refusing to create an empty archive")
     }
   }
-  let index = match parsed.last_value("index-file") {
-    Some(path) =>
-      Some(
-        @fs.open(
-          path,
-          mode=WriteOnly,
-          create_mode=CreateOrTruncate,
-          permission=0o666,
-        ),
-      ) catch {
-        @os_error.OsError(kind, ..) as error => {
-          let reason = match kind {
-            NotFound => "No such file or directory"
-            NotDirectory => "Not a directory"
-            AccessDenied => "Permission denied"
-            _ => error.to_string()
-          }
-          raise TarBytes(
-            quoting.name(@utf8.encode(path), colon=true) +
-            @utf8.encode(
-              ": Cannot open: " +
-              reason +
-              "\ntar: Error is not recoverable: exiting now",
-            ),
-          )
-        }
-        error => raise error
+  let index_path = parsed.last_value("index-file")
+  let index_id = match index_path {
+    Some(output) => {
+      let id = @fsops.output_identity(output)
+      let conflict = if path == "-" {
+        mode != "create" && id is Some(_) && @terminal.stdin_identity() == id
+      } else {
+        path == output || (id is Some(_) && @fsops.output_identity(path) == id)
       }
+      if conflict {
+        raise @archivefs.ArchiveError("index file is also the archive")
+      }
+      id
+    }
     None => None
   }
-  defer (if index is Some(file) { file.close() })
-  let listing : &@io.BinaryWriter = match index {
-    Some(file) => (file : &@io.BinaryWriter)
-    None if (mode == "create" && path == "-") ||
-      (mode == "extract" && parsed.contains("to-stdout")) =>
-      (@stdio.stderr : &@io.BinaryWriter)
-    None => (@stdio.stdout : &@io.BinaryWriter)
+  async fn open_index() -> @fs.File? {
+    guard index_path is Some(path) else { return None }
+    Some(
+      @fs.open(
+        path,
+        mode=WriteOnly,
+        create_mode=if index_id is None { CreateNew } else { TruncateExisting },
+        permission=0o666,
+      ),
+    ) catch {
+      @os_error.OsError(kind, ..) as error => {
+        let reason = match kind {
+          NotFound => "No such file or directory"
+          NotDirectory => "Not a directory"
+          AccessDenied => "Permission denied"
+          _ => error.to_string()
+        }
+        raise TarBytes(
+          quoting.name(@utf8.encode(path), colon=true) +
+          @utf8.encode(
+            ": Cannot open: " +
+            reason +
+            "\ntar: Error is not recoverable: exiting now",
+          ),
+        )
+      }
+      error => raise error
+    }
+  }
+  fn listing_writer(index : @fs.File?) -> &@io.BinaryWriter {
+    match index {
+      Some(file) => (file : &@io.BinaryWriter)
+      None if (mode == "create" && path == "-") ||
+        (mode == "extract" && parsed.contains("to-stdout")) =>
+        (@stdio.stderr : &@io.BinaryWriter)
+      None => (@stdio.stdout : &@io.BinaryWriter)
+    }
   }
   let disk = mode == "extract" && !parsed.contains("to-stdout")
   let archive_read : ArchiveRead = {
@@ -195,6 +211,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
       }
     error => raise error
   }
+  if index_id is Some(id) && members.seen.any(item => item.0 == Physical(id)) {
+    raise @archivefs.ArchiveError("index file is also a file list")
+  }
   if mode == "create" {
     let paths = members.names.map(operand => {
       @utf8.decode(operand.name, ignore_bom=false) catch {
@@ -219,6 +238,20 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     let collected = @archivefs.collect(
       paths,
+      check_source?=index_id.map(id => {
+        source => {
+          guard @xfs.identity(source) is Some(input) else {
+            raise @archivefs.ArchiveError(
+              "cannot identify input file: " + source,
+            )
+          }
+          if input == id {
+            raise @archivefs.ArchiveError(
+              "index file is also an input file: " + source,
+            )
+          }
+        }
+      }),
       recursive=members.options.recursive,
       preserve_names=true,
       hard_dereference=parsed.contains("hard-dereference"),
@@ -288,6 +321,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
     guard archive.length() <= @archivefs.MAX_BYTES else {
       raise @archivefs.ArchiveError("archive size limit exceeded")
     }
+    let index = open_index()
+    defer (if index is Some(file) { file.close() })
+    let listing = listing_writer(index)
     @archivefs.write_archive(path, archive)
     if verbosity > 0 || !errors.is_empty() {
       let headers = if verbosity > 0 && (zone is Some(_) || block_numbers) {
@@ -340,6 +376,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     return
   }
+  let index = open_index()
+  defer (if index is Some(file) { file.close() })
+  let listing = listing_writer(index)
   let mut action_index = 0
   async fn read_options_through(operand : Int32, pending : Bool) -> Unit {
     while members.actions.get(action_index) is Some((before, action)) &&

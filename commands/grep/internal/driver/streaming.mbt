@@ -1,7 +1,7 @@
 ///|
 // Strategy: grep-span-output
 priv struct GrepInput {
-  reader : @stream.ChunkReader
+  mut reader : @stream.ChunkReader
   delimiter : Bytes
   binary_mode : BinaryMode
   mut bytes : Bytes
@@ -318,6 +318,7 @@ async fn process_reader(
   options : GrepOptions,
   prefix_filename : Bool,
   preserve_offset~ : Bool = false,
+  context? : (@fs.File, Ref[Int64]),
   previous_group~ : Ref[Bool] = Ref(false),
   stdout~ : &@io.BinaryWriter = @stdio.stdout,
   stderr~ : &@io.BinaryWriter = @stdio.stderr,
@@ -498,6 +499,33 @@ async fn process_reader(
       }
       emitted_through = record.number
       after = options.after_context
+      if after > 0 &&
+        options.max_count == Some(selected_count) &&
+        context is Some((file, position)) {
+        // The next process must see the first context record again. The
+        // one-byte stdin reader has consumed exactly through this match.
+        if @async.platform is MacOS {
+          // Darwin exposes no inherited offset. Reject a detectable mismatch
+          // before reading context from an unrelated part of the file.
+          let view = file.at(position.val + record.offset)
+          let expected = (input.offset - record.offset).to_int()
+          let data = view.peek_exactly(expected)
+          if data[:record.data.length()] != record.data ||
+            (
+              record.terminated &&
+              data[record.data.length()] != input.delimiter[0]
+            ) {
+            output.flush()
+            raise SelectionError(
+              2, "cannot locate context on pre-positioned standard input",
+            )
+          }
+        }
+        position.val += input.offset
+        // Preserve the binary detection boundary too. A NUL beyond the
+        // requested context must not suppress a preceding text record.
+        input.reader = @stream.ChunkReader::new(file.at(position.val), size=1)
+      }
     } else if after > 0 {
       print_line(record, false)
       emitted_through = record.number

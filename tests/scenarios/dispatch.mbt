@@ -440,6 +440,7 @@ pub async fn execute_scenario(
         }
         "wc-regular-stdin-count-width" => wc_stdin_width(root, work)
         "head-shared-regular-stdin" => head_shared_stdin(root, work)
+        "grep-limit-context-shared-stdin" => grep_shared_stdin(root, work)
         "upstream-sed-shared-pipe" => sed_shared_pipe(root, work)
         "rg-implicit-regular-and-device" => rg_implicit_inputs(root, work)
         "stream-failure-prefixes" => failure_prefix_scenario(root, work)

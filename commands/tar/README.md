@@ -82,6 +82,8 @@ moonx cli/tar -cf files.tar --null -T names.list
 
 ## Notes
 
+Keep `--index-file` separate from the archive, file lists and input members. Creation checks selected files, including recursively discovered hard links, before opening the listing for writing.
+
 For creation, `tar -cf output.tar -C first a -C ../second b` stores `a` and `b` from their respective directories. Each relative `-C` starts from the preceding source directory. Archive, index and exclusion-file paths use the invocation directory.
 
 To unpack selected members into different directories, use `tar -xf files.tar -C first a -C ../second b`. Tar reads the archive in its stored order and switches directory when a member matches its argument. With no member operands, `-C` sets the directory for the whole archive. Listing and extraction to standard output use the same directory checks.

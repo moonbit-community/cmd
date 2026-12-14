@@ -1090,6 +1090,10 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "upstream-chmod-silent-short-changes-file",
+        "upstream-chmod-silent-short-missing-middle",
+        "chmod-help-does-not-hide-invalid-option",
+        "chmod-help-before-unknown-option",
         "phase4-chmod-numeric",
         "release-metadata-chmod-help",
         "p8-chmod-symbolic-assignment",
@@ -1283,6 +1287,10 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "curl-local-upload-preserves-source",
+        "curl-local-download-preserves-output-alias",
+        "curl-local-upload-preserves-symlink",
+        "curl-local-no-clobber-uses-next-name",
         "phase2-curl-location",
         "phase2-curl-post-data",
         "release-metadata-curl-help",
@@ -1651,6 +1659,10 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "upstream-find-newer-time-epoch-after",
+        "upstream-find-prune-delete-explicit-depth",
+        "upstream-find-inum-exact",
+        "upstream-find-mount-starting-device",
         "p8-find-readable",
         "p8-find-xtype-link",
         "phase4-find-metadata",
@@ -1979,6 +1991,7 @@
       "policy_sensitive": false,
       "releasable": true,
       "case_ids": [
+        "grep-limit-context-shared-stdin",
         "grep-locale-c-unicode-fixed",
         "grep-locale-utf8-unicode-fixed",
         "grep-locale-c-posix-classes",
@@ -3119,6 +3132,12 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "mv-backup-protects-previous-target",
+        "mv-target-preserves-just-moved",
+        "mv-positional-preserves-just-moved",
+        "mv-numbered-backup-allows-repeated-target",
+        "mv-default-backup-preserves-source",
+        "mv-custom-backup-preserves-source",
         "p8-mv-update-none",
         "phase4-mv-regular",
         "mv-no-copy-rename",
@@ -4562,6 +4581,8 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "wc-help-does-not-hide-invalid-option",
+        "wc-help-before-unknown-option",
         "wc-width-c-counts",
         "wc-width-utf8-counts",
         "wc-width-c-max-width",
@@ -5398,6 +5419,9 @@
       "policy_sensitive": false,
       "releasable": true,
       "case_ids": [
+        "upstream-diff-tabs-unified-all",
+        "upstream-diff-name-case-fold-recursive",
+        "upstream-diff-edit-ed-unified-conflict",
         "p1-diff-normal",
         "diff-windows-text-modes",
         "p1-diff-unified",
@@ -5803,6 +5827,9 @@
       "policy_sensitive": false,
       "releasable": true,
       "case_ids": [
+        "upstream-gzip-truncated-input-stops-testing",
+        "upstream-gzip-report-joined-members",
+        "upstream-gzip-report-trailing-garbage",
         "g1-gzip-levels-decompress",
         "g2-gzip-named-members",
         "g2-gzip-named-crc-prefix",
@@ -5985,6 +6012,9 @@
       "policy_sensitive": false,
       "releasable": true,
       "case_ids": [
+        "upstream-strings-extract-big16-unaligned",
+        "upstream-strings-extract-little16-base",
+        "upstream-strings-unicode-single-encoding-override",
         "o7-31-strings-separator-final",
         "o7-32-strings-empty-separator",
         "o7-33-strings-separator-last",
@@ -6282,6 +6312,10 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "tar-index-preserves-archive",
+        "tar-index-preserves-member",
+        "tar-index-preserves-recursive-alias",
+        "tar-index-preserves-file-list",
         "archive-tar-version",
         "archive-tar-gzip-list",
         "archive-tar-pipe-selected",

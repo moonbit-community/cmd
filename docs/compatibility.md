@@ -53,6 +53,12 @@ Filesystem commands append child names to the supplied directory without collaps
 
 On Linux and macOS, `wc` sizes multiple count columns using the byte length of a regular file redirected to stdin.
 
+For regular-file stdin, `grep -m` reads trailing context through positioned reads on Linux and macOS. The shared input remains at the end of the last selected record. Linux uses procfs to obtain the initial offset. On macOS start at byte zero. A detected mismatch returns status 2, but repeated identical records can hide a nonzero starting offset. Repeated `-` operands within the same invocation retain their position. Windows has no equivalent inherited descriptor view in the current Wasm host.
+
+Multi-source `mv` protects files already moved into the target directory, including from simple backup replacement. Numbered backups permit repeated names. Simple backups cannot replace the source itself. Local `curl` transfers reject a destination that resolves to the source file. `tar --index-file` rejects collisions with the archive, file lists and selected source files. Checks follow hard links and symbolic aliases for file writes. Redirected input identity is available on Linux with procfs and macOS. The checks assume stable directory entries during the operation.
+
+The standalone `sort` and `xxd` modules declare the shared core dependency needed for version sorting and the `-R` option respectively.
+
 Workspace commands use the RC1 runtime entry point and the shared byte-search
 code uses the standard library's experimental SIMD package on Wasm.
 

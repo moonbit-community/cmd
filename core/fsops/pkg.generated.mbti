@@ -3,14 +3,13 @@ package "cli/core/fsops"
 
 import {
   "cli/core/cli",
-  "moonbitlang/async/fs",
   "moonbitlang/core/debug",
 }
 
 // Values
 pub fn backup_control(String?) -> BackupControl raise FsOpError
 
-pub async fn backup_destination(String, BackupControl, suffix? : String) -> String?
+pub async fn backup_destination(String, BackupControl, suffix? : String, before_replace? : async (String) -> Unit) -> String?
 
 pub fn basename(String) -> String
 
@@ -28,9 +27,11 @@ pub async fn ensure_not_nested_destination(String, String) -> Unit
 
 pub fn join(String, String) -> String
 
-pub async fn kind_if_exists(String) -> @fs.FileKind?
+pub async fn kind_if_exists(String) -> @moonbitlang/async/fs.FileKind?
 
-pub async fn open_output(String, OutputMode, permission? : Int32) -> @fs.File
+pub async fn open_output(String, OutputMode, permission? : Int32) -> @moonbitlang/async/fs.File
+
+pub async fn output_identity(String) -> @moonbitlang/x/fs.FileIdentity?
 
 pub fn overwrite_decision(UpdateMode, FileTimestamp, FileTimestamp?) -> OverwriteDecision
 
@@ -52,7 +53,7 @@ pub fn strip_source_slashes(String) -> String
 
 pub fn transfer_backup(String, @cli.ParsedArgs, UpdateMode, no_clobber~ : Bool) -> BackupControl raise FsOpError
 
-pub async fn transfer_destination_kind(String, follow_directory_link~ : Bool) -> @fs.FileKind?
+pub async fn transfer_destination_kind(String, follow_directory_link~ : Bool) -> @moonbitlang/async/fs.FileKind?
 
 pub async fn transfer_operands(String, Array[String], Array[String], no_target_directory~ : Bool) -> (ArrayView[String], String) raise FsOpError
 

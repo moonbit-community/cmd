@@ -41,6 +41,6 @@ Use `--help` for the complete option list.
 - `-R always` colors individual bytes in an addressed dump. Binary dumps color the character column. `-R never` and redirected `-R auto` produce plain output. The MoonX host cannot detect a terminal on stdout, so automatic color also stays off in a terminal. A 256-column forced-color row retains all 256 bytes and characters. The fixed Vim 9.1.0000 reference truncated this wide row.
 - Backward seeks on stdin are unsupported. Existing output-file identity and mode guarantees are limited; use a new output path when possible.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+Build from source with the MoonBit 1.0 RC1 toolchain. The generated `-R` parser uses the option spelling API in the `cli/core` dependency declared by this module.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

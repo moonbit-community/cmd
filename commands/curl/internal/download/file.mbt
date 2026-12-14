@@ -64,6 +64,27 @@ fn local_path(
 }
 
 ///|
+async fn check_local_output(source : String, destination : String) -> Unit {
+  let same = try {
+    guard @fsops.output_identity(destination) is Some(output) else { return }
+    if source == "-" {
+      @terminal.stdin_identity() == Some(output)
+    } else {
+      guard @sync_fs.identity(source) is Some(input) else {
+        raise Failure::Failure("file identity unavailable")
+      }
+      input == output
+    }
+  } catch {
+    _ =>
+      raise FileTransferError(23, "Cannot verify local input and output files")
+  }
+  if same {
+    raise FileTransferError(23, "Local input and output are the same file")
+  }
+}
+
+///|
 async fn upload_local(source : &@io.Reader, destination : String) -> Unit {
   let out = @fsops.open_output(destination, CreateOrTruncate) catch {
     _ =>
@@ -92,6 +113,7 @@ pub async fn transfer_file(
   let path = local_path(url, path_as_is~)
   if upload_file is Some(source) {
     if source == "-" {
+      check_local_output(source, path)
       upload_local(@stdio.stdin, path)
     } else {
       let input = @fs.open(source, mode=ReadOnly) catch {
@@ -106,12 +128,17 @@ pub async fn transfer_file(
       } else {
         path
       }
+      check_local_output(source, destination)
       upload_local(input, destination)
     }
     return
   }
   let missing = FileTransferError(37, "Could not open file " + path)
   let kind = @fs.kind(path, follow_symlink=true) catch { _ => raise missing }
+  // Numbered output exclusively creates a new entry, even on a name collision.
+  if output is FileOutput(path=destination, mode~, ..) && mode != Numbered {
+    check_local_output(path, destination)
+  }
   let sink = TransferSink::new(output, 200, None, observer?)
   errdefer @async.protect_from_cancel(() => sink.cleanup_after_error())
   sink.with_scope(() => {

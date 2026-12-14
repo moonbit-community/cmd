@@ -12,6 +12,12 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-14
+
+- Development `sort` and `xxd` declare the core APIs required by their standalone builds.
+- Development `mv`, `curl` and `tar` protect source data from conflicting move, transfer and index paths.
+- Development `grep -m` preserves regular stdin after the selected record when printing trailing context on Linux and macOS.
+
 ## 2026-12-13
 
 - Development `jq` and `jqlog` reject a bare `@` when compiling a filter.

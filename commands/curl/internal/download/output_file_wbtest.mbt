@@ -57,6 +57,36 @@ async test "concurrent numbered outputs reserve distinct files without replacing
 }
 
 ///|
+async test "a local download never truncates its input after the first block" {
+  let root = @fs.tmpdir(prefix="curl-same-file")
+  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  let path = @fsops.join(root, "data")
+  let original = Bytes::makei(262144, i => (i % 251).to_byte())
+  @fs.write_file(path, original)
+  let url = "file:///" +
+    path.replace_all(old="\\", new="/").trim_start(chars="/").to_owned()
+  try
+    transfer_file(
+      url,
+      FileOutput(
+        path~,
+        mode=Truncate,
+        content_disposition=false,
+        remove_on_error=true,
+      ),
+      head=false,
+      upload_file=None,
+    )
+  catch {
+    FileTransferError(23, _) => ()
+    err => raise err
+  } noraise {
+    _ => fail("accepted the input file as output")
+  }
+  assert_eq(@fs.read_file(path).binary(), original)
+}
+
+///|
 async test "file ranges cross read buffers without skipping or repeating bytes" {
   let root = @fs.tmpdir(prefix="curl-file-range")
   defer (@fs.rmdir(root, recursive=true) catch { _ => () })

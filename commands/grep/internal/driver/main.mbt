@@ -207,16 +207,48 @@ fn GrepOptions::align_to_size(self : GrepOptions, size : Int64) -> GrepOptions {
 }
 
 ///|
+async fn stdin_context(position : Ref[Int64]) -> @fs.File? {
+  match @async.platform {
+    Linux => {
+      for line in @fs.read_text("/proc/self/fdinfo/0").split("\n") {
+        if line.strip_prefix("pos:") is Some(value) {
+          position.val = @string.parse_int64(value.trim(), radix=10)
+          return Some(@fs.open("/proc/self/fd/0", mode=ReadOnly))
+        }
+      }
+      fail("missing standard input position")
+    }
+    // Darwin duplicates the descriptor. Track bytes consumed across '-' operands.
+    MacOS => Some(@fs.open("/dev/fd/0", mode=ReadOnly))
+    _ => None
+  }
+}
+
+///|
 async fn process_source(
   path : String,
   matcher : Matcher,
   options : GrepOptions,
   prefix_filename : Bool,
   previous_group : Ref[Bool],
+  stdin_position : Ref[Int64],
 ) -> Bool {
   if path == "-" {
+    let kind = if options.max_count is Some(_) {
+      Some(@terminal.descriptor_kind(0)) catch {
+        _ => None
+      }
+    } else {
+      None
+    }
     let preserve_offset = options.max_count is Some(_) &&
-      (@terminal.descriptor_kind(0) catch { _ => Regular }) is Regular
+      kind is (Some(Regular) | None)
+    let context = if kind is Some(Regular) && options.after_context > 0 {
+      stdin_context(stdin_position)
+    } else {
+      None
+    }
+    defer (if context is Some(file) { file.close() })
     let options = if options.tab_width != 0 &&
       (@terminal.regular_stdin_size() catch { _ => None }) is Some(size) {
       options.align_to_size(size)
@@ -230,6 +262,7 @@ async fn process_source(
       options,
       prefix_filename,
       preserve_offset~,
+      context?=context.map(file => (file, stdin_position)),
       previous_group~,
     )
   } else {
@@ -513,6 +546,7 @@ pub async fn run_main() -> Unit {
     matcher,
     multiple: files.length() > 1,
     previous_group: Ref(false),
+    stdin_position: Ref(0L),
     matched: false,
     failed: false,
   }
