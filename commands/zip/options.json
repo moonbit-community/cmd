@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zip",
-  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
+  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:paths:0}}\n{{help:from-date:0}}\n{{help:before-date:0}}\n{{help:to-crlf:0}}\n{{help:from-crlf:0}}\n{{help:entry-comments:0}}\n{{help:archive-comment:0}}\n{{help:force-descriptors:0}}\n{{help:verbose:0}}\n{{help:display-bytes:0}}\n{{help:display-counts:0}}\n{{help:display-usize:0}}\n{{help:display-volume:0}}\n{{help:more-help:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
   "catalog_options": [
     "recursive",
     "quiet",
@@ -28,7 +28,21 @@
     "exclude",
     "compression-method",
     "suffixes",
-    "no-extra"
+    "no-extra",
+    "paths",
+    "from-date",
+    "before-date",
+    "to-crlf",
+    "from-crlf",
+    "entry-comments",
+    "archive-comment",
+    "force-descriptors",
+    "verbose",
+    "display-bytes",
+    "display-counts",
+    "display-usize",
+    "display-volume",
+    "more-help"
   ],
   "options": [
     {
@@ -225,6 +239,9 @@
     {
       "name": "help",
       "aliases": [
+        "-h",
+        "-H",
+        "-?",
         "--help"
       ],
       "value": "none",
@@ -232,8 +249,9 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --help  Show command help."
-      ]
+        "  -h, -H, -?, --help  Show help."
+      ],
+      "short": "h"
     },
     {
       "name": "version",
@@ -425,6 +443,208 @@
       "help_lines": [
         "  -X, --strip-extra  Omit the extended modification time field."
       ]
+    },
+    {
+      "name": "paths",
+      "aliases": [
+        "-p",
+        "--paths"
+      ],
+      "value": "none",
+      "description": "Keep directory paths by default. Does not cancel -j.",
+      "short": "p",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -p, --paths  Keep directory paths by default. Does not cancel -j."
+      ]
+    },
+    {
+      "name": "from-date",
+      "aliases": [
+        "-t",
+        "--from-date"
+      ],
+      "value": "required",
+      "description": "Include files modified on or after DATE.",
+      "short": "t",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -t, --from-date DATE  Include files modified on or after DATE."
+      ]
+    },
+    {
+      "name": "before-date",
+      "aliases": [
+        "-tt",
+        "--before-date"
+      ],
+      "value": "required",
+      "description": "Include files modified before DATE.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -tt, --before-date DATE  Include files modified before DATE."
+      ]
+    },
+    {
+      "name": "to-crlf",
+      "aliases": [
+        "-l",
+        "--to-crlf"
+      ],
+      "value": "none",
+      "description": "Expand LF to CRLF in text files.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --to-crlf  Expand LF to CRLF in text files."
+      ]
+    },
+    {
+      "name": "from-crlf",
+      "aliases": [
+        "-ll",
+        "--from-crlf"
+      ],
+      "value": "none",
+      "description": "Convert CRLF to LF and remove a trailing control-Z in text files.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files."
+      ]
+    },
+    {
+      "name": "entry-comments",
+      "aliases": [
+        "-c",
+        "--entry-comments"
+      ],
+      "value": "none",
+      "description": "Read one comment per entry from standard input.",
+      "short": "c",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, --entry-comments  Read one comment per entry from standard input."
+      ]
+    },
+    {
+      "name": "archive-comment",
+      "aliases": [
+        "-z",
+        "--archive-comment"
+      ],
+      "value": "none",
+      "description": "Read the archive comment until a line with just a period.",
+      "short": "z",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --archive-comment  Read the archive comment until a line with just a period."
+      ]
+    },
+    {
+      "name": "force-descriptors",
+      "aliases": [
+        "-fd",
+        "--force-descriptors"
+      ],
+      "value": "none",
+      "description": "Write a data descriptor after each member.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -fd, --force-descriptors  Write a data descriptor after each member."
+      ]
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v",
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Show input and compressed sizes and total savings.",
+      "short": "v",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --verbose  Show input and compressed sizes and total savings."
+      ]
+    },
+    {
+      "name": "display-bytes",
+      "aliases": [
+        "-db",
+        "--display-bytes"
+      ],
+      "value": "none",
+      "description": "Show bytes processed and remaining.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -db, --display-bytes  Show bytes processed and remaining."
+      ]
+    },
+    {
+      "name": "display-counts",
+      "aliases": [
+        "-dc",
+        "--display-counts"
+      ],
+      "value": "none",
+      "description": "Show member counts processed and remaining.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -dc, --display-counts  Show member counts processed and remaining."
+      ]
+    },
+    {
+      "name": "display-usize",
+      "aliases": [
+        "-du",
+        "--display-usize"
+      ],
+      "value": "none",
+      "description": "Show the original size of each input.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -du, --display-usize  Show the original size of each input."
+      ]
+    },
+    {
+      "name": "display-volume",
+      "aliases": [
+        "-dv",
+        "--display-volume"
+      ],
+      "value": "none",
+      "description": "Show input and output volume numbers.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -dv, --display-volume  Show input and output volume numbers."
+      ]
+    },
+    {
+      "name": "more-help",
+      "aliases": [
+        "-h2",
+        "--more-help"
+      ],
+      "value": "none",
+      "description": "Explain dates, text conversion and comments.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -h2, --more-help  Explain dates, text conversion and comments."
+      ]
     }
   ],
   "tables": [
@@ -457,8 +677,54 @@
         "exclude",
         "compression-method",
         "suffixes",
-        "no-extra"
+        "no-extra",
+        "paths",
+        "from-date",
+        "before-date",
+        "to-crlf",
+        "from-crlf",
+        "entry-comments",
+        "archive-comment",
+        "force-descriptors",
+        "verbose",
+        "display-bytes",
+        "display-counts",
+        "display-usize",
+        "display-volume",
+        "more-help"
       ]
     }
+  ],
+  "readme_options": [
+    "recursive",
+    "quiet",
+    "0",
+    "1",
+    "9",
+    "help",
+    "version",
+    "test",
+    "unzip-command",
+    "junk-paths",
+    "no-dir-entries",
+    "names-stdin",
+    "show-files",
+    "must-match",
+    "include",
+    "exclude",
+    "compression-method",
+    "suffixes",
+    "no-extra",
+    "from-date",
+    "before-date",
+    "to-crlf",
+    "from-crlf",
+    "entry-comments",
+    "archive-comment",
+    "force-descriptors",
+    "verbose",
+    "display-bytes",
+    "display-counts",
+    "display-usize"
   ]
 }

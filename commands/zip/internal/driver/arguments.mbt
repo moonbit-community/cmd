@@ -13,6 +13,14 @@ priv suberror ZipFailure {
 ///|
 fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
   let normalized = []
+  let displays : Set[String] = Set([])
+  fn display(name : String, enabled : Bool) -> Unit {
+    if enabled {
+      displays.insert(name)
+    } else {
+      displays.remove(name)
+    }
+  }
   let mut i = 0
   while i < args.length() {
     let arg = args[i]
@@ -29,6 +37,17 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
     let mut filter : String? = None
     let mut attached : String? = None
     if arg.has_prefix("--") {
+      if arg.has_prefix("--display-") {
+        let plain = arg.strip_suffix("-").unwrap_or(arg[:])
+        if plain
+          is ("--display-bytes"
+          | "--display-counts"
+          | "--display-usize"
+          | "--display-volume") {
+          display(plain.to_owned(), plain.length() == arg.length())
+          continue
+        }
+      }
       match arg {
         "--include" | "--exclude" => filter = Some(arg)
         _ if arg.has_prefix("--include=") || arg.has_prefix("--exclude=") => {
@@ -40,12 +59,14 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
           normalized.push(arg)
           if arg == "--unzip-command" ||
             arg == "--compression-method" ||
-            arg == "--suffixes" {
+            arg == "--suffixes" ||
+            arg == "--from-date" ||
+            arg == "--before-date" {
             if i < args.length() {
               normalized.push(args[i])
               i += 1
-            } else if arg == "--suffixes" {
-              raise missing_suffixes("suffixes")
+            } else {
+              missing_value(arg, arg[2:].to_owned())
             }
           }
           continue
@@ -54,19 +75,43 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
     } else {
       let mut j = 1
       while j < arg.length() {
-        if arg[j:].has_prefix("sf") || arg[j:].has_prefix("MM") {
-          normalized.push(
-            if arg[j] == 's' {
-              "--show-files"
-            } else {
-              "--must-match"
-            },
-          )
+        let pair = arg[j:(j + 2).min(arg.length())]
+        let flag = match pair {
+          "sf" => "--show-files"
+          "MM" => "--must-match"
+          "db" => "--display-bytes"
+          "dc" => "--display-counts"
+          "du" => "--display-usize"
+          "dv" => "--display-volume"
+          "ll" => "--from-crlf"
+          // These are logging options. Never reinterpret -lf as -l followed
+          // by -fd, or -li as line conversion plus an include filter.
+          "lf" | "li" | "la" =>
+            raise ZipFailure(
+              16,
+              "\nzip error: Invalid command arguments (unsupported logging option -\{pair})\n",
+            )
+          "fd" => "--force-descriptors"
+          "h2" => "--more-help"
+          _ => ""
+        }
+        if !flag.is_empty() {
           j += 1
-        } else if arg[j:].has_prefix("TT") || arg[j] == 'Z' || arg[j] == 'n' {
+          if flag.has_prefix("--display-") {
+            let enabled = j + 1 == arg.length() || arg[j + 1] != '-'
+            display(flag, enabled)
+            if !enabled {
+              j += 1
+            }
+          } else {
+            normalized.push(flag)
+          }
+        } else if pair == "TT" || arg[j] is ('Z' | 'n' | 't') {
           let (option, start) = match arg[j] {
             'T' => ("--unzip-command", j + 2)
             'n' => ("--suffixes", j + 1)
+            't' if pair == "tt" => ("--before-date", j + 2)
+            't' => ("--from-date", j + 1)
             _ => ("--compression-method", j + 1)
           }
           if start < arg.length() {
@@ -76,8 +121,8 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
             if i < args.length() {
               normalized.push(args[i])
               i += 1
-            } else if option == "--suffixes" {
-              raise missing_suffixes("n")
+            } else {
+              missing_value(option, arg[j:start].to_owned())
             }
           }
           break
@@ -88,7 +133,13 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
           }
           break
         } else {
-          normalized.push("-" + arg[j:j + 1].to_owned())
+          normalized.push(
+            if arg[j] is ('H' | '?') {
+              "--help"
+            } else {
+              "-" + arg[j:j + 1].to_owned()
+            },
+          )
         }
         j += 1
       }
@@ -121,17 +172,57 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
       }
     }
   }
-  @cli.parse(normalized, option_specs())
+  @cli.parse([..displays, ..normalized], option_specs())
 }
 
 ///|
-fn missing_suffixes(spelling : String) -> ZipFailure {
-  ZipFailure(
+fn missing_value(option : String, spelling : String) -> Unit raise ZipFailure {
+  let detail = match option {
+    "--from-date" => "exclude before date"
+    "--before-date" => "include before date"
+    "--suffixes" => "suffixes to not compress: .gz:.zip"
+    _ => return
+  }
+  raise ZipFailure(
     16,
-    "\nzip error: Invalid command arguments (option '" +
-    spelling +
-    "' (suffixes to not compress: .gz:.zip) requires a value)\n",
+    "\nzip error: Invalid command arguments (option '\{spelling}' (\{detail}) requires a value)\n",
   )
+}
+
+///|
+// Info-ZIP accepts up to the specified number of decimal digits per field
+// and compares DOS calendar fields, including day 31 in a shorter month.
+fn date_bound(value : String, flag : String) -> Int32 raise ZipFailure {
+  let invalid = ZipFailure(
+    16,
+    "\nzip error: Invalid command arguments (invalid date entered for -\{flag} option - use mmddyyyy or yyyy-mm-dd)\n",
+  )
+  let mut i = 0
+  fn number(width : Int32) -> Int32 raise ZipFailure {
+    let start = i
+    let mut n = 0
+    while i < value.length() && i - start < width && value[i] is ('0'..<='9') {
+      n = n * 10 + value[i].to_int() - 48
+      i += 1
+    }
+    guard i != start else { raise invalid }
+    n
+  }
+  let (year, month, day) = if value.find("-") is Some(pos) && pos <= 4 {
+    let year = number(4)
+    guard i == pos else { raise invalid }
+    i += 1
+    let month = number(2)
+    guard i < value.length() && value[i] == '-' else { raise invalid }
+    i += 1
+    (year, month, number(2))
+  } else {
+    let month = number(2)
+    let day = number(2)
+    (number(4), month, day)
+  }
+  guard month is (1..<=12) && day is (1..<=31) else { raise invalid }
+  @inputs.dos_day(year, month, day)
 }
 
 ///|

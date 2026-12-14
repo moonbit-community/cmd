@@ -1,13 +1,35 @@
 ///|
 async fn zip(args : ArrayView[String]) -> Unit {
   let parsed = zip_arguments(args)
-  if parsed.contains("help") {
+  if parsed.contains("help") || parsed.contains("more-help") {
     @stdio.stdout.text.write(metadata_help())
+    if parsed.contains("more-help") {
+      @stdio.stdout.text.write(
+        "\nDates use yyyy-mm-dd or mmddyyyy in local time. The -t date is inclusive\nand the -tt date is exclusive. Use -sf to preview the selected paths.\n\nUse -l to insert CR before every LF in text input. Use -ll to reverse\nCRLF and remove a final control-Z. The last conversion option wins.\n\nWith -c, supply one line per member. With -z, finish the archive comment\nwith a line containing only a period. Supply entry comments first.\n",
+      )
+    }
     return
   }
-  if parsed.contains("version") {
+  let verbosity = parsed.last_occurrence(["quiet", "verbose"])
+  let quiet = verbosity == Some("quiet")
+  let verbose = verbosity == Some("verbose")
+  if parsed.contains("version") || (verbose && parsed.operands.is_empty()) {
     @stdio.stdout.text.write("zip \{MODULE_VERSION}\n")
     return
+  }
+  let dates : @inputs.DateRange? = if parsed.contains("from-date") ||
+    parsed.contains("before-date") {
+    let mut first = 0
+    let mut before = 65536
+    for value in parsed.values("from-date") {
+      first = date_bound(value, "t")
+    }
+    for value in parsed.values("before-date") {
+      before = date_bound(value, "tt")
+    }
+    Some({ first, before, zone: @time_zone.load(fallback_utc=true), })
+  } else {
+    None
   }
   guard parsed.operands is [archive, .. named] else {
     if parsed.contains("names-stdin") {
@@ -24,7 +46,6 @@ async fn zip(args : ArrayView[String]) -> Unit {
   } else {
     archive
   }
-  let quiet = parsed.contains("quiet")
   let kind = parsed
     .last_value("compression-method")
     .unwrap_or("deflate")
@@ -63,7 +84,7 @@ async fn zip(args : ArrayView[String]) -> Unit {
     if parsed.last_value("unzip-command") is Some(command) {
       verify_command(command, name, packed)
     }
-    if !parsed.contains("quiet") {
+    if !quiet {
       @stdio.stdout.text.write("test of " + name + " OK\n")
     }
     return
@@ -75,6 +96,7 @@ async fn zip(args : ArrayView[String]) -> Unit {
     paths,
     recursive=parsed.contains("recursive"),
     junk_paths~,
+    dates?,
     directories=!parsed.contains("no-dir-entries"),
     required=parsed.contains("must-match"),
     includes~,
@@ -149,11 +171,32 @@ async fn zip(args : ArrayView[String]) -> Unit {
   if compression is Bzip2 && !stored {
     raise @archivefs.ArchiveError("BZip2 compression is unavailable")
   }
+  let endings : @encoding.LineEndings = match
+    parsed.last_occurrence(["to-crlf", "from-crlf"]) {
+    Some("to-crlf") => ToCRLF
+    Some("from-crlf") => FromCRLF
+    _ => Preserve
+  }
+  let commenting = parsed.contains("entry-comments") ||
+    parsed.contains("archive-comment")
   let (packed, written) = @encoding.create(
     entries,
     level~,
     suffixes=stored_suffixes(parsed.last_value("suffixes"), level),
     extra_times=!parsed.contains("no-extra"),
+    zone?=dates.map(range => range.zone),
+    endings~,
+    descriptors=parsed.contains("force-descriptors"),
+    comments?=if commenting {
+      Some(written => {
+        if !quiet {
+          progress(name, written, parsed, endings, verbose~)
+        }
+        read_comments(name, written, parsed, quiet~)
+      })
+    } else {
+      None
+    },
   )
   if testing {
     ignore(@zip.read_all(packed, limits~))
@@ -163,8 +206,11 @@ async fn zip(args : ArrayView[String]) -> Unit {
   }
   @archivefs.write_archive(name, packed)
   if !quiet {
-    for entry in written {
-      message(name, entry.progress())
+    if !commenting {
+      progress(name, written, parsed, endings, verbose~)
+    }
+    if verbose {
+      totals(name, written)
     }
     if testing {
       message(name, "test of " + name + " OK\n")

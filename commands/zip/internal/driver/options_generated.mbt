@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  --help  Show command help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n"
+  "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n"
 }
 
 ///|
@@ -20,7 +20,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("7", short='7').with_spellings(["-7", "--compress-7"]),
     @cli.flag("8", short='8').with_spellings(["-8", "--compress-8"]),
     @cli.flag("9", short='9').with_spellings(["-9", "--compress-9"]),
-    @cli.flag("help"),
+    @cli.flag("help", short='h'),
     @cli.flag("version"),
     @cli.flag("test", short='T'),
     @cli.option("unzip-command"),
@@ -34,5 +34,19 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("compression-method", short='Z'),
     @cli.option("suffixes", short='n'),
     @cli.flag("no-extra", short='X').with_spellings(["-X", "--strip-extra"]),
+    @cli.flag("paths", short='p'),
+    @cli.option("from-date", short='t'),
+    @cli.option("before-date"),
+    @cli.flag("to-crlf", short='l'),
+    @cli.flag("from-crlf"),
+    @cli.flag("entry-comments", short='c'),
+    @cli.flag("archive-comment", short='z'),
+    @cli.flag("force-descriptors"),
+    @cli.flag("verbose", short='v'),
+    @cli.flag("display-bytes"),
+    @cli.flag("display-counts"),
+    @cli.flag("display-usize"),
+    @cli.flag("display-volume"),
+    @cli.flag("more-help"),
   ]
 }

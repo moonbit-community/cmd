@@ -145,7 +145,7 @@ identify the principal refusals and platform differences.
 | [install](../commands/install/README.md) | POSIX regular files, octal and symbolic modes. `-t` selects a directory, `-D` creates missing parents and `-T` uses the destination as given. `-C` installs missing or different files. `--debug` adds copy method details to `-v`. `-b`, `--backup` and `-S` support simple, numbered and existing backups and both backup environment variables. Distinct hard links and symlinks can be replaced. Context options follow the pinned build’s ordered warnings. | Equal contents under `-C` require unavailable permission and ownership metadata and leave the destination intact with status 1. Partial updates to existing directories and preservation of unmentioned set-ID bits are limited. Changing owner or group, preserving file times, stripping, copy offload, reflinks and Windows permission changes are unavailable. Replacement requires identifiable entries and caller-controlled directories. Reusing the source symlink as its own destination is refused. |
 | [truncate](../commands/truncate/README.md) | Path-based zero truncation, sparse creation and extension, GNU size suffixes, bounds, rounding and relative reference sizes. `-o` supports zero units and `-c` skips missing targets. | Nonzero I/O block counts require the target’s preferred block size. Reducing an already-open file needs handle truncation. Growth assumes exclusive access. |
 | [tar](../commands/tar/README.md) | GNU tar create, list, extract and stdout profiles for ustar and gzip, including path stripping, listings to an index file, record padding and concatenated archives with `-i`. During creation, `--hard-dereference` stores a separate payload for each hard-linked name or repeated file operand. | UTF-8 names, regular files and directories, fixed archive metadata, new files only. The maximum archive and record size is 64 MiB. |
-| [zip](../commands/zip/README.md) | Info-ZIP recursion in filesystem order, stdin names, member filters, basename storage, metadata-only previews, modification times, Store and Deflate with Info-ZIP suffix selection, and custom `-T -TT` verification. | Creation requires a new archive and portable relative names. BZip2 and restoration of Unix ownership and permissions remain open. |
+| [zip](../commands/zip/README.md) | Info-ZIP path and date selection, stdin names, previews, text conversion, comments, Store and Deflate, data descriptors, progress and custom `-T -TT` verification. | New archives and portable relative names only. See [ZIP creation limits](#zip-creation-limits). |
 | [unzip](../commands/unzip/README.md) | Info-ZIP member selection, `-L`/`-LL` ASCII name conversion, comments, CRC verification, basename extraction and `-c` output. ZipInfo supports names, short, medium and long listings, sortable times and selected totals. Partial `-p` matches emit the selected data and return 11. | 64 MiB each for the archive and selected payload. Extraction creates new regular files and directories in a caller-controlled tree. `-a` and `-aa` use Unix text conversion on all platforms. ZipInfo attributes cover Unix and DOS conventions. ZIP times fall back to UTC when the system timezone file is unavailable and `TZ` is unset. |
 | [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile with UTF-8 and byte input, EREs, functions, CSV, `-E`, `AWKPATH`, `-i`, standalone `@include`, `-W`, local `getline` and file redirection. | See [awk limits](#awk-limits) for the pull reader, sandbox and field behavior. |
 | [base32](../commands/base32/README.md) | RFC 4648 Base32 encoding and decoding; wrapping and garbage filtering. | Uppercase alphabet; decoding retains the whole input. |
@@ -237,6 +237,21 @@ users. `Directory::Directory(path)` validates and stores one canonical root;
 mapping. Multiple instances may serve concurrently through one or several
 caller-owned listeners, with independent path checks and preserved redirect
 prefixes and queries. CLI arguments and single-directory serving are unchanged.
+
+## ZIP creation limits
+
+`zip -v` reports actual compressed sizes. MoonBit Deflate can choose a
+different encoding than zlib, so sizes and percentages can differ even
+when the decoded bytes match. `-db` and `-du` count original input bytes.
+With `-fd` and line conversion the local header uses the converted size to
+agree with the data descriptor. The writer omits Unix ownership and mode
+metadata. BZip2 creation is unavailable.
+
+`-l` and `-ll` check the entire input for binary controls. Info-ZIP makes
+the conversion decision from the first buffer. Comments use 256-byte input
+chunks. A leading empty archive comment line is preserved. The pinned
+Ubuntu build aborts on that input. Combining filename input via `-@` with
+comment prompts exits 9. Logging options including `-lf` are unsupported.
 
 ## Awk limits
 
