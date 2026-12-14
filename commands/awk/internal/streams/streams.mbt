@@ -1,4 +1,42 @@
 ///|
+pub(all) enum Encoding {
+  Utf8
+  Bytewise
+}
+
+///|
+pub fn Encoding::argument(self : Encoding, value : String) -> String {
+  match self {
+    Utf8 => value
+    Bytewise => @bytere.argument(value)
+  }
+}
+
+///|
+pub fn Encoding::path(self : Encoding, value : String) -> String raise {
+  match self {
+    Utf8 => value
+    Bytewise => @utf8.decode(@bytere.bytes(value), ignore_bom=false)
+  }
+}
+
+///|
+pub fn Encoding::decode(self : Encoding, bytes : BytesView) -> String raise {
+  match self {
+    Utf8 => @utf8.decode(bytes, ignore_bom=false)
+    Bytewise => @bytere.text(bytes)
+  }
+}
+
+///|
+fn Encoding::encode(self : Encoding, value : String) -> Bytes {
+  match self {
+    Utf8 => @utf8.encode(value)
+    Bytewise => @bytere.bytes(value)
+  }
+}
+
+///|
 priv enum Source {
   File(@fs.File)
   Memory(Bytes)
@@ -24,7 +62,7 @@ fn Reader::close(self : Reader) -> Unit {
 }
 
 ///|
-fn Reader::next(self : Reader) -> String? raise {
+fn Reader::next(self : Reader, encoding : Encoding) -> String? raise {
   let bytes = match self.source {
     File(file) => {
       let block : FixedArray[Byte] = FixedArray::make(16384, b'\x00')
@@ -41,6 +79,9 @@ fn Reader::next(self : Reader) -> String? raise {
   if bytes.is_empty() {
     guard self.carry.is_empty() else { raise Failure("invalid UTF-8 input") }
     return None
+  }
+  if encoding is Bytewise {
+    return Some(@bytere.text(bytes))
   }
   let data = if self.carry.is_empty() {
     bytes
@@ -67,7 +108,7 @@ fn Reader::next(self : Reader) -> String? raise {
   let end = if data.length() - start < width { start } else { data.length() }
   self.carry = data[end:].to_owned()
   if end == 0 {
-    return self.next()
+    return self.next(encoding)
   }
   Some(
     @utf8.decode(data[:end], ignore_bom=false) catch {
@@ -77,7 +118,15 @@ fn Reader::next(self : Reader) -> String? raise {
 }
 
 ///|
+pub(all) struct Sandbox {
+  inputs : Set[String]
+  location : String
+}
+
+///|
 pub struct Host {
+  encoding : Encoding
+  priv sandbox : Sandbox?
   priv mut stdin : Reader?
   priv mut current : Reader?
   priv readers : Map[String, Reader]
@@ -87,8 +136,10 @@ pub struct Host {
 }
 
 ///|
-pub fn Host::new() -> Host {
+pub fn Host::new(encoding~ : Encoding = Utf8, sandbox? : Sandbox) -> Host {
   {
+    sandbox,
+    encoding,
     stdin: None,
     current: None,
     readers: Map([]),
@@ -104,14 +155,27 @@ pub fn Host::stage_stdin(self : Host, bytes : Bytes) -> Unit {
 }
 
 ///|
+pub fn Host::input_path(self : Host, name : String) -> String raise {
+  let path = self.encoding.path(name)
+  if self.sandbox is Some(policy) && !policy.inputs.contains(name) {
+    let message = policy.location +
+      "fatal: cannot add a new file (\{path}) to ARGV in sandbox mode"
+    self.fatal = Some(message)
+    raise Failure(message)
+  }
+  path
+}
+
+///|
 fn Host::open(self : Host, name : String) -> Reader raise {
-  if name == "-" || name == "/dev/stdin" {
+  let path = if name == "-" { name } else { self.input_path(name) }
+  if path == "-" || path == "/dev/stdin" {
     guard self.stdin is Some(reader) else {
       raise Failure("standard input is unavailable during this operation")
     }
     reader
   } else {
-    Reader::new(File(@fs.open(name, mode=ReadOnly)))
+    Reader::new(File(@fs.open(path, mode=ReadOnly)))
   }
 }
 
@@ -128,7 +192,7 @@ pub fn Host::input(self : Host, request : @awk.InputRequest) -> @awk.InputReply 
     }
     Read =>
       match
-        (self.current.unwrap().next() catch {
+        (self.current.unwrap().next(self.encoding) catch {
           err => return Failed(self.diagnostic(err))
         }) {
         Some(text) => Chunk(text)
@@ -159,11 +223,8 @@ pub async fn Host::flush(self : Host) -> Unit {
   self.events = []
   for event in events {
     let (error, text) = event
-    if error {
-      @stdio.stderr.text.write(text)
-    } else {
-      @stdio.stdout.text.write(text)
-    }
+    let stream = if error { @stdio.stderr } else { @stdio.stdout }
+    stream.write(self.encoding.encode(text))
   }
 }
 
@@ -180,6 +241,24 @@ pub fn Host::diagnostic(self : Host, error : Error) -> String {
 
 ///|
 pub fn Host::io(self : Host, request : @awk.IORequest) -> @awk.IOReply {
+  if self.sandbox is Some(policy) {
+    match request {
+      Execute(_) => {
+        self.fatal = Some(
+          policy.location +
+          "fatal: 'system' function not allowed in sandbox mode",
+        )
+        return IOEnd
+      }
+      OpenReader(_, _) | OpenWriter(_, _) | WriteWriter(_, _) => {
+        self.fatal = Some(
+          policy.location + "fatal: redirection not allowed in sandbox mode",
+        )
+        return IOEnd
+      }
+      _ => ()
+    }
+  }
   match request {
     OpenReader(_, true) | OpenWriter(_, "|") | Execute(_) => {
       self.fatal = Some(
@@ -195,7 +274,7 @@ pub fn Host::io(self : Host, request : @awk.IORequest) -> @awk.IOReply {
     }
     ReadReader(name) =>
       match
-        (self.readers[name].next() catch {
+        (self.readers[name].next(self.encoding) catch {
           err => return IOFailed(self.diagnostic(err))
         }) {
         Some(text) => IOData(text)
@@ -203,7 +282,7 @@ pub fn Host::io(self : Host, request : @awk.IORequest) -> @awk.IOReply {
       }
     OpenWriter(name, mode) => {
       self.writers[name] = @fs.open(
-        name,
+        self.encoding.path(name),
         mode=WriteOnly,
         create_mode=if mode == ">>" { OpenOrCreate } else { CreateOrTruncate },
         append=mode == ">>",
@@ -217,7 +296,7 @@ pub fn Host::io(self : Host, request : @awk.IORequest) -> @awk.IOReply {
       IOReady
     }
     WriteWriter(name, text) => {
-      self.writers[name].write(@utf8.encode(text)) catch {
+      self.writers[name].write(self.encoding.encode(text)) catch {
         err => return IOFailed(name + ": " + self.diagnostic(err))
       }
       IOReady

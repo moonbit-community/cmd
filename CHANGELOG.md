@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
+- Development `awk` adds byte mode, script search and includes, `-E` operand handling, sandbox I/O restrictions and GNU option aliases.
 - Development `patch` adds normal diffs, whitespace matching, conditional output, direction controls, CRLF handling, reject formats and empty-file removal.
 - Development `make` adds include paths, early definitions, environment precedence, directory messages, question mode, old-file assumptions and recipe error handling.
 - Development `tree` reads path lists and tab-indented trees, writes XML and output files, and supports custom branches and HTML fragments.

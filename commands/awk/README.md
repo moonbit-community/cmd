@@ -1,12 +1,14 @@
 # awk
 
-Run pattern-action programs over UTF-8 records on Linux, macOS and Windows.
+Run pattern-action programs over UTF-8 text or byte streams on Linux, macOS and Windows.
 
 ## Usage
 
 ```sh
 moonx cli/awk -F : '{ print $1, $3 }' accounts.txt
 moonx cli/awk '{ sum[$1] += $2 } END { for (k in sum) print k, sum[k] }' data.txt
+moonx cli/awk -i helpers -E report.awk data.txt
+moonx cli/awk -b '{ print length($0) }' data.bin
 ```
 
 ## Common options
@@ -19,26 +21,39 @@ moonx cli/awk '{ sum[$1] += $2 } END { for (k in sum) print k, sum[k] }' data.tx
 | `-F VALUE`, `--field-separator VALUE` | Set the field separator. |
 | `-v VALUE`, `--assign VALUE` | Assign a variable before BEGIN. |
 | `-f VALUE`, `--file VALUE` | Read program text from a file. |
+| `-E VALUE`, `--exec VALUE` | Read a program file and treat all remaining arguments as file names. |
+| `-i VALUE`, `--include VALUE` | Include a source file once, searching AWKPATH. |
 | `-e VALUE`, `--source VALUE` | Add a program fragment. |
-| `--csv` | Read quoted CSV records and fields. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-b`, `--characters-as-bytes` | Process strings and input one byte at a time. |
+| `-S`, `--sandbox` | Restrict named input to operands and block file redirection and commands. |
+| `-k`, `--csv` | Read quoted CSV records and fields. |
+| `-h`, `--help` | Show help. |
+| `-V`, `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-BEGIN runs before input and END follows normal completion or an explicit exit.
-Patterns support expressions, EREs and ranges. Actions can update fields,
-call functions, accumulate associative arrays, use printf, or skip records
-and files. Repeated -e and -f fragments run in command-line order. An
-assignment operand applies when that position in ARGV is reached.
+Programs run `BEGIN` before input and `END` after normal completion or an explicit exit.
+`-e`, `-f` and `-i` add sources in order. For an unqualified file name,
+the search checks each directory on `AWKPATH` before trying the `.awk` suffix.
+The default search directory is the current directory. `-i` and standalone
+`@include "file"` directives share one set of included files.
 
-With the default field separator and `LC_ALL=C`, a carriage return after a trailing space is treated as whitespace. For the bytes `a \r\n`, `{print NF}` prints 1. GNU Awk 5.4.1 prints 2.
+An assignment operand applies when the reader reaches it in `ARGV`.
+`-E` ends option processing and treats remaining operands as file names.
+For a file named `x=7`, use `./x=7` with `-E` and CSV, custom record
+separators or main-input `getline`. The interpreter handles assignments
+internally in these modes, so the bare name is rejected.
 
-Ordinary LF records stream from standard input and files. Custom RS, CSV and
-main-input getline and dynamic getline file names use the interpreter's pull reader. This reader consumes
-named files in chunks and buffers standard input. Program text and input must
-be valid UTF-8. The interpreter enforces its record, string and execution
-budgets. Local file redirection supports reading, truncation, append and close.
-Process pipes and system() produce a diagnostic and status 2. Explicit exit
-codes are preserved. Native GNU extensions beyond this profile are unverified.
+- Ordinary LF input streams one record at a time. CSV, custom record separators
+  and main or dynamic `getline` use a reader that buffers standard input.
+- UTF-8 is the default. `-b` processes program text, arguments and data as
+  bytes, including invalid UTF-8 in records. File names must be valid UTF-8.
+- `-S` checks named inputs against the supplied operands when opened. It blocks
+  file redirection, pipes and `system()`. The interpreter sends redirects to
+  `-` and `/dev/stdout` directly to standard output. Script includes still load.
+- Outside sandbox mode, redirection supports local files. Process pipes and
+  `system()` report status 2. Interval expressions are always enabled.
+- The default field separator treats carriage returns as whitespace. Repeated
+  reads of an unset array element print empty strings. See the
+  [compatibility guide](../../docs/compatibility.md) for differences from GNU Awk.

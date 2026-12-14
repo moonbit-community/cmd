@@ -3,7 +3,11 @@
 ///|
 fn command_options(name : String) -> Array[String] {
   match name {
-    "awk" => ["field-separator", "assign", "file", "source", "csv"]
+    "awk" =>
+      [
+        "field-separator", "assign", "file", "exec", "include", "source", "characters-as-bytes",
+        "re-interval", "sandbox", "csv", "awk-option",
+      ]
     "base32" => ["decode", "ignore-garbage", "wrap"]
     "base64" => ["decode", "ignore-garbage", "wrap"]
     "basename" => ["multiple", "suffix", "zero"]

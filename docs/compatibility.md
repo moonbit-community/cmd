@@ -147,7 +147,7 @@ identify the principal refusals and platform differences.
 | [tar](../commands/tar/README.md) | GNU tar create, list, extract and stdout profiles for ustar and gzip, including path stripping, listings to an index file, record padding and concatenated archives with `-i`. During creation, `--hard-dereference` stores a separate payload for each hard-linked name or repeated file operand. | UTF-8 names, regular files and directories, fixed archive metadata, new files only. The maximum archive and record size is 64 MiB. |
 | [zip](../commands/zip/README.md) | Info-ZIP recursion in filesystem order, stdin names, member filters, basename storage, metadata-only previews, modification times, Store and Deflate with Info-ZIP suffix selection, and custom `-T -TT` verification. | Creation requires a new archive and portable relative names. BZip2 and restoration of Unix ownership and permissions remain open. |
 | [unzip](../commands/unzip/README.md) | Info-ZIP member patterns, case folding, exclusions, comments, short and verbose listings, CRC verification and basename extraction. Partial `-p` matches emit the selected data and return 11. | 64 MiB archive and selected payload limits. Extraction supports regular files and directories in a caller-controlled tree. ZIP times use UTC if the system timezone file is unavailable and `TZ` is unset. |
-| [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile for UTF-8 records, fields, EREs, functions, arrays, printf, local getline and file redirection. | Ordinary LF input streams. Custom record separators, CSV and getline with main or dynamic input buffer standard input. Default field splitting treats carriage return as whitespace. Process pipes and system() report status 2. |
+| [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile with UTF-8 and byte input, EREs, functions, CSV, `-E`, `AWKPATH`, `-i`, standalone `@include`, `-W`, local `getline` and file redirection. | See [awk limits](#awk-limits) for the pull reader, sandbox and field behavior. |
 | [base32](../commands/base32/README.md) | RFC 4648 Base32 encoding and decoding; wrapping and garbage filtering. | Uppercase alphabet; decoding retains the whole input. |
 | [base64](../commands/base64/README.md) | Streaming Base64 encoding and decoding; wrapping and garbage filtering. | Standard alphabet and canonical tail bits; malformed padding fails. |
 | [basename](../commands/basename/README.md) | Lexical basename and literal suffix removal; multiple and NUL-separated output. | No filesystem lookup. |
@@ -237,6 +237,23 @@ users. `Directory::Directory(path)` validates and stores one canonical root;
 mapping. Multiple instances may serve concurrently through one or several
 caller-owned listeners, with independent path checks and preserved redirect
 prefixes and queries. CLI arguments and single-directory serving are unchanged.
+
+## Awk limits
+
+Ordinary LF records stream. CSV, custom record separators and main or dynamic
+`getline` can buffer standard input. With `-E` in these modes, write `./x=7`
+to address a file named `x=7`. Bare assignment-shaped names are rejected.
+Byte mode preserves record bytes and uses UTF-8 file names.
+
+`-S` restricts named inputs at open time. GNU checks new names during
+`ARGV` mutation. The interpreter handles `>` with `-` or `/dev/stdout` directly,
+so those redirects still print. File redirection is blocked. Diagnostics can
+omit the exact instruction and record location. Process pipes and `system()`
+are unavailable in both modes.
+
+With default `FS`, `a \r\n` has one field here and two in GNU Awk with
+`LC_ALL=C`. Printing an unset array element twice yields two empty lines.
+The pinned Linux build of GNU Awk prints an empty line followed by `0`.
 
 ## Shared boundaries
 

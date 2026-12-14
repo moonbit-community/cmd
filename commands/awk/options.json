@@ -1,19 +1,29 @@
 {
   "schema": 1,
   "command": "awk",
-  "help": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\nRun a pattern-action program over UTF-8 input. Use - for stdin.\n{{help:field-separator:0}}\n{{help:assign:0}}\n{{help:file:0}}\n{{help:source:0}}\n{{help:csv:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n{{help:field-separator:0}}\n{{help:assign:0}}\n{{help:file:0}}\n{{help:exec:0}}\n{{help:include:0}}\n{{help:source:0}}\n{{help:characters-as-bytes:0}}\n{{help:re-interval:0}}\n{{help:sandbox:0}}\n{{help:csv:0}}\n{{help:awk-option:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "field-separator",
     "assign",
     "file",
+    "exec",
+    "include",
     "source",
-    "csv"
+    "characters-as-bytes",
+    "re-interval",
+    "sandbox",
+    "csv",
+    "awk-option"
   ],
   "readme_options": [
     "field-separator",
     "assign",
     "file",
+    "exec",
+    "include",
     "source",
+    "characters-as-bytes",
+    "sandbox",
     "csv",
     "help",
     "version"
@@ -65,6 +75,36 @@
       ]
     },
     {
+      "name": "exec",
+      "aliases": [
+        "-E",
+        "--exec"
+      ],
+      "value": "required",
+      "description": "Read a program file and treat all remaining arguments as file names.",
+      "short": "E",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -E, --exec FILE  Read a program file and treat all remaining arguments as file names."
+      ]
+    },
+    {
+      "name": "include",
+      "aliases": [
+        "-i",
+        "--include"
+      ],
+      "value": "required",
+      "description": "Include a source file once, searching AWKPATH.",
+      "short": "i",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -i, --include FILE  Include a source file once, searching AWKPATH."
+      ]
+    },
+    {
       "name": "source",
       "aliases": [
         "-e",
@@ -80,43 +120,109 @@
       ]
     },
     {
+      "name": "characters-as-bytes",
+      "aliases": [
+        "-b",
+        "--characters-as-bytes"
+      ],
+      "value": "none",
+      "description": "Process strings and input one byte at a time.",
+      "short": "b",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -b, --characters-as-bytes  Process strings and input one byte at a time."
+      ]
+    },
+    {
+      "name": "re-interval",
+      "aliases": [
+        "-r",
+        "--re-interval"
+      ],
+      "value": "none",
+      "description": "Accept interval expressions in regular expressions (already enabled).",
+      "short": "r",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -r, --re-interval  Accept interval expressions in regular expressions (already enabled)."
+      ]
+    },
+    {
+      "name": "sandbox",
+      "aliases": [
+        "-S",
+        "--sandbox"
+      ],
+      "value": "none",
+      "description": "Restrict named input to operands and block file redirection and commands.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -S, --sandbox  Restrict named input to operands and block file redirection and commands."
+      ]
+    },
+    {
       "name": "csv",
       "aliases": [
+        "-k",
         "--csv"
       ],
       "value": "none",
       "description": "Read quoted CSV records and fields.",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --csv  Read quoted CSV records and fields."
+        "  -k, --csv  Read quoted CSV records and fields."
+      ],
+      "short": "k"
+    },
+    {
+      "name": "awk-option",
+      "aliases": [
+        "-W"
+      ],
+      "value": "required",
+      "description": "Pass a GNU long option by name.",
+      "short": "W",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true,
+      "help_lines": [
+        "  -W OPTION  Pass a GNU long option by name."
       ]
     },
     {
       "name": "help",
       "aliases": [
+        "-h",
         "--help"
       ],
       "value": "none",
       "description": "Show help.",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --help  Show help."
-      ]
+        "  -h, --help  Show help."
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
+        "-V",
         "--version"
       ],
       "value": "none",
       "description": "Show the version.",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  --version  Show the version."
-      ]
+        "  -V, --version  Show the version."
+      ],
+      "short": "V"
     }
   ],
   "tables": [
@@ -127,8 +233,14 @@
         "field-separator",
         "assign",
         "file",
+        "exec",
+        "include",
         "source",
+        "characters-as-bytes",
+        "re-interval",
+        "sandbox",
         "csv",
+        "awk-option",
         "help",
         "version"
       ]
