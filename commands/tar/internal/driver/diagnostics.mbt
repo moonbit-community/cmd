@@ -1,4 +1,11 @@
 ///|
+async fn warn_pattern() -> Unit {
+  @stdio.stderr.text.write(
+    "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
+  )
+}
+
+///|
 fn looks_like_pattern(name : Bytes) -> Bool {
   for i = 0; i < name.length(); {
     match name[i] {

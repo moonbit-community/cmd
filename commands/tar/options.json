@@ -1,11 +1,13 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x [-azO] [-f ARCHIVE] [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:hard-dereference:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n{{help:format:0}}\n{{help:old-archive:0}}\n{{help:old-style:0}}\n{{help:owner:0}}\n{{help:group:0}}\n{{help:mode:0}}\n{{help:mtime:0}}\n{{help:clamp-mtime:0}}\n{{help:auto-compress:0}}\n{{help:no-auto-compress:0}}\n{{help:ignore-failed-read:0}}\n{{help:read-full-records:0}}\n{{help:force-local:0}}\n{{help:touch:0}}\n{{help:no-same-owner:0}}\n{{help:no-same-permissions:0}}\n{{help:no-acls:0}}\n{{help:no-xattrs:0}}\n{{help:no-selinux:0}}\n{{help:usage:0}}\n{{help:warning:0}}\n",
+  "help": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:test-label:0}}\n{{help:label:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:hard-dereference:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n{{help:format:0}}\n{{help:posix:0}}\n{{help:pax-option:0}}\n{{help:old-archive:0}}\n{{help:old-style:0}}\n{{help:owner:0}}\n{{help:group:0}}\n{{help:mode:0}}\n{{help:mtime:0}}\n{{help:clamp-mtime:0}}\n{{help:auto-compress:0}}\n{{help:no-auto-compress:0}}\n{{help:ignore-failed-read:0}}\n{{help:read-full-records:0}}\n{{help:force-local:0}}\n{{help:touch:0}}\n{{help:no-same-owner:0}}\n{{help:no-same-permissions:0}}\n{{help:no-acls:0}}\n{{help:no-xattrs:0}}\n{{help:no-selinux:0}}\n{{help:usage:0}}\n{{help:warning:0}}\n",
   "catalog_options": [
     "create",
     "list",
     "extract",
+    "test-label",
+    "label",
     "file",
     "gzip",
     "to-stdout",
@@ -63,6 +65,8 @@
     "exclude-tag-under",
     "exclude-tag-all",
     "format",
+    "posix",
+    "pax-option",
     "old-archive",
     "old-style",
     "owner",
@@ -131,6 +135,34 @@
         "  -x, --extract, --get  Extract selected members."
       ],
       "parser_spellings": true
+    },
+    {
+      "name": "test-label",
+      "aliases": [
+        "--test-label"
+      ],
+      "value": "none",
+      "description": "Print the volume label or test it against the supplied names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --test-label  Print the volume label or test it against the supplied names."
+      ]
+    },
+    {
+      "name": "label",
+      "aliases": [
+        "-V",
+        "--label"
+      ],
+      "value": "required",
+      "description": "Write a volume label or require a matching label when reading.",
+      "short": "V",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -V, --label=TEXT  Write a volume label or require a matching label when reading."
+      ]
     },
     {
       "name": "file",
@@ -902,12 +934,38 @@
         "--format"
       ],
       "value": "required",
-      "description": "Select ustar, gnu, oldgnu or v7 headers for creation.",
+      "description": "Select gnu (default), oldgnu, ustar, v7, posix or pax headers.",
       "short": "H",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -H, --format=FORMAT  Select ustar, gnu, oldgnu or v7 headers for creation."
+        "  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers."
+      ]
+    },
+    {
+      "name": "posix",
+      "aliases": [
+        "--posix"
+      ],
+      "value": "none",
+      "description": "Create a POSIX (PAX) archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --posix       Create a POSIX (PAX) archive."
+      ]
+    },
+    {
+      "name": "pax-option",
+      "aliases": [
+        "--pax-option"
+      ],
+      "value": "required",
+      "description": "Set comma-separated PAX delete patterns or exthdr.name.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --pax-option=LIST  Set PAX delete=PATTERN or exthdr.name=TEMPLATE."
       ]
     },
     {
@@ -1189,6 +1247,8 @@
         "create",
         "list",
         "extract",
+        "test-label",
+        "label",
         "file",
         "gzip",
         "to-stdout",
@@ -1246,6 +1306,8 @@
         "exclude-tag-under",
         "exclude-tag-all",
         "format",
+        "posix",
+        "pax-option",
         "old-archive",
         "old-style",
         "owner",

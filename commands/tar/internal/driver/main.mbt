@@ -85,31 +85,38 @@ async fn tar(args : ArrayView[String]) -> Unit {
     raise TarUsage("Multiple archive files require '-M' option")
   }
   let path = parsed.last_value("file").unwrap_or("-")
+  let label = parsed.last_value("label")
+  let test_label = mode == "test-label"
   let clamp = parsed.contains("clamp-mtime")
   if clamp && !parsed.contains("mtime") {
     raise TarUsage("--clamp-mtime needs a date specified using --mtime")
   }
   let utc = parsed.contains("utc")
+  let has_operands = !parsed.operands.is_empty() ||
+    parsed.contains("add-file") ||
+    parsed.contains("files-from")
   let verbosity = if utc {
     2
   } else {
     parsed.occurrences.get("verbose").unwrap_or([]).length() +
-    parsed.occurrences.get("list").unwrap_or([]).length()
+    parsed.occurrences.get("list").unwrap_or([]).length() +
+    (if test_label && !has_operands { 1 } else { 0 })
   }
   let block_numbers = parsed.contains("block-number")
   let zone = if verbosity >= 2 { Some(@time_zone.load(utc~)) } else { None }
   let numeric_owner = parsed.contains("numeric-owner")
   let full_time = parsed.contains("full-time")
-  let mtime = header_time(parsed.values("mtime"), verbose=verbosity > 0, utc~)
+  let (mtime, mtime_nanos) = header_time(
+    parsed.values("mtime"),
+    verbose=verbosity > 0,
+    utc~,
+  )
   let start = parsed.last_value("starting-file")
   let same_order = parsed.contains("same-order")
-  let has_operands = !parsed.operands.is_empty() ||
-    parsed.contains("add-file") ||
-    parsed.contains("files-from")
   if occurrence != 0UL && !has_operands {
     raise TarUsage("--occurrence is meaningless without a file list")
   }
-  if mode == "create" {
+  if mode == "create" || test_label {
     let conflict = if occurrence != 0UL {
       Some("--occurrence")
     } else if start is Some(_) {
@@ -120,9 +127,10 @@ async fn tar(args : ArrayView[String]) -> Unit {
       None
     }
     if conflict is Some(option) {
-      raise TarUsage("'" + option + "' cannot be used with '-c'")
+      let operation = if test_label { "--test-label" } else { "-c" }
+      raise TarUsage("'\{option}' cannot be used with '\{operation}'")
     }
-    if !has_operands {
+    if mode == "create" && !has_operands {
       raise TarUsage("Cowardly refusing to create an empty archive")
     }
   }
@@ -179,11 +187,40 @@ async fn tar(args : ArrayView[String]) -> Unit {
       None => (@stdio.stdout : &@io.BinaryWriter)
     }
   }
+  async fn show_volume(
+    listing : &@io.BinaryWriter,
+    volume : @ustar.Volume,
+  ) -> Unit {
+    guard verbosity > 0 else { return }
+    let block = volume.block +
+      (if mode == "extract" && !volume.pax { 1 } else { 0 })
+    let prefix = if block_numbers { "block \{block}: " } else { "" }
+    let name = quoting.name(@utf8.encode(volume.name))
+    if zone is Some(zone) {
+      let time = @time_zone.format(
+        zone.at_unix(volume.mtime),
+        if full_time {
+          "%Y-%m-%d %H:%M:%S"
+        } else {
+          "%Y-%m-%d %H:%M"
+        },
+      )
+      listing.write(
+        @utf8.encode(prefix + "V--------- 0/0               0 " + time + " ") +
+        name +
+        b"--Volume Header--\n",
+      )
+    } else {
+      listing.write(@utf8.encode(prefix) + name + b"\n")
+    }
+  }
   let disk = mode == "extract" && !parsed.contains("to-stdout")
   let archive_read : ArchiveRead = {
     path,
     gzip: parsed.contains("gzip"),
     ignore_zeros: parsed.contains("ignore-zeros"),
+    pax: settings.headers.pax,
+    label,
     same_order,
     occurrence,
     start,
@@ -336,7 +373,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
     let image = @ustar.write(
       collected,
       record_size~,
-      options={ ..settings.headers, mtime, },
+      options={ ..settings.headers, mtime, mtime_nanos, },
+      label?=label.map(name => (name, @env.now().reinterpret_as_int64() / 1000L)),
       clamp?=if clamp { Some(source_times[:]) } else { None },
     )
     let output = if members.fatal is Some(_) {
@@ -352,6 +390,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
     defer (if index is Some(file) { file.close() })
     let listing = listing_writer(index)
     @archivefs.write_archive(path, archive)
+    if label is Some(name) && !(settings.headers.format is Pax) {
+      show_volume(listing, { name, block: 0, mtime: 0L, pax: false, })
+    }
     if verbosity > 0 || !errors.is_empty() {
       let headers = if verbosity > 0 && (zone is Some(_) || block_numbers) {
         @ustar.read(image.bytes)
@@ -379,7 +420,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
           display
         }
         let prefix = if block_numbers {
-          "block \{headers[i].header_block}: "
+          "block \{headers[i].first_block}: "
         } else {
           ""
         }
@@ -433,9 +474,32 @@ async fn tar(args : ArrayView[String]) -> Unit {
   let (selection, records) = archive_read.scan(
     members,
     validate_tail=disk,
+    label_only=test_label,
     block_numbers~,
     omitted_dirs=parsed.contains("show-omitted-dirs"),
   )
+  if test_label {
+    let volume = match records.get(0) {
+      Some(Volume(v)) => {
+        show_volume(listing, v)
+        Some(v)
+      }
+      _ => None
+    }
+    if !members.names.is_empty() &&
+      !(volume is Some(v) && selection.matches_label(v.name)) {
+      if verbosity > 0 {
+        @stdio.stderr.text.write("tar: Archive label mismatch\n")
+      }
+      if members.names.any(item => {
+          item.options.wildcards is Default && looks_like_pattern(item.name)
+        }) {
+        warn_pattern()
+      }
+      raise LabelMismatch
+    }
+    return
+  }
   let show_transformed = parsed.contains("show-transformed-names")
   let skip_existing = parsed.contains("skip-old-files")
   let targets = []
@@ -446,9 +510,24 @@ async fn tar(args : ArrayView[String]) -> Unit {
   }
   let output = targets.iter()
   let mut root = "."
+  let mut pax_volume = None
   for record in records {
     let entry = match record {
-      Selected(entry) => entry
+      Volume(volume) => {
+        if volume.pax {
+          pax_volume = Some(volume)
+        } else {
+          show_volume(listing, volume)
+        }
+        continue
+      }
+      Selected(entry) => {
+        if pax_volume is Some(volume) && entry.first_block != entry.header_block {
+          show_volume(listing, volume)
+          pax_volume = None
+        }
+        entry
+      }
       ReadNames(position) => {
         read_options_through(position, false)
         continue
@@ -539,9 +618,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     missing_names = true
     if warn && looks_like_pattern(name) {
-      @stdio.stderr.text.write(
-        "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n",
-      )
+      warn_pattern()
     }
     @stdio.stderr.write(
       b"tar: " + quoting.name(name, colon=true) + @utf8.encode(reason),
@@ -563,7 +640,11 @@ pub async fn run_main() -> Unit {
       @env.exit(2)
       return
     }
-    TarUsage(msg) =>
+    LabelMismatch => {
+      @env.exit(1)
+      return
+    }
+    TarUsage(msg) | @ustar.InvalidLabel(msg) =>
       msg + "\nTry 'tar --help' or 'tar --usage' for more information."
     TarSyntax(msg) => {
       @stdio.stderr.text.write(

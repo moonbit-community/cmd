@@ -1,6 +1,6 @@
 name = "cli/tar"
 
-version = "0.1.19"
+version = "0.1.20"
 
 readme = "README.md"
 
@@ -12,7 +12,7 @@ keywords = [ "command-line", "moonx", "wasm" ]
 
 preferred_target = "wasm"
 
-description = "Create, list and extract uncompressed or gzip-compressed ustar archives."
+description = "Create, list and extract uncompressed or gzip-compressed tar archives."
 
 import {
   "cli/core@0.11.66",

@@ -171,7 +171,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.19\n",
+      "expected_stdout_text": "tar 0.1.20\n",
       "expected_stderr_text": ""
     },
     {
@@ -307,7 +307,7 @@
       "expected_files": [
         {
           "path": "packed.tgz",
-          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+          "content_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
         }
       ]
     },
@@ -335,7 +335,7 @@
         "file"
       ],
       "expected_stderr_text": "",
-      "expected_stdout_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+      "expected_stdout_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
     },
     {
       "id": "archive-tar-stdin",
@@ -472,7 +472,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select ustar, gnu, oldgnu or v7 headers for creation.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n      --test-label  Print the volume label or test it against the supplied names.\n  -V, --label=TEXT  Write a volume label or require a matching label when reading.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers.\n      --posix       Create a POSIX (PAX) archive.\n      --pax-option=LIST  Set PAX delete=PATTERN or exthdr.name=TEMPLATE.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n",
       "expected_stderr_text": ""
     },
     {
@@ -27909,7 +27909,7 @@
       ],
       "expected_status": 2,
       "expected_stderr_text": "-dash\ntar: missing: Cannot stat: No such file or directory\nfirst\ntar: Exiting with failure status due to previous errors\n",
-      "expected_stdout_sha256": "f6dd21515c5b65ff539a5552301e26b213ccac3dfe6650ca51e82995755f039f"
+      "expected_stdout_sha256": "28b68e33207a3954cdce6c2a373940790387d05be5e235994a8418bf977018d0"
     },
     {
       "id": "tar-create-stream-diagnostics-blocks",
@@ -27950,7 +27950,7 @@
       ],
       "expected_status": 2,
       "expected_stderr_text": "tar: missing: Cannot stat: No such file or directory\nblock 0: first\nblock 2: last\ntar: missing: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
-      "expected_stdout_sha256": "f94e66b17dd25b091ac91c40a2886a2afe4e7f0fa90efd74f392fe762d455929"
+      "expected_stdout_sha256": "fba6cff36d1fe974d3a9c6590437e993e768be3bd9041ed5236a5582d14b43c7"
     },
     {
       "id": "tar-create-stream-diagnostics-empty-and-late",
@@ -27992,7 +27992,7 @@
       ],
       "expected_status": 2,
       "expected_stderr_text": "tar: Substituting `.' for empty member name\ntar: : Cannot stat: No such file or directory\nfirst\ntar: nope: Cannot stat: No such file or directory\nlast\ntar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --no-unquote has no effect\ntar: Exiting with failure status due to previous errors\n",
-      "expected_stdout_sha256": "f94e66b17dd25b091ac91c40a2886a2afe4e7f0fa90efd74f392fe762d455929"
+      "expected_stdout_sha256": "fba6cff36d1fe974d3a9c6590437e993e768be3bd9041ed5236a5582d14b43c7"
     },
     {
       "id": "tar-create-stream-diagnostics-quiet",
@@ -28032,7 +28032,7 @@
       ],
       "expected_status": 2,
       "expected_stderr_text": "tar: nope: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
-      "expected_stdout_sha256": "f94e66b17dd25b091ac91c40a2886a2afe4e7f0fa90efd74f392fe762d455929"
+      "expected_stdout_sha256": "fba6cff36d1fe974d3a9c6590437e993e768be3bd9041ed5236a5582d14b43c7"
     },
     {
       "id": "upstream-tar-quoting-literal-c-list",
@@ -108220,7 +108220,7 @@
       "expected_files": [
         {
           "path": "out.tgz",
-          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+          "content_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
         }
       ]
     },
@@ -108254,7 +108254,7 @@
       "expected_files": [
         {
           "path": "out.tar.gz",
-          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+          "content_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
         }
       ]
     },
@@ -108284,7 +108284,7 @@
       "expected_files": [
         {
           "path": "out.taz",
-          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+          "content_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
         }
       ],
       "coverage": [
@@ -108322,7 +108322,7 @@
       "expected_files": [
         {
           "path": "out.gz",
-          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+          "content_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
         }
       ]
     },
@@ -108359,7 +108359,7 @@
       "expected_files": [
         {
           "path": "out.tgz",
-          "content_hex": "73616d706c650000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030303030363434003030303030303000303030303030300030303030303030303030340030303030303030303030300030303731343300203000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000757374617200303000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000610062ff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          "content_hex": "73616d706c650000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030303030363434003030303030303000303030303030300030303030303030303030340030303030303030303030300030303731303300203000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000757374617220200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000610062ff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
         }
       ]
     },
@@ -108395,7 +108395,7 @@
       "expected_files": [
         {
           "path": "out.tar",
-          "content_hex": "1f8b08000000000000ffedcdb10902511444d1578a258cf8d07abe60a620aed6af6024e67e5c3827b993cd322ed7f3a97e2a49f6ddef26f96e92fed8a9e4b0ed5d6d52133c96fbb855a67cfda151c767010000000000000000b03a2fe397947200280000"
+          "content_hex": "1f8b08000000000000ffedc6b10902411806d1bf942de11317ad6705330571b57e052331f7e0b8f7929939aeb7cbb9fe2a490ebd7f9ae4b749fad7a792e32efb6aa9053ce763dc5bab8d1a757a15000000000000000000abf306c222ec5c00280000"
         }
       ]
     },
@@ -108489,13 +108489,18 @@
       "coverage": [
         "format"
       ],
-      "expected_status": 2,
+      "expected_status": 0,
       "expected_stdout_text": "",
-      "expected_stderr_text": "tar: unsupported archive format: posix\n",
+      "expected_stderr_text": "",
       "expected_files": [
         {
           "path": "out.tar",
-          "exists": false
+          "archive_members": [
+            {
+              "path": "sample",
+              "content_hex": "610062ff"
+            }
+          ]
         }
       ]
     },
@@ -108683,7 +108688,7 @@
         "usage"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: tar -c|-t|-x [-azO] [-f ARCHIVE] [FILE...]\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n",
       "expected_stderr_text": ""
     },
     {
@@ -109054,6 +109059,1511 @@
       "expected_status": 0,
       "expected_stdout_text": "",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-gnu-list",
+      "command": "tar",
+      "args": [
+        "-tvRf",
+        "src.tgz",
+        "--full-time"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd94b4ec3301000d0398a4f9078128fbd8535b9440a0145b4894853097a06b69c9163405454840b3462e1b151e66d5ca55e4c62cda74d9667f945d5777755dbdd43187a628d39ac93d35523159f9f0fd711ad465055a0783cbbed580f4ac1d0f7e3b97d73dfff5337ed903f70887da3e2471ce7efe53f1e57fa92f325a0214358a075167449441a94e67800c7fcafd7ed757366dfd8d41b8e78985dc25bec10444459aafd7fcaffab40f178a4ff4bff5fb064f35fe67f1692ffcb96c6fcaffdf9df96c61a50c811dcc2e7ff64ebbfcc7f2ca4fe2fdbf669b30e97f91ffe5cff4b8764411552ff83eb9ac7e0656dfefcd13f7fd45438f9ff8fc32a760022aa24e63fe3becf7f24bfff39ecc37b7d798e7d97e2371ce73fdfff4fdfff394bd2ff59ecc6dbd82108218488e01dad5ae28e00280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 0: -rw-r--r-- alice/team        3 2024-01-03 00:01:02 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 4: hrw-r--r-- alice/team        0 2024-01-03 00:01:02 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq link to dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 9: lrw-r--r-- alice/team        0 2024-01-03 00:01:02 symlink -> dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 12: -rw-r--r-- alice/team        1 2024-01-03 00:01:02 next\nblock 14: -rw-r--r-- alice/team        3 2024-01-03 00:01:02 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\\347\\225\\214\nblock 18: ** Block of NULs **\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-gnu-match",
+      "command": "tar",
+      "args": [
+        "-xOf",
+        "src.tgz",
+        "--occurrence=1",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd94b4ec3301000d0398a4f9078128fbd8535b9440a0145b4894853097a06b69c9163405454840b3462e1b151e66d5ca55e4c62cda74d9667f945d5777755dbdd43187a628d39ac93d35523159f9f0fd711ad465055a0783cbbed580f4ac1d0f7e3b97d73dfff5337ed903f70887da3e2471ce7efe53f1e57fa92f325a0214358a075167449441a94e67800c7fcafd7ed757366dfd8d41b8e78985dc25bec10444459aafd7fcaffab40f178a4ff4bff5fb064f35fe67f1692ffcb96c6fcaffdf9df96c61a50c811dcc2e7ff64ebbfcc7f2ca4fe2fdbf669b30e97f91ffe5cff4b8764411552ff83eb9ac7e0656dfefcd13f7fd45438f9ff8fc32a760022aa24e63fe3becf7f24bfff39ecc37b7d798e7d97e2371ce73fdfff4fdfff394bd2ff59ecc6dbd82108218488e01dad5ae28e00280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_hex": "4100ff",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-oldgnu-list",
+      "command": "tar",
+      "args": [
+        "-tvRf",
+        "src.tgz",
+        "--full-time"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd95d4e84301007f01ea527800efd7ad567b9042a1ae22e44964dd433f8ea193d8692356bac1fbbd1a4d31afebf9712e061a0cc7480a22cca937ae8afebaebf1171a899336637ce3e8f8a6cf5bebddb4fe4140959478a27b0dd4ccd28a51887613a74deb1e3ffd4653796b71c525f287c8b61fec3fca7fd683fe4bc1664acb15491f34e286db5f3422a8e1bb0cfff66d55db407ce9bda66cd110fb353f1923a0448a8c875fd57429e458a2780f51febff82659bffe8ff5920ff972d8ffe5f85fdbfd37a7e2590c4f1702ebcffcfb6fea3ff6381fabf6c9bfbf52a5ee6bff975fdd79eac13b242fd8fae6fefa297b5e3f34fe1fc93b215beffb1384f1d00249545ff67fcd7fecfe2fd9fc3437ccf4f8fa9af127ec230ff7ff8ffe73529acff1cb6d355ea10000020815744174dd200280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 0: -rw-r--r-- alice/team        3 2024-01-03 00:01:02 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 4: hrw-r--r-- alice/team        0 2024-01-03 00:01:02 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq link to dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 9: lrw-r--r-- alice/team        0 2024-01-03 00:01:02 symlink -> dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 12: -rw-r--r-- alice/team        1 2024-01-03 00:01:02 next\nblock 14: -rw-r--r-- alice/team        3 2024-01-03 00:01:02 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\\347\\225\\214\nblock 18: ** Block of NULs **\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-oldgnu-match",
+      "command": "tar",
+      "args": [
+        "-xOf",
+        "src.tgz",
+        "--occurrence=1",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd95d4e84301007f01ea527800efd7ad567b9042a1ae22e44964dd433f8ea193d8692356bac1fbbd1a4d31afebf9712e061a0cc7480a22cca937ae8afebaebf1171a899336637ce3e8f8a6cf5bebddb4fe4140959478a27b0dd4ccd28a51887613a74deb1e3ffd4653796b71c525f287c8b61fec3fca7fd683fe4bc1664acb15491f34e286db5f3422a8e1bb0cfff66d55db407ce9bda66cd110fb353f1923a0448a8c875fd57429e458a2780f51febff82659bffe8ff5920ff972d8ffe5f85fdbfd37a7e2590c4f1702ebcffcfb6fea3ff6381fabf6c9bfbf52a5ee6bff975fdd79eac13b242fd8fae6fefa297b5e3f34fe1fc93b215beffb1384f1d00249545ff67fcd7fecfe2fd9fc3437ccf4f8fa9af127ec230ff7ff8ffe73529acff1cb6d355ea10000020815744174dd200280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_hex": "4100ff",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-posix-list",
+      "command": "tar",
+      "args": [
+        "-tvRf",
+        "src.tgz",
+        "--full-time"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed994d4ec3301085bdee297c82d6e3df76d1053b965cc13441443415b4a95438035bcec831c0a51435a920aa148f433bdfc6911cc9a38ce7bdb19315cbd18ddf5ce73ecb97abd1530c44c06acdc48ee62894900cb4d1062458679950ca28c5f88621b05e557e1942c158ab870018fee8abfb6916364294ec371948c3cbaa28f32938a1a50e7b430ec31ed003e9b8ff9e983869dc58e9214837515f53b3a329986ca7527fc1ff0d46da6bf50ffbd1fcd47f508046fd1b0b8271949adcd7bf9f17b3fc8ff7aadc9718f12073c53e5287402424eb81ff6b0747feaf25f93f06c144f9bc583c20f700d476f4847ef8bfa8d7bf55466ac60123b80bf7ffe1a1faaf9ecbad1674bd46fbf9cfd6f30fe0a420fdc72091fe9f28c6e3dfc5589d9118272052c9d73859ff950b0f8c4bd2ffe8d4f47f916faa086bb4e97f90fba6fe4b20fd47a13b213ea7aef8728854f235daf5bf71fe0761aca3fb3f0c6e53074024a5e6ff2f7168f37fe95cf3fe1fc29190fc1f81d06aed2ee222e5fe90f7b7d70e0f7ed46f740146dadbfdbff9ffcf3920ff47615ddda50e8120088248c0273291d8dd00280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 2: -rw-r--r-- alice/team        3 2024-01-03 00:01:02.0304 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 6: hrw-r--r-- alice/team        0 2024-01-03 00:01:02.0304 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq link to dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 9: lrw-r--r-- alice/team        0 2024-01-03 00:01:02.0304 symlink -> dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nblock 12: -rw-r--r-- alice/team        1 2024-01-03 00:01:02.0304 next\nblock 16: -rw-r--r-- alice/team        3 2024-01-03 00:01:02.0304 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\\347\\225\\214\nblock 18: ** Block of NULs **\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-posix-match",
+      "command": "tar",
+      "args": [
+        "-xOf",
+        "src.tgz",
+        "--occurrence=1",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed994d4ec3301085bdee297c82d6e3df76d1053b965cc13441443415b4a95438035bcec831c0a51435a920aa148f433bdfc6911cc9a38ce7bdb19315cbd18ddf5ce73ecb97abd1530c44c06acdc48ee62894900cb4d1062458679950ca28c5f88621b05e557e1942c158ab870018fee8abfb6916364294ec371948c3cbaa28f32938a1a50e7b430ec31ed003e9b8ff9e983869dc58e9214837515f53b3a329986ca7527fc1ff0d46da6bf50ffbd1fcd47f508046fd1b0b8271949adcd7bf9f17b3fc8ff7aadc9718f12073c53e5287402424eb81ff6b0747feaf25f93f06c144f9bc583c20f700d476f4847ef8bfa8d7bf55466ac60123b80bf7ffe1a1faaf9ecbad1674bd46fbf9cfd6f30fe0a420fdc72091fe9f28c6e3dfc5589d9118272052c9d73859ff950b0f8c4bd2ffe8d4f47f916faa086bb4e97f90fba6fe4b20fd47a13b213ea7aef8728854f235daf5bf71fe0761aca3fb3f0c6e53074024a5e6ff2f7168f37fe95cf3fe1fc29190fc1f81d06aed2ee222e5fe90f7b7d70e0f7ed46f740146dadbfdbff9ffcf3920ff47615ddda50e8120088248c0273291d8dd00280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_hex": "4100ff",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-pax-strip",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "src.tgz",
+        "--strip-components=1",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed954d0e82301046bbe6149c003afda1b060e1cea557a842220b8d424db8bd168c89400c6e680dcedbb4e93499a6edcb575475bcd3edb6d4455937f17509a8251182d027e39132c55f73212410cab9a409095be2805b63746ddbbbe8f58300c8f0a2cd312fec4758e4f5c704908627539dca9c712123603c602ad4fd0aa84c31a9522eecbacab8e84a874909b2aee4fbea56818b67effd4f3efb4fe9c4ff4459ff9d38f9e7fe6fc8ddf711108f44efe97f2e5bb3408fb9fc07a043ff014048cc7f177c1bc62986f12a5948f901f3f90f43ffed6e2931ff5db0f77d00044110c40b0fb15d684200140000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+          "content_hex": "4100ff"
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-pax-delete-path",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "src.tgz",
+        "--pax-option=delete=path"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed954d0e82301046bbe6149c003afda1b060e1cea557a842220b8d424db8bd168c89400c6e680dcedbb4e93499a6edcb575475bcd3edb6d4455937f17509a8251182d027e39132c55f73212410cab9a409095be2805b63746ddbbbe8f58300c8f0a2cd312fec4758e4f5c704908627539dca9c712123603c602ad4fd0aa84c31a9522eecbacab8e84a874909b2aee4fbea56818b67effd4f3efb4fe9c4ff4459ff9d38f9e7fe6fc8ddf711108f44efe97f2e5bb3408fb9fc07a043ff014048cc7f177c1bc62986f12a5948f901f3f90f43ffed6e2931ff5db0f77d00044110c40b0fb15d684200140000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nnext\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-pax-delete-time",
+      "command": "tar",
+      "args": [
+        "--pax-option=delete=mt*",
+        "--full-time",
+        "-tvf",
+        "src.tgz"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed954d0e82301046bbe6149c003afda1b060e1cea557a842220b8d424db8bd168c89400c6e680dcedbb4e93499a6edcb575475bcd3edb6d4455937f17509a8251182d027e39132c55f73212410cab9a409095be2805b63746ddbbbe8f58300c8f0a2cd312fec4758e4f5c704908627539dca9c712123603c602ad4fd0aa84c31a9522eecbacab8e84a874909b2aee4fbea56818b67effd4f3efb4fe9c4ff4459ff9d38f9e7fe6fc8ddf711108f44efe97f2e5bb3408fb9fc07a043ff014048cc7f177c1bc62986f12a5948f901f3f90f43ffed6e2931ff5db0f77d00044110c40b0fb15d684200140000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-rw-r-- 0/0               3 1970-01-01 00:39:05 dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n-rw-rw-r-- 0/0               1 1970-01-01 00:39:05 next\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-pax-global",
+      "command": "tar",
+      "args": [
+        "--full-time",
+        "-tvRf",
+        "src.tgz"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed93b10e823010863bf3147d02b82bbd1e0cce3afa0a55d098881a8184c7b7c8a0c8e062c5c47ecbdfe686fb73c99734d525591ecf1b7b5c95b688517c1e7018adefe9784d00028194023313921280088a84dc7be832a1ad1b7b7555beb1eb074123abe650950b0488414548727fb2eeefceb2db45b96c0fc54267d1dc3d037e8893b5ed7af3cb6b9d9ccaaef1b0e3adffc63cde70f71f752a64e7a1cb843ff75fb1b483ff9cb322ce521da3caf254476eb49d8c30ef4773b70e7c0a4fca8f18141ffc67437d22d393ff8063ffc1b013527ec5c93ff77f33778140201008ccc20d34d8c40300100000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 4: -rw-rw-r-- 48/staff          1 1970-01-01 00:01:40.02 next\nblock 6: ** Block of NULs **\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ext-bad-key",
+      "command": "tar",
+      "args": [
+        "--pax-option=missing",
+        "-cf",
+        "out.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Keyword missing is unknown or not yet implemented\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-protected",
+      "command": "tar",
+      "args": [
+        "--pax-option=delete=GNU.sparse.*",
+        "-cf",
+        "out.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Pattern 'GNU.sparse.*' cannot be used\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-conflict",
+      "command": "tar",
+      "args": [
+        "--format=gnu",
+        "--pax-option=delete=atime",
+        "-cf",
+        "out.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: --pax-option can be used only on POSIX archives\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-default",
+      "command": "tar",
+      "args": [
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "-cf",
+        "out.tar",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "././@LongLink",
+              "link": "",
+              "typeflag": "L",
+              "size": 106,
+              "content_hex": "6469722f717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717100"
+            },
+            {
+              "path": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            },
+            {
+              "path": "././@LongLink",
+              "link": "",
+              "typeflag": "K",
+              "size": 106,
+              "content_hex": "6469722f717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717100"
+            },
+            {
+              "path": "././@LongLink",
+              "link": "",
+              "typeflag": "L",
+              "size": 106,
+              "content_hex": "6469722f717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717100"
+            },
+            {
+              "path": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "typeflag": "1",
+              "size": 0,
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-oldgnu",
+      "command": "tar",
+      "args": [
+        "-Holdgnu",
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "-cf",
+        "out.tar",
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "format"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "././@LongLink",
+              "link": "",
+              "typeflag": "L",
+              "size": 101,
+              "content_hex": "7171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717100"
+            },
+            {
+              "path": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            },
+            {
+              "path": "././@LongLink",
+              "link": "",
+              "typeflag": "K",
+              "size": 101,
+              "content_hex": "7171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717100"
+            },
+            {
+              "path": "././@LongLink",
+              "link": "",
+              "typeflag": "L",
+              "size": 101,
+              "content_hex": "7171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717100"
+            },
+            {
+              "path": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "typeflag": "1",
+              "size": 0,
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-gnu",
+      "command": "tar",
+      "args": [
+        "-Hgnu",
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "-cf",
+        "out.tar",
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "format"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-posix",
+      "command": "tar",
+      "args": [
+        "--posix",
+        "--pax-option=delete=atime,delete=ctime",
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "-cf",
+        "out.tar",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+        "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      ],
+      "files": [
+        {
+          "path": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "posix",
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "dir/PaxHeaders/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "",
+              "typeflag": "x",
+              "size": 115,
+              "content_hex": "31313520706174683d6469722f71717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171710a"
+            },
+            {
+              "path": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            },
+            {
+              "path": "dir/PaxHeaders/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "",
+              "typeflag": "x",
+              "size": 234,
+              "content_hex": "313139206c696e6b706174683d6469722f71717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171710a31313520706174683d6469722f71717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171710a"
+            },
+            {
+              "path": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "link": "dir/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+              "typeflag": "1",
+              "size": 0,
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-template",
+      "command": "tar",
+      "args": [
+        "--pax-option=delete=atime,delete=ctime",
+        "--pax-option=exthdr.name=%d/Meta/%f",
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "--mtime=@1.00001",
+        "-cf",
+        "out.tar",
+        "dir/b"
+      ],
+      "files": [
+        {
+          "path": "dir/b",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "dir/Meta/b",
+              "link": "",
+              "typeflag": "x",
+              "size": 17,
+              "content_hex": "3137206d74696d653d312e30303030310a"
+            },
+            {
+              "path": "dir/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-pax",
+      "command": "tar",
+      "args": [
+        "-Hpax",
+        "--pax-option=delete=atime,delete=ctime",
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "--mtime=@3.14",
+        "-cf",
+        "out.tar",
+        "ab"
+      ],
+      "files": [
+        {
+          "path": "ab",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "format",
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "./PaxHeaders/ab",
+              "link": "",
+              "typeflag": "x",
+              "size": 14,
+              "content_hex": "3134206d74696d653d332e31340a"
+            },
+            {
+              "path": "ab",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ext-create-delete-mtime",
+      "command": "tar",
+      "args": [
+        "--posix",
+        "--pax-option=delete=atime,delete=ctime",
+        "--pax-option=delete=mtime",
+        "--owner=alice:12",
+        "--group=team:13",
+        "--mode=0644",
+        "--mtime=@1",
+        "-b1",
+        "--mtime=@3.14",
+        "-cf",
+        "out.tar",
+        "abc"
+      ],
+      "files": [
+        {
+          "path": "abc",
+          "content_hex": "610062ff",
+          "mtime": "202403091600.00"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "posix",
+        "pax-option"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "abc",
+              "link": "",
+              "typeflag": "0",
+              "size": 4,
+              "content_hex": "610062ff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-label-show",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "documents\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-matching",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz",
+        "other",
+        "documents"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-mismatch",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz",
+        "-v",
+        "bad"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 1,
+      "expected_stdout_text": "documents\n",
+      "expected_stderr_text": "tar: Archive label mismatch\n"
+    },
+    {
+      "id": "upstream-tar-label-wildcard",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz",
+        "--wildcards",
+        "doc*"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed95c16a032110863de7297c027746476d0e39a7a7d04b1fc06ca404dc6ec89a92c78f1b1aca26d052a82650bfcb2823f8cbf06113bb5db30cfdda8567ef3602d9df03094374ae89eb0aa00c43adc05aab4d5a03221030fe9621cb0d8721ba7d8a52e2ae0744015fae5ec5471f0e9d17c1ad7d586cfa366ddee330bb77ba4a6e44f3e28ea3f97e3f342ecf1d3ff98f681992268d128d1dfd07d292f1639e3853feb9ff52f32e6e3bbf400b24290d4a0a50403369b9fb6cccadd44f485218a5e6eadc6a6f5ad28cad7b3fa7f24b32293f61e23f5eaafefaff01affd07858c1771f2e2bf0bdbd67f732e7ad795c8539812f3af542a95cae37102d063891100100000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-implicit",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz",
+        "doc*"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Pattern matching characters used in file names\ntar: Use --wildcards to enable pattern matching, or --no-wildcards to suppress this warning\n"
+    },
+    {
+      "id": "upstream-tar-label-empty",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b080000000000000363601805a360148c5400002eafb5ef00040000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-absent",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz",
+        "anything"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b08000000000000034b64a03d300002333313306d6e660aa20dcd4d0dc07c083064303435363037373735333663303034303331615030a083db184a8b4b128b141418ca33f34a528b70ab23243f4441e2403b60148c8251300a46c180000052f0ede400080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-require",
+      "command": "tar",
+      "args": [
+        "-tRf",
+        "src.tgz",
+        "-Vdo*",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 0: documents\nblock 1: a\nblock 3: ** Block of NULs **\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-require-pax",
+      "command": "tar",
+      "args": [
+        "-tRf",
+        "src.tgz",
+        "--label=doc*"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed95c16a032110863de7297c027746476d0e39a7a7d04b1fc06ca404dc6ec89a92c78f1b1aca26d052a82650bfcb2823f8cbf06113bb5db30cfdda8567ef3602d9df03094374ae89eb0aa00c43adc05aab4d5a03221030fe9621cb0d8721ba7d8a52e2ae0744015fae5ec5471f0e9d17c1ad7d586cfa366ddee330bb77ba4a6e44f3e28ea3f97e3f342ecf1d3ff98f681992268d128d1dfd07d292f1639e3853feb9ff52f32e6e3bbf400b24290d4a0a50403369b9fb6cccadd44f485218a5e6eadc6a6f5ad28cad7b3fa7f24b32293f61e23f5eaafefaff01affd07858c1771f2e2bf0bdbd67f732e7ad795c8539812f3af542a95cae37102d063891100100000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 0: documents\nblock 4: a\nblock 6: ** Block of NULs **\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-disk-wrong",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "src.tgz",
+        "--label=wrong"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Volume 'documents' does not match 'wrong'\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-label-disk",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "src.tgz",
+        "-Vdocuments"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a",
+          "content_hex": "61"
+        },
+        {
+          "path": "documents",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-label-not-labeled",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "src.tgz",
+        "-V*"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b08000000000000034b64a03d300002333313306d6e660aa20dcd4d0dc07c083064303435363037373735333663303034303331615030a083db184a8b4b128b141418ca33f34a528b70ab23243f4441e2403b60148c8251300a46c180000052f0ede400080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Archive not labeled to match '*'\ntar: Error is not recoverable: exiting now\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-label-pax-name",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd34b0ac2301006e0ac3d454e90ce90d7ca755db9f300a90d22a48db4a95edf58118a226e6cac906f3313129881f017a13915a5f395711b6b6a86e4fb2052428c357aae005c11941cb4d652c51e104100a18719767931f4c174719514b31688032db73b76f66e682c73a6b26e5dfb7d3cb4a15ffd7abb6c6e26c18c31ffea9e7fade4ada29693fc034e7a1df30f8a23a14932f9c8ffe5d806dbbd7ff7e9fe4fa5f8ff2ccbb26c79ae852b5430000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "documents\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-conflict",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "src.tgz",
+        "--test-label"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-label-ordered",
+      "command": "tar",
+      "args": [
+        "--test-label",
+        "-f",
+        "src.tgz",
+        "--same-order",
+        "documents"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003edd2490a80300c05d01ca547486cd3dec47da95d080ea0f5fe0ec5adcb2898b7f9040afd907473dac63c9515de456c3184c0de7a40b4cc0d98f6e54e7f1005fec08377ee4aa43bb9661d801c3ba6867c38f77f5c028141816eb0ad252ec6401cfa941fde951c47893ec224f6af9452ea7b76a29128f3000a0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "test-label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: '--same-order' cannot be used with '--test-label'\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-label-gnu-create",
+      "command": "tar",
+      "args": [
+        "-cRvf",
+        "out.tar",
+        "-Vdocuments",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 0: documents\nblock 1: a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-posix-create",
+      "command": "tar",
+      "args": [
+        "--posix",
+        "-cRvf",
+        "out.tar",
+        "--label=documents",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "block 2: a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-label-length",
+      "command": "tar",
+      "args": [
+        "-cf",
+        "out.tar",
+        "--label=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: Volume label is too long (limit is 99 bytes)\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-label-format",
+      "command": "tar",
+      "args": [
+        "-Hustar",
+        "-cf",
+        "out.tar",
+        "-Vbad",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "label"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: GNU features wanted on incompatible archive format\nTry 'tar --help' or 'tar --usage' for more information.\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-pax-unsafe-path",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "src.tgz"
+      ],
+      "files": [
+        {
+          "path": "src.tgz",
+          "content_hex": "1f8b0800000000000003ed934d0e82301046bbe6143d41e9f41716ec5d7a858a4d6401215022c7b7403441627421a049df663af99acccce291f868fa833567dbb471657b87be0ff52821c6ea79ae14987cbc7d872800708570bfc22e0bbad699c68fdf62d60f021c97ae286d0644464c6333353ad54cea840b022c49b918a27c11413a4490e0dab84b46486cdbdcd436dafba8c0c7aca4fc8cd17f35f9afd5e83a6849e7cecffde70a10dec4c9bbffd7a272b679fdef5dfea79cf65e2010080402bb70032acd9966000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: invalid archive member: ../escape\n",
+      "expected_files": [
+        {
+          "path": "next",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-pax-unsupported-assignment",
+      "command": "tar",
+      "args": [
+        "--pax-option=path:=other",
+        "-cf",
+        "out.tar",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "coverage": [
+        "pax-option"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: unsupported PAX option: path:=other\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
     }
   ]
 }

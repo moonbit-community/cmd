@@ -6,6 +6,9 @@ Create, list and extract uncompressed or gzip-compressed tar archives.
 
 ```sh
 moonx cli/tar -czf files.tar.gz documents
+moonx cli/tar --posix --pax-option=delete=atime,delete=ctime -cf files.tar documents
+moonx cli/tar -cf backup.tar --label=backup-2026 documents
+moonx cli/tar --test-label --wildcards -f backup.tar 'backup-*'
 moonx cli/tar -caf source.tgz --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 src
 moonx cli/tar -c documents | moonx cli/tar -t
 moonx cli/tar -tf files.tar
@@ -24,6 +27,8 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `-c`, `--create` | Create an archive. |
 | `-t`, `--list` | List member names. |
 | `-x`, `--extract`, `--get` | Extract selected members. |
+| `--test-label` | Print the volume label or test it against the supplied names. |
+| `-V VALUE`, `--label VALUE` | Write a volume label or require a matching label when reading. |
 | `-f VALUE`, `--file VALUE` | Use ARCHIVE or - for a standard stream. The default is -. |
 | `-z`, `--gzip`, `--gunzip`, `--ungzip` | Use gzip compression. |
 | `-O`, `--to-stdout` | Extract file contents to stdout. |
@@ -80,7 +85,9 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--exclude-tag VALUE` | Keep only the directory and the named marker. |
 | `--exclude-tag-under VALUE` | Keep a directory containing FILE and omit its contents. |
 | `--exclude-tag-all VALUE` | Omit directories containing FILE. |
-| `-H VALUE`, `--format VALUE` | Select ustar, gnu, oldgnu or v7 headers for creation. |
+| `-H VALUE`, `--format VALUE` | Select gnu (default), oldgnu, ustar, v7, posix or pax headers. |
+| `--posix` | Create a POSIX (PAX) archive. |
+| `--pax-option VALUE` | Set comma-separated PAX delete patterns or exthdr.name. |
 | `--old-archive`, `--portability` | Create a V7 archive. |
 | `-o` | Create a V7 archive or extract without restoring ownership. |
 | `--owner VALUE` | Set the stored user by ID or NAME:ID. |
@@ -110,7 +117,18 @@ Without `-f`, creation writes to stdout and listing or extraction reads stdin.
 select gzip by output suffix. `--no-auto-compress` cancels suffix selection
 and leaves explicit `-z` in effect.
 
-Creation defaults to ustar, modes `0644` for files and `0755` for directories,
+Creation defaults to GNU headers. Use `-H ustar` for the previous format or
+`--posix` for PAX headers. GNU and PAX store long names and link targets.
+PAX preserves fractional `--mtime` values. Use `--pax-option=delete=PATTERN`
+to drop matching fields or `--pax-option=exthdr.name=%d/Meta/%f` to name
+per-file extension headers. Access and change times are omitted.
+
+`-V TEXT` writes a volume label during creation. When listing or extracting,
+`-V PATTERN` requires a matching label. With no names, `--test-label` prints
+the label if present. With names it returns 0 on any match and 1 otherwise.
+Use `--wildcards` to match patterns in those names.
+
+Creation uses modes `0644` for files and `0755` for directories,
 numeric IDs zero and the Unix epoch. Use `--mode=u=rwX,go=rX` to set modes
 relative to these defaults. `--owner=build:1000` and `--group=team:1001`
 set both names and IDs. `--numeric-owner` omits names.
@@ -163,6 +181,6 @@ Member operands match the original archive names. `--strip-components=N` removes
 
 The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 
-Archives use UTF-8 names and octal fields. GNU and V7 output supports short names. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse, linked and extended-header members cannot be extracted. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
+Archives use UTF-8 names and octal fields. V7 output requires names under 100 bytes. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse members and links cannot be extracted to disk. GNU and PAX long names follow the same destination checks as other names. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 
 See the [tar compatibility limits](../../docs/compatibility.md#tar-archive-limits).

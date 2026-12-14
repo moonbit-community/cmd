@@ -3,6 +3,8 @@ priv struct ArchiveRead {
   path : String
   gzip : Bool
   ignore_zeros : Bool
+  pax : @ustar.PaxOptions
+  label : String?
   same_order : Bool
   occurrence : UInt64
   start : String?
@@ -44,6 +46,7 @@ async fn ArchiveRead::scan(
   block_numbers~ : Bool = false,
   omitted_dirs~ : Bool = false,
   until_next_name~ : Bool = false,
+  label_only~ : Bool = false,
 ) -> (@ustar.Selection, Array[@ustar.Record]) {
   let selection = @ustar.Selection::new(
     members.names,
@@ -58,6 +61,8 @@ async fn ArchiveRead::scan(
   @ustar.scan(
     self.data(),
     ignore_zeros=self.ignore_zeros,
+    pax=self.pax,
+    label_only~,
     selection~,
     validate_tail~,
     block_numbers~,
@@ -69,6 +74,18 @@ async fn ArchiveRead::scan(
     },
     record => records.push(record),
   )
+  if self.label is Some(pattern) {
+    guard records.get(0) is Some(Volume(volume)) && volume.block == 0 else {
+      raise @archivefs.ArchiveError(
+        "Archive not labeled to match '\{pattern}'\ntar: Error is not recoverable: exiting now",
+      )
+    }
+    guard @fswalk.Glob::compile(pattern, match_slash=true).matches(volume.name) else {
+      raise @archivefs.ArchiveError(
+        "Volume '\{volume.name}' does not match '\{pattern}'\ntar: Error is not recoverable: exiting now",
+      )
+    }
+  }
   (selection, records)
 }
 

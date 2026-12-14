@@ -44,3 +44,87 @@ test "a ustar hard-link header names its first member and has no data blocks" {
   assert_eq(archive[1024 + 157:1024 + 159], b"a\x00")
   assert_eq(archive[1024 + 124:1024 + 136], b"00000000000\x00")
 }
+
+///|
+test "extended names span blocks and override incomplete UTF-8 in fallback fields" {
+  let name = "x".repeat(99) + "界".repeat(350) + "\n="
+  for format in [@ustar.Gnu, OldGnu, Pax] {
+    let archive = @ustar.write(
+        [
+          { name, content: Regular(b"ab"), },
+          { name: "alias", content: HardLink(name), },
+          { name: "tail", content: Directory, },
+        ],
+        options={ ..@ustar.defaults, format, },
+      ).bytes
+    let rows = @ustar.read(archive)
+    assert_eq(rows.map(row => row.name), [name, "alias", "tail"])
+    guard rows[1].content is HardLink(target) else { fail("expected a link") }
+    assert_eq(target, name)
+    assert_true(rows[2].content is Directory)
+  }
+}
+
+///|
+test "PAX size determines the payload view and expires after one member" {
+  let archive = @ustar.write(
+      [
+        { name: "é", content: Regular(b"abcd"), },
+        { name: "b", content: Regular(b"tail"), },
+      ],
+      options={ ..@ustar.defaults, format: Pax, },
+    ).bytes
+  // Replace the eleven-byte path record without changing the header or padding.
+  let input = archive[:512].to_owned() +
+    b"11 size=03\n" +
+    archive[523:].to_owned()
+  let rows = @ustar.read(input)
+  guard rows[0].content is Regular(first) && rows[1].content is Regular(second) else {
+    fail("expected regular files")
+  }
+  assert_eq(first, b"abc")
+  assert_eq(second, b"tail")
+}
+
+///|
+test "malformed or dangling extensions cannot expose the fallback member" {
+  let archive = @ustar.write([{ name: "é", content: Regular(b"a"), }], options={
+      ..@ustar.defaults,
+      format: Pax,
+    }).bytes
+  for
+    bad in [
+      b"00 path=ok\n", b"12 path=ok\n", b"11 path=ok!", b"11 path=\x00x\n", b"11 size=-1\n",
+    ] {
+    let input = archive[:512].to_owned() + bad + archive[523:].to_owned()
+    try @ustar.read(input) catch {
+      _ => ()
+    } noraise {
+      _ => fail("accepted malformed PAX record")
+    }
+  }
+  try @ustar.read(archive[:1024].to_owned() + Bytes::make(1024, 0)) catch {
+    _ => ()
+  } noraise {
+    _ => fail("accepted dangling PAX header")
+  }
+}
+
+///|
+test "volume headers stay separate from extractable files" {
+  for format in [@ustar.Gnu, OldGnu, Pax] {
+    let archive = @ustar.write(
+        [{ name: "a", content: Regular(b"data"), }],
+        options={ ..@ustar.defaults, format, },
+        label=("archive", 123L),
+      ).bytes
+    let names = []
+    @ustar.scan(archive, record => {
+      if record is Volume(label) {
+        names.push(label.name)
+      }
+    })
+    assert_eq(names, ["archive"])
+    assert_eq(@ustar.read(archive).map(row => row.name), ["a"])
+  }
+}

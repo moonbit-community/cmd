@@ -2,6 +2,7 @@
 priv suberror TarUsage {
   TarUsage(String)
   TarSyntax(String)
+  LabelMismatch
   TarBytes(Bytes)
 }
 
@@ -94,7 +95,13 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let numeric = parsed.contains("numeric-owner")
   let mut operation = None
   let mut old_files = None
-  let mut format = "ustar"
+  let mut format : @ustar.Format = if parsed.contains("pax-option") {
+    Pax
+  } else {
+    Gnu
+  }
+  let pax_options = parsed.values("pax-option").iter()
+  let mut pax : @ustar.PaxOptions = { ..@ustar.defaults.pax, delete: [], }
   let mut headers = @ustar.defaults
   let factors = parsed.values("blocking-factor").iter()
   let sizes = parsed.values("record-size").iter()
@@ -117,7 +124,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
     match option {
       "verbose" => warnings = { ..warnings, existing_file: true, }
       "warning" => warnings = warnings.change(warning_values.next().unwrap())
-      "create" | "list" | "extract" => {
+      "create" | "list" | "extract" | "test-label" => {
         if operation is Some(previous) && previous != option {
           raise TarUsage(
             "You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option",
@@ -132,12 +139,19 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
         old_files = Some(option)
       }
       "format" => {
-        format = formats.next().unwrap()
-        guard format is ("v7" | "gnu" | "oldgnu" | "ustar" | "pax" | "posix") else {
-          raise TarUsage(format + ": Invalid archive format")
+        let value = formats.next().unwrap()
+        format = match value {
+          "gnu" => Gnu
+          "oldgnu" => OldGnu
+          "v7" => V7
+          "ustar" => Ustar
+          "pax" | "posix" => Pax
+          _ => raise TarUsage(value + ": Invalid archive format")
         }
       }
-      "old-archive" => format = "v7"
+      "posix" => format = Pax
+      "pax-option" => pax = pax_options_for(pax, pax_options.next().unwrap())
+      "old-archive" => format = V7
       "owner" =>
         headers = {
           ..headers,
@@ -239,16 +253,14 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
     }
   }
   if operation == Some("create") {
-    let format : @ustar.Format = match format {
-      _ if parsed.contains("old-style") => V7
-      "v7" => V7
-      "gnu" | "oldgnu" => Gnu
-      "ustar" => Ustar
-      _ =>
-        raise @archivefs.ArchiveError("unsupported archive format: " + format)
+    if parsed.contains("old-style") {
+      format = V7
     }
-    headers = { ..headers, format, }
+    if parsed.contains("pax-option") && !(format is Pax) {
+      raise TarUsage("--pax-option can be used only on POSIX archives")
+    }
   }
+  headers = { ..headers, format, pax, numeric_owner: numeric, }
   {
     operation,
     headers,

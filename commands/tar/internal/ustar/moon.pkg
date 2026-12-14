@@ -4,6 +4,7 @@ import {
   "cli/core/time_zone",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
+  "moonbitlang/core/string",
 }
 
 supported_targets = "wasm"

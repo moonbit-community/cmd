@@ -240,11 +240,22 @@ prefixes and queries. CLI arguments and single-directory serving are unchanged.
 
 ## Tar archive limits
 
-The default format is ustar. `-H gnu`, `-H oldgnu` and `-H v7` write
-short names under 100 UTF-8 bytes. V7 omits owner names. PAX, GNU long
-names, sparse members and base-256 numeric fields are unsupported. Gzip
-is the only compression codec. Archive names are always local, records
-are buffered and short reads are accumulated.
+The default format is GNU. GNU and oldgnu use long-name and long-link
+records. `-H ustar` splits paths between the prefix and name fields.
+V7 accepts names under 100 UTF-8 bytes and omits owner names. `--posix`,
+`-H posix` and `-H pax` create PAX archives. Reading resolves extended
+paths, link targets, sizes, owners and modification times before selection.
+Disk extraction validates the resulting paths. Sparse members, multi-volume
+data and base-256 numeric fields are unsupported. Gzip is the only compression
+codec. Archive names are always local and records are buffered.
+
+PAX creation stores extended names and fractional modification times as
+needed. It omits access and change times. `--pax-option` supports comma-separated
+`delete=PATTERN` filters and `exthdr.name` templates with `%d`, `%f` and `%%`.
+Deleting a path field leaves only the fixed-width fallback. Other keyword
+assignments are rejected. Single-volume labels use GNU volume headers
+(up to 99 bytes) or the global PAX field `GNU.volume.label`. `--test-label`
+checks the leading header. A failed `-V` check prevents extraction.
 
 Creation uses fixed initial modes (0644 and 0755), IDs and time (zero).
 `--mode` adjusts those modes. `--owner` and `--group` accept decimal IDs and
@@ -252,7 +263,8 @@ Creation uses fixed initial modes (0644 and 0755), IDs and time (zero).
 explicitly. Other numeric IDs have no automatic name lookup. Fields allow
 31 bytes per name and IDs up to 2,097,151. `--mtime` accepts nonnegative
 `@SECONDS`, ISO dates and date-times in local time or with `Z` or ` UTC`.
-Headers store whole seconds through 8,589,934,591. Relative dates and
+The seconds field accepts values through 8,589,934,591. Only PAX preserves
+fractions, up to nine decimal places. Relative dates and
 GNU date expressions outside this subset are rejected.
 
 Extraction uses host creation permissions and times. It never restores

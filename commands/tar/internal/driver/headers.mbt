@@ -1,4 +1,49 @@
 ///|
+fn pax_options_for(
+  initial : @ustar.PaxOptions,
+  input : String,
+) -> @ustar.PaxOptions raise {
+  let mut pax = initial
+  for item in input.split(",") {
+    let option = item.trim()
+    if option.is_empty() {
+      continue
+    }
+    guard option.split_once("=") is Some((key, value)) else {
+      raise TarUsage("Keyword \{option} is unknown or not yet implemented")
+    }
+    match key.trim() {
+      "delete" => {
+        let pattern = @fswalk.Glob::compile(value.trim().to_owned())
+        let protected_fields = [
+          "GNU.sparse.size", "GNU.sparse.name", "GNU.sparse.major", "GNU.sparse.minor",
+          "GNU.sparse.realsize", "GNU.sparse.numblocks", "GNU.sparse.numbytes", "GNU.sparse.offset",
+          "GNU.dumpdir", "GNU.volume.label", "GNU.volume.filename", "GNU.volume.size",
+          "GNU.volume.offset",
+        ]
+        if protected_fields.any(field => pattern.matches(field)) {
+          raise TarUsage("Pattern '\{value}' cannot be used")
+        }
+        pax.delete.push(pattern)
+      }
+      "exthdr.name" => {
+        let chars = value.iter()
+        for c in chars {
+          if c == '%' && !(chars.next() is Some('d' | 'f' | '%')) {
+            raise @archivefs.ArchiveError(
+              "unsupported PAX header name: \{value}",
+            )
+          }
+        }
+        pax = { ..pax, header_name: value.to_owned(), }
+      }
+      _ => raise @archivefs.ArchiveError("unsupported PAX option: \{option}")
+    }
+  }
+  pax
+}
+
+///|
 fn owner_field(
   value : String,
   quoting : NameQuoting,
@@ -88,8 +133,8 @@ async fn header_time(
   values : Array[String],
   verbose~ : Bool,
   utc~ : Bool,
-) -> Int64 {
-  guard !values.is_empty() else { return @ustar.defaults.mtime }
+) -> (Int64, Int32) {
+  guard !values.is_empty() else { return (@ustar.defaults.mtime, 0) }
   let zone = @time_zone.load(fallback_utc=true)
   let times = values.map(value => {
     modification_time(value, zone) catch {
@@ -118,7 +163,7 @@ async fn header_time(
       }
     }
   }
-  times.last().unwrap().0
+  times.last().unwrap()
 }
 
 ///|

@@ -351,8 +351,8 @@ fn command_options(name : String) -> Array[String] {
       ]
     "tar" =>
       [
-        "create", "list", "extract", "file", "gzip", "to-stdout", "help", "version",
-        "directory", "verbose", "recursion", "no-recursion", "hard-dereference",
+        "create", "list", "extract", "test-label", "label", "file", "gzip", "to-stdout",
+        "help", "version", "directory", "verbose", "recursion", "no-recursion", "hard-dereference",
         "full-time", "utc", "numeric-owner", "keep-old-files", "skip-old-files",
         "strip-components", "show-transformed-names", "index-file", "ignore-zeros",
         "blocking-factor", "record-size", "starting-file", "same-order", "occurrence",
@@ -362,11 +362,11 @@ fn command_options(name : String) -> Array[String] {
         "unquote", "no-unquote", "quoting-style", "quote-chars", "no-quote-chars",
         "exclude-from", "sort", "files-from", "null", "no-null", "verbatim-files-from",
         "no-verbatim-files-from", "exclude-caches", "exclude-caches-under", "exclude-caches-all",
-        "exclude-tag", "exclude-tag-under", "exclude-tag-all", "format", "old-archive",
-        "old-style", "owner", "group", "mode", "mtime", "clamp-mtime", "auto-compress",
-        "no-auto-compress", "ignore-failed-read", "read-full-records", "force-local",
-        "touch", "no-same-owner", "no-same-permissions", "no-acls", "no-xattrs",
-        "no-selinux", "usage", "warning",
+        "exclude-tag", "exclude-tag-under", "exclude-tag-all", "format", "posix",
+        "pax-option", "old-archive", "old-style", "owner", "group", "mode", "mtime",
+        "clamp-mtime", "auto-compress", "no-auto-compress", "ignore-failed-read",
+        "read-full-records", "force-local", "touch", "no-same-owner", "no-same-permissions",
+        "no-acls", "no-xattrs", "no-selinux", "usage", "warning",
       ]
     "tee" => ["append", "output-error"]
     "test" =>

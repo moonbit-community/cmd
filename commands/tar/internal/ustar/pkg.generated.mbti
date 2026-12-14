@@ -20,13 +20,16 @@ pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
-pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
+pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, pax? : PaxOptions, label_only? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
 
 pub fn unquote_name(Bytes) -> Bytes
 
-pub fn write(ArrayView[@archivefs.Member], record_size? : Int32, options? : HeaderOptions, clamp? : ArrayView[Int64]) -> Encoded raise
+pub fn write(ArrayView[@archivefs.Member], record_size? : Int32, options? : HeaderOptions, label? : (String, Int64), clamp? : ArrayView[Int64]) -> Encoded raise
 
 // Errors
+pub suberror InvalidLabel {
+  InvalidLabel(String)
+}
 
 // Types and methods
 pub struct Encoded {
@@ -38,6 +41,7 @@ pub struct Entry {
   name : String
   content : @archivefs.Content
   header_block : Int32
+  first_block : Int32
   // private fields
 }
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, source_mtime? : Int64, display_name~ : Bytes, quote_target~ : (BytesView) -> Bytes) -> Bytes raise
@@ -46,6 +50,8 @@ pub fn Entry::strip_name(Self, Int32) -> String
 pub(all) enum Format {
   Ustar
   Gnu
+  OldGnu
+  Pax
   V7
 }
 
@@ -56,6 +62,9 @@ pub(all) struct HeaderOptions {
   owner : (Int32, Bytes)
   group : (Int32, Bytes)
   mtime : Int64
+  mtime_nanos : Int32
+  numeric_owner : Bool
+  pax : PaxOptions
 }
 
 pub(all) struct MatchOptions {
@@ -87,7 +96,13 @@ pub fn PathPattern::exclude(ArrayView[String], MatchOptions) -> Self
 pub fn PathPattern::from_exclusions(@fswalk.Exclusions, MatchOptions) -> Self
 pub fn PathPattern::vcs() -> Self
 
+pub(all) struct PaxOptions {
+  delete : Array[@fswalk.Glob]
+  header_name : String
+}
+
 pub(all) enum Record {
+  Volume(Volume)
   ReadNames(Int32)
   ChangeDirectory(Int32)
   Selected(Entry)
@@ -99,8 +114,16 @@ pub(all) enum Record {
 pub struct Selection {
   // private fields
 }
+pub fn Selection::matches_label(Self, String) -> Bool
 pub fn Selection::missing(Self) -> Array[MissingMember]
 pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, options~ : MatchOptions, same_order~ : Bool, rules~ : Array[PathPattern], start? : String, last_directory? : Int32) -> Self
+
+pub(all) struct Volume {
+  name : String
+  block : Int32
+  mtime : Int64
+  pax : Bool
+}
 
 #derive(Eq)
 pub(all) enum Wildcards {

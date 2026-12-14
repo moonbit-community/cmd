@@ -56,29 +56,45 @@ pub fn Entry::describe(
   let header = self.header
   let kind = header[156]
   let permissions = mode_string(kind, number(header[100:108]).to_int())
-  fn owner(offset : Int32, id : Int32) -> String raise {
+  let attrs = self.attributes
+  fn owner(
+    offset : Int32,
+    id : Int32,
+    label : String?,
+    numeric : Int64?,
+  ) -> String raise {
     if !numeric_owner {
-      let name = text(header, offset, 32)
+      let name = match label {
+        Some(value) => value
+        None => text(header, offset, 32)
+      }
       if name != "" {
         return name
       }
     }
-    number(header[id:id + 8]).to_string()
+    match numeric {
+      Some(value) => value.to_string()
+      None => number(header[id:id + 8]).to_string()
+    }
   }
-  let owners = owner(265, 108) + "/" + owner(297, 116)
+  let owners = owner(265, 108, attrs.user, attrs.uid) +
+    "/" +
+    owner(297, 116, attrs.group, attrs.gid)
   let size = if kind is (b'3' | b'4') {
     number(header[329:337]).to_string() +
     "," +
     number(header[337:345]).to_string()
+  } else if self.content is Regular(payload) {
+    payload.length().to_string()
   } else {
-    number(header[124:136]).to_string()
+    "0"
   }
-  let date = zone.at_unix(
-    match source_mtime {
-      Some(seconds) => seconds
-      None => number(header[136:148])
-    },
-  )
+  let (seconds, nanos) = match (source_mtime, attrs.mtime) {
+    (Some(seconds), _) => (seconds, 0)
+    (_, Some(stored)) => stored
+    _ => (number(header[136:148]), 0)
+  }
+  let date = zone.at_unix(seconds)
   let timestamp = @time_zone.format(
     date,
     if full_time {
@@ -87,14 +103,31 @@ pub fn Entry::describe(
       "%Y-%m-%d %H:%M"
     },
   )
-  let target = match kind {
-    b'1' => b" link to " + quote_target(field_bytes(header, 157, 100))
-    b'2' => b" -> " + quote_target(field_bytes(header, 157, 100))
-    _ => b""
+  let fraction = if full_time && nanos != 0 {
+    "." + nanos.to_string().pad_start(9, '0').trim_end(chars="0").to_owned()
+  } else {
+    ""
+  }
+  let target = if kind is (b'1' | b'2') {
+    let value = match attrs.link {
+      Some(name) => @utf8.encode(name)[:]
+      None => field_bytes(header, 157, 100)
+    }
+    (if kind == b'1' { b" link to " } else { b" -> " }) + quote_target(value)
+  } else {
+    b""
   }
   let gap = (19 - @utf8.encode(owners).length() - size.length()).max(1)
   @utf8.encode(
-    permissions + " " + owners + " ".repeat(gap) + size + " " + timestamp + " ",
+    permissions +
+    " " +
+    owners +
+    " ".repeat(gap) +
+    size +
+    " " +
+    timestamp +
+    fraction +
+    " ",
   ) +
   display_name +
   target
