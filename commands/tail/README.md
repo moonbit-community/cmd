@@ -37,6 +37,4 @@ Print ten lines by default. A leading + starts at the specified one-based line o
 
 - `-f` follows an open descriptor; following stdin ends at EOF. On Linux and macOS, `-F` polls regular files by name, retries missing names and reads replacements from the beginning. Grant read access to the files being followed. Windows rejects `-F` because volume identity comparability is unavailable.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

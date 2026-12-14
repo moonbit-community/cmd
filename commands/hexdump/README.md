@@ -32,8 +32,6 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Numeric formats use the fixed Linux profile and C locale. Forward offsets on non-seekable stdin are a project extension.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

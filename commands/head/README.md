@@ -32,10 +32,8 @@ Print ten lines by default. Use -n for lines or -c for bytes; negative counts om
 
 ## Notes
 
-Repeated `-` operands continue from the previous position. The 0.2.9 source build leaves a regular stdin file positioned after a positive count. With `moonx cli/head@0.2.8`, read-ahead can consume bytes a subsequent process expects.
+Repeated `-` operands continue from the previous position. After a positive line or byte count, the next reader of a redirected regular file starts at the first unread byte.
 
 - Counts and supported size suffixes must fit the command's Int64 range.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

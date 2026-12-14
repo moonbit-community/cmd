@@ -49,6 +49,4 @@ Wide encodings extract printable ASCII characters stored in 16- or 32-bit units.
 
 `strings @args` reads options and input names from a UTF-8 response file. For example, a file containing `-n 3 -f "first file"` selects runs of at least three characters and prefixes them with the filename. Use quotes or a backslash to include spaces. Nested `@file` paths resolve from the working directory. An unreadable list leaves its `@name` argument literal. An `@` argument naming a directory, or the 2,000th `@` argument, ends the command with status 1.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

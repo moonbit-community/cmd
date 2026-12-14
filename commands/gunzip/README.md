@@ -65,6 +65,4 @@ When decompressing, testing or listing, the named input takes precedence. If it 
 
 - `-c` and `-t` accept `-N` and `-n`. Stored names and timestamps have no effect when writing to stdout or checking an archive. A bad trailer can leave bytes already written to stdout. Test mode continues to check later named files after a bad trailer. Named-file replacement requires filesystem metadata operations.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

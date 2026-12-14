@@ -34,6 +34,4 @@ Create exclusively and print the path. Templates need at least three consecutive
 - `-u` or `--dry-run` prints an available name without creating the file or directory. Suffixes cannot contain path separators.
 - Without an explicit destination, TMPDIR or /tmp must name an existing directory.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -56,8 +56,6 @@ Directory enumeration uses the filesystem's hidden-entry policy. Search options 
 
 Pattern files and `-f -` both require UTF-8. Input records and matched output preserve arbitrary bytes.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - In UTF-8 locales, patterns consume Unicode scalars and `-i` uses simple uppercase equivalence. Byte offsets and `-o` output refer to the original input. The C locale uses byte matching and ASCII case folding.
 - -a preserves malformed bytes in selected records. With the default output policy a malformed output line triggers the binary-match diagnostic. -I suppresses that line. Backreferences may require additional time and memory.
 

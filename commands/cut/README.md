@@ -37,8 +37,6 @@ Read files or stdin and write selected portions of each record. Lists accept ind
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - In UTF-8 locales `-c` counts Unicode scalar values, including combining marks as individual positions. `-b` counts original bytes. Use `-b -n` to emit whole characters.
 - `-d` accepts a multibyte delimiter. `-w` groups consecutive spaces and tabs, and `--whitespace-delimited=trimmed` also discards leading and trailing blanks.
 

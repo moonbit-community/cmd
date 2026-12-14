@@ -39,6 +39,4 @@ Use `--help` for the complete option list.
 
 - Physical resolution requires readable link targets. Lexical mode does not establish physical containment.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

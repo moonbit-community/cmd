@@ -59,6 +59,4 @@ The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Colu
 - `--hyperlink` and `--hyperlink=always` link filenames and directory headers to canonical file URLs. Linux supplies the node name through procfs. Other hosts use an empty URL authority. A link whose target cannot be resolved requires a public readlink operation.
 - `--color`, `--hyperlink` and `--classify` accept GNU WHEN values and unambiguous abbreviations. Automatic decoration requires verified terminal output. Use `always` to request it explicitly. `-P` is a project extension.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

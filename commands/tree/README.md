@@ -43,6 +43,4 @@ Use `--help` for the complete option list.
 - Sizes include the byte length of the symbolic link itself. Directory grouping and `-d` recognize links to directories. Link-target text and mode-based colors remain unavailable. Directory-size queries depend on the host.
 - Color must be selected explicitly when needed.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

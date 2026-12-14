@@ -37,6 +37,4 @@ With `-E`, a CR immediately before LF prints as `^M$`. A bare CR retains its byt
 
 - -b takes precedence over -n. Visible-character formatting works on bytes; -u is accepted as a no-op.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

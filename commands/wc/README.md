@@ -38,11 +38,9 @@ Use `--help` for the complete option list.
 
 `wc --debug -l FILE` identifies the WebAssembly SIMD128 newline counter on standard error and prints the usual counts on standard output. It reports the implementation once when the first input opens. Word counts and display-width counts use a different path.
 
-With `moonx cli/wc@0.2.10`, multiple count columns on redirected stdin use a minimum width of seven. The 0.2.11 source build uses the file size for regular stdin on Linux and macOS. Pipes keep the minimum of seven.
+On Linux and macOS, `wc` uses the file size to set the width of multiple count columns when stdin is a regular file. For pipes, the minimum width is seven.
 
 - `-m` counts Unicode characters when the first nonempty `LC_ALL`, `LC_CTYPE` or `LANG` selects UTF-8. For example, `中文` followed by a newline counts as 3 in `zh_CN.UTF-8` and 7 in `C`.
 - Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

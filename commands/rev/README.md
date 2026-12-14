@@ -29,6 +29,4 @@ Read files or stdin, reverse each record and write it with its original record s
 
 UTF-8 locales reverse Unicode scalar values within each record. The C locale accepts ASCII. `-0` selects NUL as the record separator. Memory use grows with the longest record.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -32,8 +32,6 @@ Attempt all operands, preserving existing directory modes with -p. Explicit mode
 
 `-Z` and bare `--context` create directories with their normal labels. The pinned GNU build has no SELinux or SMACK support. An explicit `--context=CTX`, including an empty value, emits a warning and continues with directory creation.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
 - Symbolic modes that depend on the current umask are rejected. Restrictive parent permissions may leave already-created parents and return status 2.
 - Windows rejects -m when creation is needed; -p on existing directories remains a successful no-op.
 

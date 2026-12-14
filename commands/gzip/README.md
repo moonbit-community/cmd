@@ -73,6 +73,4 @@ Compression uses the standard incremental DEFLATE encoder. The gzip header recor
 - Linux and macOS also save the time of a regular file redirected to stdin. A pipe has no timestamp. On Windows, stdin uses a zero timestamp by default and an explicit `-N` requires a filename. Named-file replacement requires filesystem metadata operations.
 - Decompression checks the optional header CRC and each member's trailer. A corrupt trailer stops output after bytes already decoded. With `-t`, later named files are still checked. The decoder recognizes current and historical gzip member headers.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

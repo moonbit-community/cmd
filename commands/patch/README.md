@@ -36,8 +36,6 @@ Use `--help` for the complete option list.
 
 Relative input, target and reject paths use the directory selected by `-d`, including any intermediate symbolic links and `..`.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 - Rewriting existing files and named --output paths are rejected because source mode metadata is unavailable. Use --dry-run or --output=-; creating a new patch target remains supported.
 - A default `.rej` file is replaced with a new regular file. Other links to the previous file retain their contents. An explicit `-r FILE` requires a new file. Binary patches and extended rename/mode patch formats are unsupported.
 

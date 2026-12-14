@@ -30,6 +30,4 @@ Read files or stdin and expand tabs to the next tab stop. The default interval i
 - With `-t '4,10,/8'` the first stop after column 10 is 16. With `-t '4,10,+8'` it is 18.
 - UTF-8 locales use Unicode display cells to locate tab stops. The C locale uses byte-oriented column positions.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
