@@ -11,7 +11,13 @@
         { "path": "dst/x", "content_text": "old" }
       ],
       "environment": {},
-      "normalizations": [],
+      "normalizations": [
+        {
+          "field": "stderr",
+          "rule": "path-separator",
+          "comment": "The destination uses the host directory separator."
+        }
+      ],
       "comparison": "contract",
       "expected_status": 1,
       "expected_stdout_text": "",
@@ -50,7 +56,13 @@
         "LC_ALL": "C",
         "TZ": "UTC"
       },
-      "normalizations": [],
+      "normalizations": [
+        {
+          "field": "stderr",
+          "rule": "path-separator",
+          "comment": "The destination uses the host directory separator."
+        }
+      ],
       "comparison": "contract",
       "expected_status": 1,
       "expected_stdout_text": "",
@@ -97,7 +109,13 @@
         "LC_ALL": "C",
         "TZ": "UTC"
       },
-      "normalizations": [],
+      "normalizations": [
+        {
+          "field": "stderr",
+          "rule": "path-separator",
+          "comment": "The destination uses the host directory separator."
+        }
+      ],
       "comparison": "contract",
       "expected_status": 1,
       "expected_stdout_text": "",
