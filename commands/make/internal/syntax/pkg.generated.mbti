@@ -2,7 +2,7 @@
 package "cli/make/internal/syntax"
 
 // Values
-pub fn logical_lines(String) -> Array[String] raise ParseError
+pub fn logical_lines(String) -> Array[(Int32, String)] raise ParseError
 
 pub fn parse_assignment(String) -> (String, String, String)?
 

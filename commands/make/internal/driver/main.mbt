@@ -4,7 +4,18 @@ priv suberror MakeError {
 }
 
 ///|
+priv enum Origin {
+  Default
+  Environment
+  EnvironmentOverride
+  CommandLine
+  File
+  Definition(String, Int32)
+}
+
+///|
 priv struct Variable {
+  origin : Origin
   value : String
   immediate : Bool
 }
@@ -14,7 +25,7 @@ priv struct Rule {
   target : String
   dependencies : Array[String]
   groups : Array[Prerequisites]
-  recipes : Array[String]
+  recipes : Array[Recipe]
   mut phony : Bool
   mut stem : String?
 }
@@ -23,7 +34,7 @@ priv struct Rule {
 priv struct Database {
   cwd : String
   variables : Map[String, Variable]
-  command_line_variables : Map[String, Bool]
+  environment_overrides : Bool
   exported : ExportPolicy
   rules : Map[String, Rule]
   mut default_target : String?
@@ -42,7 +53,11 @@ priv struct Settings {
   dry_run : Bool
   always_make : Bool
   keep_going : Bool
-  what_if : Map[String, Bool]
+  new_files : Set[String]
+  old_files : Set[String]
+  question : Bool
+  ignore_errors : Bool
+  output : MakeOutput
 }
 
 ///|
@@ -133,11 +148,20 @@ async fn lookup_variable(
     return value
   }
   match variables.get(name) {
-    Some({ value, immediate: true, }) => value
-    Some({ value, immediate: false, }) => {
+    Some({ value, immediate: true, .. }) => value
+    Some({ value, immediate: false, origin, }) => {
       if state.active.contains(name) {
         if state.environment_depth > 0 {
           return state.original.get(name).unwrap_or("")
+        }
+        if origin is Definition(file, line) && file != "<builtin>" {
+          raise RecursiveDefinition(file, line, name)
+        }
+        if state.location is Some((file, line)) {
+          raise RecursiveDefinition(file, line, name)
+        }
+        if origin is Definition(_, _) {
+          raise RecursiveDefinition("<builtin>", 0, name)
         }
         raise MakeError("recursive variable '\{name}' references itself")
       }
@@ -340,43 +364,39 @@ fn instantiate_pattern(rule : Rule, target : String) -> Rule? {
 }
 
 ///|
-async fn assign_variable(
-  database : Database,
-  name : String,
-  operator : String,
-  value : String,
-) -> Unit {
-  let state = database.expansion()
-  let name = expand(
-    name,
-    database.variables,
-    {},
-    0,
-    cwd=database.cwd,
-    exported=database.exported,
-    state~,
-  )
-  assign_resolved_variable(database, name, operator, value)
-}
-
-///|
 async fn assign_resolved_variable(
   database : Database,
   name : String,
   operator : String,
   value : String,
+  origin : Origin,
 ) -> Unit {
-  let state = database.expansion()
   if !@syntax.valid_variable_name(name) {
     raise MakeError("invalid expanded variable name '\{name}'")
   }
-  if database.command_line_variables.contains(name) {
-    return
-  }
   let variables = database.variables
-  if operator == "?=" && variables.contains(name) {
-    return
+  if variables.get(name) is Some(previous) {
+    if operator == "?=" {
+      return
+    }
+    if !(origin is CommandLine) {
+      match previous.origin {
+        CommandLine | EnvironmentOverride => return
+        Environment if database.environment_overrides => {
+          // GNU promotes an inherited value only when an assignment competes with it.
+          variables[name] = { ..previous, origin: EnvironmentOverride, }
+          return
+        }
+        _ => ()
+      }
+    }
   }
+  let state = database.expansion(
+    location=match origin {
+      Definition(file, line) => Some((file, line))
+      _ => None
+    },
+  )
   validate_special_assignment(name, operator, value)
   match operator {
     "!=" => {
@@ -401,12 +421,9 @@ async fn assign_resolved_variable(
           trim_newlines=false,
         ),
         immediate: false,
+        origin,
       }
     }
-    "?=" =>
-      if !variables.contains(name) {
-        variables[name] = { value, immediate: false, }
-      }
     ":=" | "::=" | ":::=" => {
       let expanded = expand(
         value,
@@ -424,6 +441,7 @@ async fn assign_resolved_variable(
           expanded
         },
         immediate: operator != ":::=",
+        origin,
       }
     }
     "+=" =>
@@ -451,11 +469,12 @@ async fn assign_resolved_variable(
               value
             }),
             immediate: previous.immediate,
+            origin,
           }
         }
-        None => variables[name] = { value, immediate: false, }
+        None => variables[name] = { value, immediate: false, origin, }
       }
-    _ => variables[name] = { value, immediate: false, }
+    _ => variables[name] = { value, immediate: false, origin, }
   }
   database.exported.defaults.remove(name)
 }
@@ -464,8 +483,9 @@ async fn assign_resolved_variable(
 async fn parse_makefile(
   contents : String,
   database : Database,
-  source_directory : String,
+  source : String,
   depth : Int32,
+  include_dirs~ : Array[String] = [],
 ) -> Unit {
   if depth > 64 {
     raise MakeError("include nesting exceeds the recursion limit")
@@ -474,7 +494,7 @@ async fn parse_makefile(
   let mut current_groups : Array[Prerequisites] = []
   let active : Array[Bool] = [true]
   for
-    line_number, source_line in (@syntax.logical_lines(contents) catch {
+    (line_number, source_line) in (@syntax.logical_lines(contents) catch {
       @syntax.ParseError(message) => raise MakeError(message)
     }) {
     let directive = @syntax.remove_comment(source_line).trim().to_owned()
@@ -510,11 +530,15 @@ async fn parse_makefile(
     }
     if source_line.has_prefix("\t") {
       if current_rules.is_empty() {
-        raise MakeError("recipe without a target at line \{line_number + 1}")
+        raise MakeError("recipe without a target at line \{line_number}")
       }
       let recipe = source_line[1:].to_owned()
       for index, rule in current_rules {
-        add_recipe(rule, current_groups[index], recipe)
+        add_recipe(rule, current_groups[index], {
+          text: recipe,
+          source,
+          line_number,
+        })
       }
       continue
     }
@@ -526,20 +550,10 @@ async fn parse_makefile(
     if line.trim().is_empty() {
       continue
     }
-    if line.has_prefix("include ") ||
-      line.has_prefix("-include ") ||
-      line.has_prefix("sinclude ") {
-      let optional = line.has_prefix("-include ") ||
-        line.has_prefix("sinclude ")
-      let names = if line.has_prefix("-include ") {
-        line[9:].to_owned()
-      } else if line.has_prefix("sinclude ") {
-        line[9:].to_owned()
-      } else {
-        line[8:].to_owned()
-      }
+    if make_function_name(line)
+      is Some("include" | "-include" | "sinclude" as directive) {
       let expanded = expand(
-        names,
+        line[directive.length():].to_owned(),
         database.variables,
         {},
         0,
@@ -547,30 +561,37 @@ async fn parse_makefile(
         exported=database.exported,
         state=database.expansion(),
       )
-      for name in @syntax.split_words(expanded) {
-        let included = path_in(source_directory, name)
-        if @fs.exists(included) {
-          parse_makefile(
-            @fs.read_file(included).text(),
-            database,
-            @path.Path(included).dirname().to_string(),
-            depth + 1,
-          )
-        } else if !optional {
-          raise MakeError("included makefile not found: \{name}")
+      for raw in @syntax.split_words(expanded) {
+        let name = file_name(raw)
+        match read_makefile(database.cwd, name, include_dirs) {
+          Some((file, text)) => {
+            record_makefile(database, file)
+            parse_makefile(text, database, name, depth + 1, include_dirs~)
+          }
+          None if directive == "include" => {
+            let location = if source == "<builtin>" {
+              "make"
+            } else {
+              "\{source}:\{line_number}"
+            }
+            raise missing_makefile(name, location)
+          }
+          None => ()
         }
       }
       continue
     }
-    if export_directive(line) is Some((exporting, contents)) {
+    let assignment = if export_directive(line) is Some((exporting, contents)) {
       if contents.is_empty() {
         database.exported.all = exporting
         continue
       }
       match export_assignment(contents, exporting) {
-        Some((name, operator, value, exporting)) => {
-          let name = expand(
-            name,
+        Some((name, operator, value, flag)) =>
+          Some((name, operator, value, Some(flag)))
+        None => {
+          let names = expand(
+            contents,
             database.variables,
             {},
             0,
@@ -578,38 +599,45 @@ async fn parse_makefile(
             exported=database.exported,
             state=database.expansion(),
           )
-          assign_resolved_variable(database, name, operator, value)
-          mark_export(database, name, exporting)
-        }
-        _ =>
-          for
-            name in @syntax.split_words(
-              expand(
-                contents,
-                database.variables,
-                {},
-                0,
-                cwd=database.cwd,
-                exported=database.exported,
-                state=database.expansion(),
-              ),
-            ) {
+          for name in @syntax.split_words(names) {
             mark_export(database, name, exporting)
           }
+          continue
+        }
       }
-      continue
+    } else {
+      @syntax.parse_assignment(line).map(a => (a.0, a.1, a.2, None))
     }
-    if @syntax.parse_assignment(line) is Some((name, operator, value)) {
-      assign_variable(database, name, operator, value)
+    if assignment is Some((name, operator, value, exporting)) {
+      let name = expand(
+        name,
+        database.variables,
+        {},
+        0,
+        cwd=database.cwd,
+        exported=database.exported,
+        state=database.expansion(),
+      )
+      assign_resolved_variable(
+        database,
+        name,
+        operator,
+        value,
+        Definition(source, line_number),
+      )
+      if exporting is Some(flag) {
+        mark_export(database, name, flag)
+      }
       continue
     }
     let (rule_line, inline_recipe) = @syntax.split_inline_recipe(source_line)
     let rule_line = @syntax.remove_comment(rule_line).trim_start().to_owned()
     guard @syntax.split_rule_separator(rule_line, ':')
       is Some((targets_text, deps_text)) else {
-      raise MakeError(
-        "expected a rule or assignment at line \{line_number + 1}",
-      )
+      if source == "<builtin>" {
+        raise MakeError("*** missing separator.  Stop.")
+      }
+      raise MakeError("expected a rule or assignment at line \{line_number}")
     }
     if deps_text.has_prefix(":") {
       raise MakeError(
@@ -645,7 +673,7 @@ async fn parse_makefile(
         exported=database.exported,
         state=database.expansion(),
       ),
-    )
+    ).map(file_name)
     validate_rule_words(targets, [])
     let dependency_text = expand(
       prerequisite_text,
@@ -656,10 +684,10 @@ async fn parse_makefile(
       exported=database.exported,
       state=database.expansion(),
     )
-    let dependencies = @syntax.split_words(dependency_text)
+    let dependencies = @syntax.split_words(dependency_text).map(file_name)
     validate_rule_words(targets, dependencies)
     if targets.is_empty() {
-      raise MakeError("rule has no target at line \{line_number + 1}")
+      raise MakeError("rule has no target at line \{line_number}")
     }
     if targets == [".SECONDEXPANSION"] {
       database.secondary_expansion = true
@@ -734,7 +762,7 @@ async fn parse_makefile(
       current_rules.push(rule)
       current_groups.push(group)
       if inline_recipe is Some(recipe) {
-        add_recipe(rule, group, recipe)
+        add_recipe(rule, group, { text: recipe, source, line_number, })
       }
     }
   }
@@ -765,42 +793,14 @@ async fn command_environment(
   database : Database,
   automatic~ : Map[String, String] = Map([]),
 ) -> Map[String, String] {
-  let result : Map[String, String] = Map([])
-  let state = database.expansion()
-  if state.original.get("SHELL") is Some(shell) {
-    result["SHELL"] = shell
-  }
-  for name in database.exported.names(database.variables) {
-    if database.variables.contains(name) {
-      result[name] = lookup_variable(
-        name,
-        database.variables,
-        automatic,
-        0,
-        cwd=database.cwd,
-        exported=database.exported,
-        state~,
-      )
-    }
-  }
-  result["MAKELEVEL"] = (database.invocation_level + 1).to_string()
-  if database.serial_children && result.get("MAKEFLAGS") is Some(flags) {
-    result["MAKEFLAGS"] = serial_child_flags(flags)
-  }
-  if result.get("MAKEFLAGS") is Some(flags) {
-    result["MAKEFLAGS"] = flags.replace_all(old="$", new="$$")
-  }
-  result
-}
-
-///|
-async fn default_makefile(cwd : String) -> String {
-  for candidate in ["GNUmakefile", "makefile", "Makefile"] {
-    if @fs.exists(path_in(cwd, candidate)) {
-      return candidate
-    }
-  }
-  raise MakeError("no Makefile found")
+  exported_environment(
+    database.variables,
+    automatic,
+    0,
+    database.cwd,
+    database.exported,
+    database.expansion(),
+  )
 }
 
 ///|
@@ -813,10 +813,16 @@ fn positive_job_count(value : String) -> Bool {
 }
 
 ///|
-async fn run(arguments : Array[String]) -> Unit {
+async fn run(arguments : Array[String]) -> Int32 {
   let requested_files : Array[String] = []
   let mut cwd = @env.current_dir().unwrap_or(".")
   let directories : Array[String] = []
+  let search_path : Array[String] = []
+  let evaluations : Array[String] = []
+  let mut environment_overrides = false
+  let mut ignore_errors = false
+  let mut question = false
+  let mut print_directory = None
   let mut silent = false
   let mut dry_run = false
   let mut always_make = false
@@ -826,7 +832,11 @@ async fn run(arguments : Array[String]) -> Unit {
   let original_environment = @process.default_environment()
   let environment_variables : Map[String, Variable] = Map([])
   for name, value in original_environment {
-    environment_variables[name] = { value, immediate: name != "MAKEFLAGS", }
+    environment_variables[name] = {
+      value,
+      immediate: name != "MAKEFLAGS",
+      origin: Environment,
+    }
   }
   let decoded_flags = lookup_variable(
     "MAKEFLAGS",
@@ -838,12 +848,12 @@ async fn run(arguments : Array[String]) -> Unit {
     state=Expansion::new(original=original_environment),
   )
   let inherited_flags = makeflag_words(decoded_flags)
-  let inherited_arguments = inherited_make_arguments(
-    inherited_flags,
-    include_assignments=false,
+  let inherited_arguments = command_arguments(
+    inherited_make_arguments(inherited_flags, include_assignments=false),
   )
   let arguments = inherited_arguments + command_arguments(arguments)
-  let touch_targets : Map[String, Bool] = Map([])
+  let new_files : Set[String] = Set([])
+  let old_files : Set[String] = Set([])
   let mut options = true
   let targets : Array[String] = []
   let cli_assignments = inherited_make_assignments(inherited_flags)
@@ -852,18 +862,46 @@ async fn run(arguments : Array[String]) -> Unit {
     let argument = arguments[index]
     if options && argument == "--" {
       options = false
-    } else if options && metadata_option_matches("file", argument) {
-      if index + 1 >= arguments.length() {
-        raise MakeError("\{argument} requires a file")
-      }
+    } else if options && value_option(argument) is Some(option) {
       index += 1
-      requested_files.push(arguments[index])
-    } else if options && metadata_option_matches("C", argument) {
-      if index + 1 >= arguments.length() {
-        raise MakeError("-C requires a directory")
+      guard arguments.get(index) is Some(value) && !value.is_empty() else {
+        let reason = if index < arguments.length() {
+          "the '-\{option}' option requires a non-empty string argument"
+        } else if argument.has_prefix("--") {
+          "option '\{argument}' requires an argument"
+        } else {
+          "option requires an argument -- '\{option}'"
+        }
+        raise MakeError(reason + "\n" + metadata_help().trim_end().to_owned())
       }
-      index += 1
-      directories.push(arguments[index])
+      let value = if option == 'E' { value } else { file_name(value) }
+      match option {
+        'W' => new_files.insert(value)
+        'o' => old_files.insert(value)
+        'f' => requested_files.push(value)
+        _ => {
+          let values = match option {
+            'C' => directories
+            'I' => search_path
+            _ => evaluations
+          }
+          // Only -f repeats the same operand more than once.
+          if !values.contains(value) {
+            values.push(value)
+          }
+        }
+      }
+    } else if options &&
+      metadata_option_matches("environment-overrides", argument) {
+      environment_overrides = true
+    } else if options && metadata_option_matches("ignore-errors", argument) {
+      ignore_errors = true
+    } else if options && metadata_option_matches("question", argument) {
+      question = true
+    } else if options && metadata_option_matches("print-directory", argument) {
+      print_directory = Some(true)
+    } else if options && metadata_option_matches("no-print-directory", argument) {
+      print_directory = Some(false)
     } else if options && metadata_option_matches("silent", argument) {
       silent = true
     } else if options && metadata_option_matches("just-print", argument) {
@@ -878,12 +916,6 @@ async fn run(arguments : Array[String]) -> Unit {
       always_make = true
     } else if options && metadata_option_matches("k", argument) {
       keep_going = true
-    } else if options && metadata_option_matches("W", argument) {
-      if index + 1 >= arguments.length() {
-        raise MakeError("\{argument} requires a file")
-      }
-      index += 1
-      touch_targets[arguments[index]] = true
     } else if options && metadata_option_matches("j", argument) {
       explicit_jobs = index >= inherited_arguments.length()
       jobs = 0
@@ -907,41 +939,65 @@ async fn run(arguments : Array[String]) -> Unit {
       jobs = @string.parse_int(argument[2:])
     } else if options && metadata_option_matches("version", argument) {
       @stdio.stdout.write("make \{MODULE_VERSION}\n")
-      return
+      return 0
     } else if options && metadata_option_matches("help", argument) {
       @stdio.stdout.write(metadata_help())
-      return
+      return 0
     } else if options && argument.has_prefix("-") && argument != "-" {
       raise MakeError("unsupported option '\{argument}'")
     } else {
       match @syntax.parse_assignment(argument) {
         Some(assignment) => cli_assignments.push(assignment)
-        None => targets.push(argument)
+        None => targets.push(file_name(argument))
       }
     }
     index += 1
   }
+  let level = makelevel(environment_variables)
+  let output = MakeOutput::new(
+    cwd,
+    level,
+    print_directory.unwrap_or(!silent && (!directories.is_empty() || level > 0)),
+  )
+  defer @async.protect_from_cancel(() => output.leave())
+  errdefer @async.protect_from_cancel(() => output.enter())
   for requested in directories {
     let directory = path_in(cwd, requested)
-    if @fs.kind(directory) != Directory {
-      raise MakeError("not a directory: \{requested}")
+    let kind = @fs.kind(directory) catch {
+      @os_error.OSError(_) as err if err.is_ENOENT() =>
+        raise MakeError("*** \{requested}: No such file or directory.  Stop.")
+      @os_error.OSError(_) as err if err.is_ENOTDIR() =>
+        raise MakeError("*** \{requested}: Not a directory.  Stop.")
+      err => raise err
+    }
+    if kind != Directory {
+      raise MakeError("*** \{requested}: Not a directory.  Stop.")
     }
     cwd = @fs.realpath(directory)
   }
+  output.cwd = cwd
   let variables : Map[String, Variable] = Map([])
-  for name, value in @process.default_environment() {
+  for name, value in original_environment {
     if name != "SHELL" && (value != "" || name == ".SHELLFLAGS") {
       validate_special_assignment(name, "=", value)
     }
-    variables[name] = { value, immediate: true, }
+    variables[name] = { value, immediate: false, origin: Environment, }
   }
   // GNU ignores an inherited SHELL as an interpreter selector, while children
   // still receive its original environment value unless SHELL is exported.
-  variables["SHELL"] = { value: "/bin/sh", immediate: true, }
+  variables["SHELL"] = { value: "/bin/sh", immediate: false, origin: File, }
   if !variables.contains(".SHELLFLAGS") {
-    variables[".SHELLFLAGS"] = { value: "-c", immediate: true, }
+    variables[".SHELLFLAGS"] = {
+      value: "-c",
+      immediate: true,
+      origin: Default,
+    }
   }
-  variables["MAKEFLAGS"] = { value: decoded_flags, immediate: true, }
+  variables["MAKEFLAGS"] = {
+    value: decoded_flags,
+    immediate: true,
+    origin: File,
+  }
   let invocation = @env.args().get(0).unwrap_or("make")
   let own_path = path_in(@env.current_dir().unwrap_or("."), invocation)
   let quoted_path = "'" + own_path.replace_all(old="'", new="'\\''") + "'"
@@ -952,16 +1008,26 @@ async fn run(arguments : Array[String]) -> Unit {
       quoted_path
     },
     immediate: true,
+    origin: Default,
   }
   variables["MAKELEVEL"] = {
-    value: makelevel(variables).to_string(),
+    value: level.to_string(),
+    origin: Environment,
     immediate: true,
   }
-  let command_line_variables : Map[String, Bool] = Map([])
+  variables["CURDIR"] = { value: cwd, immediate: true, origin: File, }
+  if !targets.is_empty() {
+    variables["MAKECMDGOALS"] = {
+      value: targets.join(" "),
+      immediate: true,
+      origin: Default,
+    }
+  }
+  let command_line_variables : Array[String] = []
   let database : Database = {
     cwd,
     variables,
-    command_line_variables,
+    environment_overrides,
     exported: ExportPolicy::new(original_environment.keys().collect()),
     rules: {},
     default_target: None,
@@ -987,9 +1053,10 @@ async fn run(arguments : Array[String]) -> Unit {
     if operator == "?=" && variables.contains(name) {
       continue
     }
-    command_line_variables.remove(name)
-    assign_resolved_variable(database, name, operator, value)
-    command_line_variables[name] = true
+    assign_resolved_variable(database, name, operator, value, CommandLine)
+    if !command_line_variables.contains(name) {
+      command_line_variables.push(name)
+    }
     if name != "SHELL" && default_export_name(name) {
       database.exported.add(name)
     }
@@ -1001,18 +1068,34 @@ async fn run(arguments : Array[String]) -> Unit {
     inherited_jobserver(inherited_flags)
   }
   database.serial_children = authentication is None
-  let propagated_flags : Array[String] = []
-  if silent {
-    propagated_flags.push("-s")
-  }
-  if dry_run {
-    propagated_flags.push("-n")
-  }
+  let short_flags = StringBuilder()
   if always_make {
-    propagated_flags.push("-B")
+    short_flags.write_char('B')
+  }
+  if environment_overrides {
+    short_flags.write_char('e')
+  }
+  if ignore_errors {
+    short_flags.write_char('i')
   }
   if keep_going {
-    propagated_flags.push("-k")
+    short_flags.write_char('k')
+  }
+  if dry_run {
+    short_flags.write_char('n')
+  }
+  if question {
+    short_flags.write_char('q')
+  }
+  if silent {
+    short_flags.write_char('s')
+  }
+  if print_directory == Some(true) {
+    short_flags.write_char('w')
+  }
+  let propagated_flags = [short_flags.to_string()]
+  for path in search_path {
+    propagated_flags.push(escape_makeflag("-I" + path))
   }
   match authentication {
     Some(value) => {
@@ -1021,7 +1104,7 @@ async fn run(arguments : Array[String]) -> Unit {
     }
     // Without a public FIFO creation API this process cannot create a GNU
     // jobserver. Recursive children keep one job per already occupied slot.
-    None =>
+    None if explicit_jobs || jobs != DEFAULT_J =>
       propagated_flags.push(
         if jobs == 0 {
           "-j"
@@ -1029,12 +1112,17 @@ async fn run(arguments : Array[String]) -> Unit {
           "-j" + jobs.to_string()
         },
       )
+    None => ()
+  }
+  if print_directory == Some(false) {
+    propagated_flags.push("--no-print-directory")
+  }
+  for text in evaluations {
+    propagated_flags.push(escape_makeflag("--eval=" + text))
   }
   if !command_line_variables.is_empty() {
     propagated_flags.push("--")
-    let names = command_line_variables.keys().collect()
-    names.sort()
-    for name in names {
+    for name in command_line_variables.rev_iter() {
       let variable = variables[name]
       let assignment = if variable.immediate {
         name + ":=" + variable.value
@@ -1046,35 +1134,20 @@ async fn run(arguments : Array[String]) -> Unit {
   }
   variables["MAKEFLAGS"] = {
     value: propagated_flags.join(" "),
+    origin: File,
     immediate: true,
   }
   database.exported.add("MAKEFLAGS")
-  if requested_files.is_empty() {
-    requested_files.push(default_makefile(cwd))
-  }
-  for file in requested_files {
-    if file == "-" {
-      parse_makefile(@stdio.stdin.read_all().text(), database, cwd, 0)
-    } else {
-      let makefile = path_in(cwd, file)
-      let contents = @fs.read_file(makefile) catch {
-        @os_error.OSError(_) as err if err.is_ENOENT() =>
-          raise MakeError("Makefile not found: \{file}")
-        err => raise err
-      }
-      parse_makefile(
-        contents.text(),
-        database,
-        @path.Path(makefile).dirname().to_string(),
-        0,
-      )
-    }
-  }
+  read_inputs(database, requested_files, evaluations, search_path)
   database.exported.finish_reading()
   let requested_targets = if targets.is_empty() {
     match database.default_target {
       Some(value) => [value]
-      None => raise MakeError("Makefile contains no targets")
+      None if variables["MAKEFILE_LIST"].value == "" =>
+        raise MakeError(
+          "*** No targets specified and no makefile found.  Stop.",
+        )
+      None => raise MakeError("*** No targets.  Stop.")
     }
   } else {
     targets
@@ -1114,7 +1187,11 @@ async fn run(arguments : Array[String]) -> Unit {
       dry_run,
       always_make,
       keep_going,
-      what_if: touch_targets,
+      new_files,
+      old_files,
+      ignore_errors,
+      question,
+      output,
     },
     inherited_make_arguments(final_flags, include_assignments=false),
   )
@@ -1123,10 +1200,21 @@ async fn run(arguments : Array[String]) -> Unit {
 
 ///|
 pub async fn run_main() -> Unit {
-  run(@env.args()[1:].to_owned()) catch {
+  let status = run(@env.args()[1:].to_owned()) catch {
+    RecursiveDefinition(file, line, name) => {
+      let location = if file == "<builtin>" {
+        "make"
+      } else {
+        "\{file}:\{line}"
+      }
+      @stdio.stderr.write(
+        "\{location}: *** Recursive variable '\{name}' references itself (eventually).  Stop.\n",
+      )
+      2
+    }
     ExpansionFailure(message) => {
       @stdio.stderr.write("make: \{message}\n")
-      @env.exit(2)
+      2
     }
     MakeError(message) => {
       if message == "unexpected endif" {
@@ -1134,11 +1222,14 @@ pub async fn run_main() -> Unit {
       } else {
         @stdio.stderr.write("make: \{message}\n")
       }
-      @env.exit(2)
+      2
     }
     err => {
       @stdio.stderr.write("make: \{err}\n")
-      @env.exit(2)
+      2
     }
+  }
+  if status != 0 {
+    @env.exit(status)
   }
 }

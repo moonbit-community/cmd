@@ -202,7 +202,7 @@ async fn make_recursive_language_scenario(root : String, work : String) -> Unit 
     work,
     root,
     "make",
-    ["--", "VALUE=$$MARK", "-X=two words", "all"],
+    ["--no-print-directory", "--", "VALUE=$$MARK", "-X=two words", "all"],
     cwd=work,
     extra_env={ "MAKELEVEL": "0", "MAKEFLAGS": "" },
   )

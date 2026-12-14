@@ -85,7 +85,7 @@ async fn resolve_prerequisites(
     if group.secondary {
       None
     } else {
-      Some(@syntax.split_words(group.text))
+      Some(@syntax.split_words(group.text).map(file_name))
     }
   })
   for index, group in groups {
@@ -113,7 +113,7 @@ async fn resolve_prerequisites(
           exported=database.exported,
           state=database.expansion(),
         ),
-      ),
+      ).map(file_name),
     )
   }
   let result : Array[String] = []

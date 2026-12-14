@@ -3,7 +3,7 @@ fn secondary_database() -> Database {
   {
     cwd: ".",
     variables: Map([]),
-    command_line_variables: Map([]),
+    environment_overrides: false,
     exported: ExportPolicy::new([]),
     rules: Map([]),
     default_target: None,

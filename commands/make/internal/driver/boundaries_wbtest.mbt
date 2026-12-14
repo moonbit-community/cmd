@@ -22,7 +22,12 @@ async test "unsupported lazy functions reject before expanding side-effect argum
   }
   assert_eq(expand("$(unknown plain name)", {}, {}, 0), "")
   assert_eq(
-    expand("$(if)", { "if": { value: "variable", immediate: true, } }, {}, 0),
+    expand(
+      "$(if)",
+      { "if": { value: "variable", immediate: true, origin: File, } },
+      {},
+      0,
+    ),
     "variable",
   )
   for space in [" ", "\t", "\r", "\n", "\u000b", "\u000c"] {
@@ -65,7 +70,9 @@ async test "explicit shell selectors and special rules fail instead of running a
 async test "inline recipes retain hash bytes and delimit only outside complete expansions" {
   let database = secondary_database()
   parse_makefile("all: ; @printf '%s' '#literal'\n", database, ".", 0)
-  assert_eq(database.rules["all"].recipes, [" @printf '%s' '#literal'"])
+  assert_eq(database.rules["all"].recipes.map(recipe => recipe.text), [
+    " @printf '%s' '#literal'",
+  ])
   let database = secondary_database()
   parse_makefile(
     "all: $(shell (printf old); printf ' new'); @printf '%s' '$+'\n", database, ".",
@@ -74,10 +81,14 @@ async test "inline recipes retain hash bytes and delimit only outside complete e
   assert_eq(resolve_prerequisites(database.rules["all"], database), [
     "old", "new",
   ])
-  assert_eq(database.rules["all"].recipes, [" @printf '%s' '$+'"])
+  assert_eq(database.rules["all"].recipes.map(recipe => recipe.text), [
+    " @printf '%s' '$+'",
+  ])
   let database = secondary_database()
   parse_makefile("X=hello\nall: ; @printf '%s' '$(X)=ok'\n", database, ".", 0)
-  assert_eq(database.rules["all"].recipes, [" @printf '%s' '$(X)=ok'"])
+  assert_eq(database.rules["all"].recipes.map(recipe => recipe.text), [
+    " @printf '%s' '$(X)=ok'",
+  ])
 }
 
 ///|

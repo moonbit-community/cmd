@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
+- Development `make` adds include paths, early definitions, environment precedence, directory messages, question mode, old-file assumptions and recipe error handling.
 - Development `tree` reads path lists and tab-indented trees, writes XML and output files, and supports custom branches and HTML fragments.
 - Development `install` adds content comparison, copy diagnostics and symbolic permissions. `chmod` accepts mixed octal and symbolic assignments.
 - Development `sed` adds `--posix`, `--debug`, stepped addresses, relative ranges and ASCII case conversion in replacements.

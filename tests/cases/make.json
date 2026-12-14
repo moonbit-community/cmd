@@ -215,7 +215,7 @@
         "help"
       ],
       "source_version": "workspace cli/make@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n  -S, --stop  Cancel an earlier --keep-going.\n      --no-silent  Restore recipe echoing.\n  -b, -m      Accept these historical compatibility switches.\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n",
+      "expected_stdout_text": "Usage: make [OPTION]... [VARIABLE=VALUE] [TARGET...]\n  -f, --file=FILE, --makefile=FILE  Read FILE as a makefile. Use - for stdin.\n  -C, --directory=DIR  Change directory before reading makefiles.\n  -n, --just-print, --dry-run, --recon  Print commands without running ordinary recipes.\n  -s, --silent, --quiet  Suppress recipe echoing.\n  -B, --always-make  Remake targets even when up to date.\n  -j, --jobs[=N]  Run up to N recipe chains in parallel.\n  -k, --keep-going  Continue independent targets after errors.\n  -W, --what-if=FILE, --assume-new=FILE, --new-file=FILE  Treat FILE as new.\n  -I, --include-dir=DIR  Search DIR for included makefiles. Use -I- to reset the search path.\n  -E, --eval=TEXT  Read TEXT as makefile syntax before the makefiles.\n  -e, --environment-overrides  Prefer environment variables over ordinary makefile assignments.\n  -i, --ignore-errors  Continue after failed recipe commands.\n  -q, --question  Return 1 if a recipe needs to run. Recursive and + lines still run.\n  -o, --old-file, --assume-old=FILE  Skip remaking FILE and treat it as old.\n  -w, --print-directory  Print the entering and leaving directory messages.\n  --no-print-directory  Suppress directory messages.\n  -S, --stop  Cancel an earlier --keep-going.\n      --no-silent  Restore recipe echoing.\n  -b, -m      Accept these historical compatibility switches.\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-150"
@@ -239,7 +239,7 @@
         "version"
       ],
       "source_version": "workspace cli/make@0.2.4 metadata contract",
-      "expected_stdout_text": "make 0.2.14\n",
+      "expected_stdout_text": "make 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -8819,7 +8819,7 @@
       "expected_stdout_text": "",
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_files": [
         {
           "path": "base/link",
@@ -8844,7 +8844,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_text": "make: Makefile not found: missing/../Makefile\n"
+      "expected_stderr_text": "make: missing/../Makefile: No such file or directory\nmake: *** No rule to make target 'missing/../Makefile'.  Stop.\n"
     },
     {
       "id": "make-file-link-parent",
@@ -8959,7 +8959,7 @@
       "expected_stdout_text": "",
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "expected_files": [
         {
           "path": "base/link",
@@ -8984,11 +8984,7 @@
           "exists": false
         }
       ],
-      "expected_stderr_contains_all": [
-        "make:",
-        "missing/.."
-      ],
-      "diagnostic_reason": "OS error wording varies; require the command and original missing-parent path, exact failure status, and empty stdout so neither the child nor recipe can run."
+      "expected_stderr_text": "make: *** missing/..: No such file or directory.  Stop.\n"
     },
     {
       "id": "make-directory-link-parent",
@@ -9550,7 +9546,7 @@
       ],
       "oracle": false,
       "expected_status": 0,
-      "expected_stdout_text": "make 0.2.14\n",
+      "expected_stdout_text": "make 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -9593,6 +9589,6281 @@
       "expected_status": 0,
       "expected_stdout_text": "built\n",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-long",
+      "command": "make",
+      "args": [
+        "--directory",
+        "app"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\nhere\nmake: Leaving directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-equals",
+      "command": "make",
+      "args": [
+        "--directory=app",
+        "-s"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "here\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-silent-off",
+      "command": "make",
+      "args": [
+        "-sCapp",
+        "--no-silent"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\nhere\nmake: Leaving directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-explicit",
+      "command": "make",
+      "args": [
+        "-swCapp"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\nhere\nmake: Leaving directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-off",
+      "command": "make",
+      "args": [
+        "-C",
+        "app",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "here\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-last",
+      "command": "make",
+      "args": [
+        "--no-print-directory",
+        "-w",
+        "-Capp"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "print-directory",
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\nhere\nmake: Leaving directory '${WORK_NATIVE}${PATH_SEPARATOR}app'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-nested",
+      "command": "make",
+      "args": [
+        "-Capp",
+        "--directory=..",
+        "-Capp",
+        "-s"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** No targets specified and no makefile found.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-directory-inherited",
+      "command": "make",
+      "args": [
+        "-Capp"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        },
+        {
+          "path": "app/config.mk",
+          "content_text": "VALUE=here\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=outside\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "here\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-explicit",
+      "command": "make",
+      "args": [
+        "--print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}'\nok\nmake: Leaving directory '${WORK_NATIVE}'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-override",
+      "command": "make",
+      "args": [
+        "-w",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "print-directory",
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-submake",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "3",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make[3]: Entering directory '${WORK_NATIVE}'\nok\nmake[3]: Leaving directory '${WORK_NATIVE}'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-submake-off",
+      "command": "make",
+      "args": [
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "1",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-inherited",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "w",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}'\nok\nmake: Leaving directory '${WORK_NATIVE}'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-silent",
+      "command": "make",
+      "args": [
+        "-sw"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}'\nok\nmake: Leaving directory '${WORK_NATIVE}'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-messages-check",
+      "command": "make",
+      "args": [
+        "-wq"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "print-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-attached",
+      "command": "make",
+      "args": [
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-order",
+      "command": "make",
+      "args": [
+        "-I",
+        "first",
+        "--include-dir=second"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-long",
+      "command": "make",
+      "args": [
+        "--include-dir",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "second|Makefile second/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-working-first",
+      "command": "make",
+      "args": [
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=local\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "local|Makefile config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-reset",
+      "command": "make",
+      "args": [
+        "-Ifirst",
+        "-I-",
+        "-Isecond"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "second|Makefile second/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-missing-dir",
+      "command": "make",
+      "args": [
+        "-Inone",
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-inherited",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "-Ifirst",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-command-after-inherited",
+      "command": "make",
+      "args": [
+        "-Isecond"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "-Ifirst",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-inherited-reset",
+      "command": "make",
+      "args": [
+        "-I-",
+        "-Isecond"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "-Ifirst",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "second|Makefile second/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-mixed",
+      "command": "make",
+      "args": [
+        "-snIfirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "printf '%s|%s\\n' 'first' 'Makefile first/config.mk'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-at-end",
+      "command": "make",
+      "args": [
+        "all",
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-missing",
+      "command": "make",
+      "args": [
+        "-Imissing"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:1: config.mk: No such file or directory\nmake: *** No rule to make target 'config.mk'.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-include-optional",
+      "command": "make",
+      "args": [
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "-include missing.mk\nsinclude config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile first/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-cwd",
+      "command": "make",
+      "args": [
+        "-f",
+        "src/Build.mk",
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "src/Build.mk",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "src/config.mk",
+          "content_text": "VALUE=wrong\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=cwd\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cwd|src/Build.mk config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-nested",
+      "command": "make",
+      "args": [
+        "-Ifirst",
+        "-Isecond"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include defaults.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/defaults.mk",
+          "content_text": "include config.mk\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=local\n"
+        },
+        {
+          "path": "config.mk",
+          "content_text": "VALUE=cwd\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cwd|Makefile first/defaults.mk config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-two-words",
+      "command": "make",
+      "args": [
+        "-Ifirst"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "FILES=config.mk vars.mk\ninclude\t$(FILES)\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        },
+        {
+          "path": "vars.mk",
+          "content_text": "VALUE+=tail\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first tail|Makefile first/config.mk vars.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-after-chdir",
+      "command": "make",
+      "args": [
+        "-sC",
+        "app",
+        "-Iconf"
+      ],
+      "files": [
+        {
+          "path": "app/Makefile",
+          "content_text": "include config.mk\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "app/conf/config.mk",
+          "content_text": "VALUE=ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ok|Makefile conf/config.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-custom-list",
+      "command": "make",
+      "args": [
+        "-f",
+        "base.mk",
+        "-f",
+        "main.mk",
+        "-Isecond"
+      ],
+      "files": [
+        {
+          "path": "base.mk",
+          "content_text": "include config.mk\n"
+        },
+        {
+          "path": "main.mk",
+          "content_text": "all:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "second|base.mk second/config.mk main.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-split",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE=before"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "before|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-attached",
+      "command": "make",
+      "args": [
+        "-EVALUE=early"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "early|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-long",
+      "command": "make",
+      "args": [
+        "--eval",
+        "VALUE:=early"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "early|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-equals",
+      "command": "make",
+      "args": [
+        "--eval=VALUE=early"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "early|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-order",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE=first",
+        "--eval=VALUE+=second"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first second|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-late-cli",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE=early",
+        "VALUE=cli"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cli|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-early-cli",
+      "command": "make",
+      "args": [
+        "VALUE=cli",
+        "-E",
+        "VALUE=late"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cli|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-inherited",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "--eval=VALUE=parent",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "parent|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-immediate",
+      "command": "make",
+      "args": [
+        "--eval=SOURCE=first",
+        "-E",
+        "VALUE:=$(SOURCE)",
+        "-E",
+        "SOURCE=last"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-recursive",
+      "command": "make",
+      "args": [
+        "--eval=SOURCE=first",
+        "-E",
+        "VALUE=$(SOURCE)",
+        "-E",
+        "SOURCE=last"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "last|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-multiline",
+      "command": "make",
+      "args": [
+        "-E",
+        "X:=hello\nVALUE=$(X) world"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hello world|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-name",
+      "command": "make",
+      "args": [
+        "-sE",
+        "VALUE=--quiet"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "--quiet|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-space",
+      "command": "make",
+      "args": [
+        "--eval=VALUE=one two"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= default\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "one two|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-rule",
+      "command": "make",
+      "args": [
+        "--eval=early:; @echo early"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "early\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-only",
+      "command": "make",
+      "args": [
+        "--eval",
+        "check:; @echo checked"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "checked\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-include",
+      "command": "make",
+      "args": [
+        "-Ifirst",
+        "-E",
+        "include config.mk"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s|%s\\n' '$(VALUE)' '$(MAKEFILE_LIST)'\n"
+        },
+        {
+          "path": "first/config.mk",
+          "content_text": "VALUE=first\n"
+        },
+        {
+          "path": "second/config.mk",
+          "content_text": "VALUE=second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir",
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first|Makefile\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-file-wins",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE=early"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE=file\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-command-goals",
+      "command": "make",
+      "args": [
+        "--eval=VALUE:=$(MAKECMDGOALS)",
+        "all",
+        "extra"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(VALUE)'\nextra:; @echo second\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "all extra\nsecond\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-recipe",
+      "command": "make",
+      "args": [
+        "-E",
+        "check:\n\t@echo checked",
+        "check"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "checked\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-default",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "file tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-short",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-long",
+      "command": "make",
+      "args": [
+        "--environment-overrides"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-command",
+      "command": "make",
+      "args": [
+        "-e",
+        "VALUE=cli"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "cli\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-append",
+      "command": "make",
+      "args": [
+        "-e",
+        "VALUE+=cli"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "env cli\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-empty",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": ""
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-inherited",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "e",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-eval",
+      "command": "make",
+      "args": [
+        "-e",
+        "-E",
+        "VALUE=early"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides",
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-cluster",
+      "command": "make",
+      "args": [
+        "-ens"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nVALUE += tail\nall:\n\t@printf '%s\\n' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "printf '%s\\n' 'env'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-export",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "export VALUE = file\nall:\n\t@echo \"$$VALUE\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-unexport",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "unexport VALUE\nVALUE=file\nall:\n\t@echo '$(VALUE)':\"$$VALUE\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "env:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-fresh",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-stale",
+      "command": "make",
+      "args": [
+        "--question"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-missing-output",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "in",
+          "content_text": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-missing-dependency",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** No rule to make target 'in', needed by 'out'.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-question-forced",
+      "command": "make",
+      "args": [
+        "-Bq"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-dry-run",
+      "command": "make",
+      "args": [
+        "-nq"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-inherited",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "q",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-assume-old",
+      "command": "make",
+      "args": [
+        "-q",
+        "-o",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question",
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-assume-new",
+      "command": "make",
+      "args": [
+        "-q",
+        "-Win"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-skip-goal",
+      "command": "make",
+      "args": [
+        "-q",
+        "--assume-old=out"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-what-if-both",
+      "command": "make",
+      "args": [
+        "-q",
+        "-oin",
+        "-Win"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question",
+        "old-file"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-skip-forced",
+      "command": "make",
+      "args": [
+        "-qB",
+        "-oout"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question",
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-unrelated",
+      "command": "make",
+      "args": [
+        "-q",
+        "--old-file=other"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question",
+        "old-file"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-parallel",
+      "command": "make",
+      "args": [
+        "-qj2"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-empty",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-empty-line",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@$(EMPTY)\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-colon",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@:\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-phony",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".PHONY: all\nall:\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-phony-empty",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".PHONY: all\nall:\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-plus",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t+@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-plus-first",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t+@printf ran > mark\n\t@echo blocked\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-normal-first",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo blocked\n\t+@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-recursive-one",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t+@false\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-unknown",
+      "command": "make",
+      "args": [
+        "-q",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** No rule to make target 'missing'.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-question-makefile-flags",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "MAKEFLAGS += -q\nall:;@echo skip\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-through-dependency",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all: leaf\nleaf:\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-upstream-error",
+      "command": "make",
+      "args": [
+        "-qk",
+        "all",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:;@echo skip\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** No rule to make target 'missing'.\n"
+    },
+    {
+      "id": "upstream-make-old-skip-dependencies",
+      "command": "make",
+      "args": [
+        "-o",
+        "mid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010000.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-no-target",
+      "command": "make",
+      "args": [
+        "--old-file=mid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "rebuilt mid\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-skip-goal",
+      "command": "make",
+      "args": [
+        "-oout"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-new-first",
+      "command": "make",
+      "args": [
+        "-Wmid",
+        "-omid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "rebuilt mid\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-old-first",
+      "command": "make",
+      "args": [
+        "-omid",
+        "--assume-new=mid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "rebuilt mid\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-missing",
+      "command": "make",
+      "args": [
+        "-o",
+        "absent",
+        "-o",
+        "mid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "rebuilt mid\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-assume-old",
+      "command": "make",
+      "args": [
+        "--assume-old",
+        "mid",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-always",
+      "command": "make",
+      "args": [
+        "-B",
+        "-omid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "rebuilt mid\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-verbose",
+      "command": "make",
+      "args": [
+        "-n",
+        "-omid"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo 'rebuilt $?'\nmid: absent\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-automatic",
+      "command": "make",
+      "args": [
+        "-oold",
+        "-s"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: old new\n\t@echo '$?|$^'\n"
+        },
+        {
+          "path": "old",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        },
+        {
+          "path": "new",
+          "content_text": "data",
+          "mtime": "202001010003.00"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new|old new\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-no-rule",
+      "command": "make",
+      "args": [
+        "-o",
+        "external",
+        "external"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out:\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: Nothing to be done for 'external'.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-missing-input",
+      "command": "make",
+      "args": [
+        "--assume-old=external"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: external\n\t@echo '$?'\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-missing-output",
+      "command": "make",
+      "args": [
+        "-o",
+        "external"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: external\n\t@echo '$?'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "external\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-fresh-input",
+      "command": "make",
+      "args": [
+        "-o",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@printf ran > mark\n"
+        },
+        {
+          "path": "out",
+          "content_text": "data",
+          "mtime": "202001010001.00"
+        },
+        {
+          "path": "in",
+          "content_text": "data",
+          "mtime": "202001010002.00"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-repeated",
+      "command": "make",
+      "args": [
+        "-oif",
+        "--old-file=other",
+        "-oif"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all: if other\n\t@echo '$?'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "old-file"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "if other\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-ignore-short",
+      "command": "make",
+      "args": [
+        "-i"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-silent",
+      "command": "make",
+      "args": [
+        "-si"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-ignore-long",
+      "command": "make",
+      "args": [
+        "--ignore-errors"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-inherited",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "i",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-keep",
+      "command": "make",
+      "args": [
+        "-ki"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-nested-level",
+      "command": "make",
+      "args": [
+        "--no-print-directory",
+        "-i"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "2",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "coverage": [
+        "ignore-errors",
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make[2]: [Makefile:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-prefix",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t-@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-prefix-inline",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:; -@false\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:1: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-line",
+      "command": "make",
+      "args": [
+        "-i"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "LIST=one \\\n two\nall:\n\t@false\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:4: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-include",
+      "command": "make",
+      "args": [
+        "-iIinc"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include targets.mk\n"
+        },
+        {
+          "path": "inc/targets.mk",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [targets.mk:2: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-eval",
+      "command": "make",
+      "args": [
+        "-i",
+        "-E",
+        "start:;@false"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-errors",
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [<builtin>: start] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-in-file",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "MAKEFLAGS += -i\nall:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "content_text": "ran"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: [Makefile:3: all] Error 1 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-default-fails",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** [Makefile:2: all] Error 1\n"
+    },
+    {
+      "id": "upstream-make-ignore-missing-still-fails",
+      "command": "make",
+      "args": [
+        "-i"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all: missing\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** No rule to make target 'missing', needed by 'all'.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-ignore-child-error",
+      "command": "make",
+      "args": [
+        "--ignore-errors"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: mid\n\t@echo done\nmid:; @exit 3\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "done\n",
+      "expected_stderr_text": "make: [Makefile:3: mid] Error 3 (ignored)\n"
+    },
+    {
+      "id": "upstream-make-ignore-dry-run",
+      "command": "make",
+      "args": [
+        "-in"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@false\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "ignore-errors"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "false\nprintf ran > mark\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-error-first",
+      "command": "make",
+      "args": [
+        "-kq",
+        "missing",
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:; @echo skipped\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** No rule to make target 'missing'.\n"
+    },
+    {
+      "id": "upstream-make-eval-repeat",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE+=one",
+        "--eval=VALUE+=one"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:; @echo $(VALUE)\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "one\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-chain",
+      "command": "make",
+      "args": [
+        "-C",
+        "project",
+        "--directory=inner",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "project/inner/Makefile",
+          "content_text": "all:; @echo ok\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-flags-cluster",
+      "command": "make",
+      "args": [
+        "-nesBki"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo '$(MAKEFLAGS)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "echo 'Beikns'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-flag",
+      "command": "make",
+      "args": [
+        "-q"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t+@echo '$(MAKEFLAGS)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "question"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "q\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-question-recursive",
+      "command": "make",
+      "args": [
+        "-q",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@$(MAKE) leaf\nleaf:\n\t@printf ran > mark\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "mark",
+          "exists": false
+        }
+      ],
+      "coverage": [
+        "question",
+        "no-print-directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-environment-recursive",
+      "command": "make",
+      "args": [
+        "-e",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@$(MAKE) sub\nsub:\n\t@echo $(VALUE)\nVALUE = file\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "parent"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "environment-overrides",
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "parent\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-recursive",
+      "command": "make",
+      "args": [
+        "-Iinc",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@$(MAKE) -f child.mk\n"
+        },
+        {
+          "path": "child.mk",
+          "content_text": "include common.mk\nchild:;@echo $(VALUE)\n"
+        },
+        {
+          "path": "inc/common.mk",
+          "content_text": "VALUE = from-include\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "include-dir",
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "from-include\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-eval-submake",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE=two words",
+        "--no-print-directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@$(MAKE) leaf\nleaf:;@echo '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "coverage": [
+        "eval",
+        "no-print-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "two words\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-flags-inherited-eval",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:; @echo $(VALUE)\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "--eval=VALUE=two\\ words",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "two words\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-missing",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "undefined|undefined|\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-environment",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment|recursive|env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-uncontested",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment|recursive|env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-conditional",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE ?= file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment|recursive|env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-ordinary",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "file|recursive|file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-file-simple",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE := file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "file|simple|file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-competing",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment override|recursive|env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-append",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE += file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment override|recursive|env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-simple",
+      "command": "make",
+      "args": [
+        "--environment-overrides"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE:=file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment override|recursive|env\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-command",
+      "command": "make",
+      "args": [
+        "-e",
+        "VALUE=cli"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE:=file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "command line|recursive|cli\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-append-cli",
+      "command": "make",
+      "args": [
+        "-e",
+        "VALUE+=tail"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE=file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "command line|recursive|env tail\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-immediate-cli",
+      "command": "make",
+      "args": [
+        "VALUE:=cli"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE=file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "env"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "command line|simple|cli\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-eval",
+      "command": "make",
+      "args": [
+        "-E",
+        "VALUE=from-eval"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "file|recursive|from-eval\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-computed",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "NAME = VALUE\n$(NAME) := result\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "file|simple|result\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-env-expanded",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE=file\nX=expanded\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "$(X)"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment override|recursive|expanded\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-double-dollar",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE=file\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "raw $$text"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "environment override|recursive|raw $text\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-automatic",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo '$(origin @)|$(origin <)|$(origin *)|$(origin undefined)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "automatic|automatic|automatic|undefined\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-default",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@echo '$(origin MAKE)|$(origin .SHELLFLAGS)|$(origin MAKECMDGOALS)|$(origin CURDIR)|$(origin MAKEFILE_LIST)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "default|default|default|file|file\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-name",
+      "command": "make",
+      "args": [
+        "VALUE=hi"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "KEY=VALUE\nall:\n\t@echo '$(origin $(KEY))'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "command line\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-export-raw",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "INNER = expanded\nVALUE = ignored\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' \"$$VALUE\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "$(INNER)"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "expanded|$(INNER)\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-export-dollar",
+      "command": "make",
+      "args": [
+        "-e"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = ignored\nall:\n\t@printf '%s|%s\\n' '$(VALUE)' \"$$VALUE\"\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "VALUE": "$$x"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "$x|$$x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-origin-include",
+      "command": "make",
+      "args": [
+        "-Icfg"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include var.mk\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        },
+        {
+          "path": "cfg/var.mk",
+          "content_text": "VALUE=cfg\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "file|recursive|cfg\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-recursion-include",
+      "command": "make",
+      "args": [
+        "-Icfg"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include var.mk\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        },
+        {
+          "path": "cfg/var.mk",
+          "content_text": "VALUE=$(VALUE)\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "var.mk:1: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-recursion-eval",
+      "command": "make",
+      "args": [
+        "--eval=VALUE=$(VALUE)"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:2: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-recursion-simple",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "A=ok\nVALUE=$(VALUE)\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:2: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-recursion-during-read",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "X=one \\\n two\nVALUE=$(VALUE)\nY := $(VALUE)\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:3: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-recursion-indirect",
+      "command": "make",
+      "args": [],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "VALUE = $(B)\nB = $(VALUE)\nall:\n\t@printf '%s|%s|%s\\n' '$(origin VALUE)' '$(flavor VALUE)' '$(VALUE)'\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:1: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-directory-absent",
+      "command": "make",
+      "args": [
+        "-C",
+        "missing"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:;@echo blocked\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}'\nmake: Leaving directory '${WORK_NATIVE}'\n",
+      "expected_stderr_text": "make: *** missing: No such file or directory.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-directory-not-directory",
+      "command": "make",
+      "args": [
+        "--directory=Makefile"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:;@echo blocked\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}'\nmake: Leaving directory '${WORK_NATIVE}'\n",
+      "expected_stderr_text": "make: *** Makefile: Not a directory.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-directory-blank",
+      "command": "make",
+      "args": [
+        "-C",
+        "empty"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stdout",
+          "rule": "working-directory",
+          "comment": "The working directory is mounted at /work in the GNU Make container."
+        }
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "make: Entering directory '${WORK_NATIVE}${PATH_SEPARATOR}empty'\nmake: Leaving directory '${WORK_NATIVE}${PATH_SEPARATOR}empty'\n",
+      "expected_stderr_text": "make: *** No targets specified and no makefile found.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-file-missing",
+      "command": "make",
+      "args": [
+        "-f",
+        "missing.mk"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: missing.mk: No such file or directory\nmake: *** No rule to make target 'missing.mk'.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-eval-invalid",
+      "command": "make",
+      "args": [
+        "-E",
+        "broken"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** missing separator.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-eval-missing-include",
+      "command": "make",
+      "args": [
+        "-E",
+        "include missing.mk"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:;@echo blocked\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: missing.mk: No such file or directory\nmake: *** No rule to make target 'missing.mk'.  Stop.\n"
+    },
+    {
+      "id": "upstream-make-recursion-command",
+      "command": "make",
+      "args": [
+        "VALUE=$(VALUE)"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "run:\n\t@echo start\n\t@echo $(VALUE)\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:3: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-recursion-eval-read",
+      "command": "make",
+      "args": [
+        "--eval=VALUE=$(VALUE)"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "TOP := $(VALUE)\nall:;@echo blocked\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "Makefile:1: *** Recursive variable 'VALUE' references itself (eventually).  Stop.\n"
+    },
+    {
+      "id": "upstream-make-empty-eval",
+      "command": "make",
+      "args": [
+        "--eval="
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "the '-E' option requires a non-empty string argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-eval",
+      "command": "make",
+      "args": [
+        "-E"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option requires an argument -- 'E'",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-empty-include-dir",
+      "command": "make",
+      "args": [
+        "--include-dir="
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "the '-I' option requires a non-empty string argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-include-dir",
+      "command": "make",
+      "args": [
+        "-I"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option requires an argument -- 'I'",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-empty-old-file",
+      "command": "make",
+      "args": [
+        "--old-file="
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "the '-o' option requires a non-empty string argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-old-file",
+      "command": "make",
+      "args": [
+        "-o"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option requires an argument -- 'o'",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-empty-directory",
+      "command": "make",
+      "args": [
+        "--directory="
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "the '-C' option requires a non-empty string argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-directory",
+      "command": "make",
+      "args": [
+        "-C"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option requires an argument -- 'C'",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-empty-file",
+      "command": "make",
+      "args": [
+        "--file="
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "the '-f' option requires a non-empty string argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-file",
+      "command": "make",
+      "args": [
+        "-f"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option requires an argument -- 'f'",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-empty-what-if",
+      "command": "make",
+      "args": [
+        "--what-if="
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "the '-W' option requires a non-empty string argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-what-if",
+      "command": "make",
+      "args": [
+        "-W"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option requires an argument -- 'W'",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-old-relative",
+      "command": "make",
+      "args": [
+        "-o",
+        "./in"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@echo '$@|$?|$^'\n"
+        },
+        {
+          "path": "out",
+          "content_text": "done"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-relative-target",
+      "command": "make",
+      "args": [
+        "-q",
+        "-o",
+        ".//out"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@echo '$@|$?|$^'\n"
+        },
+        {
+          "path": "out",
+          "content_text": "done"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-new-relative",
+      "command": "make",
+      "args": [
+        "-W",
+        "././in"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "out: in\n\t@echo '$@|$?|$^'\n"
+        },
+        {
+          "path": "out",
+          "content_text": "done"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "out|in|in\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-directory-relative-goal",
+      "command": "make",
+      "args": [
+        "-W./in",
+        ".//out"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "./out: ./in\n\t@echo '$@|$?|$^'\n"
+        },
+        {
+          "path": "out",
+          "content_text": "done"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "out|in|in\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-relative",
+      "command": "make",
+      "args": [
+        "-I./cfg/",
+        "-f",
+        "./start.mk"
+      ],
+      "files": [
+        {
+          "path": "start.mk",
+          "content_text": "include ./opts.mk\nall:; @echo $(MAKEFILE_LIST)\n"
+        },
+        {
+          "path": "cfg/opts.mk",
+          "content_text": "X=hi\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "start.mk cfg/opts.mk\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-not-dir",
+      "command": "make",
+      "args": [
+        "-Ibad",
+        "-Icfg"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "include opts.mk\nall:; @echo $(VALUE)\n"
+        },
+        {
+          "path": "bad",
+          "content_text": "text"
+        },
+        {
+          "path": "cfg/opts.mk",
+          "content_text": "VALUE=yes\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "yes\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-old-relative-secondary",
+      "command": "make",
+      "args": [
+        "-o",
+        "in"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".SECONDEXPANSION:\nINPUT=./in\nout: $$(INPUT)\n\t@echo blocked\n"
+        },
+        {
+          "path": "out",
+          "content_text": "done"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "make: 'out' is up to date.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-include-reset-dedup",
+      "command": "make",
+      "args": [
+        "-Icfg",
+        "-I-",
+        "-Icfg"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "-include opts.mk\nall:; @echo '<$(VALUE)>'\n"
+        },
+        {
+          "path": "cfg/opts.mk",
+          "content_text": "VALUE=found\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "<>\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-make-missing-long-eval",
+      "command": "make",
+      "args": [
+        "--eval"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option '--eval' requires an argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-long-include-dir",
+      "command": "make",
+      "args": [
+        "--include-dir"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option '--include-dir' requires an argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-long-assume-old",
+      "command": "make",
+      "args": [
+        "--assume-old"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option '--assume-old' requires an argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
+    },
+    {
+      "id": "upstream-make-missing-long-directory",
+      "command": "make",
+      "args": [
+        "--directory"
+      ],
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all:\n\t@printf ran > marker\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "MAKEFLAGS": "",
+        "MAKELEVEL": "0",
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "marker",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_contains": "option '--directory' requires an argument",
+      "diagnostic_reason": "GNU Make also prints build-specific usage or its executable path. Check the option diagnostic, failure status and absence of recipe effects."
     }
   ]
 }

@@ -63,7 +63,7 @@ async test "export keywords preserve variable names rule names and computed empt
 async test "default export names and builtins differ from explicit or inherited names" {
   let database = secondary_database()
   for name in ["A", "_A0", "0A", "A.B", "A-B", "é", "BUILTIN", "INHERITED"] {
-    database.variables[name] = { value: name, immediate: true, }
+    database.variables[name] = { value: name, immediate: true, origin: File, }
   }
   database.exported.defaults.insert("BUILTIN")
   database.exported.add("INHERITED")
@@ -103,7 +103,11 @@ async test "export-all target applies after parsing while explicit unexport stil
 async test "default-exported shell recursion uses the original environment" {
   for (original, expected) in [({ "HI": "seed" }, "inner:seed"), ({}, "inner:")] {
     let variables : Map[String, Variable] = {
-      "HI": { value: "$(shell printf 'inner:%s' \"$$HI\")", immediate: false, },
+      "HI": {
+        value: "$(shell printf 'inner:%s' \"$$HI\")",
+        immediate: false,
+        origin: File,
+      },
     }
     let exported = ExportPolicy::new([])
     exported.all = true

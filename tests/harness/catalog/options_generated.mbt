@@ -219,7 +219,8 @@ fn command_options(name : String) -> Array[String] {
     "make" =>
       [
         "always-make", "directory", "file", "jobs", "keep-going", "just-print", "silent",
-        "what-if", "stop", "no-silent", "compatibility",
+        "what-if", "stop", "no-silent", "compatibility", "include-dir", "eval", "environment-overrides",
+        "ignore-errors", "question", "old-file", "print-directory", "no-print-directory",
       ]
     "md5sum" =>
       [
