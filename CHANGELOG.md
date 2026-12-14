@@ -4,7 +4,7 @@ Dated delivery summaries. Development changes do not update published packages
 until a separate release through `moon publish`.
 [ADRs](docs/adr/README.md) own decisions; the
 [performance guide](docs/performance/README.md) explains current algorithms.
-[Latest published coordinates](tests/release/latest.json)
+[Frozen acceptance coordinates](tests/release/latest.json)
 remain independent of candidate expectations.
 
 Full historical reports, intermediate failures, measurements and corrections
@@ -14,9 +14,11 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
-- Development `sort` and `xxd` declare the core APIs required by their standalone builds.
-- Development `mv`, `curl` and `tar` protect source data from conflicting move, transfer and index paths.
-- Development `grep -m` preserves regular stdin after the selected record when printing trailing context on Linux and macOS.
+- Published `cli/core@0.11.63` and 74 command updates, including `find@0.2.35`.
+  The other 30 published commands keep their previous versions. `timeout` remains local-only.
+- `sort` and `xxd` declare the core APIs required by their standalone builds.
+- `mv`, `curl` and `tar` protect source data from conflicting move, transfer and index paths.
+- `grep -m` preserves regular stdin after the selected record when printing trailing context on Linux and macOS.
 
 ## 2026-12-13
 
