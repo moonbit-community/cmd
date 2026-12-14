@@ -8,7 +8,7 @@ priv struct ArchiveRead {
   same_order : Bool
   occurrence : UInt64
   start : String?
-  strip : Int32
+  names : @ustar.NameOptions
   mut bytes : Bytes?
 }
 
@@ -63,6 +63,7 @@ async fn ArchiveRead::scan(
     ignore_zeros=self.ignore_zeros,
     pax=self.pax,
     label_only~,
+    names=self.names,
     selection~,
     validate_tail~,
     block_numbers~,
@@ -93,7 +94,6 @@ async fn ArchiveRead::scan(
 fn MemberOptions::plan_targets(
   self : MemberOptions,
   records : ArrayView[@ustar.Record],
-  strip~ : Int32,
   skip_existing~ : Bool = false,
   visit : (String, @archivefs.Member, @archivefs.ExtractionTarget) -> Unit,
 ) -> Unit raise {
@@ -102,15 +102,13 @@ fn MemberOptions::plan_targets(
   for record in records {
     match record {
       ChangeDirectory(index) => directory = index
-      Selected(entry) => {
-        let name = entry.strip_name(strip)
+      Selected(entry, name) =>
         if !name.is_empty() {
           let root = self.directories.0[directory].destination
           let output : @archivefs.Member = { name, content: entry.content, }
           let target = plan.add(output, directory=root).unwrap()
           visit(root, output, target)
         }
-      }
       _ => ()
     }
   }
@@ -161,7 +159,7 @@ async fn PlannedLists::find(
       validate_tail=false,
       until_next_name=true,
     )
-    members.plan_targets(records, strip=self.archive.strip, (root, output, _) => {
+    members.plan_targets(records, (root, output, _) => {
       let path = list_path(root, output.name)
       self.entries[path] = output.content
       let base = list_path(root, ".")

@@ -86,6 +86,8 @@ async fn tar(args : ArrayView[String]) -> Unit {
   }
   let path = parsed.last_value("file").unwrap_or("-")
   let label = parsed.last_value("label")
+  let show_transformed = parsed.contains("show-transformed-names")
+  let top = top_directory(parsed, path)
   let test_label = mode == "test-label"
   let clamp = parsed.contains("clamp-mtime")
   if clamp && !parsed.contains("mtime") {
@@ -224,7 +226,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     same_order,
     occurrence,
     start,
-    strip,
+    names: { transforms: settings.transforms, top, strip, },
     bytes: None,
   }
   let ordered_inputs = disk &&
@@ -286,6 +288,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
         notice += 1
       }
     }
+    let ignores : Array[DirectoryIgnore] = []
     let collected = @archivefs.collect(
       paths,
       on_mtime?=if clamp || (zone is Some(_) && parsed.contains("mtime")) {
@@ -311,11 +314,12 @@ async fn tar(args : ArrayView[String]) -> Unit {
       preserve_names=true,
       hard_dereference=parsed.contains("hard-dereference"),
       on_operand=append_notices,
-      inspect_directory?=if members.tags.is_empty() {
+      inspect_directory?=if members.tags.is_empty() &&
+        members.ignores.is_empty() {
         None
       } else {
         Some((i, source, name, position) => {
-          members.tagged_directory(
+          let children = members.tagged_directory(
             i,
             source,
             name,
@@ -323,6 +327,12 @@ async fn tar(args : ArrayView[String]) -> Unit {
             verbose=verbosity > 0 && settings.warnings.cachedir,
             errors,
           )
+          if children is AllChildren &&
+            !members.ignores.is_empty() &&
+            members.names[i].options.recursive {
+            members.read_ignores(ignores, i, source)
+          }
+          children
         })
       },
       directory_for_operand=i => {
@@ -360,18 +370,20 @@ async fn tar(args : ArrayView[String]) -> Unit {
       },
       for_operand=i => {
         let operand = members.names[i]
-        let exclude = if operand.exclusions == 0 {
+        ignores.clear()
+        let active = members.rules[:operand.exclusions]
+        let exclude = if active.is_empty() && members.ignores.is_empty() {
           None
         } else {
-          let active = members.rules[:operand.exclusions]
-          Some(path => @ustar.excluded(active, path))
+          Some(path => @ustar.excluded(active, path) || ignored(ignores, path))
         }
         { recursive: operand.options.recursive, exclude, }
       },
     )
     append_notices(paths.length(), collected.length())
+    let stored = settings.transforms.stored(collected)
     let image = @ustar.write(
-      collected,
+      stored,
       record_size~,
       options={ ..settings.headers, mtime, mtime_nanos, },
       label?=label.map(name => (name, @env.now().reinterpret_as_int64() / 1000L)),
@@ -406,7 +418,15 @@ async fn tar(args : ArrayView[String]) -> Unit {
           pending += 1
         }
         guard verbosity > 0 && collected.get(i) is Some(item) else { continue }
-        let display = quoting.name(@utf8.encode(item.name))
+        let display = quoting.name(
+          @utf8.encode(
+            if show_transformed {
+              stored[i].name
+            } else {
+              item.name
+            },
+          ),
+        )
         let line = if zone is Some(zone) {
           headers[i].describe(
             zone,
@@ -500,19 +520,19 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     return
   }
-  let show_transformed = parsed.contains("show-transformed-names")
   let skip_existing = parsed.contains("skip-old-files")
   let targets = []
   if disk {
-    members.plan_targets(records, strip~, skip_existing~, (_, _, target) => {
+    members.plan_targets(records, skip_existing~, (_, _, target) => {
       targets.push(target)
     })
   }
   let output = targets.iter()
+  let removed : Set[(String, Bool)] = Set([])
   let mut root = "."
   let mut pax_volume = None
   for record in records {
-    let entry = match record {
+    let (entry, output_name) = match record {
       Volume(volume) => {
         if volume.pax {
           pax_volume = Some(volume)
@@ -521,12 +541,31 @@ async fn tar(args : ArrayView[String]) -> Unit {
         }
         continue
       }
-      Selected(entry) => {
+      EmptyName(hard_link~) => {
+        let what = if hard_link { "hard link target" } else { "member name" }
+        @stdio.stderr.text.write("tar: Substituting `.' for empty \{what}\n")
+        continue
+      }
+      RemovedPrefix(prefix, hard_link~) => {
+        if !removed.contains((prefix, hard_link)) {
+          removed.insert((prefix, hard_link))
+          let what = if hard_link {
+            "hard link targets"
+          } else {
+            "member names"
+          }
+          @stdio.stderr.text.write(
+            "tar: Removing leading `\{prefix}' from \{what}\n",
+          )
+        }
+        continue
+      }
+      Selected(entry, name) => {
         if pax_volume is Some(volume) && entry.first_block != entry.header_block {
           show_volume(listing, volume)
           pax_volume = None
         }
-        entry
+        (entry, name)
       }
       ReadNames(position) => {
         read_options_through(position, false)
@@ -553,16 +592,15 @@ async fn tar(args : ArrayView[String]) -> Unit {
         continue
       }
     }
-    let stripped = entry.strip_name(strip)
-    if mode == "extract" && stripped.is_empty() {
+    if mode == "extract" && output_name.is_empty() {
       continue
     }
     if verbosity > 0 {
       let display = if show_transformed && entry.name.has_suffix("/") {
-        quoting.name(@utf8.encode(stripped.trim_end(chars="/"))) + b"/"
+        quoting.name(@utf8.encode(output_name)) + b"/"
       } else {
         quoting.name(
-          @utf8.encode(if show_transformed { stripped } else { entry.name }),
+          @utf8.encode(if show_transformed { output_name } else { entry.name }),
         )
       }
       let line = match zone {
@@ -596,7 +634,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
         target.write(root, on_create=_ => created = true)
         if !created && skip_existing && settings.warnings.existing_file {
           let name = quoting.name(
-            @utf8.encode(stripped.trim_end(chars="/")),
+            @utf8.encode(output_name.trim_end(chars="/")),
             colon=true,
           )
           @stdio.stderr.write(b"tar: " + name + b": skipping existing file\n")
@@ -644,7 +682,7 @@ pub async fn run_main() -> Unit {
       @env.exit(1)
       return
     }
-    TarUsage(msg) | @ustar.InvalidLabel(msg) =>
+    TarUsage(msg) | @ustar.InvalidLabel(msg) | @ustar.TransformError(msg) =>
       msg + "\nTry 'tar --help' or 'tar --usage' for more information."
     TarSyntax(msg) => {
       @stdio.stderr.text.write(

@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
+- Development `tar` adds name transforms, top-level extraction directories and per-directory ignore files.
 - Development `tar` defaults to GNU headers and adds long names, PAX archives and volume labels.
 - Development `tar` adds archive metadata controls, GNU and V7 headers, gzip suffix selection, default streams and warning controls.
 - Development `core` supports initial permission bits and per-member modification times during archive collection.

@@ -171,7 +171,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.20\n",
+      "expected_stdout_text": "tar 0.1.21\n",
       "expected_stderr_text": ""
     },
     {
@@ -472,7 +472,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n      --test-label  Print the volume label or test it against the supplied names.\n  -V, --label=TEXT  Write a volume label or require a matching label when reading.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers.\n      --posix       Create a POSIX (PAX) archive.\n      --pax-option=LIST  Set PAX delete=PATTERN or exthdr.name=TEMPLATE.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n      --test-label  Print the volume label or test it against the supplied names.\n  -V, --label=TEXT  Write a volume label or require a matching label when reading.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --transform=EXPR, --xform=EXPR  rewrite member names or link targets\n      --one-top-level[=DIR]  extract under DIR or the archive base name\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-ignore=FILE  Read exclusion patterns from FILE in each visited directory.\n      --exclude-ignore-recursive=FILE  Read directory exclusion files while descending the tree.\n      --exclude-vcs-ignores  Use Git, CVS, Mercurial and Bazaar ignore files when creating archives.\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers.\n      --posix       Create a POSIX (PAX) archive.\n      --pax-option=LIST  Set PAX delete=PATTERN or exthdr.name=TEMPLATE.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n",
       "expected_stderr_text": ""
     },
     {
@@ -110564,6 +110564,2347 @@
           "exists": false
         }
       ]
+    },
+    {
+      "id": "upstream-tar-path-original",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--transform=s|^|pkg/|",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "dir/\ndir/b\ndir/list\ndir/file.TXT\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-select-missing",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--transform=s|^|pkg/|",
+        "pkg/dir"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: pkg/dir: Not found in archive\ntar: Exiting with failure status due to previous errors\n"
+    },
+    {
+      "id": "upstream-tar-path-chain",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s|^dir$|src|;s|^dir/|data/|",
+        "--transform",
+        "s|^data/file|Doc|"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nsrc/\ndata/b\ndata/list\nDoc.TXT\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-capture",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform",
+        "s|^dir/\\(.*\\)\\.txt$|docs/\\L\\1\\E.md|i"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\ndir/\ndir/b\ndir/list\ndocs/file.md\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-extended",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--transform=s|^dir/(.*)\\.txt$|[\\1:&]|ix"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\ndir/\ndir/b\ndir/list\n[file:dir/file.TXT]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-occurrence",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s/a/X/2g"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b4acc0342069a02032030333101d340804e038129121b246e6e6062cca060405b674140697149629182023dac1a8c20ada834b364a01d310a46c1281805a380ee0000b28bfead00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "banXnX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-case",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s|\\(an\\)|\\u\\1-\\U&\\E|g"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b4acc0342069a02032030333101d340804e038129121b246e6e6062cca060405b674140697149629182023dac1a8c20ada834b364a01d310a46c1281805a380ee0000b28bfead00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "bAn-ANAn-ANa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-escape",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s/a/\\&\\//g"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b4acc0342069a02032030333101d340804e038129121b246e6e6062cca060405b674140697149629182023dac1a8c20ada834b364a01d310a46c1281805a380ee0000b28bfead00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "b&/n&/n&/\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-dir-slash",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s|^dir$|x/|"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\nx//\ndir/b\ndir/list\ndir/file.TXT\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-link-scopes",
+      "command": "tar",
+      "args": [
+        "-tvf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=flags=s;s|^|soft/|;flags=rh;s|^|other/|H",
+        "--transform=s|^|link/|R"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034bc92cd24f62a02d300002331313300d04e834101823b141e2666646060c0a063476171894169724162928d0c3aac1089c18681dfba3603083944191ffd1d9e6a6c6660c0a86f470dc08cfffc595b934b7838cf837360596ff46a3f13f0a46c12818053403008f61d987000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-r--r-- 0/0               3 1970-01-01 00:00 other/dir/b\nhrw-r--r-- 0/0               0 1970-01-01 00:00 other/dir/b link to link/dir/b\nlrw-r--r-- 0/0               0 1970-01-01 00:00 other/sym -> soft/dir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-links",
+      "command": "tar",
+      "args": [
+        "-tvf",
+        "pack.tar.gz",
+        "--xform=s|^|pkg/|S"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034bc92cd24f62a02d300002331313300d04e834101823b141e2666646060c0a063476171894169724162928d0c3aac1089c18681dfba3603083944191ffd1d9e6a6c6660c0a86f470dc08cfffc595b934b7838cf837360596ff46a3f13f0a46c12818053403008f61d987000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-r--r-- 0/0               3 1970-01-01 00:00 dir/b\nhrw-r--r-- 0/0               0 1970-01-01 00:00 dir/b link to pkg/dir/b\nlrw-r--r-- 0/0               0 1970-01-01 00:00 sym -> dir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-hard-strip",
+      "command": "tar",
+      "args": [
+        "-tvf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--strip-components=1",
+        "--one-top-level=pkg"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034bc92cd24f62a02d300002331313300d04e834101823b141e2666646060c0a063476171894169724162928d0c3aac1089c18681dfba3603083944191ffd1d9e6a6c6660c0a86f470dc08cfffc595b934b7838cf837360596ff46a3f13f0a46c12818053403008f61d987000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names",
+        "strip-components"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-r--r-- 0/0               3 1970-01-01 00:00 pkg/b\nhrw-r--r-- 0/0               0 1970-01-01 00:00 pkg/b link to b\nlrw-r--r-- 0/0               0 1970-01-01 00:00 pkg -> dir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-unpack",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "pack.tar.gz",
+        "--xform=s|^dir/|src/|",
+        "dir/b"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "dir/b\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "src/b",
+          "content_hex": "420062"
+        },
+        {
+          "path": "dir/b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-unpack-order",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--strip-components=1",
+        "--one-top-level",
+        "--xform=s|^dir/|old/docs/|",
+        "dir/b"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "one-top-level",
+        "show-transformed-names",
+        "strip-components"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "pack/docs/b\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "pack/docs/b",
+          "content_hex": "420062"
+        },
+        {
+          "path": "docs/b",
+          "exists": false
+        },
+        {
+          "path": "dir/b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-ordered-list",
+      "command": "tar",
+      "args": [
+        "-xsvf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s/^list$/names/",
+        "list",
+        "-T",
+        "names"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003cbc92c2e61a031300002331313300d04e8344816890d1237333537675030a0b5c340a0b4b824b14841811e560d46909259a49fc435d0ae18050305c0f14f633b08e77f63f4fc6f6664309affe9019c18681dfba360148c8251300a062300003ec339af000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "names\ndir/b\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "names",
+          "content_hex": "6469722f620a"
+        },
+        {
+          "path": "dir/b",
+          "content_hex": "420062"
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-stdout",
+      "command": "tar",
+      "args": [
+        "-xvOf",
+        "pack.tar.gz",
+        "--show-stored-names",
+        "--transform=s|^|pkg/|",
+        "--strip-components=2"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names",
+        "strip-components"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_hex": "420062",
+      "expected_stderr_text": "b\n"
+    },
+    {
+      "id": "upstream-tar-path-dot",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--one-top-level=dir"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003d3d34f64a035300002331313300d04e834101823b141e26686e6660c0a063477191094169724162928d0c3aac1081c19fe0fb41346c100023dfd94cc22fd249ada4146fe3737351dcdfff4004e0cb48dfb51300a46c128180583130000c9c0ebf0000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "dir/a\n./dir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-short-suffix",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "release.tgz",
+        "--show-transformed-names",
+        "--one-top-level"
+      ],
+      "files": [
+        {
+          "path": "release.tgz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "release/a\nrelease/dir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-suffix-long",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "src.tar.tgz",
+        "--show-transformed-names",
+        "--one-top-level"
+      ],
+      "files": [
+        {
+          "path": "src.tar.tgz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "src.tar/a\nsrc.tar/dir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-empty-top",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--one-top-level="
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\ndir/b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-switch-dir",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "pack.tar.gz",
+        "-C",
+        "dest",
+        "--one-top-level",
+        "dir/b",
+        "--show-transformed-names"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        },
+        {
+          "path": "dest",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "pack/dir/b\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dest/pack/dir/b",
+          "content_hex": "420062"
+        },
+        {
+          "path": "pack/dir/b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-top-unpack",
+      "command": "tar",
+      "args": [
+        "-xvf",
+        "pack.tar.gz",
+        "--one-top-level=dir"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\ndir/b\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "dir/b",
+          "content_hex": "420062"
+        },
+        {
+          "path": "dir/a",
+          "content_hex": "4100ff"
+        },
+        {
+          "path": "dir/dir/b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-stdin",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "-",
+        "--one-top-level"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Cannot deduce top-level directory name; please set it explicitly with --one-top-level=DIR\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-error-missing",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "no.tar",
+        "--xform=s/x/y"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Invalid transform expression\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-error-flag",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "no.tar",
+        "--xform=s/a/x/q"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Unknown flag in transform expression: q\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-error-scope",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "no.tar",
+        "--xform=flags=z"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Unknown transform flag: z\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-error-regex",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "no.tar",
+        "--xform=s/[a/b/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Invalid transform expression: Unmatched [, [^, [:, [., or [=\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-error-group",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "no.tar",
+        "--xform=s/a/\\1/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Invalid transform replacement: back reference out of range\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-stored",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--mode=0644",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "--mtime=@0",
+        "--transform=s|^|pkg/|",
+        "dir/b",
+        "dir/b"
+      ],
+      "files": [
+        {
+          "path": "dir/b",
+          "content_hex": "420062"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "dir/b\ndir/b\n",
+      "expected_stderr_text": "tar: Option --mtime: Treating date '@0' as 1970-01-01 00:00:00\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "pkg/dir/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 3,
+              "content_hex": "420062"
+            },
+            {
+              "path": "pkg/dir/b",
+              "link": "pkg/dir/b",
+              "typeflag": "1",
+              "size": 0,
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-stored-scope",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--mode=0644",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "--mtime=@0",
+        "--show-transformed-names",
+        "--xform=s|^|pkg/|H",
+        "dir/b",
+        "dir/b"
+      ],
+      "files": [
+        {
+          "path": "dir/b",
+          "content_hex": "420062"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "pkg/dir/b\npkg/dir/b\n",
+      "expected_stderr_text": "tar: Option --mtime: Treating date '@0' as 1970-01-01 00:00:00\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "pkg/dir/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 3,
+              "content_hex": "420062"
+            },
+            {
+              "path": "pkg/dir/b",
+              "link": "dir/b",
+              "typeflag": "1",
+              "size": 0,
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-stored-dir",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--mode=0644",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "--mtime=@0",
+        "--show-transformed-names",
+        "--xform=s|^dir$|root|;s|^dir/|child/|",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir/b",
+          "content_hex": "420062"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "root/\nchild/b\n",
+      "expected_stderr_text": "tar: Option --mtime: Treating date '@0' as 1970-01-01 00:00:00\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "root/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "child/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 3,
+              "content_hex": "420062"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-path-remove-slash",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s|^dir||"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b0800000000000003edd5b10ac2301006e09b7d8a3c81469b5c667d860eae1515029dda08bebd269d244b51b824e0ff2d0959eee0f82f03c9d3111bb39c517e46ddc73dbdb3367b52ba406ff498c3302955a2548b8ef4aadd025474f5d34ebac67afef33b1bd6a4ac7463c99fe73fcdff225ce387fdcf078dfd5fc289a4a70f2d4bf91ffd1c246bace79fb3fcbbce5ae4bf8465ff6f6a7701b5a4f9dffd78dbf6e75eaac6f7ffbf73ce20ff2584a7e8ea07008046bd01dc680eee00160000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "a\n./\nb\nlist\nfile.TXT\n",
+      "expected_stderr_text": "tar: Substituting `.' for empty member name\ntar: Removing leading `/' from member names\n"
+    },
+    {
+      "id": "upstream-tar-path-suffix-unknown",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "file.tzo",
+        "--show-transformed-names",
+        "--one-top-level"
+      ],
+      "files": [
+        {
+          "path": "file.tzo",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "one-top-level",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: Cannot deduce top-level directory name; please set it explicitly with --one-top-level=DIR\nTry 'tar --help' or 'tar --usage' for more information.\n"
+    },
+    {
+      "id": "upstream-tar-path-remove-parent",
+      "command": "tar",
+      "args": [
+        "-tvf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--xform=s|^|outer/..//|"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034bc92cd24f62a02d300002331313300d04e834101823b141e2666646060c0a063476171894169724162928d0c3aac1089c18681dfba3603083944191ffd1d9e6a6c6660c0a86f470dc08cfffc595b934b7838cf837360596ff46a3f13f0a46c12818053403008f61d987000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "-rw-r--r-- 0/0               3 1970-01-01 00:00 dir/b\nhrw-r--r-- 0/0               0 1970-01-01 00:00 dir/b link to dir/b\nlrw-r--r-- 0/0               0 1970-01-01 00:00 sym -> outer/..//dir/b\n",
+      "expected_stderr_text": "tar: Removing leading `outer/..//' from member names\ntar: Removing leading `outer/..//' from hard link targets\n"
+    },
+    {
+      "id": "upstream-tar-ignores-scoped",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-ignore=.skip",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.skip",
+          "content_text": "  # comment \n  *.log  \n a\n"
+        },
+        {
+          "path": "tree/x/.skip",
+          "content_text": "b\nz"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-ignore"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.skip\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/.skip\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.skip",
+              "link": "",
+              "typeflag": "0",
+              "size": 26,
+              "content_hex": "20202320636f6d6d656e74200a20202a2e6c6f6720200a20610a"
+            },
+            {
+              "path": "tree/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 1,
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "link": "",
+              "typeflag": "0",
+              "size": 1,
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/.skip",
+              "link": "",
+              "typeflag": "0",
+              "size": 3,
+              "content_hex": "620a7a"
+            },
+            {
+              "path": "tree/x/dir/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 1,
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "link": "",
+              "typeflag": "0",
+              "size": 1,
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "link": "",
+              "typeflag": "0",
+              "size": 1,
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ignores-reset",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-ignore=.skip",
+        "tree",
+        "tree/x",
+        "tree/y"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.skip",
+          "content_text": "  # comment \n  *.log  \n a\n"
+        },
+        {
+          "path": "tree/x/.skip",
+          "content_text": "b\nz"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-ignore"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.skip\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/.skip\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\ntree/x/\ntree/x/.skip\ntree/x/a\ntree/x/dir/\ntree/x/temp.log\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/temp.log\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignores-git",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-vcs-ignores",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.gitignore",
+          "content_text": "*.log\n!temp.log\n# comment\na\n"
+        },
+        {
+          "path": "tree/y/.gitignore",
+          "content_text": "b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-vcs-ignores"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.gitignore\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/z\ntree/y/\ntree/y/.gitignore\ntree/y/dir/\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignores-hg",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-vcs-ignores",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.hgignore",
+          "content_text": "syntax: glob\n*.log\na\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-vcs-ignores"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.hgignore\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignores-bzr",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-vcs-ignores",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.bzrignore",
+          "content_text": "RE:.*\\.log$\na\n!a\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-vcs-ignores"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.bzrignore\ntree/a\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/a\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignores-combined",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-ignore-recursive=.skip",
+        "--exclude-vcs-ignores",
+        "--exclude=*.txt",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.skip",
+          "content_text": "*.log\n"
+        },
+        {
+          "path": "tree/.gitignore",
+          "content_text": "a\n"
+        },
+        {
+          "path": "tree/x/.cvsignore",
+          "content_text": "z b"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-ignore-recursive",
+        "exclude-vcs-ignores"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.gitignore\ntree/.skip\ntree/b\ntree/x/\ntree/x/.cvsignore\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignores-after",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "tree",
+        "--exclude-ignore=.skip"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.skip",
+          "content_text": "  # comment \n  *.log  \n a\n"
+        },
+        {
+          "path": "tree/x/.skip",
+          "content_text": "b\nz"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-ignore"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 2,
+      "expected_stdout_text": "tree/\ntree/.skip\ntree/a\ntree/b\ntree/keep.txt\ntree/temp.log\ntree/x/\ntree/x/.skip\ntree/x/a\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/temp.log\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/temp.log\ntree/y/z\n",
+      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude-ignore '.skip' has no effect\ntar: Exiting with failure status due to previous errors\n"
+    },
+    {
+      "id": "upstream-tar-ignores-list",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "-T",
+        "names"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "names",
+          "content_text": "--exclude-ignore=.skip\ntree\n"
+        },
+        {
+          "path": "tree/.skip",
+          "content_text": "  # comment \n  *.log  \n a\n"
+        },
+        {
+          "path": "tree/x/.skip",
+          "content_text": "b\nz"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.skip\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/.skip\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-ignores-explicit-cvs",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-ignore=.cvsignore",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/a",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/x/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/dir/b",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/y/z",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/temp.log",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/keep.txt",
+          "content_text": "d"
+        },
+        {
+          "path": "tree/.cvsignore",
+          "content_text": "a b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-ignore"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.cvsignore\ntree/keep.txt\ntree/temp.log\ntree/x/\ntree/x/a\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/temp.log\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/temp.log\ntree/y/z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "tar-path-rename-collision",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "pack.tar.gz",
+        "--transform=s|.*|same|"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: conflicting member: same\n",
+      "expected_files": [
+        {
+          "path": "same",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-path-parent-collision",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "pack.tar.gz",
+        "--xform=s|^dir/b$|a/file|"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: conflicting member: a/file\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-path-unsafe-top",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "pack.tar.gz",
+        "--one-top-level=../unsafe"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: invalid archive member: ../unsafe/a\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "exists": false
+        },
+        {
+          "path": "dir/b",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-path-unsafe-member",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "pack.tar.gz",
+        "--transform=s|^dir/b$|con|"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: invalid archive member: con\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-path-binary-name",
+      "command": "tar",
+      "args": [
+        "-xf",
+        "pack.tar.gz",
+        "--xform=s|a|界|;s|^.||"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b64a03d300002331313300d04e834101823b141e2660626860c0a0674701b43697149629182023dac1a8cc091e1ff403b61140c2048c92cd24fa2b11d64e47f332383d1fc4f0fe0c440ebd81f05a360148c825130180100fc7d727e000c0000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: transformed name is not valid UTF-8\n",
+      "expected_files": [
+        {
+          "path": "a",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ignores-current-directory",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude=out.tar",
+        "--exclude-ignore=.skip",
+        "."
+      ],
+      "files": [
+        {
+          "path": ".skip",
+          "content_text": "skip\n"
+        },
+        {
+          "path": "skip",
+          "content_text": "a"
+        },
+        {
+          "path": "x/skip",
+          "content_text": "b"
+        },
+        {
+          "path": "x/keep",
+          "content_text": "c"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-ignore"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "./\n./.skip\n./x/\n./x/keep\n",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "./",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "./.skip",
+              "link": "",
+              "typeflag": "0",
+              "size": 5,
+              "content_hex": "736b69700a"
+            },
+            {
+              "path": "./x/",
+              "link": "",
+              "typeflag": "5",
+              "size": 0,
+              "content_hex": ""
+            },
+            {
+              "path": "./x/keep",
+              "link": "",
+              "typeflag": "0",
+              "size": 1,
+              "content_hex": "63"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-tar-ignores-hg-regexp",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--sort=name",
+        "--exclude-vcs-ignores",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/alpha",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/beta",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/abc",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/a.c",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/b",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/bb",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/x",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/xx",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/literal",
+          "content_text": "ok"
+        },
+        {
+          "path": "tree/.hgignore",
+          "content_text": "(alpha|beta)\na.c\nx{2}\n^literal$\nb\\b\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "exclude-vcs-ignores"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
+      "expected_status": 0,
+      "expected_stdout_text": "tree/\ntree/.hgignore\ntree/b\ntree/bb\ntree/literal\ntree/x\n",
+      "expected_stderr_text": ""
     }
   ]
 }

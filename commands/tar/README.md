@@ -6,6 +6,9 @@ Create, list and extract uncompressed or gzip-compressed tar archives.
 
 ```sh
 moonx cli/tar -czf files.tar.gz documents
+moonx cli/tar -czf release.tar.gz --exclude-vcs-ignores --transform='s|^src|release|' src
+moonx cli/tar -tf release.tar.gz --one-top-level --show-transformed-names
+moonx cli/tar -xf release.tar.gz --one-top-level
 moonx cli/tar --posix --pax-option=delete=atime,delete=ctime -cf files.tar documents
 moonx cli/tar -cf backup.tar --label=backup-2026 documents
 moonx cli/tar --test-label --wildcards -f backup.tar 'backup-*'
@@ -45,6 +48,8 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `-k`, `--keep-old-files` | Report an error if an extracted file already exists. |
 | `--skip-old-files` | Leave existing files in place during extraction. |
 | `--strip-components VALUE` | Remove NUMBER leading path components when extracting members. |
+| `--transform VALUE`, `--xform VALUE` | Apply a substitution expression to member names or link targets. |
+| `--one-top-level[=VALUE]` | Extract under DIR or a directory named after the archive. |
 | `--show-transformed-names`, `--show-stored-names` | List member names after applying path transformations. |
 | `--index-file VALUE` | Write listings and verbose output to FILE. |
 | `-i`, `--ignore-zeros` | Read past zero blocks to process concatenated archives. |
@@ -55,6 +60,9 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--occurrence[=VALUE]` | Select the numbered occurrence of each requested member, starting at one. |
 | `--exclude VALUE` | Omit paths that match the given pattern. |
 | `--exclude-vcs` | Omit version-control files and directories. |
+| `--exclude-ignore VALUE` | Read exclusion patterns from FILE in each visited directory. |
+| `--exclude-ignore-recursive VALUE` | Read directory exclusion files while descending the tree. |
+| `--exclude-vcs-ignores` | Use Git, CVS, Mercurial and Bazaar ignore files when creating archives. |
 | `--exclude-backups` | Omit editor backup names. |
 | `--wildcards` | Match the following member and exclusion names as wildcard patterns. |
 | `--no-wildcards` | Match the following member and exclusion names literally. |
@@ -128,6 +136,17 @@ per-file extension headers. Access and change times are omitted.
 the label if present. With names it returns 0 on any match and 1 otherwise.
 Use `--wildcards` to match patterns in those names.
 
+Use `--transform='s|^src/|docs/|'` to rename paths when packing or unpacking.
+Chain substitutions with `;` or repeat `--transform`. Add `g` for all matches,
+`i` to ignore case or `x` for extended regular expressions. A trailing `S`
+leaves symbolic link targets unchanged.
+
+Select members by their original names. Tar applies substitutions before
+`--strip-components`, then adds `--one-top-level=DIR` unless the name already
+starts with that directory. With no DIR, `release.tar.gz` gives `release`.
+Use `--show-transformed-names` to preview the result. Disk extraction checks
+the resulting paths for unsafe components and conflicts before writing.
+
 Creation uses modes `0644` for files and `0755` for directories,
 numeric IDs zero and the Unix epoch. Use `--mode=u=rwX,go=rX` to set modes
 relative to these defaults. `--owner=build:1000` and `--group=team:1001`
@@ -153,6 +172,11 @@ During creation, tar visits each directory's children in filesystem order by def
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
 
+Use `--exclude-ignore=.skip` before a directory to read patterns from
+`.skip` files while descending its tree. `--exclude-vcs-ignores` reads
+`.gitignore`, `.cvsignore`, `.hgignore` and `.bzrignore` using tar's pattern
+rules. Add `--exclude-vcs` to omit the version-control files themselves.
+
 Use `tar -cf backup.tar --exclude-caches tree` to keep tagged cache directories and their `CACHEDIR.TAG` markers. A valid marker starts with `Signature: 8a477f597d28d172789f06886806bc55`. Use `--exclude-caches-under` to keep only the directory, or `--exclude-caches-all` to omit it entirely. The `--exclude-tag` variants use a marker name of your choice.
 
 `-T FILE` inserts member names at its position on the command line. Use `-T -` to supply the list on standard input. Newline-separated lists can contain selection options such as `-C dir`, `--exclude=PATTERN` and nested `-T FILE`. Use `--verbatim-files-from` for literal names beginning with a dash or containing backslashes. Use `--null` for NUL-separated literal names, including names containing a newline.
@@ -177,7 +201,7 @@ Use `tar -tf source.tar --wildcards --no-anchored --ignore-case '*.md'` to list 
 
 `tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
 
-Member operands match the original archive names. `--strip-components=N` removes leading components on extraction and skips members with no name left. Use `--show-transformed-names` to preview the resulting names or `--index-file=FILE` to write a listing separately from member data.
+`--index-file=FILE` writes a listing separately from member data.
 
 The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 

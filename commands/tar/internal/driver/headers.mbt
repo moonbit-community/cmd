@@ -167,29 +167,52 @@ async fn header_time(
 }
 
 ///|
-fn auto_gzip(path : String) -> Bool raise {
-  let ext = path.split(".").last().unwrap()
-  guard ext != path else { return false }
+fn archive_suffix(name : StringView) -> (StringView, StringView)? {
+  guard name.rev_find(".") is Some(dot) else { return None }
+  let ext = name[dot + 1:]
+  let stem = name[:dot]
   match ext {
-    "gz" | "tgz" | "taz" => true
-    "bz2"
+    "tar"
+    | "tgz"
+    | "taz"
     | "tbz"
     | "tbz2"
     | "tz2"
-    | "xz"
     | "txz"
-    | "lz"
     | "tlz"
-    | "lzma"
-    | "lzo"
-    | "tzo"
-    | "zst"
     | "tzst"
-    | "Z"
-    | "taZ" =>
+    | "taZ" => Some((stem, ext))
+    "gz" | "bz2" | "xz" | "lz" | "lzma" | "lzo" | "zst" | "Z" =>
+      Some((stem.strip_suffix(".tar").unwrap_or(stem), ext))
+    _ => None
+  }
+}
+
+///|
+fn auto_gzip(path : String) -> Bool raise {
+  match archive_suffix(@path.Path(path).basename()) {
+    None | Some((_, "tar")) => false
+    Some((_, "gz" | "tgz" | "taz")) => true
+    Some((_, ext)) =>
       raise @archivefs.ArchiveError(
         "unsupported compression suffix: ." + ext.to_owned(),
       )
-    _ => false
   }
+}
+
+///|
+fn top_directory(parsed : @cli.ParsedArgs, path : String) -> String? raise {
+  guard parsed.occurrences.get("one-top-level") is Some(values) else {
+    return None
+  }
+  if values.last().unwrap() is Some(directory) {
+    return if directory.is_empty() { None } else { Some(directory) }
+  }
+  guard archive_suffix(@path.Path(path).basename()) is Some((base, _)) &&
+    !base.is_empty() else {
+    raise TarUsage(
+      "Cannot deduce top-level directory name; please set it explicitly with --one-top-level=DIR",
+    )
+  }
+  Some(base.to_owned())
 }

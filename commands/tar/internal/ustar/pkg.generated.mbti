@@ -20,7 +20,7 @@ pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
-pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, pax? : PaxOptions, label_only? : Bool, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
+pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, pax? : PaxOptions, label_only? : Bool, names? : NameOptions, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
 
 pub fn unquote_name(Bytes) -> Bytes
 
@@ -29,6 +29,10 @@ pub fn write(ArrayView[@archivefs.Member], record_size? : Int32, options? : Head
 // Errors
 pub suberror InvalidLabel {
   InvalidLabel(String)
+}
+
+pub suberror TransformError {
+  TransformError(String)
 }
 
 // Types and methods
@@ -45,7 +49,6 @@ pub struct Entry {
   // private fields
 }
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, source_mtime? : Int64, display_name~ : Bytes, quote_target~ : (BytesView) -> Bytes) -> Bytes raise
-pub fn Entry::strip_name(Self, Int32) -> String
 
 pub(all) enum Format {
   Ustar
@@ -67,6 +70,13 @@ pub(all) struct HeaderOptions {
   pax : PaxOptions
 }
 
+pub struct IgnorePatterns {
+  // private fields
+}
+pub fn IgnorePatterns::add(Self, Bytes) -> Unit
+pub fn IgnorePatterns::matches(Self, String, String) -> Bool
+pub fn IgnorePatterns::new(String) -> Self
+
 pub(all) struct MatchOptions {
   recursive : Bool
   anchored : Bool?
@@ -79,6 +89,12 @@ pub(all) enum MissingMember {
   ReadNames(Int32)
   NotFound(Bytes, warn~ : Bool)
   MissingOccurrence(Bytes, warn~ : Bool)
+}
+
+pub(all) struct NameOptions {
+  transforms : Transforms
+  strip : Int32
+  top : String?
 }
 
 pub(all) struct Operand {
@@ -105,7 +121,9 @@ pub(all) enum Record {
   Volume(Volume)
   ReadNames(Int32)
   ChangeDirectory(Int32)
-  Selected(Entry)
+  EmptyName(hard_link~ : Bool)
+  RemovedPrefix(String, hard_link~ : Bool)
+  Selected(Entry, String)
   OmittedDirectory(String)
   ZeroBlock(Int32)
   EndOfFile(Int32)
@@ -117,6 +135,13 @@ pub struct Selection {
 pub fn Selection::matches_label(Self, String) -> Bool
 pub fn Selection::missing(Self) -> Array[MissingMember]
 pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, options~ : MatchOptions, same_order~ : Bool, rules~ : Array[PathPattern], start? : String, last_directory? : Int32) -> Self
+
+pub struct Transforms {
+  // private fields
+}
+pub fn Transforms::add(Self, String) -> Unit raise TransformError
+pub fn Transforms::new() -> Self
+pub fn Transforms::stored(Self, Array[@archivefs.Member]) -> Array[@archivefs.Member] raise
 
 pub(all) struct Volume {
   name : String

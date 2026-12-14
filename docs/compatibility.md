@@ -257,6 +257,27 @@ assignments are rejected. Single-volume labels use GNU volume headers
 (up to 99 bytes) or the global PAX field `GNU.volume.label`. `--test-label`
 checks the leading header. A failed `-V` check prevents extraction.
 
+`--transform` and `--xform` use byte-oriented basic regular expressions
+by default. Substitutions support `x` for extended expressions, `i`, `g`,
+a match number, captures and ASCII case conversion. The default scope
+includes member names (`r`), symbolic link targets (`s`) and hard link
+targets (`h`). Use `flags=` to set the scope or uppercase flags to disable
+individual targets. Results must be valid UTF-8.
+
+Reading selects stored names before substitution. Tar removes leading
+slashes and prefixes through the last `..` component from rewritten paths,
+then applies `--strip-components` and `--one-top-level[=DIR]`. Omit DIR
+only for a recognized archive suffix. Disk extraction rejects unsafe or
+conflicting destinations and unsupported member types before writing.
+
+During creation, `--exclude-ignore` and `--exclude-ignore-recursive` read
+patterns from each visited directory. Rules apply within the current input
+tree. Explicitly named `.cvsignore` rules apply only to immediate children.
+`--exclude-vcs-ignores` reads Git globs, whitespace-separated CVS patterns,
+Mercurial glob and regexp rules, and Bazaar globs and `RE:` rules. These use
+tar's matching conventions. Git negation and directory-only syntax do not
+have their full Git semantics.
+
 Creation uses fixed initial modes (0644 and 0755), IDs and time (zero).
 `--mode` adjusts those modes. `--owner` and `--group` accept decimal IDs and
 `NAME:ID`. A name alone keeps ID zero. ID zero defaults to `root` when set

@@ -128,3 +128,30 @@ test "volume headers stay separate from extractable files" {
     assert_eq(@ustar.read(archive).map(row => row.name), ["a"])
   }
 }
+
+///|
+test "global substitutions advance past empty matches and visit the end once" {
+  let rules = @ustar.Transforms::new()
+  rules.add("s/x*/z/g")
+  let rows = rules.stored([{ name: "ab", content: Regular(b"x"), }])
+  assert_eq(rows[0].name, "zazbz")
+}
+
+///|
+test "PAX headers store transformed long paths and hard link targets together" {
+  let prefix = "界".repeat(120) + "/"
+  let rules = @ustar.Transforms::new()
+  rules.add("s|^|\{prefix}|")
+  let members = rules.stored([
+    { name: "a", content: Regular(b"file"), },
+    { name: "b", content: HardLink("a"), },
+  ])
+  let archive = @ustar.write(members, options={
+      ..@ustar.defaults,
+      format: Pax,
+    }).bytes
+  let rows = @ustar.read(archive)
+  assert_eq(rows.map(row => row.name), [prefix + "a", prefix + "b"])
+  guard rows[1].content is HardLink(link) else { fail("expected a link") }
+  assert_eq(link, rows[0].name)
+}

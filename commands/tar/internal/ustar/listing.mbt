@@ -31,19 +31,6 @@ fn mode_string(kind : Byte, mode : Int32) -> String {
 }
 
 ///|
-pub fn Entry::strip_name(self : Entry, count : Int32) -> String {
-  if count == 0 {
-    return self.name
-  }
-  let mut rest = self.name.trim_start(chars="/")
-  for i = 0; i < count; i = i + 1 {
-    guard rest.split_once("/") is Some((_, tail)) else { return "" }
-    rest = tail.trim_start(chars="/")
-  }
-  rest.to_owned()
-}
-
-///|
 pub fn Entry::describe(
   self : Entry,
   zone : @time_zone.Zone,

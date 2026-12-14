@@ -9,6 +9,7 @@ import {
   "moonbitlang/core/string",
   "cli/core/cli",
   "cli/core/fswalk",
+  "cli/core/stream",
   "cli/core/fsops",
   "cli/core/terminal",
   "cli/core/pathresolve",

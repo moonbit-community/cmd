@@ -68,7 +68,9 @@ pub(all) enum Record {
   Volume(Volume)
   ReadNames(Int32)
   ChangeDirectory(Int32)
-  Selected(Entry)
+  EmptyName(hard_link~ : Bool)
+  RemovedPrefix(String, hard_link~ : Bool)
+  Selected(Entry, String)
   OmittedDirectory(String)
   ZeroBlock(Int32)
   EndOfFile(Int32)
@@ -83,7 +85,7 @@ pub fn read(
 ) -> Array[Entry] raise {
   let entries = []
   scan(bytes, ignore_zeros~, selection?, validate_tail~, record => {
-    if record is Selected(entry) {
+    if record is Selected(entry, _) {
       entries.push(entry)
     }
   })
@@ -98,6 +100,7 @@ pub fn scan(
   validate_tail~ : Bool = true,
   pax~ : PaxOptions = defaults.pax,
   label_only~ : Bool = false,
+  names? : NameOptions,
   block_numbers~ : Bool = false,
   omitted_dirs~ : Bool = false,
   stop_before_name? : Int32,
@@ -105,6 +108,22 @@ pub fn scan(
 ) -> Unit raise {
   let mut offset = 0
   let mut count = 0
+  let mut remaining = @archivefs.MAX_BYTES
+  fn select(entry : Entry) -> Unit raise {
+    guard names is Some(options) else {
+      emit(Selected(entry, entry.name))
+      return
+    }
+    let (resolved, name) = options.resolve(entry, emit)
+    remaining -= name.length()
+    if resolved.attributes.link is Some(link) {
+      remaining -= link.length()
+    }
+    guard remaining >= 0 else {
+      raise @archivefs.ArchiveError("transformed names exceed archive limit")
+    }
+    emit(Selected(resolved, name))
+  }
   let mut first_block = 0
   let mut global = no_attributes
   let mut attributes = global
@@ -267,7 +286,7 @@ pub fn scan(
           emit(ChangeDirectory(selected.directory))
         }
         if matched {
-          emit(Selected(entry))
+          select(entry)
         } else if omitted_dirs && content is Directory {
           emit(OmittedDirectory(name))
         }
@@ -275,7 +294,7 @@ pub fn scan(
           return
         }
       }
-      None => emit(Selected(entry))
+      None => select(entry)
     }
   }
   if ignore_zeros &&

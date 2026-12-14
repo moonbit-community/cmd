@@ -49,6 +49,7 @@ priv struct ArchiveOptions {
   headers : @ustar.HeaderOptions
   warnings : Warnings
   record_size : UInt64
+  transforms : @ustar.Transforms
   strip : Int32
   occurrence : UInt64
   quoting : NameQuoting
@@ -105,6 +106,8 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let mut headers = @ustar.defaults
   let factors = parsed.values("blocking-factor").iter()
   let sizes = parsed.values("record-size").iter()
+  let transforms = @ustar.Transforms::new()
+  let expressions = parsed.values("transform").iter()
   let counts = parsed.values("strip-components").iter()
   let occurrences = parsed.occurrences.get("occurrence").unwrap_or([]).iter()
   let styles = parsed.values("quoting-style").iter()
@@ -225,6 +228,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
             occurrence = n
           }
         }
+      "transform" => transforms.add(expressions.next().unwrap())
       "strip-components" => {
         let arg = counts.next().unwrap()
         guard number(arg[:]) is Some(n) else {
@@ -266,6 +270,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
     headers,
     warnings,
     record_size,
+    transforms,
     strip,
     occurrence,
     quoting,
