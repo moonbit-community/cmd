@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-14
 
+- Development `install` adds content comparison, copy diagnostics and symbolic permissions. `chmod` accepts mixed octal and symbolic assignments.
 - Development `sed` adds `--posix`, `--debug`, stepped addresses, relative ranges and ASCII case conversion in replacements.
 - Published `cli/core@0.11.63` and 74 command updates, including `find@0.2.35`.
   The other 30 published commands keep their previous versions. `timeout` remains local-only.

@@ -14,12 +14,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.14 help and version contract",
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -406,7 +406,7 @@
         "help"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-32"
@@ -430,7 +430,7 @@
         "version"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "chmod 0.2.13\n",
+      "expected_stdout_text": "chmod 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -6096,12 +6096,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.14 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6118,12 +6118,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.14 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+      "expected_stdout_text": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6139,12 +6139,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.14 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.13\n",
+      "expected_stdout_text": "chmod 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -6161,12 +6161,12 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 help and version contract",
+      "source_version": "workspace cli/chmod@0.2.14 help and version contract",
       "coverage": [
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.13\n",
+      "expected_stdout_text": "chmod 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -6203,7 +6203,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.13 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.14 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -6245,7 +6245,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.13 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.14 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -6287,7 +6287,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_rejection": "unsupported capability",
-      "source_version": "workspace cli/chmod@0.2.13 Windows permission mutation boundary",
+      "source_version": "workspace cli/chmod@0.2.14 Windows permission mutation boundary",
       "coverage": [
         "silent"
       ],
@@ -17111,7 +17111,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "no-dereference"
       ],
@@ -17174,7 +17174,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "no-dereference"
       ],
@@ -17227,7 +17227,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "no-dereference"
       ],
@@ -17290,7 +17290,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "operand-links",
         "no-dereference"
@@ -17353,7 +17353,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "logical",
         "no-dereference"
@@ -17406,7 +17406,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "physical",
         "no-dereference"
@@ -17461,7 +17461,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/chmod@0.2.13 macOS symlink mode setter boundary",
+      "source_version": "workspace cli/chmod@0.2.14 macOS symlink mode setter boundary",
       "coverage": [
         "dereference",
         "no-dereference"
@@ -17473,6 +17473,234 @@
         "macos"
       ],
       "expected_rejection": "cannot change symbolic link permissions"
+    },
+    {
+      "id": "upstream-chmod-symbolic-assigned-octal",
+      "command": "chmod",
+      "args": [
+        "=640",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ]
+    },
+    {
+      "id": "upstream-chmod-symbolic-octal-increment",
+      "command": "chmod",
+      "args": [
+        "=640,+111",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 489
+        }
+      ]
+    },
+    {
+      "id": "upstream-chmod-symbolic-octal-subtract",
+      "command": "chmod",
+      "args": [
+        "=755,-022",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-chmod-symbolic-octal-copy",
+      "command": "chmod",
+      "args": [
+        "=600,g=u",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 432
+        }
+      ]
+    },
+    {
+      "id": "upstream-chmod-symbolic-mixed-octal",
+      "command": "chmod",
+      "args": [
+        "a=rw,+111,-022",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-chmod-symbolic-numeric-reset",
+      "command": "chmod",
+      "args": [
+        "a+x,=644",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "symbolic-assignment"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 420
+        }
+      ]
     }
   ]
 }

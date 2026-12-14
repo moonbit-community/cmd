@@ -384,6 +384,21 @@ operations on the supported MoonX host.
 
 Install opens the regular source before detaching an existing destination and creates the replacement exclusively. A directory link can be followed as a target directory or replaced as a leaf under `-T`. For regular files with matching identities, install and cp compare the containing directories and entry names before detaching a distinct hard link. Install refuses to detach the source symlink itself. Only explicitly numbered backups permit overwriting a destination installed earlier in the same invocation. Backup selection uses the shared filesystem version allocator. Failed data copies restore the renamed backup, while a failure applying the final mode leaves the completed copy and its backup in place. POSIX mode setting and replacement require a caller-controlled destination tree.
 
+[GNU install](https://github.com/coreutils/coreutils/blob/v9.11/src/install.c)
+checks permissions, ownership and contents before skipping a copy. MoonX can
+prove a difference with the size or with positioned reads, leaving the source
+cursor ready for copying. Equal bytes cannot prove equal metadata. In that
+case `-C` rejects the operand before backup or removal. Revisit with public
+mode, uid and gid readers. Debug output describes the buffered copy path.
+
+Install and chmod share the octal and symbolic grammar in `core/filemode`.
+Install evaluates from zero with a zero umask. An existing directory requires
+a complete ordinary mode or a no-op. A full assignment applies the requested
+bits directly and cannot retain unmentioned set-ID bits. Partial updates need
+a permission reader. Owner, group and file time changes need public setters.
+Stripping requires a supported binary rewriter. Until then these operations
+fail before parent creation or replacement.
+
 Truncate can open a path with truncation to zero.
 A positioned last-byte write extends a regular file when the caller controls
 concurrent writers. Arbitrary shrinking, or zeroing an already-checked handle

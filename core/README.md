@@ -76,6 +76,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | cli | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
+| filemode | Octal and symbolic permissions. `parse` selects modes independent of current file permissions. `creation` applies clauses from zero and records which bits they affect. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
 | bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. `compile_posix` selects basic or extended syntax for byte records. `Pattern::find_spans` returns byte ranges for the match and its capture groups. Whole-string predicates support GNU findutils regex dialects. |
 | archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |

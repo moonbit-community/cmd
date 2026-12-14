@@ -1,5 +1,5 @@
 import {
-  "cli/chmod/internal/mode",
+  "cli/core/filemode" @mode,
   "cli/chmod/internal/permissions",
   "cli/core/cli",
   "cli/core/platform",

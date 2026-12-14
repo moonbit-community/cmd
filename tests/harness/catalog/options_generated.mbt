@@ -176,8 +176,9 @@ fn command_options(name : String) -> Array[String] {
       ]
     "install" =>
       [
-        "backup", "backup-control", "suffix", "copy", "directory", "leading", "mode",
-        "target-directory", "no-target-directory", "verbose", "default-context",
+        "backup", "backup-control", "suffix", "copy", "compare", "debug", "group",
+        "owner", "preserve-timestamps", "strip", "strip-program", "directory", "leading",
+        "mode", "target-directory", "no-target-directory", "verbose", "default-context",
         "context", "preserve-context", "help", "version",
       ]
     "join" =>

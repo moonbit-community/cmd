@@ -1,12 +1,19 @@
 {
   "schema": 1,
   "command": "install",
-  "help": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n{{help:backup-control:0}}\n{{help:suffix:0}}\n{{help:copy:0}}\n{{help:directory:0}}\n{{help:leading:0}}\n{{help:mode:0}}\n{{help:target-directory:0}}\n{{help:no-target-directory:0}}\n{{help:verbose:0}}\n{{help:context:0}}\n{{help:preserve-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
+  "help": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n{{help:backup-control:0}}\n{{help:suffix:0}}\n{{help:copy:0}}\n{{help:directory:0}}\n{{help:leading:0}}\n{{help:compare:0}}\n{{help:debug:0}}\n{{help:group:0}}\n{{help:owner:0}}\n{{help:preserve-timestamps:0}}\n{{help:strip:0}}\n{{help:strip-program:0}}\n{{help:mode:0}}\n{{help:target-directory:0}}\n{{help:no-target-directory:0}}\n{{help:verbose:0}}\n{{help:context:0}}\n{{help:preserve-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux and macOS support regular files and octal or symbolic modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
   "catalog_options": [
     "backup",
     "backup-control",
     "suffix",
     "copy",
+    "compare",
+    "debug",
+    "group",
+    "owner",
+    "preserve-timestamps",
+    "strip",
+    "strip-program",
     "directory",
     "leading",
     "mode",
@@ -107,18 +114,119 @@
       "parser_spellings": true
     },
     {
+      "name": "compare",
+      "aliases": [
+        "-C",
+        "--compare"
+      ],
+      "value": "none",
+      "description": "Compare regular files before replacing them. Equal bytes require permission and ownership metadata.",
+      "short": "C",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -C, --compare  Compare contents before replacement. Equal bytes require metadata."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Show each action and report the copy method. Implies -v.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --debug  Report the copy method and enable verbose output."
+      ]
+    },
+    {
+      "name": "group",
+      "aliases": [
+        "-g",
+        "--group"
+      ],
+      "value": "required",
+      "description": "Request group ownership. Changing ownership is unavailable.",
+      "short": "g",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -g, --group=GROUP  Group changes are unavailable."
+      ]
+    },
+    {
+      "name": "owner",
+      "aliases": [
+        "-o",
+        "--owner"
+      ],
+      "value": "required",
+      "description": "Request file ownership. Changing ownership is unavailable.",
+      "short": "o",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -o, --owner=OWNER  Owner changes are unavailable."
+      ]
+    },
+    {
+      "name": "preserve-timestamps",
+      "aliases": [
+        "-p",
+        "--preserve-timestamps"
+      ],
+      "value": "none",
+      "description": "Request source times. Directory creation ignores this option. File timestamp setting is unavailable.",
+      "short": "p",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -p, --preserve-timestamps  File timestamp setting is unavailable."
+      ]
+    },
+    {
+      "name": "strip",
+      "aliases": [
+        "-s",
+        "--strip"
+      ],
+      "value": "none",
+      "description": "Request symbol stripping. Binary stripping is unavailable.",
+      "short": "s",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --strip  Binary stripping is unavailable."
+      ]
+    },
+    {
+      "name": "strip-program",
+      "aliases": [
+        "--strip-program"
+      ],
+      "value": "required",
+      "description": "Name the strip program. Without -s, warn and ignore this option.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --strip-program=PROGRAM  Ignored with a warning unless -s is set."
+      ]
+    },
+    {
       "name": "mode",
       "aliases": [
         "-m",
         "--mode"
       ],
       "value": "required",
-      "description": "Set the destination permission bits in octal.",
+      "description": "Set octal or symbolic permissions starting from zero.",
       "short": "m",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -m, --mode VALUE  Set the destination permission bits in octal."
+        "  -m, --mode VALUE  Set octal or symbolic permissions starting from zero."
       ]
     },
     {
@@ -239,17 +347,24 @@
       "options": [
         "backup",
         "backup-control",
-        "suffix",
         "copy",
+        "compare",
         "default-context",
         "context",
+        "debug",
         "leading",
         "directory",
+        "group",
         "mode",
-        "target-directory",
         "no-target-directory",
-        "verbose",
+        "owner",
+        "preserve-timestamps",
         "preserve-context",
+        "strip",
+        "strip-program",
+        "suffix",
+        "target-directory",
+        "verbose",
         "help",
         "version"
       ]
