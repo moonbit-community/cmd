@@ -78,6 +78,11 @@
           "mode": 489
         },
         {
+          "path": "control",
+          "content_text": "",
+          "mode": 438
+        },
+        {
           "path": "-.rej",
           "kind": "hardlink",
           "target": "old"
@@ -101,14 +106,14 @@
         {
           "path": "old",
           "content_text": "preserved\n",
-          "mode": 489
+          "unchanged": true
         },
         {
           "path": "-.rej",
           "kind": "file",
           "content_text": "--- input\n+++ output\n@@ -1,3 +1,3 @@\n one\n-two\n+TWO\n three\n",
           "different_identity_as": "old",
-          "mode": 420
+          "same_mode_as": "control"
         }
       ],
       "coverage": [
