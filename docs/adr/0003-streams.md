@@ -405,6 +405,8 @@ and its missing race-resistant API are owned by ADR-0004.
 
 ## Search ownership and execution
 
+For a regular standard input, `grep -m` stops consuming the inherited descriptor at the last match. A positioned file view reads any trailing context. Linux obtains the initial position from `/proc/self/fdinfo/0`. Darwin duplicates the descriptor through `/dev/fd/0` but the public Wasm APIs expose no current position. Start at zero there, track repeated operands and reject a detected mismatch with the selected record. Identical records at different offsets cannot establish the initial position. Windows lacks an equivalent descriptor path. Revisit when the host exposes the inherited file position and positioned reads directly.
+
 Rg's private driver owns search policy and the concrete matcher adapter.
 Regex syntax and automata stay in `internal/regex`; reusable byte mechanisms
 stay in `core/bytesearch`. Matcher and searcher cannot import driver, including

@@ -9,6 +9,7 @@ moonx cli/sort input.txt
 moonx cli/sort --files0-from=paths.nul
 
 moonx cli/sort -n numbers.txt
+moonx cli/sort -V releases.txt
 
 moonx cli/sort -t : -k 2,2 -s records.txt
 ```
@@ -42,7 +43,7 @@ C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GN
 Version sorting compares numeric runs by value, places a tilde before the end of a name, and compares filename stems before their extensions. For example, `pkg2` sorts before `pkg-1`.
 `--files0-from` accepts filenames containing spaces. POSIX filesystems also permit embedded newlines in these names. Temporary runs use binary I/O and are closed before cleanup.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
+Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11. Version sorting uses the comparator in the `cli/core` dependency declared by this module.
 
 - Sorting uses a default 64 MiB accounted buffer and temporary runs; this is not an RSS limit. Nonzero percentage budgets are unsupported.
 - Merge-only output over existing files can be refused when source/output identity cannot be established. Use a new output path.

@@ -1,6 +1,7 @@
 import {
   "cli/core/netops",
   "cli/core/fsops",
+  "cli/core/terminal",
   "cli/core/time_zone",
   "moonbitlang/async/io",
   "moonbitlang/async",
@@ -12,6 +13,7 @@ import {
   "moonbitlang/core/string",
   "moonbitlang/core/int64",
   "moonbitlang/x/time",
+  "moonbitlang/x/fs" @sync_fs,
 }
 
 supported_targets = "wasm"
@@ -29,7 +31,3 @@ import {
 import {
   "moonbitlang/async/os_error",
 }
-
-import {
-  "moonbitlang/x/fs" @sync_fs,
-} for "wbtest"

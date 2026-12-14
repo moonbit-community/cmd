@@ -42,6 +42,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+With regular-file stdin on Linux and macOS, `-m` leaves the next reader at the end of the last selected line, even with `-A` or `-C`. Linux needs readable procfs descriptors. On macOS, start stdin at byte zero for trailing context. An inherited nonzero position is unsupported and a detected mismatch exits with status 2.
+
 `--color=always` and `--colour=always` apply GNU styles to matched bytes, filenames, line numbers, offsets and context. `GREP_COLORS` selects the styles. Bare `--color` means `auto`. Automatic color stays off when MoonX cannot identify stdout as a terminal.
 
 `-o` preserves context-group separators. With `-v -o`, matching spans can appear in the requested context. `-L` lists files without a match and returns success if any input contained a selected line. A pattern file with zero bytes contains no patterns. A blank pattern matches every line unless a whole-line or word restriction applies.

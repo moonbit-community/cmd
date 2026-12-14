@@ -42,6 +42,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+When multiple sources have the same basename, `mv` protects the entry moved earlier in this invocation. Use `--backup=numbered` to retain successive versions. A simple backup must not replace the source or a file just moved.
+
 For a directory destination, the source basename is appended after the filesystem resolves the supplied directory. With `--strip-trailing-slashes`, a regular source ending in `/` can move into a directory or to an explicit `-T` destination. A two-operand rename to an absent destination still checks the original trailing slash.
 
 - `--no-copy` moves by rename. If the rename fails after `-b` saved the destination, its previous contents remain at the backup name. The default move restores that backup on failure. Cross-filesystem copying remains unsupported. Windows rejects moving symlinks/junctions and backing up destination links.

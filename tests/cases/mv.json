@@ -2,6 +2,274 @@
   "schema": 2,
   "cases": [
     {
+      "id": "mv-backup-protects-previous-target",
+      "command": "mv",
+      "args": ["-b", "-t", "dst", "a/x~", "a/x"],
+      "files": [
+        { "path": "a/x~", "content_text": "keep" },
+        { "path": "a/x", "content_text": "new" },
+        { "path": "dst/x", "content_text": "old" }
+      ],
+      "environment": {},
+      "normalizations": [
+        {
+          "field": "stderr",
+          "rule": "path-separator",
+          "comment": "The destination uses the host directory separator."
+        }
+      ],
+      "comparison": "contract",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: will not overwrite just-created 'dst/x~' with 'a/x'\n",
+      "expected_files": [
+        { "path": "a/x~", "exists": false },
+        { "path": "dst/x~", "content_text": "keep" },
+        { "path": "a/x", "content_text": "new" },
+        { "path": "dst/x", "content_text": "old" }
+      ]
+    },
+    {
+      "id": "mv-target-preserves-just-moved",
+      "command": "mv",
+      "args": [
+        "-t",
+        "dst",
+        "a/x",
+        "b/x"
+      ],
+      "files": [
+        {
+          "path": "a/x",
+          "content_text": "ONE"
+        },
+        {
+          "path": "b/x",
+          "content_text": "TWO"
+        },
+        {
+          "kind": "directory",
+          "path": "dst"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stderr",
+          "rule": "path-separator",
+          "comment": "The destination uses the host directory separator."
+        }
+      ],
+      "comparison": "contract",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: will not overwrite just-created 'dst/x' with 'b/x'\n",
+      "expected_files": [
+        {
+          "path": "a/x",
+          "exists": false
+        },
+        {
+          "path": "b/x",
+          "content_text": "TWO"
+        },
+        {
+          "path": "dst/x",
+          "content_text": "ONE"
+        }
+      ],
+      "oracle": true
+    },
+    {
+      "id": "mv-positional-preserves-just-moved",
+      "command": "mv",
+      "args": [
+        "a/x",
+        "b/x",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "a/x",
+          "content_text": "ONE"
+        },
+        {
+          "path": "b/x",
+          "content_text": "TWO"
+        },
+        {
+          "kind": "directory",
+          "path": "dst"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [
+        {
+          "field": "stderr",
+          "rule": "path-separator",
+          "comment": "The destination uses the host directory separator."
+        }
+      ],
+      "comparison": "contract",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: will not overwrite just-created 'dst/x' with 'b/x'\n",
+      "expected_files": [
+        {
+          "path": "a/x",
+          "exists": false
+        },
+        {
+          "path": "b/x",
+          "content_text": "TWO"
+        },
+        {
+          "path": "dst/x",
+          "content_text": "ONE"
+        }
+      ],
+      "oracle": true
+    },
+    {
+      "id": "mv-numbered-backup-allows-repeated-target",
+      "command": "mv",
+      "args": [
+        "--backup=numbered",
+        "-t",
+        "dst",
+        "a/x",
+        "b/x"
+      ],
+      "files": [
+        {
+          "path": "a/x",
+          "content_text": "ONE"
+        },
+        {
+          "path": "b/x",
+          "content_text": "TWO"
+        },
+        {
+          "kind": "directory",
+          "path": "dst"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "a/x",
+          "exists": false
+        },
+        {
+          "path": "b/x",
+          "exists": false
+        },
+        {
+          "path": "dst/x",
+          "content_text": "TWO"
+        },
+        {
+          "path": "dst/x.~1~",
+          "content_text": "ONE"
+        }
+      ],
+      "oracle": true
+    },
+    {
+      "id": "mv-default-backup-preserves-source",
+      "command": "mv",
+      "args": [
+        "-b",
+        "dest~",
+        "dest"
+      ],
+      "files": [
+        {
+          "path": "dest~",
+          "content_text": "SRC"
+        },
+        {
+          "path": "dest",
+          "content_text": "OLD"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: backing up 'dest' might destroy source;  'dest~' not moved\n",
+      "expected_files": [
+        {
+          "path": "dest~",
+          "content_text": "SRC"
+        },
+        {
+          "path": "dest",
+          "content_text": "OLD"
+        }
+      ],
+      "oracle": true
+    },
+    {
+      "id": "mv-custom-backup-preserves-source",
+      "command": "mv",
+      "args": [
+        "--backup=simple",
+        "-S",
+        ".old",
+        "dest.old",
+        "dest"
+      ],
+      "files": [
+        {
+          "path": "dest.old",
+          "content_text": "SRC"
+        },
+        {
+          "path": "dest",
+          "content_text": "OLD"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "mv: backing up 'dest' might destroy source;  'dest.old' not moved\n",
+      "expected_files": [
+        {
+          "path": "dest.old",
+          "content_text": "SRC"
+        },
+        {
+          "path": "dest",
+          "content_text": "OLD"
+        }
+      ],
+      "oracle": true
+    },
+    {
       "id": "mv-directory-after-symlink-parent",
       "command": "mv",
       "args": [
@@ -1235,7 +1503,7 @@
         "version"
       ],
       "source_version": "workspace cli/mv@0.2.15 metadata contract",
-      "expected_stdout_text": "mv 0.2.15\n",
+      "expected_stdout_text": "mv 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -2455,7 +2723,7 @@
       ],
       "source_version": "workspace cli/mv@0.2.15 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "mv 0.2.15\n",
+      "expected_stdout_text": "mv 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -4550,7 +4818,7 @@
       "source_version": "workspace cli/mv@0.2.15 metadata contract",
       "oracle": false,
       "expected_status": 0,
-      "expected_stdout_text": "mv 0.2.15\n",
+      "expected_stdout_text": "mv 0.2.16\n",
       "expected_stderr_text": ""
     },
     {

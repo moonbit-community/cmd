@@ -69,6 +69,61 @@ async fn head_shared_stdin(root : String, work : String) -> Unit {
 }
 
 ///|
+async fn grep_shared_stdin(root : String, work : String) -> Unit {
+  for
+    (input, args, expected) in [
+      (b"a\nb\nq\x00x\n", ["-m1", "-A1", "a"], b"a\nb\n|b\nq\x00x\n"),
+      (b"a\x00b\x00c\x00", ["-zm1", "-A1", "a"], b"a\x00b\x00|b\x00c\x00"),
+      (b"a\nb\na\nd\n", ["-m1", "-C1", "a"], b"a\nb\n|b\na\nd\n"),
+      (
+        b"a\nb\na\nd\n",
+        ["-hm1", "-A1", ".", "-", "-"],
+        b"a\nb\n--\nb\na\n|a\nd\n",
+      ),
+    ] {
+    @fs.write_file(work + "/input", input)
+    let result = @harness.run(
+      "/bin/sh",
+      [
+        "-c",
+        "exec < input; \"$@\" || exit; printf '|'; cat",
+        "fixture",
+        ..@harness.command_line(root, "grep", args),
+      ],
+      cwd=work,
+      stdin=b"",
+    )
+    assert_eq(result.status, 0)
+    assert_eq(result.stderr, b"")
+    assert_eq(result.stdout, expected)
+  }
+  @fs.write_file(work + "/input", "a\nb\na\nd\n")
+  let positioned = @harness.run(
+    "/bin/sh",
+    [
+      "-c",
+      "exec < input; IFS= read -r ignored; \"$@\"; status=$?; printf '|'; cat; exit \"$status\"",
+      "fixture",
+      ..@harness.command_line(root, "grep", ["-m1", "-A1", "b"]),
+    ],
+    cwd=work,
+    stdin=b"",
+  )
+  if @async.platform is MacOS {
+    assert_eq(positioned.status, 2)
+    assert_eq(positioned.stdout, b"b\n|a\nd\n")
+    assert_eq(
+      positioned.stderr,
+      b"grep: -: cannot locate context on pre-positioned standard input\n",
+    )
+  } else {
+    assert_eq(positioned.status, 0)
+    assert_eq(positioned.stdout, b"b\na\n|a\nd\n")
+    assert_eq(positioned.stderr, b"")
+  }
+}
+
+///|
 async fn rg_implicit_inputs(root : String, work : String) -> Unit {
   @fs.write_file(work + "/input", "needle on stdin\n")
   @fs.write_file(work + "/only.dat", "needle in directory\n")

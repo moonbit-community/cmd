@@ -210,11 +210,15 @@ async fn backup_entry(
   path : String,
   control : BackupControl,
   suffix~ : String = "~",
+  before_replace? : async (String) -> Unit,
   rename~ : async (String, String, Bool) -> Unit = rename_backup,
 ) -> String? {
   guard kind_if_exists(path) is Some(_) else { return None }
   guard select_backup(path, control, suffix~) is Some(backup) else {
     return None
+  }
+  if backup.replace && before_replace is Some(check) {
+    check(backup.path)
   }
   rename(path, backup.path, backup.replace)
   Some(backup.path)
@@ -225,8 +229,9 @@ pub async fn backup_destination(
   path : String,
   control : BackupControl,
   suffix~ : String = "~",
+  before_replace? : async (String) -> Unit,
 ) -> String? {
-  backup_entry(path, control, suffix~)
+  backup_entry(path, control, suffix~, before_replace?)
 }
 
 ///|

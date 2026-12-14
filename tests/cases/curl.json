@@ -2,6 +2,166 @@
   "schema": 2,
   "cases": [
     {
+      "id": "curl-local-upload-preserves-source",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-T",
+        "local",
+        "file://${WORK}/"
+      ],
+      "files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) Local input and output are the same file\n",
+      "expected_files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "curl-local-download-preserves-output-alias",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--remove-on-error",
+        "-o",
+        "link",
+        "file://${WORK}/local"
+      ],
+      "files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "hardlink",
+          "target": "local"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) Local input and output are the same file\n",
+      "expected_files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "content_text": "payload",
+          "same_identity_as": "local"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "observe": [
+        "identity"
+      ]
+    },
+    {
+      "id": "curl-local-upload-preserves-symlink",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "-T",
+        "local",
+        "file://${WORK}/link"
+      ],
+      "files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "link",
+          "kind": "symlink",
+          "target": "local"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 23,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "curl: (23) Local input and output are the same file\n",
+      "expected_files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "curl-local-no-clobber-uses-next-name",
+      "command": "curl",
+      "args": [
+        "-qsS",
+        "--no-clobber",
+        "-o",
+        "local",
+        "file://${WORK}/local"
+      ],
+      "files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "local.1",
+          "content_text": "payload"
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
       "id": "curl-respects-output-creation-mask",
       "command": "curl",
       "args": [
@@ -832,7 +992,7 @@
         "version"
       ],
       "source_version": "workspace cli/curl@0.2.26 metadata contract",
-      "expected_stdout_text": "curl 0.2.26\n",
+      "expected_stdout_text": "curl 0.2.27\n",
       "expected_stderr_text": ""
     },
     {
@@ -1715,7 +1875,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "curl 0.2.26\n",
+      "expected_stdout_text": "curl 0.2.27\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,

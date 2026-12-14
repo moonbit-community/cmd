@@ -33,6 +33,17 @@ pub fn descriptor_kind(fd : Int32) -> @file.FileKind raise {
 }
 
 ///|
+/// Identity of redirected input on hosts exposing inherited descriptors.
+pub fn stdin_identity() -> @file.FileIdentity? raise {
+  if @async.platform is Windows {
+    return None
+  }
+  inspect_descriptor(0, path => @file.identity(path), handle => {
+    handle.identity()
+  })
+}
+
+///|
 /// Flush file data written through stdout. Pipes, sockets and terminals have
 /// no file data to synchronize. Keep the inherited descriptor open.
 pub fn sync_stdout() -> Unit raise {

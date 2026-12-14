@@ -74,6 +74,7 @@ async fn move_one(
   target : String,
   options : MvOptions,
   require_directory~ : Bool = false,
+  moved_targets? : Map[String, @identity.FileIdentity?],
   rename~ : async (String, String, Bool) -> Unit = rename_move_entry,
   restore~ : async (String, String) -> Unit = @fsops.restore_backup,
 ) -> MoveResult {
@@ -98,13 +99,34 @@ async fn move_one(
         @pathresolve.error_text(error),
       )
   }
-  if target_kind is Some(_) {
+  async fn check_moved(path : String, kind : @fs.FileKind) -> Unit {
+    guard moved_targets is Some(targets) && !targets.is_empty() else { return }
+    // All operands share one destination directory. Resolve alternate spellings
+    // on case-insensitive filesystems without following a final symlink.
+    let name = @fsops.basename(path)
+    let key = if targets.contains(name) || kind == SymLink {
+      name
+    } else {
+      @fsops.basename(@fs.realpath(path))
+    }
+    if targets.get(key) is Some(previous) &&
+      @identity.identity(path, follow_symlink=false) == previous {
+      raise MoveDiagnostic(
+        "will not overwrite just-created " +
+        @quoting.shell_name(path, force=true) +
+        " with " +
+        @quoting.shell_name(source, force=true),
+      )
+    }
+  }
+  if target_kind is Some(kind) {
     if options.no_clobber || options.update == @fsops.UpdateNone {
       return Skipped
     }
     if options.update == @fsops.UpdateNoneFail {
       return NotReplaced
     }
+    check_moved(target, kind)
   }
   if source_kind == Directory && !options.exchange {
     @fsops.ensure_not_nested_destination(source, target)
@@ -121,9 +143,15 @@ async fn move_one(
       "unsupported capability: Windows Wasm symlink/junction rename requires a verified host fix",
     )
   }
+  let source_id = if moved_targets is Some(_) ||
+    (target_kind is Some(_) && !(@async.platform is Windows)) {
+    @identity.identity(source, follow_symlink=false)
+  } else {
+    None
+  }
   let same_identity = if target_kind is Some(_) &&
     !(@async.platform is Windows) &&
-    @identity.identity(source, follow_symlink=false) is Some(source_id) &&
+    source_id is Some(source_id) &&
     @identity.identity(target, follow_symlink=false) is Some(target_id) {
     Some(source_id == target_id)
   } else {
@@ -198,7 +226,19 @@ async fn move_one(
     )
   }
   let backup = if target_kind is Some(_) && target_kind != Some(Directory) {
-    @fsops.backup_destination(target, options.backup, suffix=options.suffix)
+    @fsops.backup_destination(target, options.backup, suffix=options.suffix, before_replace=path => {
+      guard @fsops.kind_if_exists(path) is Some(kind) else { return }
+      check_moved(path, kind)
+      if !@fsops.distinct_entries(source, path) {
+        raise MoveDiagnostic(
+          "backing up " +
+          @quoting.shell_name(target, force=true) +
+          " might destroy source;  " +
+          @quoting.shell_name(source, force=true) +
+          " not moved",
+        )
+      }
+    })
   } else {
     None
   }
@@ -247,6 +287,9 @@ async fn move_one(
       }
       raise primary
     }
+  }
+  if moved_targets is Some(targets) {
+    targets[@fsops.basename(target)] = source_id
   }
   Moved(backup)
 }
@@ -342,6 +385,11 @@ pub async fn run_main() -> Unit {
   let into_directory = !options.no_target_directory &&
     destination_kind == Some(Directory)
   let strip = parsed.contains("strip-trailing-slashes")
+  let moved_targets = if sources.length() > 1 && backup != @fsops.NumberedBackup {
+    Some(Map([]))
+  } else {
+    None
+  }
   for operand in sources {
     let source = if strip {
       @fsops.strip_source_slashes(operand)
@@ -357,7 +405,13 @@ pub async fn run_main() -> Unit {
     let require_directory = !options.no_target_directory &&
       destination_kind is None &&
       source != operand
-    let moved = move_one(source, target, options, require_directory~) catch {
+    let moved = move_one(
+      source,
+      target,
+      options,
+      require_directory~,
+      moved_targets?,
+    ) catch {
       MoveDiagnostic(message) => {
         @stdio.stderr.write("mv: " + message + "\n")
         failed = true

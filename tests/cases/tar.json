@@ -2,6 +2,162 @@
   "schema": 2,
   "cases": [
     {
+      "id": "tar-index-preserves-archive",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "ref.tgz",
+        "--index-file=ref.tgz"
+      ],
+      "files": [
+        {
+          "path": "ref.tgz",
+          "content_hex": "1f8b0800000000000003edd6410a8330100550d73d853730b189394f845017b58a46dae3379114ac8b4a85494afd6f13713303c3fcc40ec614b6eb3342cca984984f677d3a7cf1edff2b51b22c67944dbd4ca3d5832b19a3d60f7aa46e0092b27eff75415ac32fb592f2c3feafbf152f45964bd2ae8283ef7f987f77337435b6f3bf5acfbff2f347fed3d3d7bed1a7d45d402a61ffc7a9a6bb0376e4bfe212f91fc362fef6ded1d4d8ce7ff93e7fce8440fe47511b8bf83fb079ff09b3dfdbf5fe47fe4711e66f1b7752d5f8fafdcf199767e47f0c17ddb6b800000000000000000000fed3134426715600280000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: index file is also the archive\n",
+      "expected_files": [
+        {
+          "path": "ref.tgz",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "tar-index-preserves-member",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--index-file=local",
+        "local"
+      ],
+      "files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: index file is also an input file: local\n",
+      "expected_files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "tar-index-preserves-recursive-alias",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--index-file=log",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "log",
+          "kind": "hardlink",
+          "target": "tree/item"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: index file is also an input file: tree/item\n",
+      "expected_files": [
+        {
+          "path": "tree/item",
+          "content_text": "payload"
+        },
+        {
+          "path": "log",
+          "content_text": "payload"
+        },
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ],
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "tar-index-preserves-file-list",
+      "command": "tar",
+      "args": [
+        "-cvf",
+        "out.tar",
+        "--index-file=list",
+        "-T",
+        "list"
+      ],
+      "files": [
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "list",
+          "content_text": "local\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tar: index file is also a file list\n",
+      "expected_files": [
+        {
+          "path": "list",
+          "content_text": "local\n"
+        },
+        {
+          "path": "local",
+          "content_text": "payload"
+        },
+        {
+          "path": "out.tar",
+          "exists": false
+        }
+      ]
+    },
+    {
       "id": "archive-tar-version",
       "command": "tar",
       "args": [
@@ -15,7 +171,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.17\n",
+      "expected_stdout_text": "tar 0.1.18\n",
       "expected_stderr_text": ""
     },
     {

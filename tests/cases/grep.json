@@ -2,6 +2,19 @@
   "schema": 2,
   "cases": [
     {
+      "id": "grep-limit-context-shared-stdin",
+      "command": "grep",
+      "args": [],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "scenario",
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
       "id": "grep-windows-text-modes",
       "command": "grep",
       "isolated": true,
@@ -1104,7 +1117,7 @@
         "version"
       ],
       "source_version": "workspace cli/grep@0.3.12 metadata contract",
-      "expected_stdout_text": "grep 0.3.12\n",
+      "expected_stdout_text": "grep 0.3.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -1993,7 +2006,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "grep 0.3.12\n",
+      "expected_stdout_text": "grep 0.3.13\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,

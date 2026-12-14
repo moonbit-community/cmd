@@ -349,6 +349,7 @@ pub async fn open_regular(name : String) -> @fs.File {
 pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
+  check_source? : (String) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
   directory_for_operand? : (Int32) -> String,
   on_operand? : (Int32, Int32) -> Unit,
@@ -395,6 +396,9 @@ pub async fn collect(
         if first_names is Some(names) && names.get(source) is Some(first) {
           members.push({ name, content: HardLink(first), })
           return
+        }
+        if check_source is Some(check) {
+          check(source)
         }
         let file = open_regular(source)
         defer file.close()

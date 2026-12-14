@@ -29,6 +29,7 @@ priv struct Selection {
 ///|
 fn file_error(error : Error) -> String {
   match @stream.transport_cause(error) {
+    SelectionError(_, message) => message
     @os_error.OsError(NotFound, ..) => "No such file or directory"
     @os_error.OsError(NotDirectory, ..) => "Not a directory"
     @os_error.OsError(AccessDenied, ..) => "Permission denied"
@@ -176,6 +177,7 @@ priv struct Search {
   matcher : Matcher
   multiple : Bool
   previous_group : Ref[Bool]
+  stdin_position : Ref[Int64]
   mut matched : Bool
   mut failed : Bool
 }
@@ -198,6 +200,7 @@ async fn Search::file(self : Search, path : String, descendant : Bool) -> Unit {
     self.options,
     prefix,
     self.previous_group,
+    self.stdin_position,
   ) catch {
     error => {
       self.error(path, file_error(error))
