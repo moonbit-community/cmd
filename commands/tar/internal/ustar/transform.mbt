@@ -266,8 +266,12 @@ fn Rule::apply(self : Rule, input : Bytes) -> Bytes raise {
   let output = @buffer.Buffer()
   let mut copied = 0
   let mut count = 0
-  for start = 0; start <= input.length(); {
+  for start = 0, previous_end = -1; start <= input.length(); {
     guard self.pattern.find_spans(text, start~) is Some(hit) else { break }
+    // Only an empty match immediately after a nonempty one can repeat its end.
+    if hit.end == previous_end {
+      continue hit.end + 1, previous_end
+    }
     count += 1
     if count >= self.first {
       output.write_bytesview(input[copied:hit.start])
@@ -277,8 +281,7 @@ fn Rule::apply(self : Rule, input : Bytes) -> Bytes raise {
         break
       }
     }
-    // Empty matches must advance, even when the expression also matches at EOF.
-    continue hit.end + (if hit.start == hit.end { 1 } else { 0 })
+    continue hit.end + (if hit.start == hit.end { 1 } else { 0 }), hit.end
   }
   if count < self.first {
     return input

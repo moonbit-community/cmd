@@ -287,7 +287,8 @@ checks the leading header. A failed `-V` check prevents extraction.
 
 `--transform` and `--xform` use byte-oriented basic regular expressions
 by default. Substitutions support `x` for extended expressions, `i`, `g`,
-a match number, captures and ASCII case conversion. The default scope
+a match number, captures and ASCII case conversion. An empty match directly
+after a nonempty match does not count as another occurrence. The default scope
 includes member names (`r`), symbolic link targets (`s`) and hard link
 targets (`h`). Use `flags=` to set the scope or uppercase flags to disable
 individual targets. Results must be valid UTF-8.

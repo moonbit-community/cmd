@@ -177000,6 +177000,17 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:upstream-tar-path-global-end",
+      "command": "tar",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "upstream-tar-path-global-end",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:upstream-tar-path-occurrence",
       "command": "tar",
       "status": "supported",

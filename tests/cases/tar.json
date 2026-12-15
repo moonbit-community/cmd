@@ -171,7 +171,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.21\n",
+      "expected_stdout_text": "tar 0.1.22\n",
       "expected_stderr_text": ""
     },
     {
@@ -110721,6 +110721,37 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "a\ndir/\ndir/b\ndir/list\n[file:dir/file.TXT]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tar-path-global-end",
+      "command": "tar",
+      "args": [
+        "-tf",
+        "pack.tar.gz",
+        "--show-transformed-names",
+        "--transform=s/.*/X/g;s/$/Z/"
+      ],
+      "files": [
+        {
+          "path": "pack.tar.gz",
+          "content_hex": "1f8b08000000000000034b4acc0342069a02032030333101d340804e038129121b246e6e6062cca060405b674140697149629182023dac1a8c20ada834b364a01d310a46c1281805a380ee0000b28bfead00080000"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "coverage": [
+        "transform",
+        "show-transformed-names"
+      ],
+      "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3build1",
+      "expected_status": 0,
+      "expected_stdout_text": "XZ\n",
       "expected_stderr_text": ""
     },
     {

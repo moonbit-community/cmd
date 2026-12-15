@@ -139,7 +139,8 @@ Use `--wildcards` to match patterns in those names.
 Use `--transform='s|^src/|docs/|'` to rename paths when packing or unpacking.
 Chain substitutions with `;` or repeat `--transform`. Add `g` for all matches,
 `i` to ignore case or `x` for extended regular expressions. A trailing `S`
-leaves symbolic link targets unchanged.
+leaves symbolic link targets unchanged. For example, `s/.*/X/g` replaces the
+whole name once, and `s/$/.bak/` appends a suffix.
 
 Select members by their original names. Tar applies substitutions before
 `--strip-components`, then adds `--one-top-level=DIR` unless the name already

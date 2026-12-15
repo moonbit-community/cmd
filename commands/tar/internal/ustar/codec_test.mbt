@@ -133,8 +133,11 @@ test "volume headers stay separate from extractable files" {
 test "global substitutions advance past empty matches and visit the end once" {
   let rules = @ustar.Transforms::new()
   rules.add("s/x*/z/g")
-  let rows = rules.stored([{ name: "ab", content: Regular(b"x"), }])
-  assert_eq(rows[0].name, "zazbz")
+  let rows = rules.stored([
+    { name: "ab", content: Regular(b"x"), },
+    { name: "xxax", content: Regular(b"x"), },
+  ])
+  assert_eq(rows.map(row => row.name), ["zazbz", "zaz"])
 }
 
 ///|
