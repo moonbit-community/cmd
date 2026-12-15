@@ -38,6 +38,31 @@ fn skip_message(reverse : Bool, forward : Bool, quiet : Bool) -> String {
 }
 
 ///|
+async fn install_side_file(
+  path : String,
+  data : Bytes,
+  permission~ : Int32,
+  replace~ : Bool,
+) -> @fs.File {
+  let temporary = @tempio.Directory::new(
+    prefix=".patch-",
+    parent=Some(@fsops.dirname(path)),
+  )
+  defer temporary.close()
+  let staged = temporary.path() + "/output"
+  let file = @fs.open(
+    staged,
+    mode=WriteOnly,
+    create_mode=CreateNew,
+    permission~,
+  )
+  errdefer file.close()
+  file.write(data)
+  @fs.rename(staged, path, replace~)
+  file
+}
+
+///|
 async fn run(args : ArrayView[String]) -> Int32 {
   let parsed = @cli.parse(args, option_specs())
   if parsed.contains("help") {
@@ -133,6 +158,17 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let batch = parsed.contains("batch")
   let remove_empty = parsed.contains("remove-empty-files")
   let write_back = !dry_run && !stdout
+  let backup = if write_back &&
+    !parsed.contains("no-backup-if-mismatch") &&
+    @env.get_env_var("POSIXLY_CORRECT") is None {
+    @fsops.backup_control(@env.get_env_var("PATCH_VERSION_CONTROL"))
+  } else {
+    @fsops.NoBackup
+  }
+  let suffix = match @env.get_env_var("SIMPLE_BACKUP_SUFFIX") {
+    Some(value) if !value.is_empty() => value
+    _ => ".orig"
+  }
   let targets : Array[(String, String, @hunks.Operation)?] = []
   // Validate names and the supported writeback profile before any patch writes.
   for patch in patches {
@@ -308,6 +344,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       initial_reverse
     }
     let mut rejected = 0
+    let mut mismatch = result.direction == Opposite
     for number, outcome in result.results {
       match outcome {
         Rejected(position~, different_endings~, ..) => {
@@ -324,7 +361,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
           }
         }
         Applied(position~, offset~, fuzz~) =>
-          if !quiet && (offset != 0 || fuzz != 0) {
+          if offset != 0 || fuzz != 0 {
+            mismatch = true
+            if quiet {
+              continue
+            }
             diagnostic.write("Hunk #\{number + 1} succeeded at \{position}")
             if fuzz != 0 {
               diagnostic.write(" with fuzz \{fuzz}")
@@ -372,6 +413,17 @@ async fn run(args : ArrayView[String]) -> Int32 {
     if stdout {
       @stdio.stdout.write(result.data)
     } else if write_back && !skipped {
+      if kind is Some(Regular) &&
+        (rejected > 0 || mismatch) &&
+        @fsops.select_backup(path, backup, suffix~) is Some(target) {
+        // The original mode is unavailable, so keep the backup private.
+        install_side_file(
+          target.path,
+          original,
+          permission=0o600,
+          replace=target.replace,
+        ).close()
+      }
       if delete {
         if rejected == 0 && kind is Some(_) {
           @fs.remove(path)
@@ -409,24 +461,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
           reject_outputs[reject_path] = file
           file.write(data)
         }
-        None => {
-          let temporary = @tempio.Directory::new(
-            prefix=".patch-",
-            parent=Some(@fsops.dirname(reject_path)),
-          )
-          defer temporary.close()
-          let staged = temporary.path() + "/reject"
-          let file = @fs.open(
-            staged,
-            mode=WriteOnly,
-            create_mode=CreateNew,
+        None =>
+          reject_outputs[reject_path] = install_side_file(
+            reject_path,
+            data,
             permission=0o666,
+            replace=true,
           )
-          errdefer file.close()
-          file.write(data)
-          @fs.rename(staged, reject_path, replace=true)
-          reject_outputs[reject_path] = file
-        }
       }
     }
   }

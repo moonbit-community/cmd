@@ -172424,6 +172424,28 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:upstream-patch-remove-empty-failed-no-backup",
+      "command": "patch",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/patch.json",
+      "case_id": "upstream-patch-remove-empty-failed-no-backup",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-patch-remove-empty-failed-numbered",
+      "command": "patch",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/patch.json",
+      "case_id": "upstream-patch-remove-empty-failed-numbered",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:upstream-patch-strip-reject-names",
       "command": "patch",
       "status": "supported",

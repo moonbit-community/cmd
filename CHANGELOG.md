@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-15
 
+- Development `patch` saves mismatch backups using the shared `core` backup name selection. `tar` supports PAX global header names.
+
 - Development `tar` avoids a second replacement at the end of a name matched by `s/.*/X/g`.
 
 - Development `cp` adds symbolic links, parent paths, Linux mount boundaries, attributes-only and sparse copies, clone policy and transfer diagnostics.

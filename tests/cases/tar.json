@@ -171,7 +171,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.22\n",
+      "expected_stdout_text": "tar 0.1.23\n",
       "expected_stderr_text": ""
     },
     {
@@ -472,7 +472,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n      --test-label  Print the volume label or test it against the supplied names.\n  -V, --label=TEXT  Write a volume label or require a matching label when reading.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --transform=EXPR, --xform=EXPR  rewrite member names or link targets\n      --one-top-level[=DIR]  extract under DIR or the archive base name\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-ignore=FILE  Read exclusion patterns from FILE in each visited directory.\n      --exclude-ignore-recursive=FILE  Read directory exclusion files while descending the tree.\n      --exclude-vcs-ignores  Use Git, CVS, Mercurial and Bazaar ignore files when creating archives.\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers.\n      --posix       Create a POSIX (PAX) archive.\n      --pax-option=LIST  Set PAX delete=PATTERN or exthdr.name=TEMPLATE.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n",
+      "expected_stdout_text": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n      --test-label  Print the volume label or test it against the supplied names.\n  -V, --label=TEXT  Write a volume label or require a matching label when reading.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --transform=EXPR, --xform=EXPR  rewrite member names or link targets\n      --one-top-level[=DIR]  extract under DIR or the archive base name\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-ignore=FILE  Read exclusion patterns from FILE in each visited directory.\n      --exclude-ignore-recursive=FILE  Read directory exclusion files while descending the tree.\n      --exclude-vcs-ignores  Use Git, CVS, Mercurial and Bazaar ignore files when creating archives.\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers.\n      --posix       Create a POSIX (PAX) archive.\n      --pax-option=LIST  Set PAX delete, exthdr.name or globexthdr.name.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n",
       "expected_stderr_text": ""
     },
     {
@@ -110396,13 +110396,35 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "block 0: documents\nblock 1: a\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "documents",
+              "typeflag": "V",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "61"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-label-posix-create",
       "command": "tar",
       "args": [
         "--posix",
+        "--pax-option=delete=atime,delete=ctime,delete=mtime,globexthdr.name=Volume.%n",
         "-cRvf",
         "out.tar",
         "--label=documents",
@@ -110422,12 +110444,34 @@
       "normalizations": [],
       "oracle": true,
       "coverage": [
-        "label"
+        "label",
+        "pax-option"
       ],
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "block 2: a\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "Volume.1",
+              "typeflag": "g",
+              "size": 30,
+              "link": "",
+              "content_hex": "333020474e552e766f6c756d652e6c6162656c3d646f63756d656e74730a"
+            },
+            {
+              "path": "a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "61"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-label-length",
@@ -112030,7 +112074,175 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.skip\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/.skip\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\ntree/x/\ntree/x/.skip\ntree/x/a\ntree/x/dir/\ntree/x/temp.log\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/temp.log\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.skip",
+              "typeflag": "0",
+              "size": 26,
+              "link": "",
+              "content_hex": "20202320636f6d6d656e74200a20202a2e6c6f6720200a20610a"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/.skip",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "620a7a"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/.skip",
+              "typeflag": "1",
+              "size": 0,
+              "link": "tree/x/.skip",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "1",
+              "size": 0,
+              "link": "tree/y/b",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "1",
+              "size": 0,
+              "link": "tree/y/dir/b",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "1",
+              "size": 0,
+              "link": "tree/y/z",
+              "content_hex": ""
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-git",
@@ -112117,7 +112329,105 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.gitignore\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/z\ntree/y/\ntree/y/.gitignore\ntree/y/dir/\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.gitignore",
+              "typeflag": "0",
+              "size": 28,
+              "link": "",
+              "content_hex": "2a2e6c6f670a2174656d702e6c6f670a2320636f6d6d656e740a610a"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/.gitignore",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "620a"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-hg",
@@ -112200,7 +112510,112 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.hgignore\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.hgignore",
+              "typeflag": "0",
+              "size": 21,
+              "link": "",
+              "content_hex": "73796e7461783a20676c6f620a2a2e6c6f670a610a"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-bzr",
@@ -112283,7 +112698,126 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.bzrignore\ntree/a\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/a\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.bzrignore",
+              "typeflag": "0",
+              "size": 17,
+              "link": "",
+              "content_hex": "52453a2e2a5c2e6c6f67240a610a21610a"
+            },
+            {
+              "path": "tree/a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-combined",
@@ -112377,7 +112911,98 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.gitignore\ntree/.skip\ntree/b\ntree/x/\ntree/x/.cvsignore\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.gitignore",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "610a"
+            },
+            {
+              "path": "tree/.skip",
+              "typeflag": "0",
+              "size": 6,
+              "link": "",
+              "content_hex": "2a2e6c6f670a"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/.cvsignore",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "7a2062"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-after",
@@ -112464,7 +113089,154 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 2,
       "expected_stdout_text": "tree/\ntree/.skip\ntree/a\ntree/b\ntree/keep.txt\ntree/temp.log\ntree/x/\ntree/x/.skip\ntree/x/a\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/temp.log\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/temp.log\ntree/y/z\n",
-      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude-ignore '.skip' has no effect\ntar: Exiting with failure status due to previous errors\n"
+      "expected_stderr_text": "tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.\ntar: --exclude-ignore '.skip' has no effect\ntar: Exiting with failure status due to previous errors\n",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.skip",
+              "typeflag": "0",
+              "size": 26,
+              "link": "",
+              "content_hex": "20202320636f6d6d656e74200a20202a2e6c6f6720200a20610a"
+            },
+            {
+              "path": "tree/a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/.skip",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "620a7a"
+            },
+            {
+              "path": "tree/x/a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-list",
@@ -112552,7 +113324,98 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.skip\ntree/b\ntree/keep.txt\ntree/x/\ntree/x/.skip\ntree/x/dir/\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.skip",
+              "typeflag": "0",
+              "size": 26,
+              "link": "",
+              "content_hex": "20202320636f6d6d656e74200a20202a2e6c6f6720200a20610a"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/.skip",
+              "typeflag": "0",
+              "size": 3,
+              "link": "",
+              "content_hex": "620a7a"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "upstream-tar-ignores-explicit-cvs",
@@ -112635,7 +113498,133 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.cvsignore\ntree/keep.txt\ntree/temp.log\ntree/x/\ntree/x/a\ntree/x/b\ntree/x/dir/\ntree/x/dir/b\ntree/x/temp.log\ntree/x/z\ntree/y/\ntree/y/b\ntree/y/dir/\ntree/y/dir/b\ntree/y/temp.log\ntree/y/z\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.cvsignore",
+              "typeflag": "0",
+              "size": 4,
+              "link": "",
+              "content_hex": "6120620a"
+            },
+            {
+              "path": "tree/keep.txt",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/a",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/x/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/x/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/dir/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/y/dir/b",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/temp.log",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            },
+            {
+              "path": "tree/y/z",
+              "typeflag": "0",
+              "size": 1,
+              "link": "",
+              "content_hex": "64"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "tar-path-rename-collision",
@@ -112935,7 +113924,56 @@
       "source_version": "GNU tar 1.35 Ubuntu 1.35+dfsg-3ubuntu0.4",
       "expected_status": 0,
       "expected_stdout_text": "tree/\ntree/.hgignore\ntree/b\ntree/bb\ntree/literal\ntree/x\n",
-      "expected_stderr_text": ""
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "out.tar",
+          "tar_records": [
+            {
+              "path": "tree/",
+              "typeflag": "5",
+              "size": 0,
+              "link": "",
+              "content_hex": ""
+            },
+            {
+              "path": "tree/.hgignore",
+              "typeflag": "0",
+              "size": 36,
+              "link": "",
+              "content_hex": "28616c7068617c62657461290a612e630a787b327d0a5e6c69746572616c240a625c620a"
+            },
+            {
+              "path": "tree/b",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "6f6b"
+            },
+            {
+              "path": "tree/bb",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "6f6b"
+            },
+            {
+              "path": "tree/literal",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "6f6b"
+            },
+            {
+              "path": "tree/x",
+              "typeflag": "0",
+              "size": 2,
+              "link": "",
+              "content_hex": "6f6b"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

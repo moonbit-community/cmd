@@ -35,16 +35,20 @@ pub suberror InvalidLabel {
 ///|
 fn append_volume(
   output : @buffer.Buffer,
-  format : Format,
+  options : HeaderOptions,
   label : String,
   seconds : Int64,
 ) -> Unit raise {
   let name = @utf8.encode(label)
-  match format {
+  match options.format {
     Pax => {
       let fields = @buffer.Buffer()
       pax_field(fields, "GNU.volume.label", name)
-      let header = extension_header(b"GlobalHead.1", b'g', seconds)
+      let header = extension_header(
+        @utf8.encode(options.pax.global_name),
+        b'g',
+        seconds,
+      )
       append_record(output, header, Pax, fields.to_bytes())
     }
     Gnu | OldGnu => {

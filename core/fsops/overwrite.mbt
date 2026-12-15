@@ -165,13 +165,15 @@ fn next_backup_number(number : String) -> String {
 }
 
 ///|
-priv struct Backup {
+pub struct Backup {
   path : String
   replace : Bool
 }
 
 ///|
-async fn select_backup(
+/// Select a name without moving the input. The caller must honor `replace`
+/// when installing the backup, since another writer can claim a numbered name.
+pub async fn select_backup(
   path : String,
   control : BackupControl,
   suffix~ : String = "~",

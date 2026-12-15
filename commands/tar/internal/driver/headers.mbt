@@ -37,6 +37,26 @@ fn pax_options_for(
         }
         pax = { ..pax, header_name: value.to_owned(), }
       }
+      "globexthdr.name" => {
+        // Single-volume creation emits only the first global header.
+        let name = StringBuilder()
+        let chars = value.iter()
+        for c in chars {
+          if c != '%' {
+            name.write_char(c)
+            continue
+          }
+          match chars.next() {
+            Some('n') => name.write_char('1')
+            Some('%') => name.write_char('%')
+            _ =>
+              raise @archivefs.ArchiveError(
+                "unsupported PAX header name: \{value}",
+              )
+          }
+        }
+        pax = { ..pax, global_name: name.to_string(), }
+      }
       _ => raise @archivefs.ArchiveError("unsupported PAX option: \{option}")
     }
   }

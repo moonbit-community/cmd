@@ -179,6 +179,11 @@ preserves other hard links and symbolic-link referents. An explicit reject
 name has different semantics. GNU truncates the existing file with no-follow
 and preserves its inode and mode. That case still requires a public operation.
 
+For in-place mismatches, patch stages a copy of the original bytes before
+installing the selected backup. This preserves the input and avoids writing
+through an existing backup link. Request mode `0600` until the public API
+can report the input permissions.
+
 For regular files, symbolic chmod evaluates explicit-class expressions over
 the possible initial modes before mutating a path. A fixed result permits
 class copies, incremental clauses, special bits and conditional execute.

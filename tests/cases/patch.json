@@ -798,7 +798,7 @@
         "help"
       ],
       "source_version": "workspace cli/patch metadata contract",
-      "expected_stdout_text": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  accept the no-backup strict profile\n      --help          display this help and exit\n  -v, --version       display version and exit\n",
+      "expected_stdout_text": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  do not back up mismatched files\n      --help          display this help and exit\n  -v, --version       display version and exit\n",
       "expected_stderr_text": ""
     },
     {
@@ -817,7 +817,7 @@
         "version"
       ],
       "source_version": "workspace cli/patch metadata contract",
-      "expected_stdout_text": "patch 0.2.10\n",
+      "expected_stdout_text": "patch 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -3104,6 +3104,120 @@
         {
           "path": "input.rej",
           "exists": false
+        },
+        {
+          "path": "input.orig",
+          "content_text": "other\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "patching file input\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "reject-file",
+        "force",
+        "remove-empty-files"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-failed-no-backup",
+      "command": "patch",
+      "args": [
+        "--no-backup-if-mismatch",
+        "-fE",
+        "-r",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        },
+        {
+          "path": "input.orig",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "patching file input\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "reject-file",
+        "force",
+        "remove-empty-files",
+        "no-backup-if-mismatch"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-failed-numbered",
+      "command": "patch",
+      "args": [
+        "-fE",
+        "-r",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.~1~",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        },
+        {
+          "path": "input.~1~",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.~2~",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.orig",
+          "exists": false
         }
       ],
       "expected_status": 1,
@@ -3516,7 +3630,7 @@
         "version"
       ],
       "source_version": "workspace cli/patch metadata contract",
-      "expected_stdout_text": "patch 0.2.10\n",
+      "expected_stdout_text": "patch 0.2.11\n",
       "expected_stderr_text": "",
       "oracle": false
     },

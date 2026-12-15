@@ -46,6 +46,7 @@ If the first hunk matches in the opposite direction, `-N` skips the patch, `-t` 
 
 - Paths are relative to the directory selected by `-d`, including any intermediate symbolic links and `..`.
 - Use `--dry-run` to check a patch or `-o -` to print the result. In-place changes can create a file, delete a file through a `/dev/null` patch or remove a file left empty by a successful `-E` patch. Rewriting existing content and named `-o` outputs require source mode metadata unavailable in MoonX.
+- On a mismatch during in-place patching, patch saves the original bytes in `FILE.orig` or the next numbered backup if numbered backups exist. Use `--no-backup-if-mismatch` to disable this. Backups request mode `0600` because the original permissions are unavailable.
 - `--reject-format=unified` and `--reject-format=context` select the reject format. A default `.rej` replaces the directory entry and leaves other links intact. `-r FILE` requires a new file and `-r -` discards rejects.
 - Git binary, rename and mode patches are unsupported.
 

@@ -190,7 +190,7 @@ identify the principal refusals and platform differences.
 | [nl](../commands/nl/README.md) | Page/section numbering, regex selection, width and separators. | Byte-oriented matching and delimiters. |
 | [od](../commands/od/README.md) | Typed byte dumps, offsets, widths and limits. | Fixed Linux numeric profile; C locale. |
 | [paste](../commands/paste/README.md) | Parallel/serial joining, delimiter cycles and NUL records. | Byte delimiters. |
-| [patch](../commands/patch/README.md) | Unified, context and normal diffs, offsets, fuzz, loose whitespace, CRLF handling, direction controls, `-D`, reject formats and `-E` removal after a clean match. | Noninteractive defaults. Use `--dry-run` or `-o -` for existing content changes. Named output, existing explicit reject files and Git binary, mode or rename patches are unsupported. |
+| [patch](../commands/patch/README.md) | Unified, context and normal diffs, offsets, fuzz, loose whitespace, CRLF handling, direction controls, `-D`, reject formats, mismatch backups and `-E` removal after a clean match. | Noninteractive defaults. Backups request mode `0600`. Use `--dry-run` or `-o -` for existing content changes. Named output, existing explicit reject files and Git binary, mode or rename patches are unsupported. |
 | [printenv](../commands/printenv/README.md) | All or selected environment values; NUL output. | Launcher-visible environment only. |
 | [printf](../commands/printf/README.md) | Format reuse, numeric conversions, byte escapes and shell quoting. | Fixed numeric/C-locale profile. |
 | [pwd](../commands/pwd/README.md) | Physical or validated logical working-directory paths. | Invalid logical PWD falls back to the runtime directory. |
@@ -280,6 +280,7 @@ codec. Archive names are always local and records are buffered.
 PAX creation stores extended names and fractional modification times as
 needed. It omits access and change times. `--pax-option` supports comma-separated
 `delete=PATTERN` filters and `exthdr.name` templates with `%d`, `%f` and `%%`.
+`globexthdr.name` accepts `%%` and `%n` (1 for the single global header).
 Deleting a path field leaves only the fixed-width fallback. Other keyword
 assignments are rejected. Single-volume labels use GNU volume headers
 (up to 99 bytes) or the global PAX field `GNU.volume.label`. `--test-label`

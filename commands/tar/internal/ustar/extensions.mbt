@@ -2,6 +2,7 @@
 pub(all) struct PaxOptions {
   delete : Array[@fswalk.Glob]
   header_name : String
+  global_name : String
 }
 
 ///|

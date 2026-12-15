@@ -1033,11 +1033,11 @@
         "--pax-option"
       ],
       "value": "required",
-      "description": "Set comma-separated PAX delete patterns or exthdr.name.",
+      "description": "Set PAX delete patterns or per-file and global header names.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "      --pax-option=LIST  Set PAX delete=PATTERN or exthdr.name=TEMPLATE."
+        "      --pax-option=LIST  Set PAX delete, exthdr.name or globexthdr.name."
       ]
     },
     {

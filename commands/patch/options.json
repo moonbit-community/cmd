@@ -340,11 +340,11 @@
         "--no-backup-if-mismatch"
       ],
       "value": "none",
-      "description": "accept the no-backup strict profile",
+      "description": "do not back up mismatched files",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --no-backup-if-mismatch  accept the no-backup strict profile"
+        "      --no-backup-if-mismatch  do not back up mismatched files"
       ]
     },
     {

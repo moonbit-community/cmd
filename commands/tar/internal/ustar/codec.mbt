@@ -389,7 +389,11 @@ pub let defaults : HeaderOptions = {
   mtime: 0L,
   mtime_nanos: 0,
   numeric_owner: false,
-  pax: { delete: [], header_name: "%d/PaxHeaders/%f", },
+  pax: {
+    delete: [],
+    header_name: "%d/PaxHeaders/%f",
+    global_name: "GlobalHead.1",
+  },
 }
 
 ///|
@@ -437,7 +441,7 @@ pub fn write(
   }
   let output = @buffer.Buffer()
   if label is Some((name, seconds)) {
-    append_volume(output, options.format, name, seconds)
+    append_volume(output, options, name, seconds)
   }
   for i, entry in entries {
     let header = FixedArray::make(BLOCK, b'\x00')

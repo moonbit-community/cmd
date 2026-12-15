@@ -95,7 +95,7 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--exclude-tag-all VALUE` | Omit directories containing FILE. |
 | `-H VALUE`, `--format VALUE` | Select gnu (default), oldgnu, ustar, v7, posix or pax headers. |
 | `--posix` | Create a POSIX (PAX) archive. |
-| `--pax-option VALUE` | Set comma-separated PAX delete patterns or exthdr.name. |
+| `--pax-option VALUE` | Set PAX delete patterns or per-file and global header names. |
 | `--old-archive`, `--portability` | Create a V7 archive. |
 | `-o` | Create a V7 archive or extract without restoring ownership. |
 | `--owner VALUE` | Set the stored user by ID or NAME:ID. |
@@ -129,7 +129,9 @@ Creation defaults to GNU headers. Use `-H ustar` for the previous format or
 `--posix` for PAX headers. GNU and PAX store long names and link targets.
 PAX preserves fractional `--mtime` values. Use `--pax-option=delete=PATTERN`
 to drop matching fields or `--pax-option=exthdr.name=%d/Meta/%f` to name
-per-file extension headers. Access and change times are omitted.
+per-file extension headers. Use `globexthdr.name=Volume.%n` to store the
+volume label in a global header named `Volume.1`. Access and change times
+are omitted.
 
 `-V TEXT` writes a volume label during creation. When listing or extracting,
 `-V PATTERN` requires a matching label. With no names, `--test-label` prints

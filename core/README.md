@@ -17,7 +17,7 @@ On Windows, `process.run` suppresses console creation by default. Pass `no_conso
 
 ## Usage
 
-Before replacing a file, `fsops.output_identity` follows links to identify an existing output. `fsops.backup_destination` can check the selected replacement path before renaming. `archivefs.collect` accepts a source check for each regular input, including files reached through recursive traversal.
+Before replacing a file, `fsops.output_identity` follows links to identify an existing output. `fsops.backup_destination` can check the selected replacement path before renaming. Use `fsops.select_backup` to choose a name for a copy while leaving the input in place. Honor its `replace` field when installing the copy. `archivefs.collect` accepts a source check for each regular input, including files reached through recursive traversal.
 
 The checksum command adapter selects the default untagged record marker for
 the host and hashes the original input bytes.
